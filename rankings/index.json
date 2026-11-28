@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-28T21:17:29.350Z",
+	"generatedAt": "2026-11-28T21:47:31.227Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -19135,38 +19135,6 @@
 			"scoredAt": "2026-11-22T18:46:55.687Z"
 		},
 		{
-			"key": "proposal:2026-11-28-hub-components-ai-ready",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Make hub components readable by agents — one generated manifest, served by MCP",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-28-hub-components-ai-ready.md",
-			"sourceUpdatedAt": "2026-11-28",
-			"sourceFingerprint": "11fb3334693bdd2840519740732587963371ac49958f00b6cd2b90642f47c682",
-			"score": 47,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Thorough gap analysis against Astryx, but the multi-stage S1-S5 scope is still at proposal stage and needs Spec Kit scoping into bounded slices before paid execution.",
-			"evidence": [
-				"S1-S5 stages spanning manifest, MCP serving, coverage, naming, and lint rules",
-				"status: draft"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T21:17:29.111Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-e1f5f0efca2a",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -21669,6 +21637,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T00:17:24.740Z"
+		},
+		{
+			"key": "pr:minion_hub#760",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#760 feat(components): generated component manifest for agents (AI-ready S1)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/760",
+			"sourceUpdatedAt": "2026-11-28T21:41:49Z",
+			"sourceFingerprint": "656fdc6000c32d2adc555289cc727b9913a5cd73433e451bb26bca440a8b8e37",
+			"score": 44,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion-meta#1133",
+				"proposal:2026-11-28-hub-components-ai-ready"
+			],
+			"rationale": "First concrete, tested slice of a strategic AI-readiness initiative covering 40 components with committed-and-checked manifest generation and 7 passing tests.",
+			"evidence": [
+				"component-manifest.test.ts has 7 tests covering all 40 entries and staleness checks",
+				"bun run components:manifest --check fails on drift, keeping the artifact trustworthy",
+				"No component behaviour or appearance changes (low regression risk)"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-28T21:47:30.985Z"
 		},
 		{
 			"key": "pr:minion-meta#853",
@@ -27493,6 +27497,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-24T08:47:59.399Z"
+		},
+		{
+			"key": "proposal:2026-11-28-hub-components-ai-ready",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Make hub components readable by agents — one generated manifest, served by MCP",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-28-hub-components-ai-ready.md",
+			"sourceUpdatedAt": "2026-11-28",
+			"sourceFingerprint": "d7073fabca07b039efb8e55e566c5293f8261034a0a8aadc19440ad77b883cd1",
+			"score": 40,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"pr:minion_hub#760",
+				"pr:minion-meta#1133"
+			],
+			"rationale": "Strategic, well-specified multi-slice AI-readiness plan whose S1 slice and status-tracking PR already appear in this same batch, so it should be managed as one workstream rather than ranked separately.",
+			"evidence": [
+				"Phases S1-S8 defined with evidence from hub master and Astryx comparison",
+				"S1 already implemented as hub #760 per owner's 'Merge and start S1'",
+				"S2-S8 not started"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-28T21:47:30.985Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-2417326435",
@@ -37424,6 +37464,39 @@
 			"scoredAt": "2026-11-28T02:00:43.363Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-11-28",
+			"sourceFingerprint": "fc49e3bb0b7c72dd1a96c003205391943866c286facf3dc15287969625bc8676",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "An automated sweep bundles over a dozen unrelated quoted fragments from a data file into a single proposal, so no coherent scope or verifiable outcome can be executed as one item.",
+			"evidence": [
+				"Markers span unrelated topics: postgres-js crash, audit-trail loss, APG listbox pattern, CRM/POS sessions",
+				"Filed automatically by a 'handoff-ledger sweep', each marker only a quoted description not an instruction",
+				"Definition of done requires resolving all markers individually before closure"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-28T21:47:30.985Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-43187394",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -38552,20 +38625,21 @@
 				"impact": 3
 			},
 			"readiness": {
-				"specification": 6,
-				"implementation": 7
+				"specification": 8,
+				"implementation": 8
 			},
-			"confidence": 5,
+			"confidence": 7,
 			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "XL draft adds speculative startup-observer tooling with inert seams and no production behavior change, so value is unproven despite passing tests.",
+			"rationale": "Well-tested observability seam with passing suites, but it is inactive unless explicitly injected by a qualification harness, so it carries no production urgency or breadth.",
 			"evidence": [
-				"\"inactive unless explicitly injected by the qualification harness\"",
-				"\"61/61 passed\" performance harness, still draft, size: XL"
+				"Observer and recovery seams are inactive unless explicitly injected by the qualification harness",
+				"61/61 performance harness tests and pnpm check/build passed",
+				"Still a draft PR with no default-behavior change"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-21T21:17:25.624Z"
+			"scoredAt": "2026-11-28T21:47:30.985Z"
 		},
 		{
 			"key": "pr:minion_hub#635",
@@ -53265,6 +53339,42 @@
 			"scoredAt": "2026-11-28T11:56:01.087Z"
 		},
 		{
+			"key": "pr:minion-meta#1133",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1133 proposal(hub-components-ai-ready): in-spec, owner decisions recorded, S1 started",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1133",
+			"sourceUpdatedAt": "2026-11-28T21:39:05Z",
+			"sourceFingerprint": "ed80a21739baa7813ddf05e2c41ad39c8727d4de63e54c8a67a0ca96c40ab9c9",
+			"score": 13,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 9
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"pr:minion_hub#760",
+				"proposal:2026-11-28-hub-components-ai-ready"
+			],
+			"rationale": "Trivial bookkeeping PR that only records proposal status/owner decisions tied to hub #760 and should be tracked with that slice, not ranked independently.",
+			"evidence": [
+				"Changes status approved → in-spec and records owner decisions",
+				"node scripts/proposal-index.mjs --check passes",
+				"Directly references hub #760 as the implementing work"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-28T21:47:30.985Z"
+		},
+		{
 			"key": "proposal:handoff-minion-ai-3751540887",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -53974,38 +54084,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T01:56:29.906Z"
-		},
-		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-11-28",
-			"sourceFingerprint": "5b97884d999e7efc6874162bf66bc2a2d9de424a70ea69058d0e0b1f749c55e6",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 6,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "The listed 'markers' are quoted fragments of other repos' TODO/finding text embedded inside rankings/index.json's own data (evidence strings), not actionable TODO(handoff) comments in source code.",
-			"evidence": [
-				"all cited locations point at rankings/index.json lines, the ranking output file itself",
-				"quoted fragments are evidence/rationale snippets from unrelated findings, not code comments"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T17:47:01.207Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3236367837",
