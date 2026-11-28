@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-28T20:17:07.371Z",
+	"generatedAt": "2026-11-28T21:17:29.350Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1264,6 +1264,38 @@
 			"scoredAt": "2026-11-28T11:49:06.737Z"
 		},
 		{
+			"key": "proposal:2026-09-16-hub-backup-scheduler-never-started",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Hub backup scheduler is never started — backups and retention pruning never run",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-09-16-hub-backup-scheduler-never-started.md",
+			"sourceUpdatedAt": "2026-10-03",
+			"sourceFingerprint": "8ffcbe3e311cb3deb0e5036cd3d06088c7e4d796fbcc251c17e7b9f822c6d4f5",
+			"score": 78,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 7
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A dead scheduler means backups and retention pruning silently never execute, and a bounded two-option fix is already fully specified.",
+			"evidence": [
+				"startBackupScheduler() has zero call sites anywhere in the repo",
+				"no backup is ever taken and unified_events/chat retention pruning never runs, silently"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-28T21:17:29.111Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-96528a1d8ee1",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -1487,38 +1519,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-22T00:19:27.045Z"
-		},
-		{
-			"key": "proposal:2026-09-16-hub-backup-scheduler-never-started",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Hub backup scheduler is never started — backups and retention pruning never run",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-09-16-hub-backup-scheduler-never-started.md",
-			"sourceUpdatedAt": "2026-10-03",
-			"sourceFingerprint": "8ffcbe3e311cb3deb0e5036cd3d06088c7e4d796fbcc251c17e7b9f822c6d4f5",
-			"score": 75,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 8,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A fully implemented backup/retention scheduler has zero call sites so backups and retention pruning silently never run, and the proposal gives a clear bounded fix (wire or delete).",
-			"evidence": [
-				"startBackupScheduler() has zero call sites anywhere in the repo",
-				"no backup is ever taken and retention pruning never runs, silently"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-21T20:17:10.562Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-5568b40df863",
@@ -19135,6 +19135,38 @@
 			"scoredAt": "2026-11-22T18:46:55.687Z"
 		},
 		{
+			"key": "proposal:2026-11-28-hub-components-ai-ready",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Make hub components readable by agents — one generated manifest, served by MCP",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-28-hub-components-ai-ready.md",
+			"sourceUpdatedAt": "2026-11-28",
+			"sourceFingerprint": "11fb3334693bdd2840519740732587963371ac49958f00b6cd2b90642f47c682",
+			"score": 47,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Thorough gap analysis against Astryx, but the multi-stage S1-S5 scope is still at proposal stage and needs Spec Kit scoping into bounded slices before paid execution.",
+			"evidence": [
+				"S1-S5 stages spanning manifest, MCP serving, coverage, naming, and lint rules",
+				"status: draft"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-28T21:17:29.111Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-e1f5f0efca2a",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -28456,21 +28488,20 @@
 			},
 			"readiness": {
 				"specification": 7,
-				"implementation": 2
+				"implementation": 5
 			},
-			"confidence": 7,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion_hub#705"
-			],
-			"rationale": "This spec's implementation already exists as a companion draft PR, so the two should be tracked as one goal pending owner approval.",
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Spec and FigCraft demo exist for the draft UI-prep PR, but it's gated on owner approval and the real trade hasn't occurred yet.",
 			"evidence": [
+				"Spec at specs/142-stock-exchange/spec.md",
 				"tagged data: owner approves before code and merges",
-				"pr:minion_hub#705 already implements this spec"
+				"trade has not taken place yet"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-21T20:47:23.388Z"
+			"scoredAt": "2026-11-28T21:17:29.111Z"
 		},
 		{
 			"key": "pr:minion-meta#1096",
@@ -33390,39 +33421,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-24T08:47:59.399Z"
-		},
-		{
-			"key": "pr:minion-meta#1126",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1126 proposal: make hub components readable by agents (Astryx comparison)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1126",
-			"sourceUpdatedAt": "2026-11-28T06:06:07Z",
-			"sourceFingerprint": "cf7b089850b9b5cb8e6982562472783a3c479b0f282438c6717144578f2d45b9",
-			"score": 34,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Proposal is well-documented but explicitly flags unresolved owner decisions and has no code changes yet, so it isn't actionable as paid work.",
-			"evidence": [
-				"no hub code changes; Astryx site not rendered to confirm comparison",
-				"owner decisions on llms.txt and new Zag dependencies explicitly flagged as pending",
-				"proposal-index check and unslop audit pass but these only validate doc structure"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T06:17:11.404Z"
 		},
 		{
 			"key": "proposal:handoff-minion-hub-2249203609",
@@ -53346,19 +53344,20 @@
 				"impact": 1
 			},
 			"readiness": {
-				"specification": 6,
-				"implementation": 6
+				"specification": 8,
+				"implementation": 8
 			},
-			"confidence": 5,
-			"recommendation": "prune",
+			"confidence": 6,
+			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "A single cosmetic hardcoded-constant nit in a test file is too minor to warrant standalone board tracking.",
+			"rationale": "A trivial, precisely-located cosmetic fix (named constant instead of hardcoded timeout) that is cheap and low-risk to execute.",
 			"evidence": [
-				"medium hardcoded-config: a timeout value should be imported as a named constant"
+				"src/gateway/server.maintenance-timer-ownership.e2e.test.ts:156",
+				"60_000 timeout value should be imported as a named constant"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-21T20:17:10.562Z"
+			"scoredAt": "2026-11-28T21:17:29.111Z"
 		},
 		{
 			"key": "issue:minion-meta#1006",
@@ -53739,17 +53738,17 @@
 				"specification": 2,
 				"implementation": 1
 			},
-			"confidence": 8,
+			"confidence": 7,
 			"recommendation": "prune",
 			"relatedKeys": [],
-			"rationale": "The alert itself diagnoses a transient provider outage with a safe-retry recommendation, so it is not an actionable code or spec task.",
+			"rationale": "The monitor's own diagnosis flags this as a transient provider outage already addressable by retry, not an actionable defect.",
 			"evidence": [
-				"Recommendation: safe to retry the run as-is",
-				"transient provider-availability fault, not a genuine task/spec failure"
+				"Diagnosis: transient provider-availability fault, not a genuine task/spec failure",
+				"Recommendation: safe to retry the run as-is"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-21T20:47:23.388Z"
+			"scoredAt": "2026-11-28T21:17:29.111Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-2187559393",
