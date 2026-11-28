@@ -1,7 +1,7 @@
 ---
 id: 2026-11-28-hub-components-ai-ready
 title: Make hub components readable by agents — one generated manifest, served by MCP
-status: draft
+status: approved
 created: 2026-11-28
 updated: 2026-11-28
 repos: [minion_hub]
