@@ -1,7 +1,7 @@
 ---
 id: 148-caja-automatica
 title: Automatic cash register — the day opens with the first sale and closes itself at midnight
-stage: dev
+stage: live
 status: approved
 verdict: approved
 pass: 1
