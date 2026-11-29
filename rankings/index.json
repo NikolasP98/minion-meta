@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-29T07:46:50.325Z",
+	"generatedAt": "2026-11-29T08:17:49.208Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -7137,6 +7137,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T09:18:48.120Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-e7566401f3cf",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/inbox.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-e7566401f3cf.md",
+			"sourceUpdatedAt": "2026-10-11",
+			"sourceFingerprint": "9467de6406871ec6bf79ccfc63419303a4bebfbf3f8c9f4edcd536c0d78bc802",
+			"score": 60,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Flags a potential silent-skip bug in inbox pagination from tied timestamps, but the auto-diagnosis is corrupted so the fix needs proper scoping before execution.",
+			"evidence": [
+				"TODO(handoff): ties at identical microsecond timestamps could skip a row",
+				"Diagnosis body contains unresolved tool-call transcript fragments instead of a fix direction"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T08:17:49.006Z"
 		},
 		{
 			"key": "spec:2026-08-17-gw-whatsapp-cloud-template-fallback-spec",
@@ -16142,6 +16174,38 @@
 			"scoredAt": "2026-11-23T14:49:32.623Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-b09a8df58dcf",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/daily-feed.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b09a8df58dcf.md",
+			"sourceUpdatedAt": "2026-10-11",
+			"sourceFingerprint": "06dfa576c1017698b8487d892843b1da066d25985e0f481cb19fc68ebf320a14",
+			"score": 50,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Collapsing bookings into a merged visit may hide per-booking status differences in the daily feed, a real but unverified correctness gap.",
+			"evidence": [
+				"TODO(handoff): per-booking check, not the groupId-merged visit",
+				"Fix direction: refactor to iterate per-Booking record before presentation grouping"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T08:17:49.006Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-be63058477f5",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -20124,38 +20188,6 @@
 			"scoredAt": "2026-11-22T08:17:10.976Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-b09a8df58dcf",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/daily-feed.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b09a8df58dcf.md",
-			"sourceUpdatedAt": "2026-10-11",
-			"sourceFingerprint": "06dfa576c1017698b8487d892843b1da066d25985e0f481cb19fc68ebf320a14",
-			"score": 46,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Collapsing bookings into a groupId-merged visit can hide per-booking status differences in the daily feed, a plausible correctness bug with broad reach but needing a scoped refactor.",
-			"evidence": [
-				"marker: groupId-merged visit vs per-booking check",
-				"fix direction proposes refactor to per-booking validation plus presentation-layer grouping"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T07:47:46.293Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-b50d7b1c48a9",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -20186,6 +20218,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T06:50:30.410Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-bd7700d5dd6a",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bd7700d5dd6a.md",
+			"sourceUpdatedAt": "2026-10-11",
+			"sourceFingerprint": "1b39522052b6ea629107290eaad7489679ccc866e74306074bde067489d787f0",
+			"score": 46,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-bb9cd7740cf0"
+			],
+			"rationale": "Well-specified integration-test gap for the visit-unpaid rule shares its root cause with the shift-open-after-hours TODO, so combining them into one test-hardening goal is more effective.",
+			"evidence": [
+				"TODO(handoff): proven against the pure isStaleCompleted/isVisitFunded unit",
+				"Fix direction: add integration tests across composed helper states and boundary transitions"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T08:17:49.006Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-cdf2e33a24b0",
@@ -27250,14 +27316,14 @@
 			"scoredAt": "2026-11-25T11:18:32.545Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-e7566401f3cf",
+			"key": "proposal:postmerge-minion-hub-d5e424e20df5",
 			"kind": "proposal",
 			"stage": "proposal",
 			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/inbox.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-e7566401f3cf.md",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/shift-open-after-hours.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d5e424e20df5.md",
 			"sourceUpdatedAt": "2026-10-11",
-			"sourceFingerprint": "9467de6406871ec6bf79ccfc63419303a4bebfbf3f8c9f4edcd536c0d78bc802",
+			"sourceFingerprint": "544ddb18835d932fde941f80c911a62fdae92fdbff695fb649c9559d716babb5",
 			"score": 40,
 			"band": "low",
 			"axes": {
@@ -27266,20 +27332,20 @@
 				"impact": 4
 			},
 			"readiness": {
-				"specification": 2,
-				"implementation": 1
+				"specification": 7,
+				"implementation": 7
 			},
-			"confidence": 3,
-			"recommendation": "reevaluate",
+			"confidence": 6,
+			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "A possible pagination bug where same-microsecond ties skip a row is plausible and consequential if true, but the auto-diagnosis never completed so there is no verified fix direction.",
+			"rationale": "Clearly scoped, small fix to wire the ?shift= deep-link param into /pos/shifts so the after-hours rule's alert actually surfaces the relevant shift.",
 			"evidence": [
-				"marker: 'ties at identical microsecond timestamps could skip a row'",
-				"diagnosis section ends in unexecuted read/grep tool-call fragments with no conclusion"
+				"TODO(handoff): ?shift= deep-link param is not wired into /pos/shifts yet",
+				"Fix direction estimated as a 10-15 line param extraction and pass-through"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T07:47:46.293Z"
+			"scoredAt": "2026-11-29T08:17:49.006Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-f91a16126171",
@@ -32803,38 +32869,6 @@
 			"scoredAt": "2026-11-28T12:36:52.107Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-d5e424e20df5",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/shift-open-after-hours.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d5e424e20df5.md",
-			"sourceUpdatedAt": "2026-10-11",
-			"sourceFingerprint": "544ddb18835d932fde941f80c911a62fdae92fdbff695fb649c9559d716babb5",
-			"score": 36,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "The ?shift= deep-link param is unwired into /pos/shifts, defeating the rule's purpose, and the finding gives a concrete, small, bounded fix.",
-			"evidence": [
-				"marker: '?shift= deep-link param is not wired into /pos/shifts yet'",
-				"fix direction estimates a 10-15 line param extraction and pass-through"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T07:47:46.293Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-e0651859d6e7",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -35164,38 +35198,6 @@
 			"scoredAt": "2026-11-29T02:26:03.808Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-4870fa66eecc",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in scripts/qa/settings-navigation-smoke.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4870fa66eecc.md",
-			"sourceUpdatedAt": "2026-11-08",
-			"sourceFingerprint": "5b6858fe28ffb0f736154cf1882f14428996dce9ae579e34ad0b6b4006904424",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Mobile/back-button test coverage gap in a QA smoke script is real but not urgent and the fix direction is generic.",
-			"evidence": [
-				"TODO(handoff) marker about incomplete mobile/back-button qualification",
-				"DoD only requires removing or updating the marker"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T07:47:46.293Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-551c45cff1cc",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -35587,40 +35589,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T05:28:27.071Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-bd7700d5dd6a",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bd7700d5dd6a.md",
-			"sourceUpdatedAt": "2026-10-11",
-			"sourceFingerprint": "1b39522052b6ea629107290eaad7489679ccc866e74306074bde067489d787f0",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-bb9cd7740cf0"
-			],
-			"rationale": "Lacks integration-level tests proving composed behavior of isStaleCompleted/isVisitFunded, and an explicitly-linked sibling TODO in shift-open-after-hours.ts names the same gap, so one combined integration-test goal is more valuable than two.",
-			"evidence": [
-				"fix direction: add integration tests across visit states for the rule pipeline",
-				"sibling marker in bb9cd7740cf0 says 'same gap as visit-unpaid.ts'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T07:47:46.293Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-bdc3ef8ab34d",
@@ -37406,6 +37374,38 @@
 			"scoredAt": "2026-11-23T20:17:50.865Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-4870fa66eecc",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in scripts/qa/settings-navigation-smoke.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4870fa66eecc.md",
+			"sourceUpdatedAt": "2026-11-08",
+			"sourceFingerprint": "5b6858fe28ffb0f736154cf1882f14428996dce9ae579e34ad0b6b4006904424",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Test-coverage gap for mobile/back-button navigation in hub settings smoke test is clearly scoped but low urgency.",
+			"evidence": [
+				"TODO(handoff) marker at scripts/qa/settings-navigation-smoke.ts:158",
+				"Fix direction specifies adding mobile/back-button assertions and wiring into CI"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T08:17:49.006Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-4f854d1a7707",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -37544,6 +37544,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T07:48:12.220Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-bb9cd7740cf0",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/shift-open-after-hours.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bb9cd7740cf0.md",
+			"sourceUpdatedAt": "2026-10-11",
+			"sourceFingerprint": "a019711d104bc7046796772d1d41d029da9d4c800e6d2865f4892f682e424bc8",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 2
+			},
+			"confidence": 3,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-bd7700d5dd6a"
+			],
+			"rationale": "Marker explicitly references the same integration-test gap as visit-unpaid.ts but the auto-diagnosis is corrupted tool-call transcript, not real analysis.",
+			"evidence": [
+				"Marker text: 'same gap as visit-unpaid.ts — proven via the pure'",
+				"Diagnosis body contains leaked function-call fragments instead of findings"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T08:17:49.006Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-c7c309cb2647",
@@ -43616,6 +43650,38 @@
 			"scoredAt": "2026-11-25T23:17:25.201Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-c9369d818ed7",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/stock-low.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-c9369d818ed7.md",
+			"sourceUpdatedAt": "2026-10-11",
+			"sourceFingerprint": "59d23372798ba0d08409537cb470f63858266215560f405d16d294a4c258696c",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Small, well-specified refactor to deduplicate a stock-level predicate into a shared helper, low risk and quick to complete.",
+			"evidence": [
+				"TODO(handoff): duplicates the b.qty <= i.reorder_level predicate",
+				"Fix direction: extract into shared isLowStock helper or consolidate branches"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T08:17:49.006Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-cb4eec61bb4f",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -46942,72 +47008,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T00:18:02.555Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-bb9cd7740cf0",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/shift-open-after-hours.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bb9cd7740cf0.md",
-			"sourceUpdatedAt": "2026-10-11",
-			"sourceFingerprint": "a019711d104bc7046796772d1d41d029da9d4c800e6d2865f4892f682e424bc8",
-			"score": 23,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-bd7700d5dd6a"
-			],
-			"rationale": "The marker says this is the same test-composition gap as visit-unpaid.ts but the auto-diagnosis is corrupted tool-call fragments with no usable fix direction.",
-			"evidence": [
-				"marker text: 'same gap as visit-unpaid.ts — proven via the pure'",
-				"diagnosis section contains only raw function_calls fragments, no conclusion"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T07:47:46.293Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-c9369d818ed7",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/stock-low.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-c9369d818ed7.md",
-			"sourceUpdatedAt": "2026-10-11",
-			"sourceFingerprint": "59d23372798ba0d08409537cb470f63858266215560f405d16d294a4c258696c",
-			"score": 23,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A duplicated low-stock predicate is a small, well-scoped maintenance fix with low risk and a clear extract-helper direction.",
-			"evidence": [
-				"marker: duplicates the b.qty <= i.reorder_level predicate",
-				"fix direction: extract into a shared isLowStock helper"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T07:47:46.293Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-d57ab49bab2f",
