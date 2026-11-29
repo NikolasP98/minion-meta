@@ -20,4 +20,4 @@
 
 - [x] T008 `text-accent`, `color: var(--color-accent)` and `a` → `--color-link`
 - [x] T009 Demo leading with the default theme and the Clinic themes; old vs new colour and ratio
-- [x] T010 Remaining raw-accent text nodes traced; baseline ratcheted to the measured count; gates, proof, PR — hub #761 (open): story baseline 1095 → 658, contrast 702 → 265, no row up
+- [x] T010 Remaining raw-accent text nodes traced; baseline ratcheted to the measured count; gates, proof, PR — hub #761, merged `a7cf2ccb`: story baseline 1095 → 658, contrast 702 → 265, no row up

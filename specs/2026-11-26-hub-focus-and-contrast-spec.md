@@ -2,7 +2,7 @@
 id: 2026-11-26-hub-focus-and-contrast-spec
 title: Focus and contrast — the focus ring and links are visible in every theme (a11y program S4)
 stage: spec
-status: implementing
+status: shipped
 verdict: approved
 type: feature
 pass: 1
