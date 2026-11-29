@@ -1,9 +1,9 @@
 ---
 id: 2026-11-26-hub-apps-clinic-package
 title: Apps — a new org starts with the agent chat; the Clinic app brings the modules, and each main page becomes an editable copy of its template
-status: draft
+status: approved
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-28
 repos: [minion_hub, minion-meta]
 tags: [ui, logic, data]
 value: 9
@@ -13,7 +13,7 @@ source: owner-request-2026-11-26
 
 # Apps: the Clinic experience as a package whose main pages are templates
 
-Pass 2, after EGM zoom-out and design review (reports: meta `.local/egm/2026-11-26-apps-clinic/`).
+Pass 3: owner decisions of 2026-11-28 folded in (see "Owner decisions"). Pass 2 followed the EGM zoom-out and design review (reports: meta `.local/egm/2026-11-26-apps-clinic/`).
 Preview: https://claude.ai/artifact/6kc4XEK2UawSPA6NzudrHY
 
 ## Problem (owner, verbatim, 2026-11-26)
@@ -38,11 +38,17 @@ Preview: https://claude.ai/artifact/6kc4XEK2UawSPA6NzudrHY
 
 ## TO-BE (observable)
 
-1. **A new org starts with the agent chat**, plus Apps, Settings (including its team members) and
-   My account. No business module shows in its navigation or opens by URL until an app is installed.
-2. **Apps** replaces "Marketplace" in the navigation. It lists apps — the first is **Clinic** — and
-   holds today's marketplace sections. Any member can open Apps; an org admin installs.
-3. **Installing Clinic** gives the org the modules built so far, with their pages, flows and rules.
+1. **A new org starts with the agent chat**, plus Apps, Settings (including its team members), My
+   account and the platform pages every org has. No business module shows in its navigation or
+   opens by URL until the org adds an app. Every org still *has* every module underneath — adding
+   an app only brings its pages into the hub.
+2. **Apps** replaces "Marketplace" in the navigation and is open to every org on every plan. It
+   lists apps — the first is **Clinic** — and holds today's marketplace sections. Any member can
+   open Apps; an org admin adds or removes an app.
+3. **Adding Clinic** brings in Finances, Inventory, POS and Sales, Scheduling, Team, and CRM with
+   Marketing, with their pages, flows and rules. **Removing it takes the pages away and nothing
+   else**: data, booking links, reminders and automations keep running, and adding it again brings
+   everything back as it was.
 4. **Each module with a dashboard has a main page; everything else is a flow page.**
 
    | Module | Main page (editable copy) | Flow pages (fixed) |
@@ -52,21 +58,22 @@ Preview: https://claude.ai/artifact/6kc4XEK2UawSPA6NzudrHY
    | Inventory | `/stock` | items, entries and the purchase/receipt flow, commitments, warehouses |
    | Finances | `/finances` | invoices, purchases, settings |
    | POS | none in v1 (it opens the till, as today) | sell / checkout, appointments, catalog, accounts, history, tickets, funnel, settings |
-   | Team, Sales, Memberships, Support | none in v1 | all their pages |
+   | Marketing (socials) | `/socials` (E3, after the first four) | its other pages |
+   | Team, Sales | none in v1 | all their pages |
 
 5. **A main page is the org's copy of the app's template.** The template is the app's own set of
    cards in its own arrangement (what `/crm` shows today). A copy records which cards are shown,
    their order and size, and any blocks and filters added among them. An org that never edits
    has no copy and simply sees the template.
-6. **Copies.** An admin can make a **new copy from the template** (a reset that keeps the old
+6. **Copies.** A manager or higher role can make a **new copy from the template** (a reset that keeps the old
    one), **duplicate** a copy, rename, delete (never the last) and choose the **default** that
    staff see. Several copies can exist side by side ("Reception", "Owner").
 7. **Agents edit main pages only, and only as a draft.** The agent can show, hide and arrange the
    app's cards and add, configure and connect blocks and filters — on a draft copy that a person
    previews and applies. Agents cannot change what is inside a card, and have no way to change a
    flow page. Using a flow for the user (booking, charging) stays as today.
-8. **Existing orgs:** staff see no change on the day each slice ships. Admins gain, in order: the
-   Apps entry (renamed), and copy controls on main pages.
+8. **Existing orgs:** staff see no change on the day each slice ships. Managers and admins gain,
+   in order: the Apps entry (renamed), and copy controls on main pages.
 
 **Invariants:** no business table, rule, flow or URL changes; nothing is deleted by installing or
 by resetting a page; a main page keeps its own route, data loading and permission
@@ -81,9 +88,17 @@ whatever a viewer may not see today stays hidden on any copy, including in block
   `/settings/modules` keep their meaning (switches inside an installed app). Rollback = remove the
   condition. Every Clinic module gets a manifest entry so the condition reaches it; `/settings/team`
   moves to the base. A failed read of install state is an error, never "nothing installed".
-- **Scope of "not installed" in v1:** navigation, pages and what the agent is offered (tool
-  catalog, sandbox datasets). Public booking links, reminders and APIs are not touched in v1 —
-  a new org has none, and uninstall is not offered (see Out of scope).
+- **Adding or removing an app changes pages and navigation only** (owner: "All orgs inherently
+  have all modules, just unlocked via what UI they decide to pull"). Data, APIs, public booking
+  links, reminders, automations and what the agent can do are untouched. The Remove dialog says so.
+- **Modules outside Clinic's first list** (memberships, support, overview) belong to no app yet.
+  Existing orgs keep them through a second, unlisted record written by the same backfill
+  (`extras`); a new org does not get them until they are assigned to an app. *(my call — confirm.)*
+- **Plans:** the chat (`/home`) and Apps need no plan feature. The agent builder and flow builder
+  (`/agents`, `/builder`, `/workshop`, `/flow-editor`) stay behind the paid plan as today
+  (`FEATURE_PAGES` → `ai`). Other plan gates are not changed by this program.
+- **Who manages copies:** owner, admin and manager; custom roles through a grantable permission on
+  the module's dashboard. Adding/removing apps stays with org admins (`settings:manage`).
 - **Copies sit on the page's existing grid.** The route keeps its loader, shell, title and date
   control. The grid takes its arrangement from the default copy (or `?copy=<id>` for an admin
   previewing another) and renders added blocks and filters as extra cells. Copies generalise
@@ -115,9 +130,9 @@ whatever a viewer may not see today stays hidden on any copy, including in block
 
 | Slice | Delivers | FACES sees | Proof |
 |---|---|---|---|
-| **P1 Install state** | `org_apps` + migration inserting `clinic` for every existing org (business and personal) + the availability condition + manifest entries for every Clinic module + provisioning installs `clinic` (so nothing changes yet) | nothing | Postgres-lane migration test on a prod-shaped snapshot; route + nav snapshot per existing org before/after; manifest pin test |
-| **P2 Apps** | `/apps` (index + Clinic card open to any member, no plan feature; install = `settings:manage`); marketplace sections move under it with their current plan gate; `/marketplace/**` → 308 preserving sub-paths; nav label | "Apps" instead of "Marketplace" | route tests incl. a Base-plan org; FigCraft as-is / to-be |
-| **P3 Chat-only start** | provisioning stops installing; landing falls back chat → Apps; agent tool catalog and datasets follow installed apps | nothing | provisioned-org e2e: only chat/Apps/Settings/account reachable (nav + direct URLs); needs Decision 3 |
+| **P1 Install state** | `org_apps` + migration inserting `clinic` and `extras` for every existing org (business and personal) + the availability condition + manifest entries for every module they cover + provisioning adds both (so nothing changes yet) | nothing | Postgres-lane migration test on a prod-shaped snapshot; route + nav snapshot per existing org before/after; manifest pin test |
+| **P2 Apps** | `/apps` (index + Clinic card open to any member on any plan; add / remove = `settings:manage`; Remove = pages only, with a plain warning of what keeps running); marketplace sections move under it with their current plan gate; `/marketplace/**` → 308 preserving sub-paths; nav label | "Apps" instead of "Marketplace" | route tests incl. a Base-plan org; FigCraft as-is / to-be |
+| **P3 Chat-only start** | provisioning stops adding apps; landing falls back chat → Apps | nothing | provisioned-org e2e: no business module in nav or by direct URL; chat, Apps, Settings, account and platform pages reachable |
 
 **Editable pages track** (continues the synced-pages program)
 
@@ -125,9 +140,9 @@ whatever a viewer may not see today stays hidden on any copy, including in block
 |---|---|---|---|
 | S1 ✔ pending merge | filters + connections (hub #735) | — | — |
 | **E1 Page registry + drafts** | `sandbox_pages`; kinds; no-code rule in the write service; draft → preview → apply on the admin `/sandbox` page (this is synced-pages S3) | nothing | unit + Postgres lane (default uniqueness, apply compare-and-set); e2e needs the QA stack repaired |
-| **E2 CRM main page** behind a per-org switch (MINION org first, FACES last) | copies on `/crm`: arrangement + added blocks/filters in the grid, switcher, new copy from template, duplicate, default, delete; staff-safe reads | admins: copy controls on `/crm` | visual diff vs today with no copy; role tests (a viewer without `crm.dashboard:view`; a masked viewer); load-time budget; kill switch = turn the switch off |
+| **E2 CRM main page** behind a per-org switch (MINION org first, FACES last) | copies on `/crm`: arrangement + added blocks/filters in the grid, switcher, new copy from template, duplicate, default, delete (managers and above); staff-safe reads | managers and admins: copy controls on `/crm` | visual diff vs today with no copy; role tests (a viewer without `crm.dashboard:view`; a masked viewer); load-time budget; kill switch = turn the switch off |
 | S2 | click-to-filter, drill, links (spec 150) | — | — |
-| **E3 Scheduling, Inventory, Finances** | the same on the other three grids | admins: copy controls | per-module visual diff + role tests |
+| **E3 Scheduling, Inventory, Finances, Marketing** | the same on the other grids | managers and admins: copy controls | per-module visual diff + role tests |
 | S4 | Connections view (spec 150) | — | — |
 | **E4 Agent scope** | page tools accept only `scratch`, `main` and `draft` pages; on `main` they create a draft; refusals say why; the agent's page description lists the cards the installed apps offer | assistant can draft main-page changes | tool tests; agent trial |
 
@@ -175,34 +190,35 @@ listen to filters.
 - **Performance** → added blocks load after the page's own data; budget in E2's proof.
 - **QA stack** unusable since 11-23 → E1's e2e needs it repaired first (owner decision pending).
 
-## Decisions for the owner
+## Owner decisions (2026-11-28, verbatim)
 
-1. **Clinic's modules.** Recommended: crm, scheduling, pos, inventory, finances, team (the `/team`
-   area), sales, memberships, support, overview, socials/ads. Split socials/ads into a later
-   "Marketing" app?
-2. **Agent/platform pages** (agents, sessions, workforce, brains, builder, channels, reliability,
-   tools): neither Clinic nor "one chat page". Recommended: unchanged for platform admins; hidden
-   for a new org until a later "Agent studio" app. Confirm.
-3. **The base page and plans.** The chat is `/home`; AI is a premium feature by your rule, and Apps
-   is behind the `marketplace` plan feature today. Recommended: the chat page and the Apps index
-   are in every plan (the agent's paid capabilities stay gated); otherwise a new org has nothing
-   to open. Confirm, or name the plan a new org must have.
-4. **Who manages copies and what staff see.** Recommended v1: org admins manage copies; staff see
-   the one org default (their own drag-and-drop tweaks still apply). Per-role defaults later.
-5. **Uninstall.** Not in v1 (the Modules settings page already hides a module). Confirm.
+1. Clinic's modules: "Start with Finances, Inventory, POS/Sales, Scheduling, Team, Marketing/CRM".
+2. Agent and platform pages: "Agents is only visible to orgs with the PLUS/PRO/PREMIUM (whatever its
+   called) plan; agent chat is available to all plans, only thing limited right now is the agent
+   builder/flow builder (all under /agent path). "Platform" pages are visible to all orgs".
+3. Chat and Apps in every plan: "Yes, the agent that comes with each user is for every plan. APPS
+   is for all orgs. All orgs inherently have all modules, just unlocked via what UI they decide to
+   pull."
+4. Who manages copies: "Managers and higher roles."
+5. Uninstall: "No uninstall, just remove the UI."
+
+Open after these answers: (a) memberships, support and overview are not in the list — kept for
+existing orgs, not given to new ones (Design, my call); (b) "platform pages visible to all orgs" —
+today most of them sit behind the `ai` plan feature (`availability.ts:160-175`); this program does
+not change those gates unless told to.
 
 ## Out of scope
 
-User-authored flows and business logic; editing flow pages; uninstalling an app; changing what
-is inside an app's card; a POS main page; per-role default copies; pricing or selling apps; a
-second app; changes to business tables or rules; gating APIs, public booking and reminders by
-install state.
+User-authored flows and business logic; editing flow pages; an uninstall that stops or deletes
+anything (removing an app only removes its pages); changing what is inside an app's card; a POS main page; per-role default copies; pricing or selling apps; a
+second app; changes to business tables or rules; gating data, APIs, public booking, reminders or
+agent abilities by which apps an org added; changing existing plan gates.
 
 ## Definition of done
 
-P1–P3 and E1–E4 merged and live. Verified by: a freshly provisioned org reaches only chat, Apps,
-Settings and My account (navigation and direct URLs); an admin installs Clinic from Apps and the
-modules appear with today's pages; on `/crm` an admin asks the assistant to add a KPI row and a
+P1–P3 and E1–E4 merged and live. Verified by: a freshly provisioned org has no business module in
+its navigation or by direct URL, on any plan; an admin adds Clinic from Apps and the modules appear
+with today's pages, removes it and they disappear with all data intact; on `/crm` a manager asks the assistant to add a KPI row and a
 date filter, previews the draft on the page, applies it, keeps a second copy and resets with a new
 copy from the template; a staff member without the dashboard permission still cannot open `/crm`,
 and a masked viewer sees no unmasked value in any added block; page tools reject any page that is
