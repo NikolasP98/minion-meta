@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-8bd26180b9c7
 title: "Post-merge finding — todo-handoff in src/app.css (minion_hub)"
-status: draft
+status: approved
 created: 2026-11-29
 updated: 2026-11-29
 repos: [minion-hub]
