@@ -14,10 +14,10 @@
 
 ## Gate fix first (owner, 2026-11-27)
 
-- [x] T007a Story lane renders with the app's real styles; story baseline re-measured once; guard that fails without them — hub #759 (open)
+- [x] T007a Story lane renders with the app's real styles; story baseline re-measured once; guard that fails without them — hub #759, merged `642b7cf6`
 
 ## PR 2 — accent as text (`feat/153-accent-text`) — approved by the owner on 2026-11-27
 
-- [ ] T008 `text-accent`, `color: var(--color-accent)` and `a` → `--color-link`
-- [ ] T009 Demo leading with the default theme and the Clinic themes; old vs new colour and ratio
-- [ ] T010 Remaining raw-accent text nodes traced; baseline ratcheted to the measured count; gates, proof, PR
+- [x] T008 `text-accent`, `color: var(--color-accent)` and `a` → `--color-link`
+- [x] T009 Demo leading with the default theme and the Clinic themes; old vs new colour and ratio
+- [x] T010 Remaining raw-accent text nodes traced; baseline ratcheted to the measured count; gates, proof, PR — hub #761 (open): story baseline 1095 → 658, contrast 702 → 265, no row up
