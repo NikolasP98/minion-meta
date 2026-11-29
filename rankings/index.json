@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-29T12:46:56.982Z",
+	"generatedAt": "2026-11-29T13:17:18.880Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1296,6 +1296,41 @@
 			"scoredAt": "2026-11-28T21:17:29.111Z"
 		},
 		{
+			"key": "proposal:2026-10-17-agent-dynamic-tools",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Discover current authorized tools and answer catalog questions directly",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-17-agent-dynamic-tools.md",
+			"sourceUpdatedAt": "2026-10-18",
+			"sourceFingerprint": "5a92edd2880d198f48ea83e2e1db5b767205c615eccfe4c3110c74e982b73f33",
+			"score": 78,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"spec:2026-10-17-agent-dynamic-tools-spec",
+				"proposal:2026-10-18-assistant-navigation-confirmation"
+			],
+			"rationale": "Dynamic tool discovery and answer-first behavior addresses a real incident but is blocked by an unresolved security-gate qualification before it can merge.",
+			"evidence": [
+				"PR333 blocked by secret-scan allowlist rule pending owner authorization",
+				"S1/S2 incident repair drafted but production release/model qualification still open"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T13:17:18.633Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-96528a1d8ee1",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -1455,6 +1490,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:39:12.912Z"
+		},
+		{
+			"key": "spec:2026-10-17-agent-dynamic-tools-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion",
+			"title": "Current tools and answer-first business queries",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-17-agent-dynamic-tools-spec.md",
+			"sourceUpdatedAt": "2026-10-18",
+			"sourceFingerprint": "c00e85cb2277bfa4ddbdb89bf84b3b05cbf13afc4bff6094125b5b66b603fb6d",
+			"score": 78,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:2026-10-17-agent-dynamic-tools"
+			],
+			"rationale": "Detailed, reviewed spec with a concrete cross-repo contract for live tool discovery that directly fixes a reported incident, status implementing.",
+			"evidence": [
+				"defines GET /api/gateway/query/tool-catalog contract with revision hashing",
+				"status implementing, source baselines pinned to specific commits"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T13:17:18.633Z"
 		},
 		{
 			"key": "spec:2026-10-03-site-locale-link-spec",
@@ -2786,40 +2855,6 @@
 			"scoredAt": "2026-11-23T15:23:09.642Z"
 		},
 		{
-			"key": "proposal:2026-10-17-agent-dynamic-tools",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Discover current authorized tools and answer catalog questions directly",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-17-agent-dynamic-tools.md",
-			"sourceUpdatedAt": "2026-10-18",
-			"sourceFingerprint": "5a92edd2880d198f48ea83e2e1db5b767205c615eccfe4c3110c74e982b73f33",
-			"score": 69,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 8,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"spec:2026-10-17-agent-dynamic-tools-spec"
-			],
-			"rationale": "Approved proposal with active spec and open PRs is blocked on an owner-gated security-baseline exception before implementation can proceed.",
-			"evidence": [
-				"Gateway PR333 remains blocked by the secret-scan baseline rule pending owner authorization",
-				"Spec status is implementing with cross-repo contract already defined"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T12:47:43.080Z"
-		},
-		{
 			"key": "spec:2026-08-17-sdlc-phase-gates-scoring-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -2948,40 +2983,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T00:46:15.641Z"
-		},
-		{
-			"key": "spec:2026-10-17-agent-dynamic-tools-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion",
-			"title": "Current tools and answer-first business queries",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-17-agent-dynamic-tools-spec.md",
-			"sourceUpdatedAt": "2026-10-18",
-			"sourceFingerprint": "c00e85cb2277bfa4ddbdb89bf84b3b05cbf13afc4bff6094125b5b66b603fb6d",
-			"score": 69,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 8,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"proposal:2026-10-17-agent-dynamic-tools"
-			],
-			"rationale": "Detailed implementing-stage spec with a concrete cross-repo tool-catalog contract driving active gateway and hub work.",
-			"evidence": [
-				"Defines explicit tool-catalog JSON contract with schemaVersion and revision hashing",
-				"Status is implementing against a stated source baseline"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T12:47:43.080Z"
 		},
 		{
 			"key": "spec:2026-10-24-hub-collection-points-spec",
@@ -3199,23 +3200,24 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 7
+				"specification": 7,
+				"implementation": 5
 			},
 			"confidence": 6,
 			"recommendation": "execute",
 			"relatedKeys": [
 				"spec:2026-10-18-assistant-navigation-confirmation-spec",
-				"proposal:postmerge-minion-hub-12f7ab774cda"
+				"proposal:postmerge-minion-hub-12f7ab774cda",
+				"proposal:postmerge-minion-hub-1d6db60d6d7b"
 			],
-			"rationale": "Well-specified fix for the assistant falsely claiming navigation occurred is already moving into an implementing-stage spec.",
+			"rationale": "Prevents the assistant from falsely claiming navigation occurred or triggering unintended page changes, a concrete correctness/trust gap with a clear spec and defined scope.",
 			"evidence": [
-				"MarkdownMessage.svelte synthesizes Opened text independent of execution results",
-				"Linked spec status is implementing with a DELTA verification table"
+				"MarkdownMessage.svelte can label unexecuted fence as Opened",
+				"native WebMCP path bypasses the legacy dispatcher guard"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T12:47:43.080Z"
+			"scoredAt": "2026-11-29T13:17:18.633Z"
 		},
 		{
 			"key": "proposal:2026-10-21-windows-qualification-kernel-containment",
@@ -3662,21 +3664,21 @@
 			},
 			"readiness": {
 				"specification": 8,
-				"implementation": 7
+				"implementation": 6
 			},
 			"confidence": 6,
 			"recommendation": "execute",
 			"relatedKeys": [
 				"proposal:2026-10-18-assistant-navigation-confirmation"
 			],
-			"rationale": "Clear implementing-stage spec with enumerated invariants and a DELTA/verification table directly fixing a false-success assistant bug.",
+			"rationale": "Well-scoped spec with explicit invariants, DELTA table, and verification steps for stopping fabricated/auto navigation, already in implementing status.",
 			"evidence": [
-				"Lists numbered invariants (e.g., hub.navigate never invokes goto)",
-				"DELTA table maps each boundary change to required evidence"
+				"defines hub.navigate returning navigated:false/requiresUserAction:true",
+				"DELTA table lists boundary/change/evidence for each affected surface"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T12:47:43.080Z"
+			"scoredAt": "2026-11-29T13:17:18.633Z"
 		},
 		{
 			"key": "proposal:2026-10-02-hub-gateway-production-readiness-recon",
@@ -17928,6 +17930,76 @@
 			"scoredAt": "2026-11-28T12:50:17.705Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-12f7ab774cda",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/assistant/global-tools.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-12f7ab774cda.md",
+			"sourceUpdatedAt": "2026-10-18",
+			"sourceFingerprint": "d75be979f67c2f0e39878fdc9a4e24e675a37c3d7793ee7e6b446aa055956328",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-1d6db60d6d7b",
+				"proposal:2026-10-18-assistant-navigation-confirmation"
+			],
+			"rationale": "A specific TODO(handoff) marker that duplicates the same native request-bound-intent gap already tracked by the navigation-confirmation proposal.",
+			"evidence": [
+				"marker at src/lib/assistant/global-tools.ts references proposals/2026-10-18-assistant-navigation-confirmation.md",
+				"merged PR #570 on minion_hub master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T13:17:18.633Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-1d6db60d6d7b",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/assistant/forms.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-1d6db60d6d7b.md",
+			"sourceUpdatedAt": "2026-10-18",
+			"sourceFingerprint": "cc30ccc7f5acfb618c043d57bd437aa0804984f765461d67f756a49cf992e559",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-12f7ab774cda",
+				"proposal:2026-10-18-assistant-navigation-confirmation"
+			],
+			"rationale": "Same class of finding as the sibling global-tools.ts TODO, both pointing at the same unresolved native-intent-binding gap in the navigation proposal.",
+			"evidence": [
+				"marker at src/lib/assistant/forms.ts references same meta proposal",
+				"merged PR #570 on minion_hub master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T13:17:18.633Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-312a147d4932",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -22955,41 +23027,6 @@
 			"scoredAt": "2026-11-28T12:33:20.180Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-12f7ab774cda",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/assistant/global-tools.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-12f7ab774cda.md",
-			"sourceUpdatedAt": "2026-10-18",
-			"sourceFingerprint": "d75be979f67c2f0e39878fdc9a4e24e675a37c3d7793ee7e6b446aa055956328",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 3
-			},
-			"confidence": 4,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"proposal:2026-10-18-assistant-navigation-confirmation",
-				"spec:2026-10-18-assistant-navigation-confirmation-spec"
-			],
-			"rationale": "Auto-filed TODO-handoff finding is redundant with the already-tracked navigation-confirmation proposal and spec it explicitly cites.",
-			"evidence": [
-				"Marker text points directly to proposals/2026-10-18-assistant-navigation-confirmation.md",
-				"Finding is from merged PR #570, same scope as the forms.ts finding"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T12:47:43.080Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-183fe9a77973",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -23057,41 +23094,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-23T14:48:37.956Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-1d6db60d6d7b",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/assistant/forms.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-1d6db60d6d7b.md",
-			"sourceUpdatedAt": "2026-10-18",
-			"sourceFingerprint": "cc30ccc7f5acfb618c043d57bd437aa0804984f765461d67f756a49cf992e559",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 3
-			},
-			"confidence": 4,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"proposal:2026-10-18-assistant-navigation-confirmation",
-				"spec:2026-10-18-assistant-navigation-confirmation-spec"
-			],
-			"rationale": "Auto-filed TODO-handoff finding duplicates scope already owned by the navigation-confirmation proposal and its implementing spec.",
-			"evidence": [
-				"Marker text cites proposals/2026-10-18-assistant-navigation-confirmation.md for the fix direction",
-				"Finding is from the same merged PR #570 as the global-tools.ts finding"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T12:47:43.080Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-2164a4547ea3",
