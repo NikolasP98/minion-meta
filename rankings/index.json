@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-29T05:16:50.191Z",
+	"generatedAt": "2026-11-29T05:47:48.312Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1989,6 +1989,39 @@
 			"scoredAt": "2026-11-28T11:49:06.737Z"
 		},
 		{
+			"key": "pr:minion_hub#606",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#606 fix(pos): a calendar charge with consumed products no longer blanks the cart",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/606",
+			"sourceUpdatedAt": "2026-10-25T03:52:13Z",
+			"sourceFingerprint": "accd83b082ef630f216c6d133816f439b69d4c82c552d96ea535a15da6ebe398",
+			"score": 72,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Root-caused crash with PostHog evidence, replay, and passing test suite makes this a ready, high-value hotfix.",
+			"evidence": [
+				"each_key_duplicate crash on every /pos/sell load since Oct-13, 0 sales in 14 days on affected device",
+				"192 vitest cases green; new case fails on master",
+				"lineKey collision between booking service line and consumed-product line, fixed by including product id"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T05:47:48.073Z"
+		},
+		{
 			"key": "pr:minion-meta#1095",
 			"kind": "pr",
 			"stage": "development",
@@ -3644,39 +3677,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-22T12:47:43.080Z"
-		},
-		{
-			"key": "pr:minion_hub#606",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#606 fix(pos): a calendar charge with consumed products no longer blanks the cart",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/606",
-			"sourceUpdatedAt": "2026-10-25T03:52:13Z",
-			"sourceFingerprint": "accd83b082ef630f216c6d133816f439b69d4c82c552d96ea535a15da6ebe398",
-			"score": 67,
-			"band": "medium",
-			"axes": {
-				"criticality": 8,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A one-line Svelte keying fix resolves a reproducible render crash that has blocked all sales on an affected device for 14 days, validated by 192 green tests.",
-			"evidence": [
-				"0 sales finished in 14 days on the affected device per PostHog",
-				"192/192 vitest cases green including a new regression case",
-				"root cause: duplicate each_key collision between booking and product lines"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T05:17:16.797Z"
 		},
 		{
 			"key": "proposal:2026-10-02-hub-gateway-production-readiness-recon",
@@ -12440,6 +12440,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T09:18:11.556Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-ai-51b3968",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-ai",
+			"title": "Merge-scan deficiencies — minion-ai @ 51b3968",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-ai-51b3968.md",
+			"sourceUpdatedAt": "2026-10-18",
+			"sourceFingerprint": "ed0078f3eb381a4d6920ce1fc6807a79f040176b89fa766bd069047cc0a9ef57",
+			"score": 53,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Multiple high-severity unchecked-access and empty-catch defects in core tool-governance/search code are specific, bounded, and risk silent failures or crashes.",
+			"evidence": [
+				"high: tool-policy-pipeline.ts:104 can throw TypeError on undefined policy",
+				"high: hub-query-tools.ts:213 empty-catch silently hides tool init failures from operators",
+				"high: load-tools-tool.ts:56 unchecked map.get could spread incomplete objects"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T05:47:48.073Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-hub-25e2bb7",
@@ -22917,41 +22950,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T02:05:33.264Z"
-		},
-		{
-			"key": "proposal:merge-scan-minion-ai-51b3968",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-ai",
-			"title": "Merge-scan deficiencies — minion-ai @ 51b3968",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-ai-51b3968.md",
-			"sourceUpdatedAt": "2026-10-18",
-			"sourceFingerprint": "ed0078f3eb381a4d6920ce1fc6807a79f040176b89fa766bd069047cc0a9ef57",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:merge-scan-minion-ai-3cafb0e"
-			],
-			"rationale": "Two high-severity unchecked-access risks in core tool-governance and tool-search code plus three medium findings warrant consolidation with the adjacent merge-scan proposal into a single minion-ai hardening goal.",
-			"evidence": [
-				"high unchecked-access in tool-policy-pipeline.ts:104 risking TypeError",
-				"high empty-catch in hub-query-tools.ts:213 hiding tool init failures silently",
-				"medium hardcoded timeout constant in hub-common.ts:29"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T05:17:16.797Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-factory-86254ea",
@@ -34940,39 +34938,6 @@
 			"scoredAt": "2026-11-29T02:05:33.264Z"
 		},
 		{
-			"key": "proposal:merge-scan-minion-ai-3cafb0e",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-ai",
-			"title": "Merge-scan deficiencies — minion-ai @ 3cafb0e",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-ai-3cafb0e.md",
-			"sourceUpdatedAt": "2026-10-18",
-			"sourceFingerprint": "aa3436546c6054b93993cda6f435dc47059cd223cbbfeaf381157cc2686ac86a",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 6
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:merge-scan-minion-ai-51b3968"
-			],
-			"rationale": "A single medium unchecked-access finding in a test file is better consolidated with the adjacent same-repo merge-scan proposal into one cleanup goal.",
-			"evidence": [
-				"medium unchecked-access in swarm-status-capture.test.ts:80 from .find() without null check"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T05:17:16.797Z"
-		},
-		{
 			"key": "proposal:merge-scan-minion-factory-5e28c7a",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -40219,6 +40184,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-23T14:23:09.157Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-ai-3cafb0e",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-ai",
+			"title": "Merge-scan deficiencies — minion-ai @ 3cafb0e",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-ai-3cafb0e.md",
+			"sourceUpdatedAt": "2026-10-18",
+			"sourceFingerprint": "aa3436546c6054b93993cda6f435dc47059cd223cbbfeaf381157cc2686ac86a",
+			"score": 28,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Single medium-severity finding confined to a test file offers low payoff relative to other work in this batch.",
+			"evidence": [
+				"medium unchecked-access in test/ci/swarm-status-capture.test.ts:80",
+				"only one finding in this scan"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T05:47:48.073Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-ai-648f095",
@@ -49848,38 +49845,6 @@
 			"scoredAt": "2026-11-29T04:47:16.599Z"
 		},
 		{
-			"key": "issue:minion-meta#968",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#968 [monitor:unstick] rank board goals failed (run 62eb9fcd)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/968",
-			"sourceUpdatedAt": "2026-11-08T04:17:20Z",
-			"sourceFingerprint": "81cd851fbd7aa1160e0eb05411033bc1bc7faa3c2aee995f5c1690055c23fe6a",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "The automated diagnosis already identifies this as a transient provider outage with no logic or spec defect, so it should just be retried rather than tracked as a goal.",
-			"evidence": [
-				"diagnosis: transient infra fault, not a task-logic failure",
-				"recommendation: safe to retry the run as-is"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T05:17:16.797Z"
-		},
-		{
 			"key": "issue:minion-meta#985",
 			"kind": "issue",
 			"stage": "proposal",
@@ -50465,7 +50430,7 @@
 			"title": "Handoff marker — rankings/index.json (minion-meta)",
 			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
 			"sourceUpdatedAt": "2026-11-29",
-			"sourceFingerprint": "c2c767f9164424c719912b6e56dcb03fbfd283f1cf247305c5154f59c2aee3f6",
+			"sourceFingerprint": "9199a8c495e82b6053363e21c827556506c5d72145c4b78a10318c8ece718bc2",
 			"score": 20,
 			"band": "low",
 			"axes": {
@@ -50480,14 +50445,14 @@
 			"confidence": 3,
 			"recommendation": "prune",
 			"relatedKeys": [],
-			"rationale": "The listed markers are quoted text fragments pulled from rankings/index.json's own historical summary content rather than genuine code TODOs, making this sweep artifact non-actionable.",
+			"rationale": "Markers point into the generated rankings/index.json artifact itself rather than real source-code TODOs, and bundle unrelated fragments with no single resolvable scope.",
 			"evidence": [
-				"all 17 markers cite lines in rankings/index.json, a generated ranking data file",
-				"status: review, tagged handoff-sweep"
+				"all 17 markers cite rankings/index.json, the ranking output file, not application source",
+				"listed fragments span unrelated topics (UI listbox, SQL migration, CRM) with no coherent definition of done"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-29T02:47:10.884Z"
+			"scoredAt": "2026-11-29T05:47:48.073Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3499950668",
@@ -51272,6 +51237,74 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T11:51:34.908Z"
+		},
+		{
+			"key": "issue:minion-meta#1135",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1135 [monitor:unstick] run 7106c5b9 (minion-meta rank board goals) failed: both ranking providers errored on batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1135",
+			"sourceUpdatedAt": "2026-11-29T05:17:17Z",
+			"sourceFingerprint": "5aac64886afe2f3a70f04ed30fe6a30a392690f062d106bce5a1346141e2ec75",
+			"score": 18,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"issue:minion-meta#968"
+			],
+			"rationale": "Self-diagnosed as a transient dual-provider outage that resolves on retry, not an actionable task.",
+			"evidence": [
+				"diagnosis: transient provider-side fault, not a task/spec failure",
+				"recommendation: retry the run as-is"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T05:47:48.073Z"
+		},
+		{
+			"key": "issue:minion-meta#968",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#968 [monitor:unstick] rank board goals failed (run 62eb9fcd)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/968",
+			"sourceUpdatedAt": "2026-11-08T04:17:20Z",
+			"sourceFingerprint": "81cd851fbd7aa1160e0eb05411033bc1bc7faa3c2aee995f5c1690055c23fe6a",
+			"score": 18,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"issue:minion-meta#1135"
+			],
+			"rationale": "Same recurring transient dual-provider-failure signature as #1135, already diagnosed as safe to retry with no spec/data defect.",
+			"evidence": [
+				"batch 1 claude provider unavailable/invalid, fell back to codex, exhausted retry budget",
+				"recommendation: safe to retry as-is, no spec or data problem evident"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T05:47:48.073Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-2972777622",
