@@ -5,7 +5,7 @@ stage: spec
 status: draft
 verdict: pending
 type: feature
-pass: 1
+pass: 2
 created: 2026-11-28
 updated: 2026-11-28
 repos: [minion_hub, minion-meta]
