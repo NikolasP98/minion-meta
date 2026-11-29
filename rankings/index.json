@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-29T20:16:50.903Z",
+	"generatedAt": "2026-11-29T20:46:57.701Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -13236,39 +13236,6 @@
 			"scoredAt": "2026-11-23T15:21:45.538Z"
 		},
 		{
-			"key": "proposal:2026-08-20-hub-finance-provider-source-refs",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Replace the temporary SUNAT-SUSII overlay with provider-neutral invoice source references",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-20-hub-finance-provider-source-refs.md",
-			"sourceUpdatedAt": "2026-10-04",
-			"sourceFingerprint": "75dd4f5c8ded872a1d84d1fd42c692a1bf5582d7d52890f4d334ca673513837f",
-			"score": 52,
-			"band": "medium",
-			"axes": {
-				"criticality": 4,
-				"importance": 7,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A well-specified data-model fix removes a temporary overlay hack and defines clear invariants and tests before retiring SUSII.",
-			"evidence": [
-				"3,996 SUSII invoices with 909/924 matched SIRE documents",
-				"temporary overlay writes untyped metadata.sourceOverlays.sunat-sire",
-				"DoD specifies unique constraints, backfill, and test coverage"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-22T20:16:55.808Z"
-		},
-		{
 			"key": "proposal:ci-minion-site-claude-code",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -16672,6 +16639,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-23T15:20:41.962Z"
+		},
+		{
+			"key": "proposal:2026-08-20-hub-finance-provider-source-refs",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Replace the temporary SUNAT-SUSII overlay with provider-neutral invoice source references",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-20-hub-finance-provider-source-refs.md",
+			"sourceUpdatedAt": "2026-10-04",
+			"sourceFingerprint": "75dd4f5c8ded872a1d84d1fd42c692a1bf5582d7d52890f4d334ca673513837f",
+			"score": 49,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A well-specified schema migration with clear DoD removes a temporary overlay that risks mislabeling canonical invoice provenance as SUSII is retired.",
+			"evidence": [
+				"temporary bridge keeps canonical row labelled provider='susii' after retirement",
+				"909 of 924 SIRE documents matched SUSII document_id",
+				"DoD specifies unique constraints, backfill, and test coverage for sync scenarios"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-29T20:46:57.505Z"
 		},
 		{
 			"key": "proposal:2026-08-28-meta-routing-pr100-recovery",
