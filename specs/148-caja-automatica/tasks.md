@@ -15,3 +15,12 @@ Plan: see spec DELTA; no separate design artifacts (small slice). Anchors: `pos.
 - Audit: 0 critical. Fixed: the cron runs HOURLY (`0 * * * *`) and closes each org after ITS local midnight, retrying failures; 500 on any failure; no "open" in the phone menu; no auto-open for a NULL actor.
 - D5: FACES `shift_mode = 'auto'` via `updatePosSettings`. The first automatic open will show on the next sale. FACES had no open shifts at switch time.
 - Open (TODO(handoff) in `pos-auto-close.service.ts`): sales between midnight and the next hourly run go into yesterday's shift; an emission throw after the close commits waits for "Reintentar".
+
+## Slice 2 (2026-11-29)
+- [ ] T008 D6 zero-value lines out of the XML; all-zero ticket skipped
+- [ ] T009 D7 hourly job re-sends unemitted tickets of shifts closed ≤7 d (transient faults only)
+- [ ] T010 D8 inbox rule "Pendiente SUNAT"
+- [ ] T011 D9 stale shift closed in-tx on the first after-midnight sale (auto mode)
+- [ ] T012 D10 cash count only with cash: `cash_count_due`, dialog, pending prompt, audited count
+- [ ] T013 Gates + independent audit → PR → CI → merge → deploy
+- [ ] T014 D11 re-send the 53 rejected beta tickets; read back

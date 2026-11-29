@@ -1,7 +1,7 @@
 ---
 id: 148-caja-automatica
 title: Automatic cash register — the day opens with the first sale and closes itself at midnight
-stage: live
+stage: dev
 status: approved
 verdict: approved
 pass: 1
@@ -75,3 +75,57 @@ related: [147-agenda-closures]
 ## Definition of done
 
 Hub PR green, independent code audit (money/SUNAT-tagged) fixed, merged, deployed, cron visible in Vercel, FACES switched on, and a first automatic open verified on prod.
+
+---
+
+# Slice 2 — shift integrity, SUNAT consistency, cash count (2026-11-29)
+
+**Status**: Approved by the owner 2026-11-29: "proceed" (after-midnight sales); "find a cheap way to keep this data consistent with SUNAT, and a way to actually verify that the processing was successful"; "Cash count only if a cash transaction was completed during the shift."
+
+## AS-IS (FACES prod, read-only, 2026-11-29)
+
+- **Auto mode works for opening.** Since 25/11 every FACES shift was opened by a sale (empty `opening_float`), one per day with sales. No shift exists on 28/11, a day with no sales. Staff still closed 25–27/11 by hand, so the hourly close has not had to run yet.
+- **SUNAT, environment `beta` only.** `emission.mode='shadow'` sends to SUNAT's test environment; nothing is declared to production SUNAT yet.
+- **38% of emissions are rejected, and it is deterministic.**
+  - All 53 error rows (all-time; 7 since 24/11) carry the same SUNAT fault: `soap-env:Client.3105` "El XML debe contener al menos un tributo por línea de afectación".
+  - Every rejected ticket (53/53) has a line with `total = 0`: a price-0 control, or a 100% discount. No accepted ticket (0/86) has one.
+  - `ubl.ts` `lineXml` writes every line as IGV 1000 with `TaxExemptionReasonCode 10`. A 0-value line therefore has no valid tributo.
+  - No errored ticket was ever accepted later. A retry of these would fail again.
+- **Tickets that are never sent, by design.** Tickets paid only with methods marked `sunat: false` (FACES: cash, PLIN-SEBAS, transferencia-sebas) are skipped (`emissionAllowedByMethods`). Five such tickets since 24/11. This is a business setting, not a bug.
+- **Verification exists per ticket but nobody sees it.** `pos_emissions` stores SUNAT's CDR answer (`response_code 0` + "ha sido aceptada"). There is no rollup and no alert, and errors wait for a manual "Reintentar".
+
+## TO-BE
+
+5. **Zero-value lines are not declared.**
+   - A line whose total is 0 is left out of the XML.
+   - A ticket whose lines are all 0 has nothing to declare, so it gets no emission row; it is counted as skipped, with the reason "sin monto".
+   - Totals are unchanged, because those lines added nothing.
+   - *Open for the accountant (not blocking, beta only):* whether a 100%-discounted product must instead be declared as a free transfer (tributo 9996 at its list price).
+6. **The hourly job keeps SUNAT consistent.** On each run, the job also re-sends unemitted live tickets of shifts closed in the last 7 days, through the existing `emitShiftTickets`. A ticket whose last error is a SUNAT validation fault (`soap-env:Client…`) is not re-sent automatically, because it would fail the same way. Only transient faults (server, network, timeout) are retried.
+7. **Verification you can see.** "Pendiente SUNAT" is a daily inbox item for POS managers, built on the existing inbox rules. It counts live, SUNAT-eligible tickets older than 1 h that have no accepted emission, split into "rechazados" (with SUNAT's message) and "por enviar". Zero means every declarable sale has SUNAT's acceptance on file.
+8. **After-midnight sales land in today's shift.** In auto mode, when a sale, refund or correction finds the actor's open shift opened before local midnight:
+   - It closes that shift in the same transaction, using the same math as `closeShift` with counted = expected.
+   - It then opens today's shift.
+   - Yesterday's tickets are sent by the next hourly run (TO-BE 6), so the sale never waits on SUNAT.
+9. **Cash count only when there was cash.**
+   - A close asks for a cash count only if the shift had at least one payment in a method that takes tendered cash (`takesTendered`).
+   - Manual close without cash: a plain confirmation, with no count fields.
+   - Auto close with cash: closes with counted = expected and marks the shift "conteo pendiente". The next person with POS rights who opens the POS is asked "¿Cuánto efectivo había al cierre del {fecha}?". The answer replaces `counted.cash` and is audited (who, when, difference). It can be dismissed for the session but stays pending.
+
+### Invariants (slice 2)
+
+- Manual mode is unchanged, except that the count fields are hidden when there was no cash (TO-BE 9).
+- Each emission still happens once per ticket. A retry goes through the same admission as "Reintentar" (I5).
+- No new SUNAT calls for validation faults.
+- The in-transaction close of a stale shift and the hourly close cannot both close the same shift: both take `FOR UPDATE`, and a close of an already-closed shift is a no-op.
+
+## DELTA (slice 2)
+
+| # | Transition | Proof |
+|---|---|---|
+| D6 | `ubl.ts`: zero-total lines omitted; all-zero ticket skipped with reason | golden-XML test: mixed ticket omits the 0 line; all-zero ticket → skipped |
+| D7 | auto-close job re-emits unemitted live tickets of shifts closed ≤7 d; skips `Client.` faults | service test: transient error retried, `Client.3105` not |
+| D8 | inbox rule "Pendiente SUNAT" (rejected / por enviar) | rule unit test |
+| D9 | `lockedOpenShiftInTx` auto: stale (pre-local-midnight) shift closed in-tx, new one opened | unit test: sale after midnight lands in a new shift; old shift closed with expected |
+| D10 | `pos_shifts.cash_count_due boolean default false` + close dialog hides count without cash + "conteo pendiente" prompt + count endpoint (audited) | mounted + route tests |
+| D11 | After deploy: re-send the 53 rejected FACES beta tickets once (they will pass after D6) | read-back: accepted count |
