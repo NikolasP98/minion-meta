@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-30T16:47:14.308Z",
+	"generatedAt": "2026-11-30T17:17:15.242Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -40152,18 +40152,17 @@
 				"specification": 5,
 				"implementation": 3
 			},
-			"confidence": 5,
-			"recommendation": "prune",
+			"confidence": 4,
+			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "Transient infra/provider exhaustion in a single batch of an automated ranking run, with prior batches confirmed durable, so a simple retry resolves it rather than requiring a tracked goal.",
+			"rationale": "A transient provider-exhaustion failure on one batch of a resumable ranking run, with no evidence of data corruption, warrants monitoring rather than immediate dedicated work.",
 			"evidence": [
-				"Batches 1-4 of 5 completed cleanly",
-				"catalog and index writes for batches 1-4 succeeded and persisted",
-				"Recommendation: retry the run"
+				"Batches 1-4 of 5 completed cleanly and persisted",
+				"Batch 5 failed due to both claude and codex providers returning unavailable/invalid JSON"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T16:47:09.558Z"
+			"scoredAt": "2026-11-30T17:17:14.951Z"
 		},
 		{
 			"key": "issue:minion-meta#984",
