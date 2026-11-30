@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-30T08:17:05.292Z",
+	"generatedAt": "2026-11-30T08:47:30.611Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -5088,38 +5088,6 @@
 			"scoredAt": "2026-11-28T12:31:54.237Z"
 		},
 		{
-			"key": "proposal:2026-11-14-hub-till-corrections-followups",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Till corrections (spec 120) — open ends and follow-ups",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-14-hub-till-corrections-followups.md",
-			"sourceUpdatedAt": "2026-11-16",
-			"sourceFingerprint": "d77bb05109caec88806431d847b76dab45eb41812e6f68f9d153a2aed7f2573b",
-			"score": 63,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 6,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "Bundles seven distinct POS follow-ups, several blocked on owner decisions, so it can't become one bounded spec as filed.",
-			"evidence": [
-				"7 numbered AS-IS/TO-BE items with separate scopes",
-				"items 2, 3, 5 explicitly need an owner decision before work can start"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T08:24:04.178Z"
-		},
-		{
 			"key": "proposal:handoff-minion-ai-3174605053",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -7452,6 +7420,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:30:29.305Z"
+		},
+		{
+			"key": "proposal:2026-11-14-hub-till-corrections-followups",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Till corrections (spec 120) — open ends and follow-ups",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-14-hub-till-corrections-followups.md",
+			"sourceUpdatedAt": "2026-11-16",
+			"sourceFingerprint": "d77bb05109caec88806431d847b76dab45eb41812e6f68f9d153a2aed7f2573b",
+			"score": 59,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Well-evidenced bundle of seven distinct till/stock/compliance follow-ups from spec 120, but several explicitly require an owner decision before any delta is actionable.",
+			"evidence": [
+				"migration with the index; postTicketStock treats the unique violation as already posted",
+				"owner decision first; matching by client and day is a guess",
+				"PGOPTIONS ... both leave default_transaction_read_only = off (checked on port 5432, 2026-11-14)"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T08:47:30.406Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3287487637",
@@ -11289,20 +11290,20 @@
 			},
 			"readiness": {
 				"specification": 6,
-				"implementation": 4
+				"implementation": 5
 			},
 			"confidence": 5,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "Approved audit-trail gap in POS swap logging with a clear diagnosis and fix direction, recurring across two merged PRs.",
+			"rationale": "Approved post-merge finding flags an incomplete audit trail on POS payment swaps, a concrete compliance/traceability gap with a clear definition of done.",
 			"evidence": [
+				"TODO(handoff): a swap is recorded in the audit log but this",
 				"status: approved",
-				"marker recurs unchanged across PR #671 and #674",
-				"diagnosis flags payment audit-trail compliance risk"
+				"Latest occurrence ... merged PR #674, checked 2026-11-16"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T08:24:04.178Z"
+			"scoredAt": "2026-11-30T08:47:30.406Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-d3e0b507af92",
@@ -13220,74 +13221,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:39:12.912Z"
-		},
-		{
-			"key": "issue:minion-meta#1078",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1078 [monitor:unstick] run 50cd5a96: rank board goals failed - gateway source unavailable for minion",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1078",
-			"sourceUpdatedAt": "2026-11-23T08:17:23Z",
-			"sourceFingerprint": "c1bbdaee77e00fb0eb13300af90accdafd810b2ba8487c25ec2a0ade1ff3d714",
-			"score": 52,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 4
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1079"
-			],
-			"rationale": "Recurring pipeline failure fetching the minion gateway source, duplicated almost exactly by issue #1079.",
-			"evidence": [
-				"board-ranking-catalog.mjs:107 explicit guard throw",
-				"near-identical run 07c51ad6 failed the same way ~2 min earlier"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T08:24:04.178Z"
-		},
-		{
-			"key": "issue:minion-meta#1079",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1079 [monitor:unstick] run 07c51ad6: rank board goals failed - gateway source unavailable for minion",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1079",
-			"sourceUpdatedAt": "2026-11-23T08:17:23Z",
-			"sourceFingerprint": "1d3ab3283f8a43adbad938b8ed4bae2ae5971bee9405f8b4bba5f9e89ffcd971",
-			"score": 52,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 4
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1078"
-			],
-			"rationale": "Same recurring gateway-source failure as #1078, should be consolidated into one fix.",
-			"evidence": [
-				"identical error string and failure point as run 50cd5a96",
-				"clone succeeded, failure isolated to minion gateway source fetch"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T08:24:04.178Z"
 		},
 		{
 			"key": "issue:minion-meta#1127",
@@ -24728,6 +24661,74 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T05:48:25.801Z"
+		},
+		{
+			"key": "issue:minion-meta#1078",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1078 [monitor:unstick] run 50cd5a96: rank board goals failed - gateway source unavailable for minion",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1078",
+			"sourceUpdatedAt": "2026-11-23T08:17:23Z",
+			"sourceFingerprint": "c1bbdaee77e00fb0eb13300af90accdafd810b2ba8487c25ec2a0ade1ff3d714",
+			"score": 42,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1079"
+			],
+			"rationale": "Duplicate monitor-intake alert of a recurring gateway-source failure in the ranking pipeline, identical to #1079 two minutes apart.",
+			"evidence": [
+				"throws 'ranking catalog source unavailable for minion (gateway)'",
+				"near-identical run 07c51ad6 failed the same way ~2 minutes earlier"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T08:47:30.406Z"
+		},
+		{
+			"key": "issue:minion-meta#1079",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1079 [monitor:unstick] run 07c51ad6: rank board goals failed - gateway source unavailable for minion",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1079",
+			"sourceUpdatedAt": "2026-11-23T08:17:23Z",
+			"sourceFingerprint": "1d3ab3283f8a43adbad938b8ed4bae2ae5971bee9405f8b4bba5f9e89ffcd971",
+			"score": 42,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1078"
+			],
+			"rationale": "Same persistent gateway-source failure as #1078, filed moments later with identical signature, should be consolidated into one fix goal.",
+			"evidence": [
+				"near-identical run 50cd5a96 failed the same way ~2 minutes later with the identical error",
+				"clean, stable signature ... good candidate to add to the host classifier"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T08:47:30.406Z"
 		},
 		{
 			"key": "issue:minion-meta#933",
