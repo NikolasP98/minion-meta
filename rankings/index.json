@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-30T08:47:30.611Z",
+	"generatedAt": "2026-11-30T09:17:21.863Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -2089,6 +2089,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T05:47:48.073Z"
+		},
+		{
+			"key": "pr:minion-meta#1072",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1072 spec(144): stock value always adds up",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1072",
+			"sourceUpdatedAt": "2026-11-23T08:50:32Z",
+			"sourceFingerprint": "7a881c4e38f7d199571339e7f18059d9b5c96d1838ed7ba1dd752341326499f1",
+			"score": 72,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Owner-directed data-integrity fix with the one-time repair already applied and a future-proofing spec started, gated by explicit owner approval before code.",
+			"evidence": [
+				"9 FACES items had movements that did not add up to stock value (S/ 4,399.55)",
+				"Owner, 2026-11-21: apply the fix and start the spec",
+				"Tagged data: owner approves before code and merges"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T09:17:21.665Z"
 		},
 		{
 			"key": "pr:minion-meta#1095",
@@ -4856,14 +4889,14 @@
 			"scoredAt": "2026-11-25T19:17:09.921Z"
 		},
 		{
-			"key": "pr:minion-meta#1072",
+			"key": "pr:minion-meta#1062",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion-meta",
-			"title": "#1072 spec(144): stock value always adds up",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1072",
-			"sourceUpdatedAt": "2026-11-23T08:50:32Z",
-			"sourceFingerprint": "7a881c4e38f7d199571339e7f18059d9b5c96d1838ed7ba1dd752341326499f1",
+			"title": "#1062 spec(138): hub house rules — enforced standards for documents and server paths (proposal + slices 0 to 2)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1062",
+			"sourceUpdatedAt": "2026-11-23T08:50:21Z",
+			"sourceFingerprint": "1291592205d88b1bd84acbcd793b727698a62ac282e76d85085d95bb29aa71e8",
 			"score": 63,
 			"band": "medium",
 			"axes": {
@@ -4872,23 +4905,21 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 7
+				"specification": 9,
+				"implementation": 8
 			},
 			"confidence": 7,
 			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#721"
-			],
-			"rationale": "Future-proofing spec for an already-applied stock-value repair, implemented in the companion PR and awaiting owner data-tag approval.",
+			"relatedKeys": [],
+			"rationale": "Spec 138 slices 0-2 passed two EGM review rounds and owner go-ahead, but two open owner questions on production-affecting migrations remain before merge.",
 			"evidence": [
-				"Data repair already applied: 9 FACES items, S/ 4,399.55",
-				"Tagged data: owner approves before code and merges",
-				"implemented in pr:minion_hub#721"
+				"Owner go-ahead for slices 0 to 2 on 2026-11-20",
+				"H2/H3/H4 change the production database when they merge",
+				"Two open questions for the owner are in the spec"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T08:58:25.893Z"
+			"scoredAt": "2026-11-30T09:17:21.665Z"
 		},
 		{
 			"key": "pr:minion-meta#936",
@@ -6216,41 +6247,6 @@
 			"scoredAt": "2026-11-23T14:23:09.157Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-4bd0f04be997",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/routes/api/marketplace/install/+server.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4bd0f04be997.md",
-			"sourceUpdatedAt": "2026-11-23",
-			"sourceFingerprint": "d9f5bc48bc2a917753c48604e868a4b4fe2996805c33ae6fd179880d91005a16",
-			"score": 61,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 7,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 4
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"proposal:handoff-minion-hub-99382227"
-			],
-			"rationale": "Approved authorization-gap finding on a state-mutating marketplace install route with a clear fix direction.",
-			"evidence": [
-				"status: approved",
-				"entitlement-only gate risks cross-org installs/privilege escalation",
-				"merged PR #712 named as source"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T08:58:25.893Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-531a2204dc23",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -7322,39 +7318,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-27T00:15:13.653Z"
-		},
-		{
-			"key": "pr:minion-meta#1062",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1062 spec(138): hub house rules — enforced standards for documents and server paths (proposal + slices 0 to 2)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1062",
-			"sourceUpdatedAt": "2026-11-23T08:50:21Z",
-			"sourceFingerprint": "1291592205d88b1bd84acbcd793b727698a62ac282e76d85085d95bb29aa71e8",
-			"score": 59,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 6
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "EGM-reviewed, owner-approved house-rules spec ready to proceed into its eight hub implementation PRs despite two open owner questions.",
-			"evidence": [
-				"Owner go-ahead for slices 0-2 on 2026-11-20",
-				"Two EGM rounds, no finding contested",
-				"H2-H4 change the production database on merge"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T08:58:25.893Z"
 		},
 		{
 			"key": "pr:minion-meta#885",
@@ -8706,6 +8669,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T06:49:26.004Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-4bd0f04be997",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/routes/api/marketplace/install/+server.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4bd0f04be997.md",
+			"sourceUpdatedAt": "2026-11-23",
+			"sourceFingerprint": "d9f5bc48bc2a917753c48604e868a4b4fe2996805c33ae6fd179880d91005a16",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Approved post-merge finding flags a plausible authorization gap in a state-mutating marketplace install route with a concrete fix direction already diagnosed.",
+			"evidence": [
+				"entitlement-only gate on marketplace install route",
+				"could allow cross-org installs, unauthorized plugin execution, or privilege escalation",
+				"status: approved"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T09:17:21.665Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-547fb86d71ab",
