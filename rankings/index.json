@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-30T16:44:20.180Z",
+	"generatedAt": "2026-11-30T16:47:14.308Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -31587,6 +31587,74 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:20:13.840Z"
+		},
+		{
+			"key": "issue:minion-meta#1138",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1138 [monitor:unstick] rank run 95bce4cc: both providers failed on final batch",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1138",
+			"sourceUpdatedAt": "2026-11-30T16:17:24Z",
+			"sourceFingerprint": "f98557a15ec23f1ff3b4f37bd725acfdb6d208d8ac00c192c072f0cb3a95a8fb",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1139"
+			],
+			"rationale": "Transient provider-instability auto-retry failure with idempotent persisted progress, duplicate of a recurring pattern best consolidated with the related run.",
+			"evidence": [
+				"Recommendation: safe to retry the run — ranking index already persisted batches 1-9",
+				"same failure shape seen in deb3167b and 5c599a90 within the same ~75 min window"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T16:47:14.124Z"
+		},
+		{
+			"key": "issue:minion-meta#1139",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1139 [monitor:unstick] rank run deb3167b: both providers failed on final batch",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1139",
+			"sourceUpdatedAt": "2026-11-30T16:17:27Z",
+			"sourceFingerprint": "9c7a28a75a668215cefeb1a8ec6c4871472297d05e810fed77b2d057ddfe86b5",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1138"
+			],
+			"rationale": "Same recurring transient provider-instability class as #1138, should be grouped into one classifier/auto-retry improvement rather than tracked separately.",
+			"evidence": [
+				"same failure shape seen in 95bce4cc and 5c599a90 within the same ~75 min window",
+				"progress is incremental/idempotent, only the last batch needs to redo"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T16:47:14.124Z"
 		},
 		{
 			"key": "issue:minion-meta#500",
