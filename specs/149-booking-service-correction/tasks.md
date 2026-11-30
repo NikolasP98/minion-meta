@@ -27,4 +27,11 @@ Owner approval of [spec.md](spec.md) comes before T010.
 
 ## After S1 ships
 
-- [ ] T040 With owner OK, correct POS-2026-00180's rino appointment through the sheet. Record the receipt id in this spec.
+- [x] T040 POS-2026-00180 repaired by hand 28–29/11 (STE-00741 + STE-00757 cancelled, STE-00758 issued on the kept appointment, duplicate deleted).
+
+## S1b, loopholes found 29/11
+
+- [ ] T050 `cancelEntryInTx`: release booking-sourced `realized` reservations of the cancelled movement in the same transaction (D9). SQL integration test.
+- [ ] T051 Hint predicate (D10): completed + unlinked appointment AND same-client same-day unlinked live service line. Unit tests: incident fires, "Afinamiento completo on individual" stays silent.
+- [ ] T052 "Usar esta cita y retirar la anterior" (D11) in the correction service + sheet. SQL integration on the 27/11 state.
+- [ ] T053 Past-dated `accepted` visit member flag in the drawer (D12); align with spec 134/135.
