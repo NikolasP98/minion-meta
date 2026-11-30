@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-30T10:17:02.549Z",
+	"generatedAt": "2026-11-30T10:47:11.196Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -3073,15 +3073,15 @@
 			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "Draft PR fixes stock-value drift and surfaces valuation gaps with documented tests and passing local gates, ready for review/merge.",
+			"rationale": "A draft PR fixing stock-ledger value drift with residual booking, gap visibility, and warnings has detailed tests and gate results, making it close to mergeable.",
 			"evidence": [
-				"residual rows now booked so Σ value_delta never drifts (FR-001)",
-				"336 tests passed locally; bun run check clean aside from pre-existing errors",
-				"one TODO(handoff) notes the reconciliation report wiring is still pending"
+				"ledgerValueGaps finds seeded gaps and first diverging receipt",
+				"336 scoped tests passed; bun run check only pre-existing errors",
+				"full suite and a11y/browser pass not run"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T10:17:22.934Z"
+			"scoredAt": "2026-11-30T10:47:10.996Z"
 		},
 		{
 			"key": "pr:minion_site#25",
@@ -24126,39 +24126,6 @@
 			"scoredAt": "2026-11-30T05:48:01.498Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-a262ac03194e",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/pos.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-a262ac03194e.md",
-			"sourceUpdatedAt": "2026-11-23",
-			"sourceFingerprint": "997952bc9afcb5acadaf326ce3d4e504decf9dc828142a86982f77b318a2fb6f",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Approved post-merge finding with a clear, bounded fix direction to close a test-coverage gap between POS poster and void backends.",
-			"evidence": [
-				"TODO(handoff) marker names the missing two-backend native test coverage",
-				"fix direction specifies extending the job-stock fixture with POS tables",
-				"status is already approved"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T10:17:22.934Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-b252c0822c83",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -28984,6 +28951,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-23T14:25:22.596Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-a262ac03194e",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/pos.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-a262ac03194e.md",
+			"sourceUpdatedAt": "2026-11-23",
+			"sourceFingerprint": "997952bc9afcb5acadaf326ce3d4e504decf9dc828142a86982f77b318a2fb6f",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "A merged PR left a TODO(handoff) marker noting missing integration test coverage for POS backend switching, which has a clear fix direction but no bounded execution evidence yet.",
+			"evidence": [
+				"TODO(handoff): no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
+				"merged PR #714 at minion_hub@45d783d",
+				"fix direction: extend job-stock fixture with POS schema tables and add integration test"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T10:47:10.996Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-c284cb3e7f38",
@@ -39568,6 +39568,39 @@
 			"scoredAt": "2026-11-28T13:17:01.244Z"
 		},
 		{
+			"key": "issue:minion-meta#1080",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1080 [monitor:unstick] run 59bc3050 (minion-meta rank) — provider fallback chain exhausted",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1080",
+			"sourceUpdatedAt": "2026-11-23T09:17:40Z",
+			"sourceFingerprint": "063e368f9ff25e64a5203d685b706094b8f9c8c9e8c13ae1a5254e5ef453a81d",
+			"score": 28,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is a transient provider-availability failure in the ranking pipeline itself, already diagnosed as safe to retry with no catalog work lost.",
+			"evidence": [
+				"Catalog build succeeded with 1555 goals written",
+				"both bounded providers (claude, codex) failed ranking batch causing exit 1",
+				"recommendation: safe to retry as-is"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T10:47:10.996Z"
+		},
+		{
 			"key": "issue:minion-meta#1092",
 			"kind": "issue",
 			"stage": "proposal",
@@ -48029,39 +48062,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T09:17:54.310Z"
-		},
-		{
-			"key": "issue:minion-meta#1080",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1080 [monitor:unstick] run 59bc3050 (minion-meta rank) — provider fallback chain exhausted",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1080",
-			"sourceUpdatedAt": "2026-11-23T09:17:40Z",
-			"sourceFingerprint": "063e368f9ff25e64a5203d685b706094b8f9c8c9e8c13ae1a5254e5ef453a81d",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Automated monitor intake already diagnoses this as a transient provider-availability fault safe to retry, not an actionable code or catalog defect.",
-			"evidence": [
-				"catalog build succeeded with 1555 goals written",
-				"diagnosis states both bounded providers failed ranking batch, a transient LLM-availability fault",
-				"recommendation in the issue itself: safe to retry as-is"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T10:17:22.934Z"
 		},
 		{
 			"key": "issue:minion-meta#1116",
