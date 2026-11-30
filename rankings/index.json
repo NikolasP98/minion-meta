@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-30T03:47:01.144Z",
+	"generatedAt": "2026-11-30T05:18:43.554Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -2254,41 +2254,6 @@
 			"scoredAt": "2026-11-26T19:48:10.727Z"
 		},
 		{
-			"key": "pr:minion_hub#679",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#679 fix(chat): stored conversations are only readable by their owner",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/679",
-			"sourceUpdatedAt": "2026-11-16T04:12:43Z",
-			"sourceFingerprint": "85ebb57fe1c6663edd9da0424917f28e0697150827e1d81a3b78df9f23c2bebd",
-			"score": 71,
-			"band": "high",
-			"axes": {
-				"criticality": 7,
-				"importance": 8,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#678"
-			],
-			"rationale": "Closes a real access-control gap letting non-admins read stored sessions not belonging to their assistant, well tested and ready after #678.",
-			"evidence": [
-				"138/138 new route tests plus RLS/dataset/route-gate ratchets",
-				"Non-admins previously reached sessions beyond their own assistant",
-				"Branch depends on and merges after #678"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:47:48.374Z"
-		},
-		{
 			"key": "pr:minion-factory#199",
 			"kind": "pr",
 			"stage": "development",
@@ -3682,6 +3647,42 @@
 			"scoredAt": "2026-11-29T01:48:18.581Z"
 		},
 		{
+			"key": "pr:minion_hub#678",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#678 fix(gateway-auth): a member's token names their own assistant",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/678",
+			"sourceUpdatedAt": "2026-11-16T04:14:00Z",
+			"sourceFingerprint": "94612d324ed617d1bd90b399c56c43fdc2bf37340f8c1571ae5250fb6a637c85",
+			"score": 66,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 8,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#679",
+				"pr:minion (gateway)#380",
+				"pr:minion (gateway)#381"
+			],
+			"rationale": "Foundational slice that must land first so a person's token names their own assistant before the gateway enforces session scoping.",
+			"evidence": [
+				"This must be deployed before spec 045 step T051",
+				"26/26 ... neighbouring suites 85/85 and 45/45"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
+		},
+		{
 			"key": "proposal:2026-08-28-factory-containment-base-reconciliation",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -4613,76 +4614,6 @@
 			"scoredAt": "2026-11-23T06:17:54.961Z"
 		},
 		{
-			"key": "pr:minion_hub#678",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#678 fix(gateway-auth): a member's token names their own assistant",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/678",
-			"sourceUpdatedAt": "2026-11-16T04:14:00Z",
-			"sourceFingerprint": "94612d324ed617d1bd90b399c56c43fdc2bf37340f8c1571ae5250fb6a637c85",
-			"score": 64,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 8,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#679"
-			],
-			"rationale": "Foundational security slice with passing tests across multiple suites, ready for owner review and merge.",
-			"evidence": [
-				"26/26 new tests; neighbouring suites 85/85 and 45/45",
-				"Must be deployed before spec 045 step T051",
-				"No visible production effect yet since tokens aren't validated"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:47:48.374Z"
-		},
-		{
-			"key": "pr:minion-meta#1035",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1035 docs(specs): 116–119 — state hardening from the implicit state machine audit",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1035",
-			"sourceUpdatedAt": "2026-11-16T04:24:22Z",
-			"sourceFingerprint": "bd20f3651e19accdad30e5a75270eaeca74b4f3b821c9435c928df2040cb9f05",
-			"score": 64,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 8,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"pr:minion (gateway)#380",
-				"pr:minion (gateway)#381"
-			],
-			"rationale": "Three of four specs passed review but spec 117 has changes requested over a fail-closed filter that would drop all replies given zero rows in user_agents, so the bundle isn't uniformly ready.",
-			"evidence": [
-				"\"117: Changes requested by review. Production user_agents has 0 rows... the designed fail-closed filter would drop all their replies\"",
-				"116/118/119 each at Pass 2 after EGM review"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:54:05.996Z"
-		},
-		{
 			"key": "proposal:2026-08-17-factory-postmerge-discovery-loop",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -4778,6 +4709,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-23T05:18:22.360Z"
+		},
+		{
+			"key": "pr:minion_hub#679",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#679 fix(chat): stored conversations are only readable by their owner",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/679",
+			"sourceUpdatedAt": "2026-11-16T04:12:43Z",
+			"sourceFingerprint": "85ebb57fe1c6663edd9da0424917f28e0697150827e1d81a3b78df9f23c2bebd",
+			"score": 63,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#678",
+				"pr:minion (gateway)#380",
+				"pr:minion (gateway)#381"
+			],
+			"rationale": "Restricts stored chat access to session owners with broad route-level test coverage; depends on #678 landing first.",
+			"evidence": [
+				"138/138 plus RLS, dataset-read, route-gates ratchets (84/84)",
+				"Merge after #678 (this branch contains it)"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
 			"key": "pr:minion_hub#689",
@@ -5566,23 +5533,24 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 7
+				"specification": 9,
+				"implementation": 8
 			},
 			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [
 				"pr:minion (gateway)#381",
-				"pr:minion-meta#1035"
+				"pr:minion_hub#678",
+				"pr:minion_hub#679"
 			],
-			"rationale": "Session-scoping security fix has passing gates and clear scope but no current production effect since no gateway validates user tokens yet.",
+			"rationale": "Security scoping slice with enumerated passing tests, ready to merge but intentionally gated behind hub #678's deploy order.",
 			"evidence": [
-				"Named test files 108/108; pnpm tsgo 0; pnpm check 0 errors",
-				"\"Effect in production today: None... every browser is a shared-token admin\""
+				"Named test files 108/108; test/ci/ 300/300; pnpm tsgo 0",
+				"Deploy hub #678 first, and this before spec 045 step T051"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:54:05.996Z"
+			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
 			"key": "pr:minion (gateway)#381",
@@ -5601,23 +5569,24 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 7
+				"specification": 9,
+				"implementation": 8
 			},
 			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [
 				"pr:minion (gateway)#380",
-				"pr:minion-meta#1035"
+				"pr:minion_hub#678",
+				"pr:minion_hub#679"
 			],
-			"rationale": "Final slice of the chat-event scoping spec, gated by tests, sequenced to merge after slice 3 with the same deferred production impact.",
+			"rationale": "Completes spec 117's event-delivery scoping with full test coverage, pending the same prerequisite deploy order as its sibling slices.",
 			"evidence": [
-				"Named test files 82/82; pnpm check 0 errors",
-				"\"Merge after the slice 3 PR (this branch contains it)\""
+				"Named test files 82/82; test/ci/ 300/300; pnpm check 0 errors",
+				"Merge after the slice 3 PR (this branch contains it)"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:54:05.996Z"
+			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
 			"key": "pr:minion-meta#1058",
@@ -11493,6 +11462,42 @@
 			"scoredAt": "2026-11-28T00:17:24.740Z"
 		},
 		{
+			"key": "pr:minion-meta#1035",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1035 docs(specs): 116–119 — state hardening from the implicit state machine audit",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1035",
+			"sourceUpdatedAt": "2026-11-16T04:24:22Z",
+			"sourceFingerprint": "bd20f3651e19accdad30e5a75270eaeca74b4f3b821c9435c928df2040cb9f05",
+			"score": 54,
+			"band": "medium",
+			"axes": {
+				"criticality": 4,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"pr:minion (gateway)#380",
+				"pr:minion (gateway)#381",
+				"pr:minion_hub#678"
+			],
+			"rationale": "Bundles four well-developed specs but spec 117 itself has changes requested due to an empty production user_agents table, so the PR is not fully mergeable as-is.",
+			"evidence": [
+				"117: Changes requested by review. Production user_agents has 0 rows...",
+				"116/118/119: Pass 2 after EGM reviews"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
+		},
+		{
 			"key": "pr:minion-meta#810",
 			"kind": "pr",
 			"stage": "development",
@@ -11624,6 +11629,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T05:47:38.169Z"
+		},
+		{
+			"key": "proposal:2026-11-13-doors-site-sdk-low-boilerplate",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "A site connects a lead form to a Minion door in minutes, not 800 lines",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-13-doors-site-sdk-low-boilerplate.md",
+			"sourceUpdatedAt": "2026-11-13",
+			"sourceFingerprint": "417dc6c5bd585e6343f7f493f8514035d92ba7bb70e593833f620b4e565bd92d",
+			"score": 54,
+			"band": "medium",
+			"axes": {
+				"criticality": 4,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Concrete, well-evidenced proposal already marked in-spec and progressing elsewhere, but not yet broken into bounded, actionable tasks here.",
+			"evidence": [
+				"status: in-spec",
+				"src/lib/form/modelos.ts: 160 lines ... door's field list cannot be read from outside"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
 			"key": "spec:2026-08-03-crm-icp-score-spec",
@@ -12872,38 +12909,6 @@
 			"scoredAt": "2026-11-26T23:20:30.254Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-519a349c5d17",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — blast-radius in src/server/db/schema/unified-events.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-519a349c5d17.md",
-			"sourceUpdatedAt": "2026-10-05",
-			"sourceFingerprint": "5dde33b8d04e6db627112c0f22d35fbd389194b06daaaf8ed8766c2d7e60d24b",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Shared schema file change spans hub and site via @minion-stack/db and carries migration/type-check risk, with a concrete four-step verification path given.",
-			"evidence": [
-				"unified-events.ts is consumed by both minion_hub and minion_site",
-				"fix direction: verify migrations, run bun run check in each, test against shared dev DB"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:17:25.801Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-9f08fb1611b8",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -13403,38 +13408,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-23T15:21:45.538Z"
-		},
-		{
-			"key": "proposal:ci-minion-site-claude-code",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "CI red — Claude Code on minion-site dev",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/ci-minion-site-claude-code.md",
-			"sourceUpdatedAt": "2026-10-05",
-			"sourceFingerprint": "9566dfbb0987108f66e62f787e2d679e804bcac495ea183f555a688a1e08c354",
-			"score": 52,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "CI red on minion-site dev blocks deploy confidence, but the finding is 7 weeks stale so current failure status needs reconfirmation before committing execution work.",
-			"evidence": [
-				"latest failure checked 2026-10-05, run link provided",
-				"definition of done requires the workflow's latest run on dev to be green"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:17:25.801Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-1224301425",
@@ -14569,6 +14542,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T21:47:43.251Z"
+		},
+		{
+			"key": "proposal:2026-11-22-hub-first-document-ssr",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Render verified Hub identity in the first HTML document",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-22-hub-first-document-ssr.md",
+			"sourceUpdatedAt": "2026-11-22",
+			"sourceFingerprint": "37a3ef4c842e4ef7fcf643b7035abac0c58a44b8db81611e64997acceffaef16",
+			"score": 51,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Concrete SSR gap discovered during an already-approved spec, with file/line evidence and a clear technical delta ready to proceed into spec-kit.",
+			"evidence": [
+				"exports ssr = false in src/routes/+layout.ts:17",
+				"Discovered during approved 145-hub-white-label implementation"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-2988591151",
@@ -26131,41 +26136,6 @@
 			"scoredAt": "2026-11-29T19:16:55.518Z"
 		},
 		{
-			"key": "proposal:2026-11-22-hub-first-document-ssr",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Render verified Hub identity in the first HTML document",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-22-hub-first-document-ssr.md",
-			"sourceUpdatedAt": "2026-11-22",
-			"sourceFingerprint": "37a3ef4c842e4ef7fcf643b7035abac0c58a44b8db81611e64997acceffaef16",
-			"score": 41,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"spec:2026-11-21-hub-white-label-spec"
-			],
-			"rationale": "A real gap found during white-label implementation (no SSR means JS-disabled branding can't be proven) but still needs its own Spec Kit artifacts before actionable work starts.",
-			"evidence": [
-				"src/routes/+layout.ts exports ssr = false",
-				"Spec 145 overlooked requiring JavaScript-disabled branding proof",
-				"TODO(handoff) recorded at the source site"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:47:48.374Z"
-		},
-		{
 			"key": "proposal:handoff-minion-hub-3530856808",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -31530,41 +31500,6 @@
 			"scoredAt": "2026-11-27T18:17:15.105Z"
 		},
 		{
-			"key": "proposal:2026-11-13-doors-site-sdk-low-boilerplate",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "A site connects a lead form to a Minion door in minutes, not 800 lines",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-13-doors-site-sdk-low-boilerplate.md",
-			"sourceUpdatedAt": "2026-11-13",
-			"sourceFingerprint": "417dc6c5bd585e6343f7f493f8514035d92ba7bb70e593833f620b4e565bd92d",
-			"score": 37,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "reframe",
-			"relatedKeys": [
-				"spec:2026-11-13-doors-site-sdk-spec"
-			],
-			"rationale": "Owner has since redirected Doors work toward a hosted form builder with DNS validation, so this boilerplate-reduction angle needs reframing before becoming a spec.",
-			"evidence": [
-				"Linked spec notes it was parked by the owner after slice S0",
-				"Owner's later direction is a hub-hosted form builder with DNS validation",
-				"Hub currently has no API keys or allowed-domains concept"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:47:48.374Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-69f97a2d64c9",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -33761,6 +33696,41 @@
 			"scoredAt": "2026-11-23T15:26:45.438Z"
 		},
 		{
+			"key": "issue:minion-meta#1040",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1040 [monitor:unstick] rank run dc9112bf: provider fallback exhausted on batch 8",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1040",
+			"sourceUpdatedAt": "2026-11-16T03:17:32Z",
+			"sourceFingerprint": "a5c737f9254cc2e128e3ae82d04694b941e6eef509ae4a1206e4869c5f7fd698",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#892",
+				"issue:minion-meta#932"
+			],
+			"rationale": "Third recorded recurrence of the same dual-provider batch-failure pattern in rank runs, so the three alerts should consolidate into one resilience goal rather than be triaged separately.",
+			"evidence": [
+				"codex also failed or returned invalid JSON... exit 1",
+				"prior batches with identical input shape succeeded"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
+		},
+		{
 			"key": "issue:minion-meta#1086",
 			"kind": "issue",
 			"stage": "proposal",
@@ -34256,6 +34226,41 @@
 			"scoredAt": "2026-11-28T12:10:28.418Z"
 		},
 		{
+			"key": "issue:minion-meta#892",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#892 [monitor:unstick] Run 373637f6 (minion-meta rank): batch 11 provider failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/892",
+			"sourceUpdatedAt": "2026-10-26T02:17:26Z",
+			"sourceFingerprint": "30fb37993dd74445c5c37339097c93d1bc26dc8fb9de5ccd7687f96eabec7153",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1040",
+				"issue:minion-meta#932"
+			],
+			"rationale": "Second recorded instance of the identical dual-provider batch failure pattern, matching #1040 and #932, warranting one combined auto-retry/classifier goal.",
+			"evidence": [
+				"Batches 1-10 completed cleanly... Batch 11 failed",
+				"progress is checkpointed per batch"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
+		},
+		{
 			"key": "issue:minion-meta#894",
 			"kind": "issue",
 			"stage": "proposal",
@@ -34355,6 +34360,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-23T14:20:07.586Z"
+		},
+		{
+			"key": "issue:minion-meta#932",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#932 [monitor:unstick] rank run fc6ff2dd: both bounded providers failed on batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/932",
+			"sourceUpdatedAt": "2026-11-02T02:17:25Z",
+			"sourceFingerprint": "b3b67098104f2d9f6b1e194d8e3dc27ccc585deb27dc3a6c9193819d1997d26b",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1040",
+				"issue:minion-meta#892"
+			],
+			"rationale": "Earliest of the three dual-provider-failure monitor alerts, now a recurring pattern across runs that should become a single resilience goal.",
+			"evidence": [
+				"codex hit two logged transient provider failures... exit_code=1",
+				"only 6/1304 candidates were pending"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
 			"key": "issue:minion-meta#975",
@@ -34756,6 +34796,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T07:48:23.273Z"
+		},
+		{
+			"key": "proposal:ci-minion-site-claude-code",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "CI red — Claude Code on minion-site dev",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/ci-minion-site-claude-code.md",
+			"sourceUpdatedAt": "2026-10-05",
+			"sourceFingerprint": "9566dfbb0987108f66e62f787e2d679e804bcac495ea183f555a688a1e08c354",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Automated CI-red filing from nearly two months ago with no error log detail shown, so current status needs reconfirmation before acting.",
+			"evidence": [
+				"checked: 2026-10-05",
+				"empty log block in the report"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-111011530",
@@ -36658,6 +36730,38 @@
 			"scoredAt": "2026-11-26T07:48:23.273Z"
 		},
 		{
+			"key": "spec:2026-11-13-doors-site-sdk-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion_hub",
+			"title": "A lead form on any site with two lines — Doors site SDK",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-11-13-doors-site-sdk-spec.md",
+			"sourceUpdatedAt": "2026-11-13",
+			"sourceFingerprint": "6e09b602cc6a9ddccf36d244175a28d820ad36a2c5c29cfde141cbef4135812f",
+			"score": 31,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 1
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The spec is explicitly parked with the owner's direction changed to a different approach, so it needs re-scoping before further work.",
+			"evidence": [
+				"Status: Parked on 2026-11-13 by the owner after slice S0",
+				"Owner's later direction is a hub-hosted form builder on a customer subdomain with DNS validation"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:43.318Z"
+		},
+		{
 			"key": "issue:minion-meta#1019",
 			"kind": "issue",
 			"stage": "proposal",
@@ -38037,41 +38141,6 @@
 			"scoredAt": "2026-11-23T14:29:27.473Z"
 		},
 		{
-			"key": "issue:minion-meta#1040",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1040 [monitor:unstick] rank run dc9112bf: provider fallback exhausted on batch 8",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1040",
-			"sourceUpdatedAt": "2026-11-16T03:17:32Z",
-			"sourceFingerprint": "a5c737f9254cc2e128e3ae82d04694b941e6eef509ae4a1206e4869c5f7fd698",
-			"score": 29,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#892",
-				"issue:minion-meta#932"
-			],
-			"rationale": "Transient dual-provider failure on batch 8, already retried past, same recurring pattern as two sibling issues suggesting one classifier-rule goal instead of three.",
-			"evidence": [
-				"batches 1-7 succeeded, batch 8 failed both bounded providers",
-				"diagnosis calls it transient upstream outage, not a spec/data defect"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:17:25.801Z"
-		},
-		{
 			"key": "issue:minion-meta#701",
 			"kind": "issue",
 			"stage": "proposal",
@@ -38501,76 +38570,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:23:06.046Z"
-		},
-		{
-			"key": "issue:minion-meta#892",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#892 [monitor:unstick] Run 373637f6 (minion-meta rank): batch 11 provider failure",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/892",
-			"sourceUpdatedAt": "2026-10-26T02:17:26Z",
-			"sourceFingerprint": "30fb37993dd74445c5c37339097c93d1bc26dc8fb9de5ccd7687f96eabec7153",
-			"score": 29,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1040",
-				"issue:minion-meta#932"
-			],
-			"rationale": "Identical dual-provider transient failure signature as #1040 and #932, best consolidated into one 'auto-retry classifier' goal rather than tracked separately.",
-			"evidence": [
-				"batches 1-10 clean, batch 11 failed both providers, checkpointed so retry resumes near batch 11",
-				"note explicitly suggests a new host classifier signature"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:17:25.801Z"
-		},
-		{
-			"key": "issue:minion-meta#932",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#932 [monitor:unstick] rank run fc6ff2dd: both bounded providers failed on batch 1",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/932",
-			"sourceUpdatedAt": "2026-11-02T02:17:25Z",
-			"sourceFingerprint": "b3b67098104f2d9f6b1e194d8e3dc27ccc585deb27dc3a6c9193819d1997d26b",
-			"score": 29,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1040",
-				"issue:minion-meta#892"
-			],
-			"rationale": "Third occurrence of the same dual-provider transient-failure pattern, small blast radius (6/1304 pending), fits the same consolidated classifier-rule goal.",
-			"evidence": [
-				"only 6/1304 candidates pending at failure",
-				"diagnosis: transient/infra fault, not a genuine task failure"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:17:25.801Z"
 		},
 		{
 			"key": "pr:minion (gateway)#315",
@@ -43390,6 +43389,38 @@
 			"scoredAt": "2026-11-28T12:50:17.705Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-519a349c5d17",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — blast-radius in src/server/db/schema/unified-events.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-519a349c5d17.md",
+			"sourceUpdatedAt": "2026-10-05",
+			"sourceFingerprint": "5dde33b8d04e6db627112c0f22d35fbd389194b06daaaf8ed8766c2d7e60d24b",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "Generic templated blast-radius note with boilerplate diagnosis and no concrete defect identified, now nearly two months stale.",
+			"evidence": [
+				"Why it matters: ... (per AGENTS.md, they share a @minion-stack/db)",
+				"checked: 2026-10-05"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T05:18:34.345Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-58cff194d6b6",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -47330,19 +47361,19 @@
 			},
 			"readiness": {
 				"specification": 3,
-				"implementation": 3
+				"implementation": 2
 			},
 			"confidence": 4,
-			"recommendation": "reevaluate",
+			"recommendation": "reframe",
 			"relatedKeys": [],
-			"rationale": "Approved but the actual unfinished work behind the TODO placeholder is unknown, so the task needs investigation before it can be executed as scoped.",
+			"rationale": "The finding only describes a template-text TODO marker without concrete details, so the actionable step is to locate and fill in specifics rather than execute a defined fix.",
 			"evidence": [
-				"marker text is itself a template placeholder, not concrete detail",
-				"fix direction says locate TODO and replace placeholder with specifics"
+				"Marker text is template placeholder, not concrete details",
+				"Definition of done asks to either remove or update the TODO with rationale"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:17:25.801Z"
+			"scoredAt": "2026-11-30T05:18:43.318Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-dc247fbe1f2a",
@@ -53131,41 +53162,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T08:49:31.411Z"
-		},
-		{
-			"key": "spec:2026-11-13-doors-site-sdk-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion_hub",
-			"title": "A lead form on any site with two lines — Doors site SDK",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-11-13-doors-site-sdk-spec.md",
-			"sourceUpdatedAt": "2026-11-13",
-			"sourceFingerprint": "6e09b602cc6a9ddccf36d244175a28d820ad36a2c5c29cfde141cbef4135812f",
-			"score": 16,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 1
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"proposal:2026-11-13-doors-site-sdk-low-boilerplate"
-			],
-			"rationale": "Explicitly parked by the owner in favor of a different hub-hosted form-builder direction captured in the newer proposal.",
-			"evidence": [
-				"Status line: Parked on 2026-11-13 by the owner after slice S0",
-				"Owner's later direction is a hub-hosted form builder with DNS validation",
-				"Nothing verified yet: this spec precedes the code"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T04:47:48.374Z"
 		},
 		{
 			"key": "issue:minion-meta#1021",
