@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-11-30T22:17:02.638Z",
+	"generatedAt": "2026-11-30T22:47:29.031Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -3179,23 +3179,22 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 8,
+				"specification": 7,
 				"implementation": 6
 			},
-			"confidence": 7,
+			"confidence": 6,
 			"recommendation": "group",
 			"relatedKeys": [
-				"proposal:postmerge-minion-hub-a24223dc6360",
-				"pr:minion-meta#1090"
+				"proposal:postmerge-minion-hub-a24223dc6360"
 			],
-			"rationale": "This is a core correctness gap defeating the closures feature's purpose (slots still offered during closed periods) and belongs in the same spec-147 implementation as the related closures findings.",
+			"rationale": "Scheduling service offers slots during closures system-wide, a more severe instance of the same closure-handling gap as the related BookingCalendar proposal.",
 			"evidence": [
-				"TODO(handoff): agenda closures are NOT subtracted here",
-				"causes no-shows, conflicts, or misuse per the diagnosis"
+				"TODO(handoff): agenda closures (spec 147, sched_closures) are NOT subtracted here",
+				"Diagnosis states users can be assigned slots they explicitly blocked, causing no-shows or conflicts"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T22:18:01.299Z"
+			"scoredAt": "2026-11-30T22:47:28.802Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-dba9eee424f4",
@@ -7788,38 +7787,6 @@
 			"scoredAt": "2026-11-27T07:17:08.420Z"
 		},
 		{
-			"key": "pr:minion-meta#1030",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1030 docs(specs): 115 — gateway k6 load suite (spec, plan, tasks, results)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1030",
-			"sourceUpdatedAt": "2026-11-16T21:52:25Z",
-			"sourceFingerprint": "c03f4177f152f1ed0e956426eabf0bc11e2a8addc97dffedd4e269cbc8f2cbc8",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "The load-suite spec is well documented but the significant blocking finding it surfaced (unshipped migration SQL preventing free-tier API start) is only noted inline and needs its own actionable follow-up before this can be called done.",
-			"evidence": [
-				"migration SQL is not shipped so the built gateway cannot start the free-tier API",
-				"status: draft, results only in spec.md §Results"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T22:18:01.299Z"
-		},
-		{
 			"key": "proposal:2026-08-17-hub-updatesellable-silent-drop",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -8592,6 +8559,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T00:46:15.641Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-a24223dc6360",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingCalendar.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-a24223dc6360.md",
+			"sourceUpdatedAt": "2026-11-23",
+			"sourceFingerprint": "518481a24ece8d7c32659c9002367ad26a5ebc6913d3afdbfbb769a8e4cfd681",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-d559a7b185ad"
+			],
+			"rationale": "Drag-drop into closures silently creates invalid bookings and shares a root cause (closure handling) with the backend slot-generation gap in the related proposal.",
+			"evidence": [
+				"TODO(handoff): dragging/dropping an event INTO a closure is not warned",
+				"Fix direction requires validating drops against closure periods before commit"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T22:47:28.802Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-a4e7e5bce6b1",
@@ -11647,6 +11648,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T06:48:13.717Z"
+		},
+		{
+			"key": "pr:minion-meta#1030",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1030 docs(specs): 115 — gateway k6 load suite (spec, plan, tasks, results)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1030",
+			"sourceUpdatedAt": "2026-11-16T21:52:25Z",
+			"sourceFingerprint": "c03f4177f152f1ed0e956426eabf0bc11e2a8addc97dffedd4e269cbc8f2cbc8",
+			"score": 53,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Draft PR already contains spec, plan, tasks, and real run results for the k6 load suite, making it low-risk to finalize.",
+			"evidence": [
+				"Draft PR with 'spec, plan, tasks, results' already completed",
+				"Results from 2026-11-14 workstation and replica runs are documented in spec.md"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-11-30T22:47:28.802Z"
 		},
 		{
 			"key": "pr:minion-meta#1041",
@@ -18276,41 +18309,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:35:40.475Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-a24223dc6360",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingCalendar.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-a24223dc6360.md",
-			"sourceUpdatedAt": "2026-11-23",
-			"sourceFingerprint": "518481a24ece8d7c32659c9002367ad26a5ebc6913d3afdbfbb769a8e4cfd681",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-d559a7b185ad",
-				"pr:minion-meta#1090"
-			],
-			"rationale": "This drag-drop closure-collision gap is part of the same spec-147 closures effort and should be folded into that implementation rather than tracked standalone.",
-			"evidence": [
-				"TODO(handoff): dragging/dropping an event INTO a closure is not warned",
-				"fix direction: validate drop target against closure periods before commit"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-23T22:18:01.299Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-bf747956e314",
