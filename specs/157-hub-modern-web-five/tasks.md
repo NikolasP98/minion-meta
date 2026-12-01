@@ -17,11 +17,13 @@
 
 ## Validation and delivery
 
-- [ ] T010 Run combined browser acceptance matrix and required Hub checks; record item 31 evidence.
+- [x] T010 Run combined browser acceptance matrix and required Hub checks; retain local proof.
+- [ ] T010a Coordinator records and acknowledges final item 31 receipt before any push/pipeline/PR.
 - [ ] T011 Commit task-owned changes and run no-mistakes with full owner intent, no auto-merge.
 - [ ] T012 Open policy-ordered meta/Hub PRs after validation; own checks/reviews to readiness.
-- [ ] T013 Update .local/audits/2026-12-01-modern-web/ visual report with real before/after screenshots.
-- [ ] T014 Conduct bounded deeper investigation and attach separate evidence to item 32.
+- [x] T013 Update .local/audits/2026-12-01-modern-web/ visual report with real before/after screenshots; verify 390/1440px rendering.
+- [x] T014 Conduct bounded deeper investigation and retain separate report/evidence.
+- [ ] T014a Coordinator attaches separate evidence to item 32.
 
 Dependency: T004 precedes fixes; T005–T009 precede T010; T010 precedes every PR-capable
 pipeline stage; T010 also precedes T014. No subagents; all implementation by this worker.

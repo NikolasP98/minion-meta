@@ -101,3 +101,21 @@ guidance corpus. D-01–03 are recommendations with source TODO/proposal trackin
 no broader behavior was changed. There is no production, OS IME, real touch-device,
 screen-reader speech or cross-engine research certification beyond the separately
 qualified five corrections.
+
+## Qualification diagnostic — observer notification attribution
+
+The final full Storybook accessibility run at Hub
+`e85d45fb293b2ca19814caf7ce078121ca8444e4` logs ResizeObserver delivery notifications
+while passing all 1,227 stories with overall Vitest success and no unmeasured story.
+A task-local Vite loader then replaces only WeekStrip with its pinned `d1c7b065`
+source, keeping the same real module ID, caller and test configuration. Baseline
+and fixed BookingCalendar variants each pass 23/23 stories and log three notifications.
+The comparison clears a new WeekStrip regression as the explanation; it does not
+certify the underlying observers or all their callers as safe.
+
+Source map for further attribution, if warranted: BookingCalendar's viewport-height,
+horizontal-runway width and month-row measurement observers (around lines 756, 892 and 956).
+Do not change their scheduling or suppress the notification based on console text
+alone. Evidence is `implementation/resize-observer-comparison.json` and the paired
+logs/results under the preserved audit directory. No optimization or broader fix
+was made for this diagnostic.
