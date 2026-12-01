@@ -79,3 +79,46 @@ not every underlying observer/caller. No product or gate configuration was chang
 Final meta checks, item 31 receipt acknowledgement, policy-ordered PRs and the Hub
 no-mistakes review/CI remain delivery requirements. Screenshots and traces stay local;
 neither public repository receives a public visual-report share.
+
+
+## Final-head delivery review
+
+This extends the two local author passes above; it does not replace the preserved
+historical qualification. No-mistakes independently reviewed the Hub corrections
+and found the additional focus/qualification cases described below.
+
+Standards pass: current collapsed focus-return controls and regular launcher
+geometry have separate lifetimes. Both launcher and active-call transcript controls
+register for focus return; existing outside-focus, native caller redirection and
+authority guards remain in place. Voice state in the fixture is inert and cannot
+start a call. The launcher keeps its action name and describes status through a
+sibling. Dialog completion remains epoch-owned. No broader product correction,
+production access, token-contract change, merge or deployment was introduced.
+
+Evidence pass: returned Hub head
+`59024446691358a8bdc1ded84c7d6282a6963aa9` passes all 12 complete local gates after
+validation-only custody recovery. The combined matrix qualifies 87/87 across
+Chromium 149, Firefox 151 and WebKit 26.5; the strict qualifier rejects incomplete
+matrices. Focused tests pass 76/76. The full suite passes 1,218 files / 11,280 tests,
+with the existing 5 files / 326 tests skipped and no new skip, timeout or retry.
+Type checking reports zero errors/warnings; architecture, production packaging,
+client-boundary/canary, design/token lint, full story accessibility and formatting
+pass. All 1,227 stories are measured, with zero regressions/unmeasured; the default
+backend page sweep remains skipped and existing ledger debt is disclosed.
+
+The new exact Chrome 155 replay retains the baseline modal in 4/5 attempts and
+releases the fixed modal in 5/5 with scroll/focus restored. Ten native-browser
+active-call focus cases also pass on inert state. The first supplemental raw-CDP
+Enter omitted keypress text and did not activate a native button; the preserved
+event diagnostic and corrected Browser Harness input distinguish harness failure
+from product behavior. Native OS IME, Apple Safari hardware, physical touch and
+screen-reader speech proof remain unclaimed. Final before/after images include the
+transcript control and pass review layout/image checks at 390/1440px.
+
+R1–R5 and both earlier immutable receipts are retained. The normal pipeline's
+publication race and the owner-authorized validation-only/manual publication route
+are recorded in [tool-limitations.md](157-hub-modern-web-five/tool-limitations.md).
+Skipped publishing/CI stages are not passed checks. The fresh final-head receipt
+must precede manual publication; actual remote CI/review remain delivery gates.
+Item 32's separate deeper report/evidence were attached by the coordinator; broader
+fixes remain recommendations with exact-site TODO/proposal tracking.

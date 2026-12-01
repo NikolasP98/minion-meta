@@ -38,5 +38,9 @@ write-producing workshop, sending assistant messages, and unrelated product chan
 Run the combined actual-component browser fixture at baseline and candidate; run Hub
 typecheck, full unit suite, build, design/token lint and a11y; retain screenshots,
 browser versions, exact git heads and limitations. All five must pass before any PR,
-including meta/spec-only PRs. Run no-mistakes only after those local checks and committed
-task-owned changes. No auto-merge. Run the full unit suite before every push.
+including meta/spec-only PRs. Commit task-owned changes before no-mistakes. The
+owner-authorized validation-only/manual publication route and historical pipeline
+race are recorded in [tool-limitations.md](157-hub-modern-web-five/tool-limitations.md).
+After official custody return, qualify the actual final head and record its receipt
+before manual publication. Skipped pipeline CI is not passed CI; real remote
+checks/review remain required. No auto-merge. Run the full unit suite before every push.
