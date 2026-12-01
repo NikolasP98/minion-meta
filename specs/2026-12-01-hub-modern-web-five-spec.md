@@ -44,3 +44,6 @@ race are recorded in [tool-limitations.md](157-hub-modern-web-five/tool-limitati
 After official custody return, qualify the actual final head and record its receipt
 before manual publication. Skipped pipeline CI is not passed CI; real remote
 checks/review remain required. No auto-merge. Run the full unit suite before every push.
+
+The [delivery record](157-hub-modern-web-five/delivery.md) links both PRs and the
+immutable receipt chain, local qualification, current delivery gates and limits.
