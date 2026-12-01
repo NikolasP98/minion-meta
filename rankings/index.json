@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-01T07:17:01.743Z",
+	"generatedAt": "2026-12-01T07:47:35.130Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1765,39 +1765,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-24T07:47:26.085Z"
-		},
-		{
-			"key": "proposal:2026-10-29-hub-org-entitlements-followups",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Org entitlements — open ends deferred from spec 043",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-29-hub-org-entitlements-followups.md",
-			"sourceUpdatedAt": "2026-10-29",
-			"sourceFingerprint": "c2066c909785926421591a04195b75f1869996964106a3c309ec7071ae90c060",
-			"score": 73,
-			"band": "high",
-			"axes": {
-				"criticality": 7,
-				"importance": 8,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 5
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Detailed AS-IS/TO-BE/DELTA entitlement gaps with code pointers (background AI, channel gating, shared-token leak) carry real security/data exposure across the multi-tenant hub.",
-			"evidence": [
-				"R1: cron/heartbeat/webhook agent runs are not org-gated (server-cron.ts, heartbeat-runner.ts)",
-				"R6: shared operator.admin token handed to every Premium-org browser via token endpoint",
-				"Items carry Severity High and have explicit TODO(handoff) pointers per design.md"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-24T07:17:24.934Z"
 		},
 		{
 			"key": "proposal:2026-11-06-agent-transcript-evals-and-runtime-improvements",
@@ -4784,6 +4751,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:31:54.237Z"
+		},
+		{
+			"key": "proposal:2026-10-29-hub-org-entitlements-followups",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Org entitlements — open ends deferred from spec 043",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-29-hub-org-entitlements-followups.md",
+			"sourceUpdatedAt": "2026-10-29",
+			"sourceFingerprint": "c2066c909785926421591a04195b75f1869996964106a3c309ec7071ae90c060",
+			"score": 63,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A well-specified set of accepted/deferred entitlement gaps with per-item AS-IS/TO-BE/DELTA and code pointers, including a pre-existing high-severity security exposure (R6 shared token readable by any org member).",
+			"evidence": [
+				"R6: shared operator.admin token handed to every Premium-org browser via /api/servers/[id]/token, severity High (pre-existing)",
+				"R1/R2 gate background AI and non-mirrored channel types, both severity High",
+				"tags: security, data, permissions"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-01T07:47:34.914Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-3174605053",
@@ -33557,39 +33557,6 @@
 			"scoredAt": "2026-11-24T08:47:59.399Z"
 		},
 		{
-			"key": "run:pixel-agents#25218835236",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "pixel-agents",
-			"title": "Update Badge Stats",
-			"sourceUrl": "https://github.com/pixel-agents-hq/pixel-agents/actions/runs/25218835236",
-			"sourceUpdatedAt": "2026-12-01T06:15:29Z",
-			"sourceFingerprint": "140a88c821381231ea8c025d5290918c0a124642d1215f96df45fdceedbc75c1",
-			"score": 35,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A scheduled CI job failed on main but the summary gives no root-cause detail to act on yet.",
-			"evidence": [
-				"status: failure",
-				"schedule on main",
-				"tags: ci"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-01T06:17:05.480Z"
-		},
-		{
 			"key": "spec:2026-08-31-handoff-minion-hub-722867358-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -33687,6 +33654,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-01T03:55:43.793Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-bdc3ef8ab34d",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/tables/defs/index.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bdc3ef8ab34d.md",
+			"sourceUpdatedAt": "2026-09-22",
+			"sourceFingerprint": "fc4eadc605943befdf0eafe7056df1bedff1fb004051dc216d830bf60ee025c4",
+			"score": 34,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-948e27d654f8"
+			],
+			"rationale": "Defines the concrete 'part 2' schema work (per-org sequence column) that the sibling finding references, so grouping yields one coherent, higher-impact migration goal instead of two fragments.",
+			"evidence": [
+				"marker: 'UUID-only today — part 2 adds a per-org sequence column'",
+				"fix direction requires Drizzle migration + per-org increment logic + UI updates",
+				"same file/PR as the sibling finding"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-01T07:47:34.914Z"
 		},
 		{
 			"key": "issue:minion-meta#1040",
@@ -36098,40 +36100,6 @@
 			"scoredAt": "2026-11-30T16:33:11.757Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-948e27d654f8",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/tables/defs/index.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-948e27d654f8.md",
-			"sourceUpdatedAt": "2026-09-22",
-			"sourceFingerprint": "90325fb24db15ab491f8b4262e1840ee73e5c847b12b910e080aa74c13e8af31",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 4,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-bdc3ef8ab34d"
-			],
-			"rationale": "A narrow leftover TODO about per-org customer numbering in the same file/PR as a sibling finding about a per-org sequence column, so the two should become one schema-sequencing goal.",
-			"evidence": [
-				"TODO(handoff): same as crm.customers — numbered in part 2",
-				"same repo NikolasP98/minion_hub@b76d58f, same merged PR #357, same file src/lib/tables/defs/index.ts"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-24T07:17:24.934Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-9e9d069dc1bc",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -36229,40 +36197,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T05:28:27.071Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-bdc3ef8ab34d",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/tables/defs/index.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bdc3ef8ab34d.md",
-			"sourceUpdatedAt": "2026-09-22",
-			"sourceFingerprint": "fc4eadc605943befdf0eafe7056df1bedff1fb004051dc216d830bf60ee025c4",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 4,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-948e27d654f8"
-			],
-			"rationale": "UUID-only identifiers blocking per-org sequence numbers is the same 'part 2' schema work flagged by the sibling customers-numbering TODO in the identical file and PR.",
-			"evidence": [
-				"TODO(handoff): UUID-only today — part 2 adds a per-org sequence column",
-				"same repo NikolasP98/minion_hub@b76d58f, same merged PR #357, same file src/lib/tables/defs/index.ts"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-24T07:17:24.934Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-e1a5cc54b7e4",
@@ -39294,6 +39228,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:33:11.757Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-948e27d654f8",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/tables/defs/index.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-948e27d654f8.md",
+			"sourceUpdatedAt": "2026-09-22",
+			"sourceFingerprint": "90325fb24db15ab491f8b4262e1840ee73e5c847b12b910e080aa74c13e8af31",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 4
+			},
+			"confidence": 4,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-bdc3ef8ab34d"
+			],
+			"rationale": "An auto-filed TODO referencing the same file and the same 'part 2' numbering initiative as the sibling finding, so the two should become one goal rather than two separate tracked items.",
+			"evidence": [
+				"marker: 'same as crm.customers — numbered in part 2'",
+				"same file src/lib/tables/defs/index.ts, same merged PR #357",
+				"tag: logic"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-01T07:47:34.914Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-c1d1d6e63969",
