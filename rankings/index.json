@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T14:48:09.944Z",
+	"generatedAt": "2026-12-02T15:17:51.531Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -11153,6 +11153,38 @@
 			"scoredAt": "2026-11-26T10:17:24.213Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-5018f7c9e276",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/reconfirm-answer.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-5018f7c9e276.md",
+			"sourceUpdatedAt": "2026-11-25",
+			"sourceFingerprint": "a7664182501eb9e486b82c291d8a55b4d0831a4e3491c27045f31e9e40eed36a",
+			"score": 55,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Grouped visits show a reconfirm prompt but the strict-move logic refuses groups, producing a broken user-facing flow with no slot offer.",
+			"evidence": [
+				"Marker: \"a grouped (merged) visit gets the question but no slot offer: the strict move refuses groups\"",
+				"Diagnosis: users see the prompt but can't reschedule, a broken flow"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T15:17:51.300Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-ac3dd6e80c62",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -13419,38 +13451,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:33:20.180Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-5018f7c9e276",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/reconfirm-answer.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-5018f7c9e276.md",
-			"sourceUpdatedAt": "2026-11-25",
-			"sourceFingerprint": "a7664182501eb9e486b82c291d8a55b4d0831a4e3491c27045f31e9e40eed36a",
-			"score": 52,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Grouped visits currently show an unanswerable reconfirm prompt because the strict move logic refuses groups, a live broken user flow with two concrete fix directions given.",
-			"evidence": [
-				"Grouped (merged) visit gets the question but no slot offer: the strict move refuses groups",
-				"Diagnosis states users can't actually reschedule, creating a broken flow"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T14:47:41.766Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-670e33d9ad13",
@@ -20826,6 +20826,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:50:17.705Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-31d934e869b3",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/reminder-compose.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-31d934e869b3.md",
+			"sourceUpdatedAt": "2026-11-25",
+			"sourceFingerprint": "8e18e11de241892ee4b31b15884c2d546e230b96da8cf0339504cccaa43ea672",
+			"score": 45,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Unverified batch-question handling risks silent data loss and has a clear bounded first step (write the integration test).",
+			"evidence": [
+				"Marker: \"that the endpoint accepts several choice questions in one request is unverified\"",
+				"Fix direction: write integration test submitting 2+ choice questions, then fix or document the limit"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T15:17:51.300Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-91262d537ce6",
@@ -30355,38 +30387,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T00:45:11.813Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-31d934e869b3",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/reminder-compose.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-31d934e869b3.md",
-			"sourceUpdatedAt": "2026-11-25",
-			"sourceFingerprint": "8e18e11de241892ee4b31b15884c2d546e230b96da8cf0339504cccaa43ea672",
-			"score": 38,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 3
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Behavior for batch choice-question submission is unverified and could silently drop requests, but severity is unconfirmed until a test is written.",
-			"evidence": [
-				"TODO notes batch-choice handling is unverified",
-				"Fix direction requires writing an integration test before deciding a fix"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T14:47:41.766Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-37ac95d53900",
@@ -44011,6 +44011,38 @@
 			"scoredAt": "2026-11-28T12:50:17.705Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-49f7f7c8dc6f",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/settings/record-locks/LockPolicySection.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-49f7f7c8dc6f.md",
+			"sourceUpdatedAt": "2026-11-25",
+			"sourceFingerprint": "41c0bfb722e62eebfa9468b89f5bb37b5aa39aadee2218608ce4061509509f4a",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The guarded feature stays disabled until spec 140 S5 ships, so the hardening work is blocked and low-urgency until that dependency lands.",
+			"evidence": [
+				"\"Tras SUNAT\" stays off and disabled until that slice ships",
+				"Fix direction depends on spec 140 S5 shipping before adding the sales-context guard"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T15:17:51.300Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-519a349c5d17",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -47396,38 +47428,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:34:44.083Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-49f7f7c8dc6f",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/settings/record-locks/LockPolicySection.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-49f7f7c8dc6f.md",
-			"sourceUpdatedAt": "2026-11-25",
-			"sourceFingerprint": "41c0bfb722e62eebfa9468b89f5bb37b5aa39aadee2218608ce4061509509f4a",
-			"score": 23,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 1
-			},
-			"confidence": 5,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "The guard logic cannot be implemented until an unrelated spec (140 S5) ships, so the only current action is a dependency note, not engineering work.",
-			"evidence": [
-				"Feature stays off and disabled until spec 140 S5 ships",
-				"Fix direction's main ask is to verify the dependency is tracked in proposals"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T14:47:41.766Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-4f854d1a7707",
