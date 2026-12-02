@@ -1,7 +1,7 @@
 ---
 id: 2026-11-28-hub-components-ai-ready
 title: Make hub components readable by agents — one generated manifest, served by MCP
-status: approved
+status: in-spec
 created: 2026-11-28
 updated: 2026-11-28
 repos: [minion_hub]
@@ -112,13 +112,15 @@ stays the only place variants are declared.
 
 ## Not covered
 
-- **Owner decisions.** S2: a public `llms.txt` / `components.json` would expose docs that Storybook
-  keeps behind Cloudflare Access; default is MCP-only (signed in). S7: a Zag date picker or number
-  input adds `@zag-js/date-picker` or `@zag-js/number-input` (new dependencies); the alternative is
-  styled native inputs. No feature is removed and no brand colour changes.
+- **Owner decisions (2026-11-28, answered).** "Merge and start S1": S1 is implemented straight from
+  this proposal, without a separate spec. S2: `llms.txt` and `components.json` MAY be public (the
+  docs Storybook keeps behind Cloudflare Access become readable without sign-in); S2 serves them as
+  static files beside the MCP tools. S7: `@zag-js/date-picker` and `@zag-js/number-input` are
+  approved as new dependencies. No feature is removed and no brand colour changes.
 - Astryx's site and Storybook were not rendered in a browser; its CLI reads the same doc files.
   Astryx is uneven too: 20 of its 272 doc files have a structured accessibility section, 31 have
   examples.
 - Usage counts are `git grep` file counts and are upper bounds. No screen reader was used.
-- `svelte2tsx` props extraction on our components is unproven until S1.
+- `svelte2tsx` props extraction is proven in S1 (hub #760): every registered component resolves through
+  one TypeScript program (Dialog: 22 props, the `DialogName` rule shown as two conditional props).
 - The site (`minion_site`) and `@minion-stack/ui` consumers outside the hub are out of scope.
