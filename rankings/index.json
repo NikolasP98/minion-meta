@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T03:17:26.115Z",
+	"generatedAt": "2026-12-02T03:47:06.443Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -7705,6 +7705,38 @@
 			"scoredAt": "2026-11-30T05:48:01.498Z"
 		},
 		{
+			"key": "issue:minion-meta#1047",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1047 [monitor:unstick] run 9180e457 (rank board goals) crashed on ranking-contract validation",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1047",
+			"sourceUpdatedAt": "2026-11-18T02:17:27Z",
+			"sourceFingerprint": "00843895cf454cc8f5d98ef74dd6ecd716e579bb870e1bb2f9b7ba22abbc0fe5",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 6
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A concrete validation defect in ranking-contract.mjs crashes the whole batch run on one malformed score entry, blocking automated ranking progress.",
+			"evidence": [
+				"validateAgentScore throws on unexpected key and is unhandled inside Array.map in ranking-index.mjs:69",
+				"batches 1-3 (36 goals) scored fine; batch 4 killed the run before further progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T03:47:06.240Z"
+		},
+		{
 			"key": "issue:minion-meta#280",
 			"kind": "issue",
 			"stage": "proposal",
@@ -11419,38 +11451,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-01T04:17:05.447Z"
-		},
-		{
-			"key": "issue:minion-meta#1047",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1047 [monitor:unstick] run 9180e457 (rank board goals) crashed on ranking-contract validation",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1047",
-			"sourceUpdatedAt": "2026-11-18T02:17:27Z",
-			"sourceFingerprint": "00843895cf454cc8f5d98ef74dd6ecd716e579bb870e1bb2f9b7ba22abbc0fe5",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A monitor-reported crash in the ranking pipeline's score validation has a clear root cause and file/line pointers, making a scoped fix (catch and skip malformed per-entry scores instead of aborting the batch) readily actionable.",
-			"evidence": [
-				"scripts/ranking-contract.mjs:91 throws on unexpected keys and the throw is unhandled in ranking-index.mjs:69's Array.map",
-				"batches 1-3 (36 goals) scored fine; batch 4 crashed the whole run on one malformed entry"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T03:17:07.710Z"
 		},
 		{
 			"key": "issue:minion-meta#356",
