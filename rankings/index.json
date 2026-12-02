@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T12:47:38.503Z",
+	"generatedAt": "2026-12-02T13:17:54.687Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1997,6 +1997,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:39:10.107Z"
+		},
+		{
+			"key": "spec:2026-08-17-pkg-infisical-cache-plaintext-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion-meta",
+			"title": "@minion-stack/env — stop leaving the gateway vault master key in a plaintext cache file",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-08-17-pkg-infisical-cache-plaintext-spec.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "845defe93b439ce9cba22a9845c8e238d0a36b806d63c1a1ab12deb1a944f6b7",
+			"score": 72,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 7
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:2026-08-17-pkg-infisical-cache-plaintext"
+			],
+			"rationale": "This is an approved, security-tagged spec with a verified vulnerability (plaintext master key to the entire secrets vault), narrow owner surface, and mandatory human-gated slices ready for paid execution.",
+			"evidence": [
+				"cache file holds MINION_SECRETS_KEY, the master key for the gateway's libsodium vault",
+				"mode 0o600 verified not to apply to pre-existing files, confirmed empirically in-session",
+				"status is approved with a defined owner surface and release mechanics"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T13:17:54.482Z"
 		},
 		{
 			"key": "spec:2026-10-03-readiness-hub-gateway-authority-spec",
@@ -5684,6 +5719,40 @@
 			"scoredAt": "2026-11-30T01:16:55.571Z"
 		},
 		{
+			"key": "proposal:2026-08-17-pkg-infisical-cache-plaintext",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Infisical secret cache stored plaintext on disk (0600 only)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-17-pkg-infisical-cache-plaintext.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "a3e91af04253a3e0c05aedb9f102e14e27e0dbf330b09e0738d22ec6b623b92c",
+			"score": 62,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"spec:2026-08-17-pkg-infisical-cache-plaintext-spec"
+			],
+			"rationale": "The proposal's problem and remaining slices are already carried forward into the approved, more detailed spec, making the proposal itself superseded.",
+			"evidence": [
+				"proposal status is in-spec with handoff text referencing the spec's slice scoping",
+				"spec cites this proposal verbatim as its product section 0"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T13:17:54.482Z"
+		},
+		{
 			"key": "proposal:2026-10-03-readiness-current-org-getter",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -6500,38 +6569,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:51:27.689Z"
-		},
-		{
-			"key": "spec:2026-08-17-pkg-infisical-cache-plaintext-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion-meta",
-			"title": "@minion-stack/env — stop leaving the gateway vault master key in a plaintext cache file",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-08-17-pkg-infisical-cache-plaintext-spec.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "845defe93b439ce9cba22a9845c8e238d0a36b806d63c1a1ab12deb1a944f6b7",
-			"score": 61,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 7,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 6
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A thoroughly specified, approved security spec for the vault master-key cache with S1 already shipped and S2 clearly scoped to execute next.",
-			"evidence": [
-				"spec documents verified facts: cache holds the full MINION_SECRETS_KEY master key and 0600 mode doesn't apply to existing files",
-				"status: approved, security-tagged with mandatory human gate"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T13:00:08.852Z"
 		},
 		{
 			"key": "spec:2026-10-03-notification-platform-spec",
@@ -25268,38 +25305,6 @@
 			"scoredAt": "2026-12-02T02:40:35.621Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-fcb3411ee30e",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/assistant/ui-blocks.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-fcb3411ee30e.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "93cbb8799e721e0341e36b642d24fe9acaa848c34d392f852887c03ad952f866",
-			"score": 41,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Replacing native tool_use with a prompt-driven protocol is an architecture-level decision that needs design clarification beyond a mechanical TODO fix.",
-			"evidence": [
-				"marker: 'prompt-driven protocol instead of native tool_use — replace'",
-				"fix direction proposes a new response-parsing protocol affecting other adapters, not a small patch"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T13:00:08.852Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-site-0315da964f10",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -26651,37 +26656,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:33:19.550Z"
-		},
-		{
-			"key": "proposal:merge-scan-minion-hub-be019c6",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ be019c6",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-be019c6.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "77569202c6f0f72305adb3ad8cadb073f77fde00ef016a48d87fcbe8da0395bf",
-			"score": 40,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Four medium-severity empty-catch findings with exact file:line locations are small, well-scoped reliability fixes.",
-			"evidence": [
-				"4 medium empty-catch findings with exact file:line refs across guide.svelte.ts, prompt-contract.live.test.ts, runner.ts, +page.svelte"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T13:00:08.852Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-13ff7afd0042",
@@ -28201,6 +28175,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T10:47:10.996Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-fcb3411ee30e",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/assistant/ui-blocks.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-fcb3411ee30e.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "93cbb8799e721e0341e36b642d24fe9acaa848c34d392f852887c03ad952f866",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 4
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The fix direction is an auto-generated diagnosis proposing an architectural refactor, and the definition of done explicitly allows leaving the TODO with updated rationale instead of implementing it.",
+			"evidence": [
+				"diagnosis section is auto-generated speculation about a prompt-driven protocol",
+				"definition of done allows the marker to remain with an updated rationale"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T13:17:54.482Z"
 		},
 		{
 			"key": "spec:2026-08-03-crm-icp-score-spec",
@@ -37921,40 +37927,6 @@
 			"scoredAt": "2026-12-02T04:17:25.542Z"
 		},
 		{
-			"key": "proposal:2026-08-17-pkg-infisical-cache-plaintext",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Infisical secret cache stored plaintext on disk (0600 only)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-17-pkg-infisical-cache-plaintext.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "a3e91af04253a3e0c05aedb9f102e14e27e0dbf330b09e0738d22ec6b623b92c",
-			"score": 30,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 2
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"spec:2026-08-17-pkg-infisical-cache-plaintext-spec"
-			],
-			"rationale": "Proposal status is in-spec and fully superseded by the approved spec of the same slug, which already tracks S1/S2 progress.",
-			"evidence": [
-				"status: in-spec",
-				"matching spec:2026-08-17-pkg-infisical-cache-plaintext-spec is approved and documents S1 shipped, S2 outstanding"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T13:00:08.852Z"
-		},
-		{
 			"key": "proposal:2026-08-17-site-vendored-tgz-untracked",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -38308,6 +38280,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T06:24:40.886Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-hub-be019c6",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ be019c6",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-be019c6.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "77569202c6f0f72305adb3ad8cadb073f77fde00ef016a48d87fcbe8da0395bf",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "These are medium-severity automated empty-catch findings in draft status with no verified fix plan, warranting triage rather than immediate execution.",
+			"evidence": [
+				"all findings rated medium severity",
+				"status is draft, source is an automated merge-scan"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T13:17:54.482Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-4870fa66eecc",
