@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T17:47:54.501Z",
+	"generatedAt": "2026-12-02T18:17:49.583Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -26683,39 +26683,6 @@
 			"scoredAt": "2026-12-02T02:33:19.550Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-13ff7afd0042",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/flow-editor/FlowExports.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-13ff7afd0042.md",
-			"sourceUpdatedAt": "2026-10-07",
-			"sourceFingerprint": "a27efb5d8791bad1db7f1724fa2eab7ab4acd37f7e1f42acb171f047e1a84c0b",
-			"score": 40,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Approved finding with a precise diagnosis and fix (add depends()/invalidate() for cache freshness) targeting one named file and load function.",
-			"evidence": [
-				"diagnosis: 'Without it on this page's server load, the agent view won't refresh when flow exports happen'",
-				"fix: \"Add depends('agent:<id>')... then call invalidate('agent:${id}') in FlowExports\"",
-				"status: approved"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T17:47:37.373Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-20449cc8b981",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -30316,6 +30283,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T04:17:25.542Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-13ff7afd0042",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/flow-editor/FlowExports.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-13ff7afd0042.md",
+			"sourceUpdatedAt": "2026-10-07",
+			"sourceFingerprint": "a27efb5d8791bad1db7f1724fa2eab7ab4acd37f7e1f42acb171f047e1a84c0b",
+			"score": 38,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Well-specified, bounded SvelteKit cache-invalidation fix for stale agent data after flow exports in a single component.",
+			"evidence": [
+				"TODO(handoff) marker in FlowExports.svelte",
+				"diagnosis names exact fix: depends()/invalidate() wiring in agents/autonomous/[id]/+page.server.ts"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T18:17:49.400Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-2769d3127d2e",
