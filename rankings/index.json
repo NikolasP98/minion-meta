@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T13:17:54.687Z",
+	"generatedAt": "2026-12-02T13:48:04.547Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -25270,6 +25270,38 @@
 			"scoredAt": "2026-12-02T02:40:35.621Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-ec84acc8c141",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/appointment-overdue.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-ec84acc8c141.md",
+			"sourceUpdatedAt": "2026-11-25",
+			"sourceFingerprint": "cf4acdfe15aef853a64cc25f40d3700865fe5b9040b5c1b0800a10815e9ec5a6",
+			"score": 41,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A corrupted single-file TODO(handoff) marker breaks the SDLC ledger contract and has a clear, bounded fix path already specified.",
+			"evidence": [
+				"Marker text: 'TODO(handoff): the' — truncated/corrupted",
+				"Fix direction: read file and git blame/history to infer what was left unfinished, then rewrite or remove the marker"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T13:48:04.340Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-edfa7d5328ee",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -38855,38 +38887,6 @@
 			"scoredAt": "2026-11-30T16:35:43.033Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-ec84acc8c141",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/appointment-overdue.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-ec84acc8c141.md",
-			"sourceUpdatedAt": "2026-11-25",
-			"sourceFingerprint": "cf4acdfe15aef853a64cc25f40d3700865fe5b9040b5c1b0800a10815e9ec5a6",
-			"score": 30,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "The handoff marker text itself is truncated to the single word 'the', leaving no actual content to scope a fix from until someone investigates and rewrites it.",
-			"evidence": [
-				"Marker text: TODO(handoff): the",
-				"diagnosis: comment is truncated or corrupted"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T13:28:04.956Z"
-		},
-		{
 			"key": "issue:minion-meta#701",
 			"kind": "issue",
 			"stage": "proposal",
@@ -43647,6 +43647,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:33:19.550Z"
+		},
+		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-02",
+			"sourceFingerprint": "24aefa610c78f661d54319c9bdbf5c70afb05dd2e18d434cd4f8c7d23640458c",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "The flagged lines sit inside a generated ranking data file and read as truncated sentence fragments consistent with stored rationale/evidence text rather than real source-code TODO(handoff) comments, so resolving each 'marker' as framed cannot produce a valid fix.",
+			"evidence": [
+				"target file is rankings/index.json, a generated ranking index, not application source",
+				"marker text like 'the ticket (money) and the stock issue are still two' is a truncated fragment, not a code comment"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T13:48:04.340Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-ai-fb9a03f",
@@ -50310,38 +50342,6 @@
 			"scoredAt": "2026-11-28T12:48:36.033Z"
 		},
 		{
-			"key": "issue:minion-meta#937",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#937 [monitor:unstick] run eea7a8c7 (minion-meta, rank): push failed on GitHub 500s",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/937",
-			"sourceUpdatedAt": "2026-11-04T12:17:25Z",
-			"sourceFingerprint": "2d5b0e14483a6025fdbd107f5f89ccfa3db05978753ba6a597ba9c847ab92023",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "The attached diagnosis already identifies this as a transient GitHub push 5xx, not a real task failure, and recommends simply retrying.",
-			"evidence": [
-				"Diagnosis: transient infra fault (GitHub remote instability), not a task or spec failure",
-				"Recommendation: safe to retry the run as-is"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T13:28:04.956Z"
-		},
-		{
 			"key": "issue:minion-meta#938",
 			"kind": "issue",
 			"stage": "proposal",
@@ -53804,6 +53804,38 @@
 			"scoredAt": "2026-11-28T11:56:01.087Z"
 		},
 		{
+			"key": "issue:minion-meta#937",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#937 [monitor:unstick] run eea7a8c7 (minion-meta, rank): push failed on GitHub 500s",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/937",
+			"sourceUpdatedAt": "2026-11-04T12:17:25Z",
+			"sourceFingerprint": "2d5b0e14483a6025fdbd107f5f89ccfa3db05978753ba6a597ba9c847ab92023",
+			"score": 15,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "The quoted monitor diagnosis itself concludes the task succeeded and the push failure was a transient GitHub 500, requiring only a retry rather than any real fix.",
+			"evidence": [
+				"diagnosis: transient infra fault (GitHub remote instability), not a task or spec failure",
+				"Recommendation: safe to retry the run as-is; ranking output need not be redone"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T13:48:04.340Z"
+		},
+		{
 			"key": "issue:minion-meta#1094",
 			"kind": "issue",
 			"stage": "proposal",
@@ -54642,38 +54674,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:31:34.392Z"
-		},
-		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-02",
-			"sourceFingerprint": "015a7b54a57cc921dcfb543bcb85239016e65364846e91b547599474e3d11ab8",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 1
-			},
-			"confidence": 4,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Every cited marker line points into rankings/index.json itself, a generated data index, not into source code, indicating the handoff sweep mis-scanned its own ranking artifact rather than finding a real open end.",
-			"evidence": [
-				"all markers reference NikolasP98/minion-meta@dev rankings/index.json:<line>",
-				"rankings/index.json is the ranking system's own data file, not application source"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T09:48:27.135Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3652542388",
