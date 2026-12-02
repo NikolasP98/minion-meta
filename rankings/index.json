@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T07:47:19.555Z",
+	"generatedAt": "2026-12-02T08:18:21.151Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -2235,6 +2235,42 @@
 			"scoredAt": "2026-11-26T19:48:10.727Z"
 		},
 		{
+			"key": "pr:minion_hub#685",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#685 feat(stock): diagnose and correct a mis-valued FACES receipt chain (operator CLI)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/685",
+			"sourceUpdatedAt": "2026-11-18T07:13:05Z",
+			"sourceFingerprint": "986c5a867d72a37e570e9a7533f400b0d3aeab043aae2203055c2c81f61f6311",
+			"score": 71,
+			"band": "high",
+			"axes": {
+				"criticality": 7,
+				"importance": 8,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#687",
+				"pr:minion_hub#686"
+			],
+			"rationale": "A reviewed, fully-tested receipt-correction tool for mis-valued FACES data is ready for the owner's approval-gated apply.",
+			"evidence": [
+				"Native faces-receipt-correction.sql.integration.test.ts passes 12/12",
+				"Opus review found 0 blockers; findings fixed",
+				"Production --apply is an owner action needing the approved manifest"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
+		},
+		{
 			"key": "pr:minion-factory#199",
 			"kind": "pr",
 			"stage": "development",
@@ -2385,21 +2421,24 @@
 				"impact": 7
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 8
+				"specification": 9,
+				"implementation": 9
 			},
-			"confidence": 7,
+			"confidence": 8,
 			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Fixes a real POS/booking data-consistency and fail-open security bug with broad test coverage and a clean Opus review.",
+			"relatedKeys": [
+				"pr:minion_hub#685",
+				"pr:minion_hub#687"
+			],
+			"rationale": "A broadly-tested fix closing a fail-open dataset-handle security gap and reconciling calendar/booking stock display is review-clean and ready to ship.",
 			"evidence": [
-				"598 scheduling/POS/calendar/accruals tests pass",
-				"Opus review found 0 security or stale-data blockers",
-				"omitted dataset handles now fail closed"
+				"598 scheduling, POS, calendar and accruals tests pass",
+				"Omitted pos, stock and crm dataset handles now fail closed",
+				"Opus review found 0 security or stale-data blockers"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
+			"scoredAt": "2026-12-02T08:18:20.940Z"
 		},
 		{
 			"key": "proposal:2026-08-28-factory-infra-product-failure-taxonomy",
@@ -2666,14 +2705,14 @@
 			"scoredAt": "2026-11-25T10:18:31.689Z"
 		},
 		{
-			"key": "pr:minion_hub#685",
+			"key": "pr:minion_hub#687",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion_hub",
-			"title": "#685 feat(stock): diagnose and correct a mis-valued FACES receipt chain (operator CLI)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/685",
-			"sourceUpdatedAt": "2026-11-18T07:13:05Z",
-			"sourceFingerprint": "986c5a867d72a37e570e9a7533f400b0d3aeab043aae2203055c2c81f61f6311",
+			"title": "#687 fix(stock): Faja M sales issue M; FACES stock reconciliation report and garment repair tooling",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/687",
+			"sourceUpdatedAt": "2026-11-18T07:13:11Z",
+			"sourceFingerprint": "a9c21577b59b6a1fe66ce56bf359999f6f0c7f76d6b72457821a83142321113f",
 			"score": 68,
 			"band": "medium",
 			"axes": {
@@ -2682,23 +2721,24 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 8,
+				"specification": 9,
 				"implementation": 8
 			},
 			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [
-				"pr:minion_hub#687"
+				"pr:minion_hub#685",
+				"pr:minion_hub#686"
 			],
-			"rationale": "Receipt correction tooling for mis-valued FACES chains is tested (12/12 integration) and Opus-reviewed with 0 blockers, ready pending owner-approved manifest for production apply.",
+			"rationale": "The Faja M mapping fix and garment repair tooling are tested and reviewed, gated correctly on F2's prior apply.",
 			"evidence": [
-				"native faces-receipt-correction.sql.integration.test.ts passes 12/12",
-				"Opus review found 0 blockers, Majors/Minors fixed",
-				"production --apply needs owner-approved manifest"
+				"Native faces-stock-reconciliation.sql.integration.test.ts passes 8/8",
+				"Apply only after F2's receipt correction has been applied for overlapping keys",
+				"Opus review found 0 blockers; 2 Majors and 7 Minors fixed"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
+			"scoredAt": "2026-12-02T08:18:20.940Z"
 		},
 		{
 			"key": "pr:minion_hub#721",
@@ -3872,41 +3912,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
-		},
-		{
-			"key": "pr:minion_hub#687",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#687 fix(stock): Faja M sales issue M; FACES stock reconciliation report and garment repair tooling",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/687",
-			"sourceUpdatedAt": "2026-11-18T07:13:11Z",
-			"sourceFingerprint": "a9c21577b59b6a1fe66ce56bf359999f6f0c7f76d6b72457821a83142321113f",
-			"score": 65,
-			"band": "medium",
-			"axes": {
-				"criticality": 7,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#685"
-			],
-			"rationale": "Faja M mapping fix and stock reconciliation tooling is tested and reviewed but explicitly sequenced after the receipt correction PR for overlapping keys.",
-			"evidence": [
-				"native faces-stock-reconciliation.sql.integration.test.ts passes 8/8",
-				"Apply only after F2's receipt correction has been applied for overlapping keys",
-				"Opus review found 0 blockers"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
 		},
 		{
 			"key": "proposal:2026-08-17-hub-igv-rate-from-org-config",
@@ -7608,6 +7613,38 @@
 			"scoredAt": "2026-11-30T16:34:28.193Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-f25d9dc6080e",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/personal-agent-binding.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-f25d9dc6080e.md",
+			"sourceUpdatedAt": "2026-10-21",
+			"sourceFingerprint": "90453afb4a27618d336f2a0b5d17782fa804151d5c149fadb45a714b53c208f2",
+			"score": 59,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Moving from an immutable per-profile gateway binding to an org-scoped one is strategically important but needs migration design before it can be scoped as executable work.",
+			"evidence": [
+				"TODO(handoff): A profile has one immutable gateway binding; concurrent multi-org",
+				"merged PR #574"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
+		},
+		{
 			"key": "spec:2026-08-13-crm-customers-server-pagination-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -8892,6 +8929,70 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T22:47:22.814Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-bf747956e314",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/pos-accounts.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bf747956e314.md",
+			"sourceUpdatedAt": "2026-09-16",
+			"sourceFingerprint": "c4e3b3dcf3316ef5fbef238e41fcaa68fd1ec87dc1a901d6c5818502d9b3957d",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Orphaned paid instalment lines on plan cancellation is a real billing-integrity gap, but the business rule for handling them must be decided first.",
+			"evidence": [
+				"TODO(handoff): cancelling a plan leaves its already-paid instalment lines",
+				"merged PR #278"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-dca03692bd9a",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/scheduling-bookings.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-dca03692bd9a.md",
+			"sourceUpdatedAt": "2026-09-16",
+			"sourceFingerprint": "18db0e81e8ba91005973f4902d9e28a45bc7b08860635e24dce0e13544efb6b6",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Wrapping the cascading 'following' cancel in a single Drizzle transaction is a concrete, bounded fix for a real partial-failure data-integrity risk.",
+			"evidence": [
+				"TODO(handoff): a following cancel is N independent transactions, not one",
+				"merged PR #278"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-e29218b380bb",
@@ -11177,38 +11278,6 @@
 			"scoredAt": "2026-11-28T12:36:52.107Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-dca03692bd9a",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/scheduling-bookings.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-dca03692bd9a.md",
-			"sourceUpdatedAt": "2026-09-16",
-			"sourceFingerprint": "18db0e81e8ba91005973f4902d9e28a45bc7b08860635e24dce0e13544efb6b6",
-			"score": 55,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A multi-transaction cascading cancel risks partial, inconsistent booking state and has a concrete, bounded fix (wrap in one db.transaction()).",
-			"evidence": [
-				"a following cancel is N independent transactions, not one",
-				"fix direction names Drizzle's db.transaction() directly"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
-		},
-		{
 			"key": "pr:minion (gateway)#330",
 			"kind": "pr",
 			"stage": "development",
@@ -12659,6 +12728,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:32:04.398Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-84df7f343668",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/stock-entries-read.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-84df7f343668.md",
+			"sourceUpdatedAt": "2026-11-18",
+			"sourceFingerprint": "52973fb320afc6ccd9f5ee920d3376f93b5f52386355dc3a3ccba93bb9f7b310",
+			"score": 53,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The marker flags an unwired native route for spec 125, but the diagnosis itself says the supporting proposal and scope may not exist yet.",
+			"evidence": [
+				"TODO(handoff): spec 125 admission-snapshot.md also requires the native route/module",
+				"filed against merged PR #682"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-951241bdcf7e",
@@ -16919,38 +17020,6 @@
 			"scoredAt": "2026-12-02T02:40:35.621Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-f25d9dc6080e",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/personal-agent-binding.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-f25d9dc6080e.md",
-			"sourceUpdatedAt": "2026-10-21",
-			"sourceFingerprint": "90453afb4a27618d336f2a0b5d17782fa804151d5c149fadb45a714b53c208f2",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 3
-			},
-			"confidence": 4,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "Moving from an immutable single-gateway binding to org-scoped bindings is a multi-tenant architecture change, not a bounded patch, and needs a migration design first.",
-			"evidence": [
-				"a profile has one immutable gateway binding; concurrent multi-org",
-				"fix direction proposes a schema change plus migration of existing profiles"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
-		},
-		{
 			"key": "spec:2026-10-03-gw022a-config-cas-distribution",
 			"kind": "spec",
 			"stage": "spec",
@@ -18368,38 +18437,6 @@
 			"scoredAt": "2026-11-29T04:47:16.599Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-84df7f343668",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/stock-entries-read.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-84df7f343668.md",
-			"sourceUpdatedAt": "2026-11-18",
-			"sourceFingerprint": "52973fb320afc6ccd9f5ee920d3376f93b5f52386355dc3a3ccba93bb9f7b310",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 3
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "The finding flags an unwired native route for spec 125 but needs confirmation of a companion proposal before scoping the actual fix.",
-			"evidence": [
-				"spec 125 admission-snapshot.md also requires the native route/module",
-				"fix direction asks to first verify a matching proposals/ entry exists"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-928e5d399f1a",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -18494,38 +18531,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:35:40.475Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-bf747956e314",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/pos-accounts.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bf747956e314.md",
-			"sourceUpdatedAt": "2026-09-16",
-			"sourceFingerprint": "c4e3b3dcf3316ef5fbef238e41fcaa68fd1ec87dc1a901d6c5818502d9b3957d",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 3
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Orphaned paid instalment lines on plan cancellation is a real billing-reconciliation risk, but the business rule (archive vs credit vs reverse) is undecided.",
-			"evidence": [
-				"cancelling a plan leaves its already-paid instalment lines",
-				"fix direction lists three undecided business-rule options"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-fb3cad8ba259",
@@ -22885,40 +22890,6 @@
 			"scoredAt": "2026-11-28T12:34:44.083Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-4e4c7fd96e6c",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/routes/(app)/stock/items/[id]/PageBody.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4e4c7fd96e6c.md",
-			"sourceUpdatedAt": "2026-11-18",
-			"sourceFingerprint": "3fa98682ab626e7473d4ccb6cd7b2cfe4e7dc73b1832b9322bfe887f7247b34b",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 4,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-cb262447bd91"
-			],
-			"rationale": "Same denomination-qualification defect as the stock list page finding, referencing the same CRM-meeting follow-up proposal, so both should become one goal.",
-			"evidence": [
-				"marker text identical to cb262447bd91's",
-				"both cite proposals/2026-11-16-faces-stock-cash-crm-meeting-followups.md"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-5006c27444a5",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -23244,40 +23215,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:51:27.689Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-cb262447bd91",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/routes/(app)/stock/PageBody.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-cb262447bd91.md",
-			"sourceUpdatedAt": "2026-11-18",
-			"sourceFingerprint": "8536b5ec0ace9344a5e5d6e8e1f7a76f2b78d588b5943d7942566d7820d7102b",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 4,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-4e4c7fd96e6c"
-			],
-			"rationale": "Identical denomination-qualification issue to the item-detail page finding, same source proposal, warrants one combined goal.",
-			"evidence": [
-				"marker text identical to 4e4c7fd96e6c's",
-				"both cite proposals/2026-11-16-faces-stock-cash-crm-meeting-followups.md"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-cfb9f10ced2a",
@@ -26959,6 +26896,40 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-4e4c7fd96e6c",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/routes/(app)/stock/items/[id]/PageBody.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4e4c7fd96e6c.md",
+			"sourceUpdatedAt": "2026-11-18",
+			"sourceFingerprint": "3fa98682ab626e7473d4ccb6cd7b2cfe4e7dc73b1832b9322bfe887f7247b34b",
+			"score": 40,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-cb262447bd91"
+			],
+			"rationale": "This is the same historical-denomination display gap as the sibling finding, just a different Svelte page, so the two should become one fix goal.",
+			"evidence": [
+				"TODO(handoff): qualify historical stock denomination before currency formatting",
+				"references proposals/2026-11-16-faces-stock-cash-crm-meeting-followups.md"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-58cff194d6b6",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -27057,6 +27028,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-01T05:18:15.590Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-cb262447bd91",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/routes/(app)/stock/PageBody.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-cb262447bd91.md",
+			"sourceUpdatedAt": "2026-11-18",
+			"sourceFingerprint": "8536b5ec0ace9344a5e5d6e8e1f7a76f2b78d588b5943d7942566d7820d7102b",
+			"score": 40,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-4e4c7fd96e6c"
+			],
+			"rationale": "Identical marker and proposal reference to the sibling finding in a different file, so both should be resolved as one denomination-display fix.",
+			"evidence": [
+				"TODO(handoff): qualify historical stock denomination before currency formatting",
+				"same marker filed same day against stock/PageBody.svelte"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-ce7f047e38a2",
@@ -33412,6 +33417,38 @@
 			"scoredAt": "2026-11-28T23:17:28.087Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-d4a019b21d9a",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingDetailDrawer.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d4a019b21d9a.md",
+			"sourceUpdatedAt": "2026-09-16",
+			"sourceFingerprint": "126a0dbd641e4078fe0512c08f46e715f03dac2c7bdc7e303d378da599811128",
+			"score": 35,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Adding a client-side pos:create capability check behind the existing server-side gate is a small, well-bounded UX fix.",
+			"evidence": [
+				"TODO(handoff): the plan button is gated on pos:create, but server-side",
+				"merged PR #278"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
+		},
+		{
 			"key": "spec:2026-08-31-handoff-minion-hub-722867358-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -36113,6 +36150,38 @@
 			"scoredAt": "2026-11-26T00:18:02.555Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-b1533fc3bb8c",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingCreateForm.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b1533fc3bb8c.md",
+			"sourceUpdatedAt": "2026-09-09",
+			"sourceFingerprint": "d0d3d8b43c3a97c0e7c2b7b7c4b3308d484c42c5c1ffbd8e06f7bc348b8c0c6b",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The resourceId fragility note is thin and dated, needing a concrete investigation before it is actionable.",
+			"evidence": [
+				"TODO(handoff): resourceId is only ever set from the calendar's",
+				"merged PR #244, checked 2026-09-09"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T08:18:20.940Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-b37743db1fcc",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -38656,38 +38725,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T05:48:01.498Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-b1533fc3bb8c",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingCreateForm.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b1533fc3bb8c.md",
-			"sourceUpdatedAt": "2026-09-09",
-			"sourceFingerprint": "d0d3d8b43c3a97c0e7c2b7b7c4b3308d484c42c5c1ffbd8e06f7bc348b8c0c6b",
-			"score": 30,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 3
-			},
-			"confidence": 3,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "The auto-diagnosis for resourceId initialization is itself unfinished investigative narration rather than a scoped fix.",
-			"evidence": [
-				"diagnosis text reads 'I should look at the actual file to understand the incomplete TODO'",
-				"marker only says resourceId is only ever set from the calendar's"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-b59a855e018b",
@@ -51767,38 +51804,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:34:28.193Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-d4a019b21d9a",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingDetailDrawer.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d4a019b21d9a.md",
-			"sourceUpdatedAt": "2026-09-16",
-			"sourceFingerprint": "126a0dbd641e4078fe0512c08f46e715f03dac2c7bdc7e303d378da599811128",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 7
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Adding a client-side capability check alongside the existing server-side gate is a small, well-bounded UX fix.",
-			"evidence": [
-				"plan button is gated on pos:create but server-side",
-				"fix direction is a straightforward client-side capability check"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T07:48:12.220Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-d898dabc7265",
