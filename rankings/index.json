@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T12:17:25.836Z",
+	"generatedAt": "2026-12-02T12:47:38.503Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -20240,20 +20240,20 @@
 				"impact": 5
 			},
 			"readiness": {
-				"specification": 4,
-				"implementation": 3
+				"specification": 6,
+				"implementation": 5
 			},
 			"confidence": 5,
-			"recommendation": "reframe",
+			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "The missing option-creation API blocks real custom-property workflows but the finding itself flags unresolved API shape, permissions, and possible cross-project schema design before it is actionable.",
+			"rationale": "Blocks real custom-property workflows but the fix needs a new API endpoint and possibly cross-project schema/auth work that isn't yet scoped.",
 			"evidence": [
-				"TODO(handoff): no option-creation API exists for custom properties",
-				"fix direction says to store in a proposal if it requires cross-project schema or auth changes"
+				"no option-creation API exists for custom properties",
+				"diagnosis says to file a proposal if cross-project schema/auth changes are needed"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T12:18:04.522Z"
+			"scoredAt": "2026-12-02T12:47:38.323Z"
 		},
 		{
 			"key": "spec:2026-10-03-readiness-card-action-semantics-spec",
@@ -33244,38 +33244,6 @@
 			"scoredAt": "2026-12-02T02:29:34.378Z"
 		},
 		{
-			"key": "proposal:merge-scan-minion-hub-7012cd5",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ 7012cd5",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-7012cd5.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "93491b790c06296bc5649904b571b4f290dc2b3ea91a4f9effad724115d6f925",
-			"score": 35,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A specific empty-catch swallowing errors in a scheduling route is a bounded, well-located defect with a clear fix.",
-			"evidence": [
-				"src/routes/(app)/scheduling/event-types/+page.server.ts:23 empty-catch swallows listSellables errors",
-				"severity marked medium by merge-scan"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T12:18:04.522Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-8c6ed5b4021d",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -35667,20 +35635,21 @@
 				"impact": 4
 			},
 			"readiness": {
-				"specification": 6,
-				"implementation": 6
+				"specification": 7,
+				"implementation": 7
 			},
 			"confidence": 6,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "Concrete WCAG touch-target violation on a Retry button with a clear fix direction, independent of the other findings in this batch.",
+			"rationale": "Approved accessibility fix with a specific file, marker, and bounded CSS/class-size remediation for touch targets.",
 			"evidence": [
-				"TODO(handoff) UI-002: Retry button is sm on coarse pointer",
-				"fix direction: bump to md via pointer:coarse media query, test on touch hardware"
+				"TODO(handoff) UI-002 in CalendarWindowIssues.svelte",
+				"fix direction specifies touch-target class bump",
+				"status: approved"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T12:18:04.522Z"
+			"scoredAt": "2026-12-02T12:47:38.323Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-3c3dde2c9372",
@@ -45131,6 +45100,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T12:17:25.652Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-hub-7012cd5",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ 7012cd5",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-7012cd5.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "93491b790c06296bc5649904b571b4f290dc2b3ea91a4f9effad724115d6f925",
+			"score": 25,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A pinpointed empty-catch swallowing errors in listSellables is a small, well-located fix with low blast radius.",
+			"evidence": [
+				"empty-catch at src/routes/(app)/scheduling/event-types/+page.server.ts:23",
+				"severity rated medium by the scan itself"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T12:47:38.323Z"
 		},
 		{
 			"key": "issue:minion-meta#1004",
