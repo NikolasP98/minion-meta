@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T17:17:06.161Z",
+	"generatedAt": "2026-12-02T17:47:54.501Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -2137,39 +2137,6 @@
 			"scoredAt": "2026-11-30T16:44:19.917Z"
 		},
 		{
-			"key": "spec:2026-10-07-readiness-workshop-workspace-lifecycle-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion_hub",
-			"title": "One owned Workshop workspace lifecycle — loads and writes cannot erase state (HC-037)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-07-readiness-workshop-workspace-lifecycle-spec.md",
-			"sourceUpdatedAt": "2026-10-07",
-			"sourceFingerprint": "e2bde05c29062664b3bc4e172134b9cb46a1e6095098ec7437224c59691bf4a0",
-			"score": 72,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Addresses silent data loss in workshop save/create/open flows with strong red-test evidence and a concrete ownership-based fix design.",
-			"evidence": [
-				"createBlankSave erases live workspace before server acknowledgement (L459-474)",
-				"red run: 2 files, 11 failed / 1 passed (12)",
-				"failed persistence can still show 'Saved' in the toolbar"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T17:17:37.742Z"
-		},
-		{
 			"key": "pr:minion_hub#340",
 			"kind": "pr",
 			"stage": "development",
@@ -3405,6 +3372,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:43:44.724Z"
+		},
+		{
+			"key": "spec:2026-10-07-readiness-workshop-workspace-lifecycle-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion_hub",
+			"title": "One owned Workshop workspace lifecycle — loads and writes cannot erase state (HC-037)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-07-readiness-workshop-workspace-lifecycle-spec.md",
+			"sourceUpdatedAt": "2026-10-07",
+			"sourceFingerprint": "e2bde05c29062664b3bc4e172134b9cb46a1e6095098ec7437224c59691bf4a0",
+			"score": 68,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Addresses a reproduced data-loss bug (workspace erased by failed/raced requests, false 'Saved' status) in the workshop feature with a clear owned-lifecycle fix already implementing.",
+			"evidence": [
+				"red run: 2 files, 11 failed/1 passed (12) against AS-IS code",
+				"create path erases live workspace before server acknowledgement; open has no owner, causing cross-save overwrite"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T17:47:54.307Z"
 		},
 		{
 			"key": "spec:2026-10-13-hub-calendar-context-menu-and-cancel-refund-spec",
@@ -9351,72 +9350,6 @@
 			"scoredAt": "2026-11-30T16:43:44.724Z"
 		},
 		{
-			"key": "spec:2026-10-07-readiness-flow-export-ownership-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion_hub",
-			"title": "Flow export toggles are owned by the (flow, variable) pair they were written for (HC-040)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-07-readiness-flow-export-ownership-spec.md",
-			"sourceUpdatedAt": "2026-10-07",
-			"sourceFingerprint": "6cbfbb6acaecce80e6083953135b6b440d038a5e4cec7cf32f143b606401d1ac",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Well-specified race/ownership bug with reproduced red tests and invariants already drafted, ready for implementation to proceed.",
-			"evidence": [
-				"4 mounted regression failures reproduced against the old component",
-				"localToggles prop is copied once (L19) causing stale cross-flow state",
-				"status: implementing"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T17:17:37.742Z"
-		},
-		{
-			"key": "spec:2026-10-07-readiness-role-button-keyboard-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion_hub",
-			"title": "Every role=\"button\" control honours the native button keyboard contract (HC-027)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-07-readiness-role-button-keyboard-spec.md",
-			"sourceUpdatedAt": "2026-10-07",
-			"sourceFingerprint": "cbd7a405347ab606edcf3098bc21d65942b7f195052806a6b4c12139d7380c24",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Broad accessibility defect across 21+ interactive elements with a detailed defect inventory and clear acceptance criteria, already in progress.",
-			"evidence": [
-				"21 role=\"button\" sites inventoried with Space-scrolls/no-keys/double-fire defects",
-				"acceptance ledger criterion: Tab+Enter/Space must match click exactly once with visible focus",
-				"status: implementing"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T17:17:37.742Z"
-		},
-		{
 			"key": "spec:2026-11-10-hub-pos-receivables-price-zero-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -14886,6 +14819,38 @@
 			"scoredAt": "2026-11-30T16:38:22.699Z"
 		},
 		{
+			"key": "spec:2026-10-07-readiness-flow-export-ownership-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion_hub",
+			"title": "Flow export toggles are owned by the (flow, variable) pair they were written for (HC-040)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-07-readiness-flow-export-ownership-spec.md",
+			"sourceUpdatedAt": "2026-10-07",
+			"sourceFingerprint": "6cbfbb6acaecce80e6083953135b6b440d038a5e4cec7cf32f143b606401d1ac",
+			"score": 51,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A well-specified, already-implementing fix for a reproduced stale-data/race bug in one hub component with code staged pending PR.",
+			"evidence": [
+				"mounted regression tests reproduced 4 failures against the old component",
+				"implementation status is 'implementing' with commit staged in hub-ui2-wt pending PR"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T17:47:54.307Z"
+		},
+		{
 			"key": "spec:2026-11-11-agent-fixture-audit-portability-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -18592,6 +18557,38 @@
 			"scoredAt": "2026-11-28T12:37:57.868Z"
 		},
 		{
+			"key": "spec:2026-10-07-readiness-role-button-keyboard-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion_hub",
+			"title": "Every role=\"button\" control honours the native button keyboard contract (HC-027)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-07-readiness-role-button-keyboard-spec.md",
+			"sourceUpdatedAt": "2026-10-07",
+			"sourceFingerprint": "cbd7a405347ab606edcf3098bc21d65942b7f195052806a6b4c12139d7380c24",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Detailed, broad-reaching accessibility defect inventory across 20+ sites in the hub with implementation already underway.",
+			"evidence": [
+				"inventory covers 18+ distinct role=button sites across agents, workshop, marketplace, prompt modules",
+				"status is implementing, canonicalized from an existing batch spec with measured defects"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T17:47:54.307Z"
+		},
+		{
 			"key": "spec:2026-11-13-hub-form-door-files-multiselect-tags-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -22084,42 +22081,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:27:54.234Z"
-		},
-		{
-			"key": "proposal:2026-10-07-hub-readiness-state-integrity-followups",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Open-items ledger for the readiness state-integrity batch (HC-040, HC-037) + NOTIF-019",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-07-hub-readiness-state-integrity-followups.md",
-			"sourceUpdatedAt": "2026-10-07",
-			"sourceFingerprint": "d1b9c8311a5927e76a6b635a61a14e3e845eaa338467ce928664ed7af0b7270a",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 6,
-			"recommendation": "reframe",
-			"relatedKeys": [
-				"spec:2026-10-07-readiness-flow-export-ownership-spec",
-				"spec:2026-10-07-readiness-workshop-workspace-lifecycle-spec"
-			],
-			"rationale": "This is a bookkeeping ledger of open ends and one unspecced finding (NOTIF-019), not itself an actionable unit of work.",
-			"evidence": [
-				"authorizes no change by itself",
-				"NOTIF-019 is a new finding from the hosted CI lane that has no spec yet",
-				"U2 (silent data loss across sessions) is still open at P2"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T17:17:37.742Z"
 		},
 		{
 			"key": "proposal:2026-10-14-hub-global-class-selector-lint",
@@ -29970,6 +29931,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:26:34.122Z"
+		},
+		{
+			"key": "proposal:2026-10-07-hub-readiness-state-integrity-followups",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Open-items ledger for the readiness state-integrity batch (HC-040, HC-037) + NOTIF-019",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-07-hub-readiness-state-integrity-followups.md",
+			"sourceUpdatedAt": "2026-10-07",
+			"sourceFingerprint": "d1b9c8311a5927e76a6b635a61a14e3e845eaa338467ce928664ed7af0b7270a",
+			"score": 38,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"spec:2026-10-07-readiness-flow-export-ownership-spec",
+				"spec:2026-10-07-readiness-workshop-workspace-lifecycle-spec"
+			],
+			"rationale": "This is a bookkeeping ledger for two specs already in-flight (implementing) plus an unspecced finding, so it tracks work rather than being itself an executable change.",
+			"evidence": [
+				"commits pending signing, no PR yet",
+				"HC-040 count = 1, HC-037 count = 0 markers removed by the change"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T17:47:54.307Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-1049544011",
@@ -43647,38 +43643,6 @@
 			"scoredAt": "2026-12-02T02:33:19.550Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-02",
-			"sourceFingerprint": "24aefa610c78f661d54319c9bdbf5c70afb05dd2e18d434cd4f8c7d23640458c",
-			"score": 26,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "The flagged lines sit inside a generated ranking data file and read as truncated sentence fragments consistent with stored rationale/evidence text rather than real source-code TODO(handoff) comments, so resolving each 'marker' as framed cannot produce a valid fix.",
-			"evidence": [
-				"target file is rankings/index.json, a generated ranking index, not application source",
-				"marker text like 'the ticket (money) and the stock issue are still two' is a truncated fragment, not a code comment"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T13:48:04.340Z"
-		},
-		{
 			"key": "proposal:merge-scan-minion-ai-fb9a03f",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -54672,6 +54636,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:31:34.392Z"
+		},
+		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-02",
+			"sourceFingerprint": "298bf4ad27726102c336e8f7110bc1a0d3f409996013b2a76c68e9bbfaee8844",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 7,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "The quoted markers are serialized text content from unrelated subprojects' ranking summaries embedded in rankings/index.json, not actual TODO(handoff) comments in minion-meta source code, making this an automated-sweep false positive.",
+			"evidence": [
+				"markers reference unrelated POS/CRM/finance logic (agenda closures, realized accrual, leave-return) with no connection to minion-meta code",
+				"target is rankings/index.json, the ranking system's own generated data file"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T17:47:54.307Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3652542388",
