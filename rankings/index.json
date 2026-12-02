@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T14:17:23.463Z",
+	"generatedAt": "2026-12-02T14:48:09.944Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -7123,6 +7123,40 @@
 			"scoredAt": "2026-11-29T08:17:49.006Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-f2d74b8d87a0",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/reconfirm-answer.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-f2d74b8d87a0.md",
+			"sourceUpdatedAt": "2026-11-25",
+			"sourceFingerprint": "46658e6df9fa3cbba0569322b734208d9e87514475271b225f74a1b6f9bb52a7",
+			"score": 60,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-961a361a809c"
+			],
+			"rationale": "Two overlapping classification runs risk corrupting billing/analytics data, and the suggested ON CONFLICT fix overlaps directly with the record-locks idempotency finding.",
+			"evidence": [
+				"two overlapping runs (ingest trigger + tick) both classify this message",
+				"fix direction: ON CONFLICT DO NOTHING clause if the data model allows it"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T14:48:09.723Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-f5cf20d1ded2",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -8866,38 +8900,6 @@
 			"scoredAt": "2026-11-30T16:32:04.398Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-961a361a809c",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/record-locks.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-961a361a809c.md",
-			"sourceUpdatedAt": "2026-11-25",
-			"sourceFingerprint": "5ba84d97ce5d9bee0e0e737ab123cf5f0587f403282a24ebe2da8198507458ed",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A real idempotency gap in record-locks.service.ts is flagged but the auto-diagnosis offers three alternative fix directions rather than one bounded task.",
-			"evidence": [
-				"ON CONFLICT DO NOTHING against two partial unique indexes, spec 140 S4",
-				"fix direction lists 3 alternative approaches (docs, logging, or upsert)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T14:17:53.250Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-9e33ef1698dc",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -9187,40 +9189,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:37:57.868Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-f2d74b8d87a0",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/reconfirm-answer.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-f2d74b8d87a0.md",
-			"sourceUpdatedAt": "2026-11-25",
-			"sourceFingerprint": "46658e6df9fa3cbba0569322b734208d9e87514475271b225f74a1b6f9bb52a7",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-f52f82272322"
-			],
-			"rationale": "A concrete race condition causing duplicate billing/analytics classification in the reconfirm flow should be grouped with the sibling reconfirm.service.ts finding from the same merged PR into one hardening goal.",
-			"evidence": [
-				"two overlapping runs (ingest trigger + tick) both classify the same message",
-				"merged PR #730, same repo state 133c415 as f52f82272322"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T14:17:53.250Z"
 		},
 		{
 			"key": "spec:2026-08-17-gw-shells-lifecycle-stubs-spec",
@@ -12859,6 +12827,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-961a361a809c",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/record-locks.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-961a361a809c.md",
+			"sourceUpdatedAt": "2026-11-25",
+			"sourceFingerprint": "5ba84d97ce5d9bee0e0e737ab123cf5f0587f403282a24ebe2da8198507458ed",
+			"score": 53,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-f2d74b8d87a0"
+			],
+			"rationale": "This silent ON CONFLICT DO NOTHING idempotency gap in record-locks.service.ts is the same locking root cause underlying the reconfirm-answer race condition and should be fixed as one goal.",
+			"evidence": [
+				"idempotency relies on ON CONFLICT DO NOTHING against the two partial unique indexes",
+				"auto-generated diagnosis with generic fix direction, no bounded plan"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T14:48:09.723Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-b50d7b1c48a9",
@@ -21892,6 +21894,38 @@
 			"scoredAt": "2026-11-30T16:18:14.630Z"
 		},
 		{
+			"key": "pr:minion-meta#1096",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1096 specs(139,140): slices 1–4 live; reminders stay paused until WhatsApp is relinked",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1096",
+			"sourceUpdatedAt": "2026-11-25T13:54:29Z",
+			"sourceFingerprint": "393b32c2d22dda638963e9c55f2a27891b1d52a2d56e0c475ac142aa1d1871c9",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 5
+			},
+			"confidence": 7,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Status PR documents specs 139/140 going live but leaves S5/S6 and the WhatsApp relink dependency pending external/owner confirmation not resolvable here.",
+			"evidence": [
+				"S5 (sales/SUNAT) and S6 (manual entries) still need owner confirmation",
+				"reminders tick stays paused until FACES WhatsApp is relinked"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T14:48:09.723Z"
+		},
+		{
 			"key": "proposal:2026-08-17-hub-brain-org-all-scope",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -27567,38 +27601,6 @@
 			"scoredAt": "2026-11-28T21:17:29.111Z"
 		},
 		{
-			"key": "pr:minion-meta#1096",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1096 specs(139,140): slices 1–4 live; reminders stay paused until WhatsApp is relinked",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1096",
-			"sourceUpdatedAt": "2026-11-25T13:54:29Z",
-			"sourceFingerprint": "393b32c2d22dda638963e9c55f2a27891b1d52a2d56e0c475ac142aa1d1871c9",
-			"score": 39,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "This tracking PR already records the observed go-live state of specs 139/140 and just needs merging to keep board status accurate.",
-			"evidence": [
-				"spec 140 -> shipped, slices 1-4 live on hub 133c4154",
-				"spec 139 -> merged, reminders tick paused until WhatsApp relink (#1095)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T14:17:53.250Z"
-		},
-		{
 			"key": "proposal:2026-08-17-gateway-client-error-hook-consumer-adoption",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -30744,40 +30746,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:37:57.868Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-f52f82272322",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/reconfirm.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-f52f82272322.md",
-			"sourceUpdatedAt": "2026-11-25",
-			"sourceFingerprint": "3c84499ff2aa5f6c5215ed411960ade10e857cc261f56757cfa367db928b54d9",
-			"score": 38,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-f2d74b8d87a0"
-			],
-			"rationale": "Opted-out clients produce a vague staff-facing failure message; this and the sibling race-condition finding from the same PR belong in one reconfirm-flow hardening goal.",
-			"evidence": [
-				"opted-out client ends as send_failed with vague Spanish staff message",
-				"merged PR #730, spec 139, same repo state as f2d74b8d87a0"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T14:17:53.250Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-site-52385ddaa6f6",
@@ -36283,6 +36251,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:40:35.621Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-f52f82272322",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/reconfirm.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-f52f82272322.md",
+			"sourceUpdatedAt": "2026-11-25",
+			"sourceFingerprint": "3c84499ff2aa5f6c5215ed411960ade10e857cc261f56757cfa367db928b54d9",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Opted-out clients produce a vague staff-facing error rather than a data-integrity or outage risk, and the fix depends on how spec 139 actually intends to classify this terminal state.",
+			"evidence": [
+				"opted-out client ends as send_failed, so staff read a vague Spanish prompt",
+				"fix direction depends on what spec 139 defines for opted-out handling"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T14:48:09.723Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-f7a735ff23a5",
