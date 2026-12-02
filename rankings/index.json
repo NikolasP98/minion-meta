@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T09:49:03.783Z",
+	"generatedAt": "2026-12-02T11:19:13.893Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -2655,20 +2655,20 @@
 			},
 			"readiness": {
 				"specification": 8,
-				"implementation": 6
+				"implementation": 5
 			},
 			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "A well-specified, security/data-tagged multi-slice feature that replaces a patient-data-losing intake form and is gated by explicit owner approval and per-slice verification.",
+			"rationale": "A well-structured, slice-broken Spec Kit feature with clear verification criteria addresses an active data-loss problem in the FACES intake form.",
 			"evidence": [
-				"replaces the FACES intake form, which loses patient data today",
-				"Seven hub slices with S0 as serial gate; security and data tagged with owner approval required",
-				"Verification criteria SC-001 to SC-006 defined in spec"
+				"the first real door replaces the FACES intake form, which loses patient data today",
+				"Seven hub slices... Security and data tagged: the owner approves the spec and merges every slice",
+				"Success criteria SC-001 to SC-006 are in the spec"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:31.689Z"
+			"scoredAt": "2026-12-02T11:19:13.677Z"
 		},
 		{
 			"key": "pr:minion_hub#687",
@@ -3074,6 +3074,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:50:17.705Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-hub-d1c5d80",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ d1c5d80",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-d1c5d80.md",
+			"sourceUpdatedAt": "2026-09-09",
+			"sourceFingerprint": "0fabf2c5b81fe8181570b001d0bc2e49db9a1cb3b717a0f6c03944b5e4d5ff6c",
+			"score": 68,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "One finding is a missing tenant-isolation filter that risks cross-tenant data access, a security-relevant bug with a small, well-located fix.",
+			"evidence": [
+				"tag-links.service.ts:117 missing orgId filter, risking cross-tenant data access",
+				"multiple high-severity unchecked-access findings in scheduling services"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-6250f8862fa6",
@@ -4764,21 +4796,20 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 7,
-				"implementation": 2
+				"specification": 6,
+				"implementation": 4
 			},
-			"confidence": 5,
+			"confidence": 6,
 			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "The ledger names a real backup/restore gap but is docs-only and bundles several unstarted sub-tasks that need separate scoping.",
+			"rationale": "Backup/restore completeness matters for disaster recovery but remaining steps are still pending and not yet scoped into bounded execution.",
 			"evidence": [
-				"lists host install, restore drill, PITR confirmation, heartbeat alert as undone",
-				"docs only",
-				"status open"
+				"lists host install, production timing/drill, Supabase PITR confirmation as not done",
+				"docs-only ledger, no code change"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:2026-08-17-factory-postmerge-discovery-loop",
@@ -5816,6 +5847,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T11:18:32.545Z"
+		},
+		{
+			"key": "proposal:ci-minion-ai-auto-response",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "CI red — Auto response on minion-ai main",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/ci-minion-ai-auto-response.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "488a8f89387aba404437491c63fbd64b79e5b6c7f82fc020938085743abfaf4f",
+			"score": 62,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "The failure is a precisely located missing-secret-input error in a GitHub Action, a small bounded fix that restores main's CI signal.",
+			"evidence": [
+				"Error: Input required and not supplied: private-key in create-github-app-token action",
+				"failure confirmed on minion-ai main run 33158249730"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-4232272992",
@@ -6922,6 +6985,40 @@
 			"scoredAt": "2026-12-01T05:18:15.590Z"
 		},
 		{
+			"key": "proposal:2026-10-24-hub-collection-points-followups",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Collection points — open ends deferred from spec 041",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-24-hub-collection-points-followups.md",
+			"sourceUpdatedAt": "2026-10-24",
+			"sourceFingerprint": "34809541c6ce91ec3ef64bb355c5e1adf14ca5449bebc116a41c042dfe1224e9",
+			"score": 60,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-40a4a290126b"
+			],
+			"rationale": "Security-relevant items like clinical-data access gating are important but mixed in a ledger with unrelated SEO/UX fixes of varying readiness.",
+			"evidence": [
+				"item 4/11 flags clinical free-text access restricted to crm:manage",
+				"item 9/14 SSR gap returns HTTP 200 on public 404 pages"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
+		},
+		{
 			"key": "proposal:2026-11-17-hub-faces-stock-reconciliation-handoff",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -7019,39 +7116,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:33:20.180Z"
-		},
-		{
-			"key": "proposal:merge-scan-minion-hub-d1c5d80",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ d1c5d80",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-d1c5d80.md",
-			"sourceUpdatedAt": "2026-09-09",
-			"sourceFingerprint": "0fabf2c5b81fe8181570b001d0bc2e49db9a1cb3b717a0f6c03944b5e4d5ff6c",
-			"score": 60,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Merge-scan surfaced a cross-tenant data isolation gap plus several high-severity unchecked-access bugs in production scheduling/stock services.",
-			"evidence": [
-				"high: Missing org isolation in getContactTagsBulk query ... risking cross-tenant data access",
-				"high: const [r] from .returning() ... accessing r.id ... will throw if insert doesn't return a row",
-				"high: Continues after error check and accesses sellable.productId without verifying"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:24:14.854Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-e7566401f3cf",
@@ -10416,39 +10480,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-25T11:18:32.545Z"
-		},
-		{
-			"key": "proposal:2026-10-24-hub-collection-points-followups",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Collection points — open ends deferred from spec 041",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-24-hub-collection-points-followups.md",
-			"sourceUpdatedAt": "2026-10-24",
-			"sourceFingerprint": "34809541c6ce91ec3ef64bb355c5e1adf14ca5449bebc116a41c042dfe1224e9",
-			"score": 56,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A security-relevant clinical-data access gap is buried inside a 15-item ledger spanning payments, i18n, and SSR that needs splitting into separate actionable goals.",
-			"evidence": [
-				"item 11: submissions access gate flagged security-relevant, needs S2 fix",
-				"tags: crm, security, data",
-				"15 bundled items added across multiple dates"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
 		},
 		{
 			"key": "proposal:2026-11-10-faces-weekly-sync-backlog",
@@ -16105,41 +16136,6 @@
 			"scoredAt": "2026-11-30T16:29:55.267Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-40a4a290126b",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/doors/offer/Public.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-40a4a290126b.md",
-			"sourceUpdatedAt": "2026-10-28",
-			"sourceFingerprint": "2a34c6afb292d58ed78b805c11651773c743c68bbb4204b7cee6b8e37643792a",
-			"score": 50,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:2026-10-24-hub-collection-points-followups"
-			],
-			"rationale": "Blocks real payments on offer doors but is not actionable until merchant credentials exist, duplicating the same item in the collection-points ledger.",
-			"evidence": [
-				"no merchant credentials exist yet",
-				"duplicates item 1 of proposal:2026-10-24-hub-collection-points-followups",
-				"status approved but blocked"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-57ee06a8c832",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -16831,15 +16827,14 @@
 			"relatedKeys": [
 				"proposal:postmerge-minion-hub-6200323e3d73"
 			],
-			"rationale": "Owner-requested schema cleanup with both migration code and tests already implemented on a pushed branch, just needing landing/verification.",
+			"rationale": "Migration and UI removal are already implemented on a pushed branch with a safe dry-run backfill script, leaving only verification and merge.",
 			"evidence": [
-				"Part 1 and Part 2 implemented on feat/stock-optional-fields-custom, pushed to origin",
-				"dry-run/apply migration script with tests",
-				"owner request 2026-09-30"
+				"Part 1 (5cc6ae6d) and Part 2 (cdbd69e0) implemented on feat/stock-optional-fields-custom, pushed to origin",
+				"migration script is dry-run default with idempotent templateKey matching"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:2026-10-18-assistant-capability-failure-recovery",
@@ -22707,39 +22702,6 @@
 			"scoredAt": "2026-11-28T12:33:20.180Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-183fe9a77973",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/crm-contact-ensure.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-183fe9a77973.md",
-			"sourceUpdatedAt": "2026-10-28",
-			"sourceFingerprint": "e25ce76fbe4e9cf21194a087dabdbcd76499141fedfa92c12d0d553aa56f9e69",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Already-approved finding describing a transaction-poisoning bug in a contact-ensure service with a concrete fix direction.",
-			"evidence": [
-				"status: approved",
-				"inside a caller's tx this catch leaves the tx aborted (same flaw F2)",
-				"Fix direction: let errors bubble or re-throw after cleanup"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:24:14.854Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-21876c702aa7",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -24785,20 +24747,21 @@
 			},
 			"readiness": {
 				"specification": 6,
-				"implementation": 3
+				"implementation": 4
 			},
 			"confidence": 5,
 			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Bundles eight unrelated-severity follow-ups with no single bounded next action.",
+			"relatedKeys": [
+				"proposal:2026-09-30-hub-stock-item-optional-fields-to-custom-columns"
+			],
+			"rationale": "Bundles eight unrelated UI follow-ups of mixed readiness and should be split before any one item is executed.",
 			"evidence": [
-				"8 distinct open ends",
-				"one item already closed 2026-09-29",
-				"no deadline signal"
+				"8 disparate items, item 3 already closed 2026-09-29",
+				"item 8 duplicates the stock-column TODO tracked elsewhere"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:2026-10-02-hub-calendar-time-scale-subcolumns",
@@ -25097,6 +25060,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:36:29.415Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-183fe9a77973",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/crm-contact-ensure.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-183fe9a77973.md",
+			"sourceUpdatedAt": "2026-10-28",
+			"sourceFingerprint": "e25ce76fbe4e9cf21194a087dabdbcd76499141fedfa92c12d0d553aa56f9e69",
+			"score": 41,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A caught error inside a caller-owned transaction leaves it aborted, a small well-located fix with clear remediation options.",
+			"evidence": [
+				"TODO(handoff) at crm-contact-ensure.ts notes catch leaves tx aborted (flaw F2)",
+				"fix direction: let errors bubble or use a savepoint"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-249dc0b349bf",
@@ -26683,39 +26678,6 @@
 			"scoredAt": "2026-11-25T17:47:37.373Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-198db99358ad",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/pos/SellCart.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-198db99358ad.md",
-			"sourceUpdatedAt": "2026-09-16",
-			"sourceFingerprint": "f2fbe8eb409b19c7bff35df3513e409fc72e97f1bb931cb15691686870f7d970",
-			"score": 40,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Single-file, approved, clearly scoped UX trap fix in the POS discount editor.",
-			"evidence": [
-				"status approved",
-				"one-way discount editor affordance traps users",
-				"single file fix"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-20449cc8b981",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -27799,21 +27761,20 @@
 				"impact": 4
 			},
 			"readiness": {
-				"specification": 6,
-				"implementation": 3
+				"specification": 7,
+				"implementation": 5
 			},
-			"confidence": 5,
+			"confidence": 6,
 			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "Documents real scoring-pipeline gaps (incomplete rubric axes, missing G1 producer) but the remaining work is sprawling and not yet bounded into an executable slice.",
+			"rationale": "Meta review-pipeline gaps are well documented and partly already fixed, but remaining G1 producer work is internal tooling with no production urgency.",
 			"evidence": [
-				"G2 reviewer only scores 4 of the 6 required axes",
-				"No G1 producer exists",
-				"129 of 198 specs have no sidecar at all"
+				"three rounds of fixes already landed in review-sidecar.mjs",
+				"no G1 producer exists for proposals/*.review.md"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:24:14.854Z"
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:2026-09-13-pos-packages-plans-s1-followups",
@@ -27944,38 +27905,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T19:16:55.584Z"
-		},
-		{
-			"key": "proposal:ci-minion-ai-auto-response",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "CI red — Auto response on minion-ai main",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/ci-minion-ai-auto-response.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "488a8f89387aba404437491c63fbd64b79e5b6c7f82fc020938085743abfaf4f",
-			"score": 39,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "CI auto-response workflow fails deterministically on a missing private-key input with a clear, bounded fix (supply the secret or disable the workflow).",
-			"evidence": [
-				"Error: Input required and not supplied: private-key",
-				"Definition of done: the workflow's latest completed run on main is green, or deliberately removed/disabled"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:24:14.854Z"
 		},
 		{
 			"key": "proposal:handoff-minion-ai-3165588122",
@@ -30871,6 +30800,38 @@
 			"scoredAt": "2026-11-28T12:37:57.868Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-site-ca055449de0c",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-site",
+			"title": "Post-merge finding — todo-handoff in src/lib/data/pricing.ts (minion-site)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-site-ca055449de0c.md",
+			"sourceUpdatedAt": "2026-10-28",
+			"sourceFingerprint": "f6311e41fcc6545e2388a3b687e384cfafe8f4b8e322e6ab6fbfb4c3f0470b4b",
+			"score": 38,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 2,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The auto-diagnosis section contains unexecuted tool-call stubs instead of actual analysis, so the real pricing/premium-tier discrepancy is undiagnosed and unscored.",
+			"evidence": [
+				"Marker: 'owner rule 2026-10-26 says AI is a premium upgrade, yet this'",
+				"Diagnosis body is literal unexecuted read/grep invocation syntax, no findings"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:19:13.677Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-site-ce10a6641861",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -32381,6 +32342,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T09:48:27.135Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-40a4a290126b",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/doors/offer/Public.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-40a4a290126b.md",
+			"sourceUpdatedAt": "2026-10-28",
+			"sourceFingerprint": "2a34c6afb292d58ed78b805c11651773c743c68bbb4204b7cee6b8e37643792a",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:2026-10-24-hub-collection-points-followups"
+			],
+			"rationale": "This TODO duplicates item 1 of the collection-points-followups ledger and should be consolidated with it rather than tracked separately.",
+			"evidence": [
+				"references proposal 2026-10-24-hub-collection-points-followups directly",
+				"blocked on missing Culqi/Mercado Pago merchant credentials"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-59d73ac679ec",
@@ -36874,41 +36869,6 @@
 			"scoredAt": "2026-11-26T05:17:31.531Z"
 		},
 		{
-			"key": "proposal:2026-10-24-site-stay-in-touch-updates",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_site",
-			"title": "minion_site: open ends from spec 040 (stay-in-touch list, light-theme mascot, real proof)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-24-site-stay-in-touch-updates.md",
-			"sourceUpdatedAt": "2026-10-24",
-			"sourceFingerprint": "0465d10ec4ccf00f76927d497287569033664f97b85beedfe968c9d76ffe0ba3",
-			"score": 31,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:postmerge-minion-site-b0b6fc0066d7"
-			],
-			"rationale": "Marketing-site ledger bundling multiple items that each need an owner decision before any is actionable.",
-			"evidence": [
-				"items 1, 3, 4 explicitly need owner decision first",
-				"no real proof/testimonials yet",
-				"pricing lacks an amount"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
-		},
-		{
 			"key": "proposal:2026-11-20-stock-drift-patterns",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -39857,6 +39817,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:34:44.083Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-6200323e3d73",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/db/pg-schema/stock.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-6200323e3d73.md",
+			"sourceUpdatedAt": "2026-09-30",
+			"sourceFingerprint": "c780367e267d02cc2dcd76e815abb7d4ed88e0ba6adb28318e8366d598f0e543",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"proposal:2026-09-30-hub-stock-item-optional-fields-to-custom-columns"
+			],
+			"rationale": "This schema ambiguity is already addressed by the implemented stock-optional-fields-to-custom proposal, which keeps the columns read-only with the same rationale.",
+			"evidence": [
+				"proposal 2026-09-30 already implements keeping these columns read-only with a TODO(handoff) rationale",
+				"same file src/server/db/pg-schema/stock.ts and same three fields"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-8bd26180b9c7",
@@ -43296,6 +43290,38 @@
 			"scoredAt": "2026-11-28T12:30:29.305Z"
 		},
 		{
+			"key": "proposal:2026-10-24-site-stay-in-touch-updates",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_site",
+			"title": "minion_site: open ends from spec 040 (stay-in-touch list, light-theme mascot, real proof)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-24-site-stay-in-touch-updates.md",
+			"sourceUpdatedAt": "2026-10-24",
+			"sourceFingerprint": "0465d10ec4ccf00f76927d497287569033664f97b85beedfe968c9d76ffe0ba3",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Marketing-site content gaps mostly require an owner decision on pricing, channel, and proof before any engineering work is actionable.",
+			"evidence": [
+				"items 1, 3 and 4 explicitly need an owner decision first",
+				"pricing still shows 'A medida' with no amount"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
+		},
+		{
 			"key": "proposal:2026-11-03-hub-clinic-theme",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -43804,6 +43830,38 @@
 			"scoredAt": "2026-12-01T05:18:15.590Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-198db99358ad",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/pos/SellCart.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-198db99358ad.md",
+			"sourceUpdatedAt": "2026-09-16",
+			"sourceFingerprint": "f2fbe8eb409b19c7bff35df3513e409fc72e97f1bb931cb15691686870f7d970",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A small, well-scoped POS UX fix for a one-way discount editor with a clear remediation path and low risk.",
+			"evidence": [
+				"TODO(handoff) notes discount editor can't be closed once opened",
+				"fix direction: add dismiss/toggle affordance"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T11:18:44.463Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-2e7588be9b25",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -44032,41 +44090,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T06:18:27.982Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-6200323e3d73",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/db/pg-schema/stock.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-6200323e3d73.md",
-			"sourceUpdatedAt": "2026-09-30",
-			"sourceFingerprint": "c780367e267d02cc2dcd76e815abb7d4ed88e0ba6adb28318e8366d598f0e543",
-			"score": 26,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"proposal:2026-09-30-hub-stock-item-optional-fields-to-custom-columns"
-			],
-			"rationale": "The same stock schema TODO is already being resolved by the in-progress stock custom-columns migration proposal.",
-			"evidence": [
-				"checked 2026-09-30, same day the resolving proposal was filed",
-				"proposal 2026-09-30 explicitly keeps these columns read-only pending drop",
-				"same file/columns"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-6510cf161973",
@@ -44820,23 +44843,20 @@
 				"impact": 3
 			},
 			"readiness": {
-				"specification": 5,
+				"specification": 4,
 				"implementation": 2
 			},
-			"confidence": 6,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"proposal:2026-10-24-site-stay-in-touch-updates"
-			],
-			"rationale": "Duplicates item 1 of the stay-in-touch-updates ledger, which already tracks the same missing opt-in list on the same component.",
+			"confidence": 5,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "A TODO-handoff marker proposing a newsletter/WhatsApp opt-in feature lacks concrete scope, schema decisions, or provider choice to be actionable as-is.",
 			"evidence": [
-				"same file FinalCTA.svelte",
-				"matches item 1 of proposal:2026-10-24-site-stay-in-touch-updates",
-				"no channel decision made yet"
+				"TODO(handoff): a \"send me updates\" list (newsletter or WhatsApp broadcast",
+				"Fix direction proposes new DB table + Resend/Twilio integration, undecided"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:23.328Z"
+			"scoredAt": "2026-12-02T11:19:13.677Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-site-ea1bced2f3b0",
@@ -51821,38 +51841,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:35:43.033Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-site-ca055449de0c",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-site",
-			"title": "Post-merge finding — todo-handoff in src/lib/data/pricing.ts (minion-site)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-site-ca055449de0c.md",
-			"sourceUpdatedAt": "2026-10-28",
-			"sourceFingerprint": "f6311e41fcc6545e2388a3b687e384cfafe8f4b8e322e6ab6fbfb4c3f0470b4b",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A leftover TODO(handoff) marker about pricing/premium-AI rationale needs a human decision but has no urgency or evidence of broader impact.",
-			"evidence": [
-				"TODO(handoff) marker in src/lib/data/pricing.ts",
-				"Definition of done: marker removed or left with updated rationale"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T10:18:31.689Z"
 		},
 		{
 			"key": "run:minion (gateway)#31686911500",
