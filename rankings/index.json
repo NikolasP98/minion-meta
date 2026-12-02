@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-02T03:47:06.443Z",
+	"generatedAt": "2026-12-02T04:17:25.738Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -17950,38 +17950,6 @@
 			"scoredAt": "2026-11-26T06:24:40.886Z"
 		},
 		{
-			"key": "proposal:merge-scan-minion-hub-f0ba8a3",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ f0ba8a3",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-f0ba8a3.md",
-			"sourceUpdatedAt": "2026-09-01",
-			"sourceFingerprint": "eb63e9bd660af5c072a36be65d89a79ffa35b517763263c7bd11938739d44bcd",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Concrete unchecked-access findings with exact file/line locations in merged test code are actionable and low-risk to fix.",
-			"evidence": [
-				"res.rows[0] accessed without checking if rows array exists or has elements",
-				"Destructured row from db.select() is used without null check"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T03:47:04.849Z"
-		},
-		{
 			"key": "proposal:merge-scan-minion-hub-f97efb2",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -30475,6 +30443,39 @@
 			"scoredAt": "2026-11-28T12:50:17.705Z"
 		},
 		{
+			"key": "proposal:merge-scan-minion-hub-f0ba8a3",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ f0ba8a3",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-f0ba8a3.md",
+			"sourceUpdatedAt": "2026-09-01",
+			"sourceFingerprint": "eb63e9bd660af5c072a36be65d89a79ffa35b517763263c7bd11938739d44bcd",
+			"score": 38,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Merge-scan gives exact file:line unchecked-access findings in test files, including one that masks a real test failure, making it a small bounded fix.",
+			"evidence": [
+				"high: contact-update.server.test.ts:189 res.rows[0] accessed without checking if rows array exists",
+				"high: crm-contacts.custom-fields.test.ts:179 Destructured row used without null check",
+				"medium: wrapping in String() masks test failure by converting undefined to \"undefined\" string"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T04:17:25.542Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-2769d3127d2e",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -37830,6 +37831,41 @@
 			"scoredAt": "2026-11-28T12:26:34.044Z"
 		},
 		{
+			"key": "issue:minion-meta#899",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#899 [monitor:unstick] rank board goals run 4f69e13a failed: both LLM providers exhausted on batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/899",
+			"sourceUpdatedAt": "2026-10-28T01:17:17Z",
+			"sourceFingerprint": "d0451ca1facb61f836c0d2efdded388bc61a30a67ebdbb4fc42708c7ea2e6f96",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#994"
+			],
+			"rationale": "Both monitor-intake issues report the identical both-providers-transient-fail-on-batch-1 pattern and both recommend adding one shared classifier signature, so they should become a single goal.",
+			"evidence": [
+				"source: unstick, fingerprint unstick-unknown-4f69e13a",
+				"Diagnosis: transient infra fault... both bounded providers failing together",
+				"Recommendation: retry the run"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T04:17:25.542Z"
+		},
+		{
 			"key": "issue:minion-meta#911",
 			"kind": "issue",
 			"stage": "proposal",
@@ -37972,6 +38008,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:18:25.858Z"
+		},
+		{
+			"key": "issue:minion-meta#994",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#994 [monitor:unstick] run 42df492d (rank board goals) - transient provider failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/994",
+			"sourceUpdatedAt": "2026-11-11T02:17:15Z",
+			"sourceFingerprint": "40e41ac35b84ca3d346a23545533ce63d3e5007f9e644a60c1d2345f12090e92",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#899"
+			],
+			"rationale": "Repeats the exact both-providers-transient-fail-on-batch-1 diagnosis seen in #899, making a single combined classifier-addition goal more effective than two separate tickets.",
+			"evidence": [
+				"source: unstick, fingerprint unstick-unknown-42df492d",
+				"Both bounded providers failing together points to a provider-side outage or rate-limit window",
+				"worth adding as a host classifier signature"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-02T04:17:25.542Z"
 		},
 		{
 			"key": "proposal:2026-08-17-pkg-infisical-cache-plaintext",
@@ -50029,40 +50100,6 @@
 			"scoredAt": "2026-11-28T12:48:36.033Z"
 		},
 		{
-			"key": "issue:minion-meta#899",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#899 [monitor:unstick] rank board goals run 4f69e13a failed: both LLM providers exhausted on batch 1",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/899",
-			"sourceUpdatedAt": "2026-10-28T01:17:17Z",
-			"sourceFingerprint": "d0451ca1facb61f836c0d2efdded388bc61a30a67ebdbb4fc42708c7ea2e6f96",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 6,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"issue:minion-meta#994"
-			],
-			"rationale": "Transient provider-outage retry notice with no recurring pattern yet to act on beyond retrying the run.",
-			"evidence": [
-				"Diagnosis: transient infra fault, not a spec or code bug",
-				"Recommendation: retry the run"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T03:47:04.849Z"
-		},
-		{
 			"key": "issue:minion-meta#902",
 			"kind": "issue",
 			"stage": "proposal",
@@ -50301,40 +50338,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T04:47:16.599Z"
-		},
-		{
-			"key": "issue:minion-meta#994",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#994 [monitor:unstick] run 42df492d (rank board goals) - transient provider failure",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/994",
-			"sourceUpdatedAt": "2026-11-11T02:17:15Z",
-			"sourceFingerprint": "40e41ac35b84ca3d346a23545533ce63d3e5007f9e644a60c1d2345f12090e92",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 6,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"issue:minion-meta#899"
-			],
-			"rationale": "Same transient dual-provider failure pattern as #899, safe to retry with no durable action required yet.",
-			"evidence": [
-				"safe to retry the run as-is; no spec or code change indicated",
-				"Both bounded providers failing together points to a provider-side outage"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-25T03:47:04.849Z"
 		},
 		{
 			"key": "issue:minion-meta#995",
