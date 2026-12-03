@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T16:17:30.664Z",
+	"generatedAt": "2026-12-03T16:47:43.097Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -39749,15 +39749,14 @@
 			"confidence": 5,
 			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "A transient dual-provider outage on one run is a monitor-intake note, not confirmed to be a recurring pattern yet.",
+			"rationale": "A single transient dual-provider failure during an automated rank run is low-urgency noise unless the same stall signature recurs across multiple runs.",
 			"evidence": [
-				"both bounded LLM providers down or rate-limited simultaneously",
-				"preceding steps succeeded cleanly",
-				"recommendation: retry the run"
+				"Run 17c46568 failed on batch 1 when both claude and codex providers were unavailable/invalid",
+				"Preceding clone and catalog-build steps succeeded, suggesting a transient infra/provider outage, not a bad spec"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T16:20:46.221Z"
+			"scoredAt": "2026-12-03T16:47:42.897Z"
 		},
 		{
 			"key": "issue:minion-meta#1070",
