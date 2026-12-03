@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T05:18:17.665Z",
+	"generatedAt": "2026-12-03T05:47:53.442Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -18360,6 +18360,39 @@
 			"scoredAt": "2026-12-03T01:56:00.987Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-03",
+			"sourceFingerprint": "40c1788ef5df0f71fa224321c944e3fbc742d9dd36dadf2f6e6b425c43ae8fcd",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "Bundles over a dozen unrelated TODO markers spanning finance, CRM, UI accessibility, and auth into one proposal, so it cannot be executed as a single coherent unit and should be split per marker/domain.",
+			"evidence": [
+				"markers span RLS transaction handling, accrual accounting, APG listbox a11y, and gateway-profile binding",
+				"each marker is one line of quoted code context with no unified acceptance criteria",
+				"closes only once every file carries zero markers, an open-ended condition"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:47:53.238Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-2897556733",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -25346,6 +25379,39 @@
 			"scoredAt": "2026-12-02T09:48:27.135Z"
 		},
 		{
+			"key": "proposal:2026-10-21-gateway-macos-ci-pause",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-ai",
+			"title": "Resume the gateway macOS and Windows CI lanes",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-gateway-macos-ci-pause.md",
+			"sourceUpdatedAt": "2026-10-21",
+			"sourceFingerprint": "c1bba18f6743873c795dab4dea0d832a211b455f6c318e292e687a8c946f9bc4",
+			"score": 41,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The fix is a single documented command but is explicitly gated on Mac/Windows releases resuming, a precondition not yet met, so it is not actionable now.",
+			"evidence": [
+				"CI_MACOS/CI_WINDOWS default off per owner decision tied to minion-ai #349",
+				"resume action is a single gh variable set command, no code change needed",
+				"risk while paused is silent accumulation of Swift/Windows regressions"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:47:53.238Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-3443913000",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -25376,6 +25442,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T02:00:56.039Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-ai-648f095",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-ai",
+			"title": "Merge-scan deficiencies — minion-ai @ 648f095",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-ai-648f095.md",
+			"sourceUpdatedAt": "2026-10-22",
+			"sourceFingerprint": "26c80fe0c5d67e2baae11354c08cd87b77056f4c28965e4ce9b8bd81603d3bfa",
+			"score": 41,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A single, precisely located unchecked-access finding in a deploy script with a clear fix (validate before passing to --secret-rm).",
+			"evidence": [
+				"set-runtime-env.sh:68 flagged medium severity unchecked-access",
+				"current from docker service inspect could be empty and is passed unvalidated to --secret-rm"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:47:53.238Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-183fe9a77973",
@@ -36305,38 +36403,6 @@
 			"scoredAt": "2026-11-26T07:48:23.273Z"
 		},
 		{
-			"key": "proposal:2026-10-21-gateway-macos-ci-pause",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-ai",
-			"title": "Resume the gateway macOS and Windows CI lanes",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-gateway-macos-ci-pause.md",
-			"sourceUpdatedAt": "2026-10-21",
-			"sourceFingerprint": "c1bba18f6743873c795dab4dea0d832a211b455f6c318e292e687a8c946f9bc4",
-			"score": 31,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Resumption is a single clear command but is intentionally gated on an external business decision (Mac/Windows release resumption) with no stated date, so it isn't actionable now.",
-			"evidence": [
-				"\"paused it on 2026-10-21 because Mac releases are on hold\"",
-				"\"when Mac releases resume, run `gh variable set CI_MACOS ... --body on`\""
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T05:17:31.531Z"
-		},
-		{
 			"key": "proposal:2026-11-20-stock-drift-patterns",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -36533,6 +36599,78 @@
 			"scoredAt": "2026-11-30T05:18:43.318Z"
 		},
 		{
+			"key": "issue:minion-meta#1004",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1004 [monitor:unstick] rank run 6eed9ed1 (minion-meta): batch 16 provider failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1004",
+			"sourceUpdatedAt": "2026-11-12T03:18:14Z",
+			"sourceFingerprint": "c3da1cc399e2abd25395b58e249b06de8840eabb6c65d74676ff41b970a0b639",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1005",
+				"issue:minion-meta#939"
+			],
+			"rationale": "Self-diagnosed transient provider failure during a rank batch with most progress preserved and a recommended retry, matching sibling monitor tickets on the same signature.",
+			"evidence": [
+				"batches 1-15 scored cleanly, only batch 16 hit a provider parse error",
+				"note states both bounded providers failed or returned invalid JSON, exit code 1",
+				"same signature recurred across 6 unrecognized runs in one window"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:47:53.238Z"
+		},
+		{
+			"key": "issue:minion-meta#1005",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1005 [monitor:unstick] rank run f4d296f3 (minion-meta): multi-batch provider degradation",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1005",
+			"sourceUpdatedAt": "2026-11-12T03:18:14Z",
+			"sourceFingerprint": "fab1e830381376abac488d598e0cd3f524451d2f1147bdf3b4829c0355ffd8b7",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1004",
+				"issue:minion-meta#939"
+			],
+			"rationale": "Multi-batch transient provider degradation with early progress preserved, closely matching the other provider-failure monitor tickets in this batch and better handled as one classifier-signature goal.",
+			"evidence": [
+				"batches 1-9 scored cleanly before a sustained ~18min degradation window",
+				"both claude and codex failed across consecutive batches",
+				"6 similar unrecognized runs same repo/kind in last 2.5h"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:47:53.238Z"
+		},
+		{
 			"key": "issue:minion-meta#1019",
 			"kind": "issue",
 			"stage": "proposal",
@@ -36600,6 +36738,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:18:25.858Z"
+		},
+		{
+			"key": "issue:minion-meta#1053",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1053 [monitor:unstick] rank board goals (minion-meta) failed: ranking catalog source unavailable [run d25cc7aa]",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1053",
+			"sourceUpdatedAt": "2026-11-19T04:17:22Z",
+			"sourceFingerprint": "838c16b69b68cfee5c689a72941f2aee0f4afcee8224174c283309b032ba1501",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "A deliberate guard rejecting an incomplete catalog is a distinct failure mode from the provider-flake tickets, so it needs its own retry-then-check-source triage rather than grouping.",
+			"evidence": [
+				"board-ranking-catalog.mjs:107 threw a guard error, no batches ran",
+				"exit 1 after ~1min, diagnosis flags possible persistent catalog-source breakage"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:47:53.238Z"
 		},
 		{
 			"key": "issue:minion-meta#1145",
@@ -37302,6 +37472,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:18:25.858Z"
+		},
+		{
+			"key": "issue:minion-meta#939",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#939 [monitor:unstick] rank run f667d222 (minion-meta): batch 3 provider exhaustion",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/939",
+			"sourceUpdatedAt": "2026-11-05T03:17:33Z",
+			"sourceFingerprint": "9a7917ad0658aaec559c516413d4473e9bbf92c55f2af29f063de62d072115d2",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1004",
+				"issue:minion-meta#1005"
+			],
+			"rationale": "Early-batch provider exhaustion with clean prior batches, same claude-then-codex dual-failure signature as the other provider tickets in this batch.",
+			"evidence": [
+				"batches 1-2 scored cleanly, batch 3 failed on claude then codex",
+				"note explicitly ties this to sibling run 58a7570e with the same signature"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:47:53.238Z"
 		},
 		{
 			"key": "issue:minion-meta#990",
@@ -39763,41 +39968,6 @@
 			"scoredAt": "2026-11-30T16:39:30.020Z"
 		},
 		{
-			"key": "issue:minion-meta#1005",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1005 [monitor:unstick] rank run f4d296f3 (minion-meta): multi-batch provider degradation",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1005",
-			"sourceUpdatedAt": "2026-11-12T03:18:14Z",
-			"sourceFingerprint": "fab1e830381376abac488d598e0cd3f524451d2f1147bdf3b4829c0355ffd8b7",
-			"score": 28,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1004",
-				"issue:minion-meta#939"
-			],
-			"rationale": "Sustained multi-batch dual-provider degradation, same recurring signature as sibling issues, warrants one combined classifier/retry fix rather than three separate tickets.",
-			"evidence": [
-				"\"sustained provider degradation window (~02:15-02:33 UTC) spanning multiple consecutive batches across both claude and codex\"",
-				"\"6 similar unrecognized runs same repo/kind in the last 2.5h\""
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T05:17:31.531Z"
-		},
-		{
 			"key": "issue:minion-meta#1007",
 			"kind": "issue",
 			"stage": "proposal",
@@ -39829,38 +39999,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T16:20:46.221Z"
-		},
-		{
-			"key": "issue:minion-meta#1053",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1053 [monitor:unstick] rank board goals (minion-meta) failed: ranking catalog source unavailable [run d25cc7aa]",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1053",
-			"sourceUpdatedAt": "2026-11-19T04:17:22Z",
-			"sourceFingerprint": "838c16b69b68cfee5c689a72941f2aee0f4afcee8224174c283309b032ba1501",
-			"score": 28,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A deliberate guard rejected an incomplete catalog build; distinct root cause from the batch-provider-failure cluster so retry/escalation path needs separate confirmation before action.",
-			"evidence": [
-				"\"deliberately threw 'ranking catalog source unavailable for minion-meta; refusing a partial catalog'\"",
-				"\"Exit 1 after ~1min, no batches ran\""
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T05:17:31.531Z"
 		},
 		{
 			"key": "issue:minion-meta#1070",
@@ -40889,38 +41027,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T05:47:48.073Z"
-		},
-		{
-			"key": "proposal:merge-scan-minion-ai-648f095",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-ai",
-			"title": "Merge-scan deficiencies — minion-ai @ 648f095",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-ai-648f095.md",
-			"sourceUpdatedAt": "2026-10-22",
-			"sourceFingerprint": "26c80fe0c5d67e2baae11354c08cd87b77056f4c28965e4ce9b8bd81603d3bfa",
-			"score": 28,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Small, precisely located unchecked-access fix in a deploy script that is bounded and immediately actionable.",
-			"evidence": [
-				"\"deploy/swarm/set-runtime-env.sh:68\" (unchecked-access)",
-				"\"current from docker service inspect could be empty ... passed to --secret-rm without validation\""
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T05:17:31.531Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-ai-f2de5e0",
@@ -44989,41 +45095,6 @@
 			"scoredAt": "2026-12-02T12:47:38.323Z"
 		},
 		{
-			"key": "issue:minion-meta#1004",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1004 [monitor:unstick] rank run 6eed9ed1 (minion-meta): batch 16 provider failure",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1004",
-			"sourceUpdatedAt": "2026-11-12T03:18:14Z",
-			"sourceFingerprint": "c3da1cc399e2abd25395b58e249b06de8840eabb6c65d74676ff41b970a0b639",
-			"score": 23,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1005",
-				"issue:minion-meta#939"
-			],
-			"rationale": "Transient dual-provider failure during a ranking batch, already diagnosed as retry-safe, matching the same recurring signature as sibling monitor-intake issues.",
-			"evidence": [
-				"\"batch 16 hit a claude parse error ... fell back to codex, ... failed both bounded providers\"",
-				"\"recurred across all 6 unrecognized runs in the 2026-11-12 00:15-03:08 UTC window\""
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T05:17:31.531Z"
-		},
-		{
 			"key": "issue:minion-meta#1140",
 			"kind": "issue",
 			"stage": "proposal",
@@ -46022,41 +46093,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T05:18:11.349Z"
-		},
-		{
-			"key": "issue:minion-meta#939",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#939 [monitor:unstick] rank run f667d222 (minion-meta): batch 3 provider exhaustion",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/939",
-			"sourceUpdatedAt": "2026-11-05T03:17:33Z",
-			"sourceFingerprint": "9a7917ad0658aaec559c516413d4473e9bbf92c55f2af29f063de62d072115d2",
-			"score": 23,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1004",
-				"issue:minion-meta#1005"
-			],
-			"rationale": "Another instance of the same claude-fails-then-codex-fails transient pattern during ranking, explicitly noted as recurring and retry-safe.",
-			"evidence": [
-				"\"both bounded providers ultimately failed or returned invalid JSON, causing exit_code 1\"",
-				"\"see also 58a7570e with the same signature\""
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T05:17:31.531Z"
 		},
 		{
 			"key": "issue:minion-meta#942",
@@ -54629,38 +54665,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T01:56:00.987Z"
-		},
-		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-03",
-			"sourceFingerprint": "6d683d9f84ce61339c5289af3f100c655dd262337a6937e62608f834c6cdc10c",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 0
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This handoff marker flags lines inside rankings/index.json itself, a generated ranking-data file whose entries are quoted text snippets from unrelated proposals, not genuine source TODO(handoff) comments to resolve.",
-			"evidence": [
-				"source: handoff-sweep, repo: NikolasP98/minion-meta",
-				"all cited lines point at rankings/index.json, the ranking output artifact, not application source"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-03T03:17:11.443Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-33076005ee63",
