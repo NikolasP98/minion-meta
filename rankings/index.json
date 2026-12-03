@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T04:47:35.705Z",
+	"generatedAt": "2026-12-03T05:18:17.665Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -6402,21 +6402,20 @@
 				"impact": 5
 			},
 			"readiness": {
-				"specification": 4,
-				"implementation": 3
+				"specification": 3,
+				"implementation": 2
 			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
+			"confidence": 4,
+			"recommendation": "reframe",
 			"relatedKeys": [],
-			"rationale": "Already-approved auth-surface audit is important given admin-handler security scope, but the marker text ('a full per-handler audit of the remaining requireAdmin') is too open-ended to execute without further scoping.",
+			"rationale": "The underlying concern (incomplete requireAdmin audit in authorize.ts) is security-relevant and real, but the handoff marker is too vague to execute as-is and needs reframing into a concrete per-handler checklist.",
 			"evidence": [
-				"status: approved, touches src/server/auth/authorize.ts",
-				"marker text describes a full audit, not a bounded fix",
-				"definition of done only requires removing or updating the TODO rationale"
+				"marker text: 'a full per-handler audit of the remaining requireAdmin'",
+				"status already approved but definition of done only requires removing/updating the marker, not completing the audit"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
+			"scoredAt": "2026-12-03T05:18:11.349Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-9654a64b55fa",
@@ -7233,6 +7232,39 @@
 			"scoredAt": "2026-11-30T16:42:36.580Z"
 		},
 		{
+			"key": "pr:minion (gateway)#385",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion (gateway)",
+			"title": "#385 Migration: add Milestone 1 dry-run Swarm to K3s controller",
+			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/385",
+			"sourceUpdatedAt": "2026-12-03T04:50:04Z",
+			"sourceFingerprint": "68ee1efa19ae6acd366aea8c6a02e5c3e903afc0f873a99949e0d6bcc428392c",
+			"score": 59,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Well-scoped, strictly dry-run Milestone 1 of a Swarm-to-K3s migration with passing focused tests and lint, ready to merge pending owner sign-off on Milestone 2 scope.",
+			"evidence": [
+				"focused vitest run: 1 file, 2 tests passed",
+				"oxlint/oxfmt clean",
+				"hard dry-run mutation boundary enforced even with approval"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
 			"key": "pr:minion-meta#1008",
 			"kind": "pr",
 			"stage": "development",
@@ -7457,39 +7489,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T01:47:04.377Z"
-		},
-		{
-			"key": "proposal:merge-scan-minion-factory-0290030",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-factory",
-			"title": "Merge-scan deficiencies — minion-factory @ 0290030",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-factory-0290030.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "729cfb8e8fbffa51eda108a0cdaf20ea1a185e3fa14e233251d0d1eb2b75b549",
-			"score": 59,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Bundles many disparate findings across unrelated files including a possible infinite loop and masked test failures, too broad to execute as one bounded goal without triage/splitting.",
-			"evidence": [
-				"rank.sh:74 non-numeric FACTORY_RANK_BATCH_SIZE causes infinite loop risk",
-				"unslop.test.sh:63 bare greps mask missing/incorrect test assertions",
-				"15 separate findings across 15 different files in one proposal"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-ae7bedc4474a",
@@ -10423,6 +10422,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T01:46:04.732Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-factory-0290030",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-factory",
+			"title": "Merge-scan deficiencies — minion-factory @ 0290030",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-factory-0290030.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "729cfb8e8fbffa51eda108a0cdaf20ea1a185e3fa14e233251d0d1eb2b75b549",
+			"score": 56,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Bundle of concrete file:line findings in core factory tooling, including a high-severity infinite-loop risk in rank.sh batch sizing, worth fixing together as the maintenance-lane batch it was filed as.",
+			"evidence": [
+				"rank.sh:74 non-numeric FACTORY_RANK_BATCH_SIZE can cause infinite loop (high)",
+				"unslop.test.sh:63 bare greps can mask failing assertions (high)"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-cdd1413e5064",
@@ -25150,6 +25181,38 @@
 			"scoredAt": "2026-11-30T16:26:34.122Z"
 		},
 		{
+			"key": "proposal:2026-09-16-hub-pos-accounts-drawer-pending-scheduling",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Hub POS accounts drawer — no pending-scheduling link",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-09-16-hub-pos-accounts-drawer-pending-scheduling.md",
+			"sourceUpdatedAt": "2026-09-16",
+			"sourceFingerprint": "c70060bb5440954eca9e388085dae23deb7bff3be162169053695ac91e687df1",
+			"score": 41,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Small, well-specified UI follow-up with exact component/field names and a prerequisite (ticketId/lineId routing) already shipped, making it immediately actionable.",
+			"evidence": [
+				"pendingScheduling/pendingTicketId fields already exist on ClientAccountSummary",
+				"/pos/appointments/new already accepts ?ticketId=&lineId= per the referenced PR"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
 			"key": "proposal:2026-09-29-hub-table-filters-followups",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -25377,39 +25440,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:34:44.083Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-d57706ece661",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in tests/e2e/ui-audit/pos-sell-toolbar.spec.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d57706ece661.md",
-			"sourceUpdatedAt": "2026-09-30",
-			"sourceFingerprint": "65c867d7e600ca4533f724123b3a29b1f8c0361ca49623ca4935f7d29ca3ba56",
-			"score": 41,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A merged PR left an unrestricted {...rest} spread on the shared Button component that bypasses the design-token contract, with a clear, scoped allowlist fix already proposed.",
-			"evidence": [
-				"TODO(handoff) marker in tests/e2e/ui-audit/pos-sell-toolbar.spec.ts from merged PR #423",
-				"diagnosis: spreading {...rest} on Button bypasses design-token contract",
-				"fix direction: allowlist safe passthrough props and verify e2e audit suite"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:36.452Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-de937a67722d",
@@ -27839,39 +27869,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T11:18:44.463Z"
-		},
-		{
-			"key": "proposal:2026-09-16-hub-pos-accounts-drawer-pending-scheduling",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Hub POS accounts drawer — no pending-scheduling link",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-09-16-hub-pos-accounts-drawer-pending-scheduling.md",
-			"sourceUpdatedAt": "2026-09-16",
-			"sourceFingerprint": "c70060bb5440954eca9e388085dae23deb7bff3be162169053695ac91e687df1",
-			"score": 39,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Well-scoped UI follow-up with exact component, data fields, and target link already identified, and prerequisite backend route made safe by a prior merged PR.",
-			"evidence": [
-				"ClientAccountDrawer.svelte lacks pending-scheduling section while the list view already has it",
-				"fix reuses existing pendingScheduling/pendingTicketId fields on ClientAccountSummary",
-				"prerequisite: /pos/appointments/new now accepts ?ticketId=&lineId= safely"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
 		},
 		{
 			"key": "proposal:2026-10-09-native-formatting-coverage",
@@ -30901,6 +30898,37 @@
 			"scoredAt": "2026-11-27T18:17:15.105Z"
 		},
 		{
+			"key": "proposal:merge-scan-minion-hub-9d8d4a8",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ 9d8d4a8",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-9d8d4a8.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "953cf0a82ddb9e967405609c3658be44a15dbeab6ee88862c90f582a6cda313c",
+			"score": 37,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 3,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Single, trivially-fixable null-check gap that can throw a TypeError in chat rendering, with an exact file/line pointer.",
+			"evidence": [
+				"MarkdownMessage.svelte:41 c.input accessed without null check, can throw TypeError"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
 			"key": "issue:minion-meta#1084",
 			"kind": "issue",
 			"stage": "proposal",
@@ -31462,39 +31490,6 @@
 			"scoredAt": "2026-11-28T12:27:37.816Z"
 		},
 		{
-			"key": "pr:minion (gateway)#385",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion (gateway)",
-			"title": "#385 Migration: add Milestone 1 dry-run Swarm to K3s controller",
-			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/385",
-			"sourceUpdatedAt": "2026-12-03T04:44:20Z",
-			"sourceFingerprint": "cb83106715c51f3db12645996c5f25e89b98a07fb5f934419455cf9383eba8f6",
-			"score": 36,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A dry-run-only Milestone 1 controller with passing focused tests and clean lint is safe to merge as incremental groundwork, though it has no production impact yet.",
-			"evidence": [
-				"idempotency test: 3 consecutive wake-ups produce only inventory then plan then no further changes, no production command invoked",
-				"approval test rejects install-k3s even with valid approval due to Milestone 1 dry-run-only boundary",
-				"unrelated pre-existing typecheck failure noted separately (missing baml_client import)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-03T04:47:35.529Z"
-		},
-		{
 			"key": "pr:minion_hub#358",
 			"kind": "pr",
 			"stage": "development",
@@ -31954,6 +31949,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T06:18:27.982Z"
+		},
+		{
+			"key": "proposal:merge-scan-minion-hub-355769a",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ 355769a",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-355769a.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "66f71d445700c60f4067ffeaaf69579acadbd20324de9aa18469cffee3153ca7",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Mix of empty-catch and an unsanitized URL-parameter construction bug in scheduling/booking UI, each precisely located and individually small to fix.",
+			"evidence": [
+				"bookings/+page.server.ts:11 contact value not passed through URLSearchParams.set()",
+				"BookingCreateForm.svelte empty catches on stock accrual preview and CRM party search"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-hub-7854cfd",
@@ -35018,39 +35045,6 @@
 			"scoredAt": "2026-11-28T12:33:20.180Z"
 		},
 		{
-			"key": "proposal:merge-scan-minion-hub-355769a",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ 355769a",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-355769a.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "66f71d445700c60f4067ffeaaf69579acadbd20324de9aa18469cffee3153ca7",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Includes a concrete unescaped URL-parameter construction bug alongside small scoped empty-catch fixes, all precisely located.",
-			"evidence": [
-				"bookings/+page.server.ts:11 unsanitized URL param construction (missing URLSearchParams.set escaping)",
-				"3 additional empty-catch findings with exact file:line locations",
-				"all findings scoped to single files/lines, no cross-cutting redesign needed"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-0bdce2ded97b",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -35668,6 +35662,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T08:18:20.940Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-d57706ece661",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in tests/e2e/ui-audit/pos-sell-toolbar.spec.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d57706ece661.md",
+			"sourceUpdatedAt": "2026-09-30",
+			"sourceFingerprint": "65c867d7e600ca4533f724123b3a29b1f8c0361ca49623ca4935f7d29ca3ba56",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A scoped fix (allowlist Button passthrough props instead of spreading rest) with clear diagnosis and verification path, but limited to one component/test file.",
+			"evidence": [
+				"TODO(handoff) marker in tests/e2e/ui-audit/pos-sell-toolbar.spec.ts",
+				"Diagnosis: {...rest} spread bypasses design-token contract",
+				"Fix direction specifies allowlisting safe props and re-running e2e audit"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:17.488Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-e1a5cc54b7e4",
@@ -43297,6 +43324,37 @@
 			"scoredAt": "2026-12-03T01:56:00.987Z"
 		},
 		{
+			"key": "proposal:merge-scan-minion-hub-29ee60e",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ 29ee60e",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-29ee60e.md",
+			"sourceUpdatedAt": "2026-09-02",
+			"sourceFingerprint": "0801b1505825de9297db2705ab04c8eb04746bef373cb47832e27eab50ba96d9",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Small, precisely located empty-catch fixes in FloatingAssistant localStorage handling; low risk but cheap and bounded to execute.",
+			"evidence": [
+				"getItem/setItem/removeItem empty catches at lines 119, 142, 469 of FloatingAssistant.svelte"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
 			"key": "proposal:merge-scan-minion-hub-e3c8ec8",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -44493,6 +44551,114 @@
 			"scoredAt": "2026-11-28T12:39:12.912Z"
 		},
 		{
+			"key": "issue:minion-meta#1000",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1000 [monitor:unstick] rank run 97b27af7: provider JSON fallback failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1000",
+			"sourceUpdatedAt": "2026-11-12T01:17:31Z",
+			"sourceFingerprint": "66feb4f7f17f3ecb2edaee3ccace8a2c9fd82f244e5d08cbf1e923433601c980",
+			"score": 25,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#999",
+				"issue:minion-meta#1001",
+				"issue:minion-meta#1002"
+			],
+			"rationale": "One of five near-identical transient provider-JSON-fallback failures on rank batches that should be consolidated into a single host-classifier/retry-resilience goal rather than tracked separately.",
+			"evidence": [
+				"same signature as f42f830d (#999) 30 minutes apart",
+				"claude batch 1 non-JSON, codex fallback also failed, exit 1"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
+			"key": "issue:minion-meta#1001",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1001 [monitor:unstick] rank run b2fa8a4a: both bounded providers failed on batch 16",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1001",
+			"sourceUpdatedAt": "2026-11-12T02:17:38Z",
+			"sourceFingerprint": "a217fb2d901581441c0c8e54a8113905f00bea485fa305fde0a86552fcc3d194",
+			"score": 25,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1000",
+				"issue:minion-meta#1002",
+				"issue:minion-meta#999"
+			],
+			"rationale": "4th occurrence of the exact same provider-fallback-failure signature within 90 minutes; belongs with the other instances as one classifier/retry-resilience goal.",
+			"evidence": [
+				"15 batches/180 goals completed before batch 16 failure",
+				"4th occurrence of signature in ~90 minutes per issue note"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
+			"key": "issue:minion-meta#1002",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1002 [monitor:unstick] rank run 253de766: both bounded providers failed on batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1002",
+			"sourceUpdatedAt": "2026-11-12T02:17:41Z",
+			"sourceFingerprint": "0096a6308ac1495cd5f86093070a61d1d265840e03ae2ec3e097dfe05136b998",
+			"score": 25,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1000",
+				"issue:minion-meta#1001",
+				"issue:minion-meta#938"
+			],
+			"rationale": "Part of the same cluster of identical-signature provider-fallback failures on batch 1; should be merged into one classifier/resilience goal rather than filed per-run.",
+			"evidence": [
+				"part of a cluster of 4 identical-signature failures within ~90 minutes",
+				"failed on batch 1, nothing committed yet"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
 			"key": "issue:minion-meta#265",
 			"kind": "issue",
 			"stage": "proposal",
@@ -44689,6 +44855,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-01T04:17:05.447Z"
+		},
+		{
+			"key": "issue:minion-meta#999",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#999 [monitor:unstick] rank run f42f830d: provider JSON fallback failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/999",
+			"sourceUpdatedAt": "2026-11-12T01:17:31Z",
+			"sourceFingerprint": "aef619f06746e979b6aad93b0a09ee7330918b043536a2af6943a8d13c878255",
+			"score": 25,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1000",
+				"issue:minion-meta#1001",
+				"issue:minion-meta#1002"
+			],
+			"rationale": "Same non-JSON-provider-fallback signature recurring across multiple runs; should be consolidated into a single classifier/resilience goal instead of five parallel issues.",
+			"evidence": [
+				"same exact signature fired on run 97b27af7 thirty minutes earlier",
+				"both claude and codex fallback failed on batch 1"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-ai-3c21d7c",
@@ -45784,6 +45986,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:28:41.817Z"
+		},
+		{
+			"key": "issue:minion-meta#938",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#938 [monitor:unstick] rank run 58a7570e: provider fallback exhausted on batch 10/10",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/938",
+			"sourceUpdatedAt": "2026-11-05T02:17:24Z",
+			"sourceFingerprint": "23a5177d56c3f0ee92ad95b83888f6a16c77b679380d0b93e9c528a85720d0e8",
+			"score": 23,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#999",
+				"issue:minion-meta#1002",
+				"issue:minion-meta#1000"
+			],
+			"rationale": "Earlier instance (Nov 5) of the same provider-exhaustion-on-one-batch failure class later repeated 4 more times; best addressed as one combined retry/classifier goal.",
+			"evidence": [
+				"9/10 batches completed and persisted before batch 10 provider failure",
+				"run note explicitly proposes a host-classifier signature and single-batch retry"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T05:18:11.349Z"
 		},
 		{
 			"key": "issue:minion-meta#939",
@@ -47075,39 +47313,6 @@
 			"scoredAt": "2026-11-26T10:17:24.213Z"
 		},
 		{
-			"key": "proposal:merge-scan-minion-hub-29ee60e",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ 29ee60e",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-29ee60e.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "0801b1505825de9297db2705ab04c8eb04746bef373cb47832e27eab50ba96d9",
-			"score": 23,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Narrow, well-located localStorage empty-catch findings but limited to private-mode/quota edge cases with low user impact, warranting a priority check before committing work.",
-			"evidence": [
-				"3 findings all in FloatingAssistant.svelte localStorage calls",
-				"failure only affects private mode/quota-exceeded edge cases",
-				"one finding explicitly flagged 'acceptable for non-critical cache'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
-		},
-		{
 			"key": "proposal:merge-scan-minion-hub-bb286f8",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -47802,117 +48007,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-26T19:48:10.727Z"
-		},
-		{
-			"key": "issue:minion-meta#1000",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1000 [monitor:unstick] rank run 97b27af7: provider JSON fallback failure",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1000",
-			"sourceUpdatedAt": "2026-11-12T01:17:31Z",
-			"sourceFingerprint": "66feb4f7f17f3ecb2edaee3ccace8a2c9fd82f244e5d08cbf1e923433601c980",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 1
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"issue:minion-meta#999",
-				"issue:minion-meta#1002",
-				"issue:minion-meta#1001"
-			],
-			"rationale": "Self-described transient provider fault with explicit 'safe to retry' guidance, not an actionable spec/code defect.",
-			"evidence": [
-				"non-JSON payload from claude batch 1, fallback to codex also failed",
-				"note says 'Transient provider-side fault, not a spec/task bug'",
-				"duplicate of same signature as issue #999 30 minutes apart"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
-		},
-		{
-			"key": "issue:minion-meta#1001",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1001 [monitor:unstick] rank run b2fa8a4a: both bounded providers failed on batch 16",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1001",
-			"sourceUpdatedAt": "2026-11-12T02:17:38Z",
-			"sourceFingerprint": "a217fb2d901581441c0c8e54a8113905f00bea485fa305fde0a86552fcc3d194",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 1
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"issue:minion-meta#1002",
-				"issue:minion-meta#999",
-				"issue:minion-meta#1000"
-			],
-			"rationale": "4th occurrence of the same transient non-JSON provider fallback signature; catalog text itself says retry resumes near batch 16 with prior progress preserved.",
-			"evidence": [
-				"15 batches/180 goals already scored and preserved before failure",
-				"4th occurrence of same signature in ~90 minutes",
-				"recommendation text: 'safe to retry'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
-		},
-		{
-			"key": "issue:minion-meta#1002",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1002 [monitor:unstick] rank run 253de766: both bounded providers failed on batch 1",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1002",
-			"sourceUpdatedAt": "2026-11-12T02:17:41Z",
-			"sourceFingerprint": "0096a6308ac1495cd5f86093070a61d1d265840e03ae2ec3e097dfe05136b998",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 1
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"issue:minion-meta#1001",
-				"issue:minion-meta#999",
-				"issue:minion-meta#1000"
-			],
-			"rationale": "Failed on batch 1 with nothing committed; catalog explicitly frames this as transient provider outage, not a data/spec problem.",
-			"evidence": [
-				"failed on very first batch, nothing committed yet",
-				"part of cluster of 4 identical-signature failures in ~90 minutes",
-				"'this looks like a transient provider outage/rate-limit'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
 		},
 		{
 			"key": "issue:minion-meta#1009",
@@ -50244,42 +50338,6 @@
 			"scoredAt": "2026-11-28T12:48:36.033Z"
 		},
 		{
-			"key": "issue:minion-meta#938",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#938 [monitor:unstick] rank run 58a7570e: provider fallback exhausted on batch 10/10",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/938",
-			"sourceUpdatedAt": "2026-11-05T02:17:24Z",
-			"sourceFingerprint": "23a5177d56c3f0ee92ad95b83888f6a16c77b679380d0b93e9c528a85720d0e8",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 1
-			},
-			"confidence": 6,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"issue:minion-meta#999",
-				"issue:minion-meta#1000"
-			],
-			"rationale": "9 of 10 batches completed and persisted before a single transient provider failure; catalog recommends simple retry.",
-			"evidence": [
-				"batches 1-9 scored successfully and persisted incrementally",
-				"only batch 10 hit both-providers-failed condition",
-				"'transient provider flakiness...not a genuine task or spec failure'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
-		},
-		{
 			"key": "issue:minion-meta#967",
 			"kind": "issue",
 			"stage": "proposal",
@@ -50342,43 +50400,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T05:17:08.136Z"
-		},
-		{
-			"key": "issue:minion-meta#999",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#999 [monitor:unstick] rank run f42f830d: provider JSON fallback failure",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/999",
-			"sourceUpdatedAt": "2026-11-12T01:17:31Z",
-			"sourceFingerprint": "aef619f06746e979b6aad93b0a09ee7330918b043536a2af6943a8d13c878255",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 1
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"issue:minion-meta#1000",
-				"issue:minion-meta#1002",
-				"issue:minion-meta#1001"
-			],
-			"rationale": "Same non-JSON provider fallback signature as #1000 thirty minutes later; catalog labels it a transient provider-side fault safe to retry.",
-			"evidence": [
-				"ranking catalog built fine (1415 goals), only batch 1 provider call failed",
-				"'not a spec or task-logic bug...no stall, no injection text'",
-				"same exact signature fired on run 97b27af7 thirty minutes earlier"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
 		},
 		{
 			"key": "pr:minion-meta#1038",
@@ -51152,39 +51173,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T00:45:11.813Z"
-		},
-		{
-			"key": "proposal:merge-scan-minion-hub-9d8d4a8",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ 9d8d4a8",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-9d8d4a8.md",
-			"sourceUpdatedAt": "2026-09-02",
-			"sourceFingerprint": "953cf0a82ddb9e967405609c3658be44a15dbeab6ee88862c90f582a6cda313c",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Single, precisely located null-check fix with low risk and immediate actionability.",
-			"evidence": [
-				"MarkdownMessage.svelte:41 c.input accessed without null check",
-				"throws TypeError if parseUiBlocks returns call with undefined input",
-				"single finding, single file"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T04:48:23.414Z"
 		},
 		{
 			"key": "proposal:merge-scan-minion-site-4edd54f",
