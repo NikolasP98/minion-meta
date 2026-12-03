@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T20:47:08.202Z",
+	"generatedAt": "2026-12-03T21:17:28.584Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -33453,39 +33453,6 @@
 			"scoredAt": "2026-11-30T16:18:14.630Z"
 		},
 		{
-			"key": "issue:minion-meta#1117",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1117 [monitor:unstick] rank run 8d9deb80 (minion-meta) failed: both bounded providers exhausted on batch 2",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1117",
-			"sourceUpdatedAt": "2026-11-26T20:17:35Z",
-			"sourceFingerprint": "0500bbcc56d61c4bfd885fdfd151b40f2be44a10837ce760fca85f85eb653c20",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Automated alert reports a transient dual-provider ranking failure that has recurred once before, but offers no bounded fix beyond a speculative future classifier.",
-			"evidence": [
-				"codex also failed or returned invalid JSON for batch 2, causing exit 1",
-				"same signature appears in run f8fd16e3 about an hour earlier on the same repo/kind",
-				"batch 1 scored fine, 12 scored, 0 failed"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T20:47:26.507Z"
-		},
-		{
 			"key": "issue:minion-meta#454",
 			"kind": "issue",
 			"stage": "proposal",
@@ -48303,6 +48270,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:32.470Z"
+		},
+		{
+			"key": "issue:minion-meta#1117",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1117 [monitor:unstick] rank run 8d9deb80 (minion-meta) failed: both bounded providers exhausted on batch 2",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1117",
+			"sourceUpdatedAt": "2026-11-26T20:17:35Z",
+			"sourceFingerprint": "0500bbcc56d61c4bfd885fdfd151b40f2be44a10837ce760fca85f85eb653c20",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "Automated monitor report describes a transient provider-availability fallback failure already diagnosed as pipeline-healthy flakiness, not an actionable defect.",
+			"evidence": [
+				"Batch 1 scored fine (12 scored, 0 failed, index updated)",
+				"Diagnosis states this is a transient provider-availability/output-validity fault, not a defect in the ranking task spec or repo content"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T21:17:28.414Z"
 		},
 		{
 			"key": "issue:minion-meta#1123",
