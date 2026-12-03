@@ -29,40 +29,40 @@ automatically once the file carries no more markers.
 
 - `NikolasP98/minion-meta@dev rankings/index.json:1393` — use getOrgTransactionDb(ctx.db).transaction here (pg-pool.ts requires the RLS client for SET LOCAL)",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L1393
-- `NikolasP98/minion-meta@dev rankings/index.json:3233` — agenda closures (spec 147, sched_closures) are NOT subtracted here",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L3233
-- `NikolasP98/minion-meta@dev rankings/index.json:4191` — the ticket (money) and the stock issue are still two",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L4191
-- `NikolasP98/minion-meta@dev rankings/index.json:4328` — a reminder row without account_id (legacy rows, or sent on the gateway",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L4328
-- `NikolasP98/minion-meta@dev rankings/index.json:5216` — qualify CRM/POS leave-return with an authenticated session",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L5216
-- `NikolasP98/minion-meta@dev rankings/index.json:6053` — a realized accrual is counted via (source, source_id, status)",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L6053
-- `NikolasP98/minion-meta@dev rankings/index.json:6119` — Persist realization admission with the status change",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L6119
-- `NikolasP98/minion-meta@dev rankings/index.json:7099` — ties at identical microsecond timestamps could skip a row",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7099
-- `NikolasP98/minion-meta@dev rankings/index.json:7165` — First-document branding needs an SSR compatibility audit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7165
-- `NikolasP98/minion-meta@dev rankings/index.json:7622` — A profile has one immutable gateway binding; concurrent multi-org",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7622
-- `NikolasP98/minion-meta@dev rankings/index.json:8728` — the F1 mapping cutover writer and its cutover_pending_sources census refusal do",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L8728
-- `NikolasP98/minion-meta@dev rankings/index.json:8959` — dragging/dropping an event INTO a closure is not warned",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L8959
-- `NikolasP98/minion-meta@dev rankings/index.json:8991` — Gate constrained capabilities before component mounting, audit token/method authority",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L8991
-- `NikolasP98/minion-meta@dev rankings/index.json:9056` — cancelling a plan leaves its already-paid instalment lines",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L9056
-- `NikolasP98/minion-meta@dev rankings/index.json:9120` — a following cancel is N independent transactions, not one",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L9120
-- `NikolasP98/minion-meta@dev rankings/index.json:10587` — the shared ui/MultiSelectFilter popup fails the APG listbox pattern",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L10587
-- `NikolasP98/minion-meta@dev rankings/index.json:11344` — messages.is_bot is not set reliably on gateway outbound rows",
+- `NikolasP98/minion-meta@dev rankings/index.json:3132` — an unlock deletes the row and leaves no audit trace",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L3132
+- `NikolasP98/minion-meta@dev rankings/index.json:3235` — agenda closures (spec 147, sched_closures) are NOT subtracted here",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L3235
+- `NikolasP98/minion-meta@dev rankings/index.json:4160` — the ticket (money) and the stock issue are still two",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L4160
+- `NikolasP98/minion-meta@dev rankings/index.json:4297` — a reminder row without account_id (legacy rows, or sent on the gateway",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L4297
+- `NikolasP98/minion-meta@dev rankings/index.json:5185` — qualify CRM/POS leave-return with an authenticated session",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L5185
+- `NikolasP98/minion-meta@dev rankings/index.json:6055` — a realized accrual is counted via (source, source_id, status)",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L6055
+- `NikolasP98/minion-meta@dev rankings/index.json:6121` — Persist realization admission with the status change",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L6121
+- `NikolasP98/minion-meta@dev rankings/index.json:7102` — ties at identical microsecond timestamps could skip a row",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7102
+- `NikolasP98/minion-meta@dev rankings/index.json:7168` — First-document branding needs an SSR compatibility audit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7168
+- `NikolasP98/minion-meta@dev rankings/index.json:7658` — A profile has one immutable gateway binding; concurrent multi-org",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7658
+- `NikolasP98/minion-meta@dev rankings/index.json:8764` — the F1 mapping cutover writer and its cutover_pending_sources census refusal do",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L8764
+- `NikolasP98/minion-meta@dev rankings/index.json:8995` — dragging/dropping an event INTO a closure is not warned",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L8995
+- `NikolasP98/minion-meta@dev rankings/index.json:9027` — Gate constrained capabilities before component mounting, audit token/method authority",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L9027
+- `NikolasP98/minion-meta@dev rankings/index.json:9092` — cancelling a plan leaves its already-paid instalment lines",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L9092
+- `NikolasP98/minion-meta@dev rankings/index.json:9156` — a following cancel is N independent transactions, not one",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L9156
+- `NikolasP98/minion-meta@dev rankings/index.json:11280` — messages.is_bot is not set reliably on gateway outbound rows",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L11280
+- `NikolasP98/minion-meta@dev rankings/index.json:11344` — a swap is recorded in the audit log but this",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L11344
-- `NikolasP98/minion-meta@dev rankings/index.json:11408` — a swap is recorded in the audit log but this",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L11408
 - `NikolasP98/minion-meta@dev rankings/index.json:12757` — dataset/encode, mixed category axes and chart kinds without a builder",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L12757
 - `NikolasP98/minion-meta@dev rankings/index.json:12789` — Replace this bounded best-effort fan-out with the durable...",
@@ -77,77 +77,75 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L12984
 - `NikolasP98/minion-meta@dev rankings/index.json:13611` — drizzle/0008_workshop_thumbnail.sql (ALTER TABLE",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L13611
-- `NikolasP98/minion-meta@dev rankings/index.json:15005` — an unlock deletes the row and leaves no audit trace",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15005
-- `NikolasP98/minion-meta@dev rankings/index.json:15038` — prove the virtual env modules stay empty against the canary",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15038
-- `NikolasP98/minion-meta@dev rankings/index.json:16498` — --apply is intentionally unimplemented. Building it",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L16498
-- `NikolasP98/minion-meta@dev rankings/index.json:16731` — per-booking check, not the groupId-merged visit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L16731
-- `NikolasP98/minion-meta@dev rankings/index.json:18612` — these rows, the shift dialog opened from them and the unscheduled sheet have",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18612
-- `NikolasP98/minion-meta@dev rankings/index.json:18846` — Retain tombstones until provider write-quiescence",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18846
-- `NikolasP98/minion-meta@dev rankings/index.json:18910` — an all-or-nothing variant needs setBookingStatus",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18910
-- `NikolasP98/minion-meta@dev rankings/index.json:20748` — proven against the pure isStaleCompleted/isVisitFunded unit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L20748
-- `NikolasP98/minion-meta@dev rankings/index.json:23216` — spec 039 marker in dataset-ctx.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23216
-- `NikolasP98/minion-meta@dev rankings/index.json:23380` — the gateway's strict AgentEntrySchema has no per-agent session object",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23380
-- `NikolasP98/minion-meta@dev rankings/index.json:23413` — the confirmed root cause (QA-stack app logs) was' is incomplete in src/routes/api/pos/settings/+server.ts"
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23413
-- `NikolasP98/minion-meta@dev rankings/index.json:23509` — Add an explicitly reviewed indeterminate recovery policy",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23509
-- `NikolasP98/minion-meta@dev rankings/index.json:25639` — the' — truncated/corrupted",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L25639
-- `NikolasP98/minion-meta@dev rankings/index.json:27128` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27128
-- `NikolasP98/minion-meta@dev rankings/index.json:27160` — dialog names the VISIT's service titles, not every...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27160
-- `NikolasP98/minion-meta@dev rankings/index.json:27194` — apps that still have a connection are never pruned; add an unused-for-90-days",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27194
-- `NikolasP98/minion-meta@dev rankings/index.json:27262` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27262
-- `NikolasP98/minion-meta@dev rankings/index.json:27294` — ?shift= deep-link param is not wired into /pos/shifts yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27294
-- `NikolasP98/minion-meta@dev rankings/index.json:28225` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28225
-- `NikolasP98/minion-meta@dev rankings/index.json:30667` — RUC parties created BEFORE 2026-09-17 are unverified",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L30667
-- `NikolasP98/minion-meta@dev rankings/index.json:32517` — qualify provider sign-in and file drops in installed OS webviews",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32517
-- `NikolasP98/minion-meta@dev rankings/index.json:32583` — effectScatter/lines effects need engine-specific reduced-motion",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32583
-- `NikolasP98/minion-meta@dev rankings/index.json:32615` — this file is a partial regression guard, not the migration",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32615
-- `NikolasP98/minion-meta@dev rankings/index.json:32871` — 'Link to…' takes a raw object id, needs a Picker per object",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32871
-- `NikolasP98/minion-meta@dev rankings/index.json:32937` — Client ID Metadata Documents (CIMD) are not supported",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32937
-- `NikolasP98/minion-meta@dev rankings/index.json:33310` — the plan button is gated on pos:create, but server-side",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L33310
-- `NikolasP98/minion-meta@dev rankings/index.json:35234` — ${owner} not implemented in audit.sql.integration.test.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35234
-- `NikolasP98/minion-meta@dev rankings/index.json:35364` — no org business-hours/timezone table exists yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35364
-- `NikolasP98/minion-meta@dev rankings/index.json:35625` — assistant opens this party form via ?new=1, but POST",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35625
-- `NikolasP98/minion-meta@dev rankings/index.json:35657` — leave bars + holiday shading come from the loader's current-year",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35657
-- `NikolasP98/minion-meta@dev rankings/index.json:35789` — resourceId is only ever set from the calendar's",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35789
-- `NikolasP98/minion-meta@dev rankings/index.json:43908` — plain limit, newest-first — no server pagination. Fine at...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43908
-- `NikolasP98/minion-meta@dev rankings/index.json:44148` — raw fetch + hardcoded EN strings moved verbatim from TeamTab",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44148
-- `NikolasP98/minion-meta@dev rankings/index.json:44383` — duplicates the b.qty <= i.reorder_level predicate",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44383
-- `NikolasP98/minion-meta@dev rankings/index.json:44513` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44513
-- `NikolasP98/minion-meta@dev rankings/index.json:47400` — raw fetch moved verbatim from TeamTab — migrate to",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47400
-- `NikolasP98/minion-meta@dev rankings/index.json:47769` — 'when attachment_links (spec S1) lands, delete this'",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47769
+- `NikolasP98/minion-meta@dev rankings/index.json:15003` — prove the virtual env modules stay empty against the canary",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15003
+- `NikolasP98/minion-meta@dev rankings/index.json:16528` — --apply is intentionally unimplemented. Building it",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L16528
+- `NikolasP98/minion-meta@dev rankings/index.json:16761` — per-booking check, not the groupId-merged visit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L16761
+- `NikolasP98/minion-meta@dev rankings/index.json:18609` — these rows, the shift dialog opened from them and the unscheduled sheet have",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18609
+- `NikolasP98/minion-meta@dev rankings/index.json:18843` — Retain tombstones until provider write-quiescence",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18843
+- `NikolasP98/minion-meta@dev rankings/index.json:18907` — an all-or-nothing variant needs setBookingStatus",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18907
+- `NikolasP98/minion-meta@dev rankings/index.json:20745` — proven against the pure isStaleCompleted/isVisitFunded unit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L20745
+- `NikolasP98/minion-meta@dev rankings/index.json:23110` — spec 039 marker in dataset-ctx.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23110
+- `NikolasP98/minion-meta@dev rankings/index.json:23238` — the gateway's strict AgentEntrySchema has no per-agent session object",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23238
+- `NikolasP98/minion-meta@dev rankings/index.json:23271` — the confirmed root cause (QA-stack app logs) was' is incomplete in src/routes/api/pos/settings/+server.ts"
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23271
+- `NikolasP98/minion-meta@dev rankings/index.json:23367` — Add an explicitly reviewed indeterminate recovery policy",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23367
+- `NikolasP98/minion-meta@dev rankings/index.json:25533` — the' — truncated/corrupted",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L25533
+- `NikolasP98/minion-meta@dev rankings/index.json:27055` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27055
+- `NikolasP98/minion-meta@dev rankings/index.json:27087` — dialog names the VISIT's service titles, not every...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27087
+- `NikolasP98/minion-meta@dev rankings/index.json:27121` — apps that still have a connection are never pruned; add an unused-for-90-days",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27121
+- `NikolasP98/minion-meta@dev rankings/index.json:27189` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27189
+- `NikolasP98/minion-meta@dev rankings/index.json:27221` — ?shift= deep-link param is not wired into /pos/shifts yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27221
+- `NikolasP98/minion-meta@dev rankings/index.json:28152` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28152
+- `NikolasP98/minion-meta@dev rankings/index.json:30593` — RUC parties created BEFORE 2026-09-17 are unverified",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L30593
+- `NikolasP98/minion-meta@dev rankings/index.json:32411` — qualify provider sign-in and file drops in installed OS webviews",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32411
+- `NikolasP98/minion-meta@dev rankings/index.json:32477` — effectScatter/lines effects need engine-specific reduced-motion",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32477
+- `NikolasP98/minion-meta@dev rankings/index.json:32509` — this file is a partial regression guard, not the migration",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32509
+- `NikolasP98/minion-meta@dev rankings/index.json:32765` — 'Link to…' takes a raw object id, needs a Picker per object",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32765
+- `NikolasP98/minion-meta@dev rankings/index.json:32831` — Client ID Metadata Documents (CIMD) are not supported",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32831
+- `NikolasP98/minion-meta@dev rankings/index.json:33204` — the plan button is gated on pos:create, but server-side",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L33204
+- `NikolasP98/minion-meta@dev rankings/index.json:35128` — ${owner} not implemented in audit.sql.integration.test.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35128
+- `NikolasP98/minion-meta@dev rankings/index.json:35226` — no org business-hours/timezone table exists yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35226
+- `NikolasP98/minion-meta@dev rankings/index.json:35487` — assistant opens this party form via ?new=1, but POST",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35487
+- `NikolasP98/minion-meta@dev rankings/index.json:35519` — leave bars + holiday shading come from the loader's current-year",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35519
+- `NikolasP98/minion-meta@dev rankings/index.json:35651` — resourceId is only ever set from the calendar's",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35651
+- `NikolasP98/minion-meta@dev rankings/index.json:43870` — plain limit, newest-first — no server pagination. Fine at...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43870
+- `NikolasP98/minion-meta@dev rankings/index.json:44110` — raw fetch + hardcoded EN strings moved verbatim from TeamTab",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44110
+- `NikolasP98/minion-meta@dev rankings/index.json:44310` — duplicates the b.qty <= i.reorder_level predicate",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44310
+- `NikolasP98/minion-meta@dev rankings/index.json:44440` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44440
+- `NikolasP98/minion-meta@dev rankings/index.json:47328` — raw fetch moved verbatim from TeamTab — migrate to",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47328
+- `NikolasP98/minion-meta@dev rankings/index.json:47697` — 'when attachment_links (spec S1) lands, delete this'",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47697
