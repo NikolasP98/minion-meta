@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T03:47:10.555Z",
+	"generatedAt": "2026-12-03T04:47:35.705Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -31462,6 +31462,39 @@
 			"scoredAt": "2026-11-28T12:27:37.816Z"
 		},
 		{
+			"key": "pr:minion (gateway)#385",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion (gateway)",
+			"title": "#385 Migration: add Milestone 1 dry-run Swarm to K3s controller",
+			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/385",
+			"sourceUpdatedAt": "2026-12-03T04:44:20Z",
+			"sourceFingerprint": "cb83106715c51f3db12645996c5f25e89b98a07fb5f934419455cf9383eba8f6",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A dry-run-only Milestone 1 controller with passing focused tests and clean lint is safe to merge as incremental groundwork, though it has no production impact yet.",
+			"evidence": [
+				"idempotency test: 3 consecutive wake-ups produce only inventory then plan then no further changes, no production command invoked",
+				"approval test rejects install-k3s even with valid approval due to Milestone 1 dry-run-only boundary",
+				"unrelated pre-existing typecheck failure noted separately (missing baml_client import)"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T04:47:35.529Z"
+		},
+		{
 			"key": "pr:minion_hub#358",
 			"kind": "pr",
 			"stage": "development",
@@ -53770,6 +53803,38 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
+			"key": "issue:minion-meta#1100",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1100 [monitor:unstick] rank board goals run 6554e18c: batch 12 provider failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1100",
+			"sourceUpdatedAt": "2026-11-26T03:17:30Z",
+			"sourceFingerprint": "0b15cf45924e73583d508d97fcd8250ebe8e81bb00a51f44f0fe4a0554202efb",
+			"score": 13,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 8,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is an automated monitor log describing a single transient provider failure on an unrelated past ranking batch, explicitly diagnosed as not a spec or host problem and safe to retry, so it carries no actionable work item.",
+			"evidence": [
+				"diagnosis states batch 12 hit a transient provider parse error/retry failure, calling it 'a transient/infra provider fault... not a task-spec problem or a new stall class'",
+				"recommendation in the quoted text itself says 'safe to retry the run... no spec or host fix needed'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T04:47:35.529Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-2415696540",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -54090,39 +54155,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T09:48:27.135Z"
-		},
-		{
-			"key": "issue:minion-meta#1100",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1100 [monitor:unstick] rank board goals run 6554e18c: batch 12 provider failure",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1100",
-			"sourceUpdatedAt": "2026-11-26T03:17:30Z",
-			"sourceFingerprint": "0b15cf45924e73583d508d97fcd8250ebe8e81bb00a51f44f0fe4a0554202efb",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 1
-			},
-			"confidence": 5,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Automated monitor intake already diagnoses this as a transient single-batch provider fault with no spec or host fix needed beyond an optional future retry-classifier enhancement.",
-			"evidence": [
-				"diagnosis states transient/infra provider fault, not a task-spec problem or new stall class",
-				"recommendation is to retry the run or re-run batch 12",
-				"host classifier change only suggested if pattern recurs across multiple runs"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T03:47:18.611Z"
 		},
 		{
 			"key": "issue:minion-meta#322",
