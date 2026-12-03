@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T02:02:26.932Z",
+	"generatedAt": "2026-12-03T02:17:09.543Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -6775,6 +6775,40 @@
 			"scoredAt": "2026-11-28T12:18:51.163Z"
 		},
 		{
+			"key": "pr:minion_hub#764",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#764 fix(ci): upgrade Playwright to 1.65.0 — its WebKit build stops the page-process crashes behind the flaky assistant journeys",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/764",
+			"sourceUpdatedAt": "2026-12-03T01:45:15Z",
+			"sourceFingerprint": "7a129d112d8b5db8d42b1a54cd500325d7a86c5ef540b2d1aca3d5cc620d8318",
+			"score": 60,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion-meta#1155"
+			],
+			"rationale": "A version bump with controlled before/after CI data (0/108 vs 5/178 failures) that fixes a measured WebKit crash flake with no app code changes is low-risk and ready to merge.",
+			"evidence": [
+				"0 failures/0 crash dumps in 108 full WebKit passes on 1.65.0 vs 5 failures/178 dumps in 53 passes on 1.61.1",
+				"lockfile-only change, no test/journey/assertion changes"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T02:17:09.347Z"
+		},
+		{
 			"key": "proposal:2026-10-12-hub-pos-package-semantics",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -12018,38 +12052,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-27T23:17:30.185Z"
-		},
-		{
-			"key": "pr:minion_hub#764",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#764 fix(ci): upgrade Playwright to 1.65.0 — its WebKit build stops the page-process crashes behind the flaky assistant journeys",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/764",
-			"sourceUpdatedAt": "2026-12-03T01:40:39Z",
-			"sourceFingerprint": "579a7042fc4145534378acf8abe42c032b7323d92528652eb347acdafb541dd8",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Well-evidenced Playwright bump eliminates measured WebKit crash-driven CI flakes with clear before/after proof.",
-			"evidence": [
-				"0 failures across 108 WebKit passes on 1.65.0 vs 5 failures in 53 passes on 1.61.1",
-				"root-caused to Mesa EGL/compositor teardown crashes in libWPEWebKit"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-03T01:43:19.249Z"
 		},
 		{
 			"key": "pr:minion-meta#1030",
@@ -39185,6 +39187,40 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
+			"key": "pr:minion-meta#1155",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1155 docs(a11y ledger): close item 25 (story runner hang, hub #758); record the WebKit crash (hub #764) and the Firefox recursion",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1155",
+			"sourceUpdatedAt": "2026-12-03T01:49:24Z",
+			"sourceFingerprint": "f537d49eea08e73cc439f04e8a008120823224c42d50dd889026e275853425b9",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#764"
+			],
+			"rationale": "Small, already-complete ledger documentation update that records the closed item and the hub#764 fix, ready to merge alongside it.",
+			"evidence": [
+				"closes item 25 (story-runner hang, fixed by hub #758 merged 9eca9db2)",
+				"adds item 30 referencing hub #764 measured fix, proposal-index --check passes"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T02:17:09.347Z"
+		},
+		{
 			"key": "pr:minion-meta#861",
 			"kind": "pr",
 			"stage": "development",
@@ -54930,70 +54966,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
-		},
-		{
-			"key": "run:minion_hub#47013404097",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47013404097",
-			"sourceUpdatedAt": "2026-12-03T01:39:46Z",
-			"sourceFingerprint": "609c8474ae61f500a806a136316af06f350ef040bb89568244023e4d9124d79c",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 8,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "An in-progress automated storybook-deploy CI run triggered by a push, not a goal requiring a ranking decision.",
-			"evidence": [
-				"status: in_progress",
-				"summary: 'push on master'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-03T02:02:26.754Z"
-		},
-		{
-			"key": "run:minion_hub#47013404210",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47013404210",
-			"sourceUpdatedAt": "2026-12-03T01:39:54Z",
-			"sourceFingerprint": "b44f2a0160d8021b45fe6036b24b7da56bc6ac4c03d7c1da53b3367faab82a72",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 8,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "An in-progress automated CI run triggered by a push, not an actionable work item.",
-			"evidence": [
-				"status: in_progress",
-				"summary: 'push on master'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-03T02:02:26.754Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
