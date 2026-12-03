@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T07:47:01.358Z",
+	"generatedAt": "2026-12-03T08:18:13.961Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1699,6 +1699,41 @@
 			"scoredAt": "2026-11-28T12:31:54.237Z"
 		},
 		{
+			"key": "proposal:2026-10-18-assistant-capability-failure-recovery",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion",
+			"title": "Restore assigned assistant tools and contain malformed model output",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-18-assistant-capability-failure-recovery.md",
+			"sourceUpdatedAt": "2026-10-21",
+			"sourceFingerprint": "5a86acaddfb988271bef534f8197a15a707a9f151772360aa3b0e6ea97fd26e7",
+			"score": 73,
+			"band": "high",
+			"axes": {
+				"criticality": 7,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"spec:2026-10-18-assistant-capability-failure-recovery-spec"
+			],
+			"rationale": "Core assistant tool-discovery and malformed-output leakage affecting all hosted personal agents has shipped a credit-efficient production release but still lacks final Hub chat acceptance.",
+			"evidence": [
+				"Deployed release 97ccd699 with passing DEV qualification and healthy controller convergence",
+				"Owner-selected fix not yet marked complete: 'Authenticated Hub chat acceptance remains pending'",
+				"Companion spec 2026-10-18-assistant-capability-failure-recovery-spec defines the bounded recovery invariants"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T08:18:13.760Z"
+		},
+		{
 			"key": "proposal:2026-11-06-agent-transcript-evals-and-runtime-improvements",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -1830,6 +1865,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:39:30.020Z"
+		},
+		{
+			"key": "spec:2026-10-18-assistant-capability-failure-recovery-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion",
+			"title": "Assigned assistant capability discovery and bounded output recovery",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-18-assistant-capability-failure-recovery-spec.md",
+			"sourceUpdatedAt": "2026-10-21",
+			"sourceFingerprint": "925e50e864f1b41fb09de82add1dc1795e5734b52cdfc3514dc64cf9956aa699",
+			"score": 73,
+			"band": "high",
+			"axes": {
+				"criticality": 7,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:2026-10-18-assistant-capability-failure-recovery"
+			],
+			"rationale": "Authoritative spec for discovery truthfulness, bounded output recovery, and persisted hosted assignment is mid-implementation and gates production correctness of the assistant pipeline.",
+			"evidence": [
+				"Status 'implementing' with detailed A/B/C invariants for discovery, output sanitization, and assignment persistence",
+				"Explicitly preserves existing RBAC/assignment deny gates while fixing discovery truthfulness",
+				"Companion proposal shows a production release already shipped against this spec"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T08:18:13.760Z"
 		},
 		{
 			"key": "issue:minion-factory#107",
@@ -10218,6 +10288,39 @@
 			"scoredAt": "2026-12-02T02:18:25.858Z"
 		},
 		{
+			"key": "proposal:2026-09-16-hub-requireadmin-audit-followup",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Full requireAdmin call-site audit (org-vs-platform misclassification)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-09-16-hub-requireadmin-audit-followup.md",
+			"sourceUpdatedAt": "2026-09-16",
+			"sourceFingerprint": "ed0534a611547935b64fa690d5faa597bfe6729c6a440341db2990bba399d61c",
+			"score": 56,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Org owners are wrongly 403'd on roughly 50 remaining requireAdmin call sites with a proven fix pattern but unaudited scope.",
+			"evidence": [
+				"~55 requireAdmin call sites flagged by grep, only spot-audited by path name",
+				"scheduling handlers already fixed with requireOrgCapability + tests as the template",
+				"Definition of done requires per-site classification plus targeted vitest"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T08:18:13.760Z"
+		},
+		{
 			"key": "proposal:2026-10-07-hub-calendar-single-event-services",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -14384,39 +14487,6 @@
 			"scoredAt": "2026-11-29T00:45:11.813Z"
 		},
 		{
-			"key": "proposal:2026-09-16-hub-requireadmin-audit-followup",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Full requireAdmin call-site audit (org-vs-platform misclassification)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-09-16-hub-requireadmin-audit-followup.md",
-			"sourceUpdatedAt": "2026-09-16",
-			"sourceFingerprint": "ed0534a611547935b64fa690d5faa597bfe6729c6a440341db2990bba399d61c",
-			"score": 51,
-			"band": "medium",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Incremental authz audit already fixed two misclassified call sites using a proven pattern, with ~50 sites remaining.",
-			"evidence": [
-				"join-links/join-requests switched to requireOrgCapability",
-				"~55 to ~50 call sites remain only spot-audited",
-				"pattern matches shipped scheduling fix with tests"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
-		},
-		{
 			"key": "proposal:2026-09-29-hub-pos-calendar-container-cancel-drag",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -17270,41 +17340,6 @@
 			"scoredAt": "2026-12-02T11:18:44.463Z"
 		},
 		{
-			"key": "proposal:2026-10-18-assistant-capability-failure-recovery",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion",
-			"title": "Restore assigned assistant tools and contain malformed model output",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-18-assistant-capability-failure-recovery.md",
-			"sourceUpdatedAt": "2026-10-21",
-			"sourceFingerprint": "5a86acaddfb988271bef534f8197a15a707a9f151772360aa3b0e6ea97fd26e7",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 6
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"spec:2026-10-18-assistant-capability-failure-recovery-spec"
-			],
-			"rationale": "Production fix already deployed with owner smoke checks passing, but the dense unverifiable wording and pending Hub chat acceptance warrant re-evaluation before further spend.",
-			"evidence": [
-				"Production checkpoint: Gateway source 97ccd699 deployed",
-				"Owner smoke checkpoint confirms product/service answers",
-				"Authenticated Hub chat acceptance remains pending"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-1883922325",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -17437,41 +17472,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:42:36.580Z"
-		},
-		{
-			"key": "spec:2026-10-18-assistant-capability-failure-recovery-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion",
-			"title": "Assigned assistant capability discovery and bounded output recovery",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-18-assistant-capability-failure-recovery-spec.md",
-			"sourceUpdatedAt": "2026-10-21",
-			"sourceFingerprint": "925e50e864f1b41fb09de82add1dc1795e5734b52cdfc3514dc64cf9956aa699",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:2026-10-18-assistant-capability-failure-recovery"
-			],
-			"rationale": "Companion spec to the capability-recovery proposal; same uncertainty about true completion status applies.",
-			"evidence": [
-				"status: implementing",
-				"defines discovery, output-recovery, and persisted-assignment invariants",
-				"tied to same production checkpoint evidence as its proposal"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
 		},
 		{
 			"key": "spec:2026-11-10-hub-native-popover-top-layer-spec",
@@ -20485,6 +20485,41 @@
 			"scoredAt": "2026-11-29T04:47:16.599Z"
 		},
 		{
+			"key": "proposal:2026-10-21-assistant-catalog-answer-and-history-polish",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion",
+			"title": "Show useful maximum-price ties and friendly oversized-history state",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-assistant-catalog-answer-and-history-polish.md",
+			"sourceUpdatedAt": "2026-10-22",
+			"sourceFingerprint": "4ca88d32d341646e3401ae8db095ee2f9c9466e4ff44e25d9c0d4b4e40eac9d5",
+			"score": 46,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"spec:2026-10-21-assistant-catalog-answer-and-history-polish-spec"
+			],
+			"rationale": "Catalog tie-disclosure and oversized-history UX polish already has an implementing PR with qualification receipts, leaving only verification to close.",
+			"evidence": [
+				"Hub PR #578 implements both changes at commit b7b2c7e8",
+				"Owner explicitly authorized implementation via a scoped spec",
+				"Service response discloses three tied maxima but only lists one, a known presentation gap"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T08:18:13.760Z"
+		},
+		{
 			"key": "proposal:handoff-minion-hub-1786180982",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -20913,6 +20948,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:39:12.912Z"
+		},
+		{
+			"key": "spec:2026-10-21-assistant-catalog-answer-and-history-polish-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion_hub",
+			"title": "Bound maximum-price winners and localize oversized history",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-21-assistant-catalog-answer-and-history-polish-spec.md",
+			"sourceUpdatedAt": "2026-10-22",
+			"sourceFingerprint": "741dcbe3fdbcb13ffcd5475b2c58a2d677b23e4d438ac4bc2c21f940d3b68736",
+			"score": 46,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:2026-10-21-assistant-catalog-answer-and-history-polish"
+			],
+			"rationale": "Spec defining the v2 maximum/ranked catalog contract and localized oversized-history display is mid-implementation with concrete test and UI-governance requirements still open.",
+			"evidence": [
+				"Status 'implementing'; defines mode:maximum|ranked contract v2 with 20-item cap",
+				"Requires shared display helpers and browser-verified localized history rendering",
+				"Companion proposal shows PR #578 already implementing both pieces"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T08:18:13.760Z"
 		},
 		{
 			"key": "spec:2026-11-20-hub-reminder-negation-followup-spec",
@@ -31884,6 +31954,76 @@
 			"scoredAt": "2026-11-28T12:31:54.237Z"
 		},
 		{
+			"key": "proposal:2026-10-21-windows-aggregate-placeholder-scope",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion",
+			"title": "Scope full Windows placeholder rejection to its own matrix",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-windows-aggregate-placeholder-scope.md",
+			"sourceUpdatedAt": "2026-10-21",
+			"sourceFingerprint": "c762c644f0f683d5583bc863601aacc5c4419aa82740c3518a57920901ac6c51",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:2026-10-21-windows-full-shard-artifact-layout"
+			],
+			"rationale": "CI aggregate-gate false negative for full Windows shards already has a merged, independently verified correction (#348) and just needs a fresh qualification run, same as its sibling artifact-layout fix.",
+			"evidence": [
+				"PR #348 merged at DEV f95ef46b with 15 focused and 46 combined helper tests passing",
+				"Fresh CI 39682003226 running after the scope correction",
+				"Proposal stays open only until fresh complete qualification exercises the corrected aggregate"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T08:18:13.760Z"
+		},
+		{
+			"key": "proposal:2026-10-21-windows-full-shard-artifact-layout",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion",
+			"title": "Read full Windows shard identity from its actual artifact directory",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-windows-full-shard-artifact-layout.md",
+			"sourceUpdatedAt": "2026-10-21",
+			"sourceFingerprint": "37e896668f2ee16b89e3ccbdf5333eefe220578dee931a508b5910ef104b7f90",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:2026-10-21-windows-aggregate-placeholder-scope"
+			],
+			"rationale": "CI artifact-path mismatch for Windows shard identity already has a merged, verified correction (#347) and just needs refreshed #342 qualification, same pipeline as the aggregate-placeholder fix.",
+			"evidence": [
+				"PR #347 merged at 8ca6fd... with 43 helper contracts and 69 workflow assertions passing",
+				"CI 39675104942 passed 17 real Windows contracts plus required Linux artifact verification",
+				"Next step explicitly named: refresh #342 and address its diagnosed heartbeat failure"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T08:18:13.760Z"
+		},
+		{
 			"key": "proposal:handoff-minion-ai-2670563229",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -34496,95 +34636,20 @@
 			},
 			"readiness": {
 				"specification": 6,
-				"implementation": 2
+				"implementation": 5
 			},
-			"confidence": 4,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:2026-10-21-windows-aggregate-placeholder-scope",
-				"proposal:2026-10-21-windows-full-shard-artifact-layout"
-			],
-			"rationale": "Fragmented CI lane follow-up with no code yet should combine with sibling Windows CI proposals into one tracked hardening goal.",
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A bounded, exact-file-pointer fix for byte-budget overflow and resolver-failure attestation in the auto CI lane, narrow in blast radius since off/on defaults already pass review.",
 			"evidence": [
-				"boundedState caps at 400 filenames, can exceed 24KB budget",
-				"named gate doesn't attest resolver job result",
-				"no implementation started"
+				"TODO(handoff) anchored at scripts/ci/lane-flags.mjs:15",
+				"boundedState can exceed the 24KB budget when filenames alone overflow it",
+				"Named gate does not directly attest resolver job failure"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
-		},
-		{
-			"key": "proposal:2026-10-21-windows-aggregate-placeholder-scope",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion",
-			"title": "Scope full Windows placeholder rejection to its own matrix",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-windows-aggregate-placeholder-scope.md",
-			"sourceUpdatedAt": "2026-10-21",
-			"sourceFingerprint": "c762c644f0f683d5583bc863601aacc5c4419aa82740c3518a57920901ac6c51",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 7
-			},
-			"confidence": 4,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:2026-10-21-ci-lane-auto-followups",
-				"proposal:2026-10-21-windows-full-shard-artifact-layout"
-			],
-			"rationale": "Fragmented Windows CI matrix fix already merged; should be tracked as one goal with its sibling CI follow-ups rather than three separate proposals.",
-			"evidence": [
-				"PR #348 merged at DEV f95ef46",
-				"fresh CI 39682003226 reported running",
-				"scoped to one helper + its tests"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
-		},
-		{
-			"key": "proposal:2026-10-21-windows-full-shard-artifact-layout",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion",
-			"title": "Read full Windows shard identity from its actual artifact directory",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-windows-full-shard-artifact-layout.md",
-			"sourceUpdatedAt": "2026-10-21",
-			"sourceFingerprint": "37e896668f2ee16b89e3ccbdf5333eefe220578dee931a508b5910ef104b7f90",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 7
-			},
-			"confidence": 4,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:2026-10-21-ci-lane-auto-followups",
-				"proposal:2026-10-21-windows-aggregate-placeholder-scope"
-			],
-			"rationale": "Another fragmented Windows CI artifact-path fix already merged; should consolidate with sibling CI follow-ups into one goal.",
-			"evidence": [
-				"PR #347 merged, changes one path expression",
-				"CI 39675104942 passed per description",
-				"43 helper contracts + 69 workflow assertions passed locally"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
+			"scoredAt": "2026-12-03T08:18:13.760Z"
 		},
 		{
 			"key": "proposal:2026-11-13-cloudflare-worker-deploy-readiness",
@@ -36335,41 +36400,6 @@
 			"scoredAt": "2026-12-02T02:18:25.858Z"
 		},
 		{
-			"key": "proposal:2026-10-21-assistant-catalog-answer-and-history-polish",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion",
-			"title": "Show useful maximum-price ties and friendly oversized-history state",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-10-21-assistant-catalog-answer-and-history-polish.md",
-			"sourceUpdatedAt": "2026-10-22",
-			"sourceFingerprint": "4ca88d32d341646e3401ae8db095ee2f9c9466e4ff44e25d9c0d4b4e40eac9d5",
-			"score": 31,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 7
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"spec:2026-10-21-assistant-catalog-answer-and-history-polish-spec"
-			],
-			"rationale": "Polish fix for tied-price display and oversized history is already implemented in Hub PR578 pending final qualification review.",
-			"evidence": [
-				"Hub PR#578 implements both changes",
-				"Qualification receipts referenced",
-				"owner authorized implementation via linked spec"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
-		},
-		{
 			"key": "proposal:2026-11-20-stock-drift-patterns",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -36497,41 +36527,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:35:40.475Z"
-		},
-		{
-			"key": "spec:2026-10-21-assistant-catalog-answer-and-history-polish-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion_hub",
-			"title": "Bound maximum-price winners and localize oversized history",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-10-21-assistant-catalog-answer-and-history-polish-spec.md",
-			"sourceUpdatedAt": "2026-10-22",
-			"sourceFingerprint": "741dcbe3fdbcb13ffcd5475b2c58a2d677b23e4d438ac4bc2c21f940d3b68736",
-			"score": 31,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"proposal:2026-10-21-assistant-catalog-answer-and-history-polish"
-			],
-			"rationale": "Implementation spec for the catalog/history polish is already backed by a merged-looking Hub PR578.",
-			"evidence": [
-				"Hub PR578 implements both changes",
-				"contract v2 (mode maximum|ranked) fully specified",
-				"shared display helper and tests specified"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T07:48:23.273Z"
 		},
 		{
 			"key": "spec:2026-11-13-doors-site-sdk-spec",
