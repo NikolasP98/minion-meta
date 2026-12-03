@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-03T23:17:18.451Z",
+	"generatedAt": "2026-12-03T23:47:26.846Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -10726,6 +10726,38 @@
 			"scoredAt": "2026-11-28T11:50:40.521Z"
 		},
 		{
+			"key": "issue:minion-meta#1118",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1118 [monitor:unstick] Run 2df37b00 (rank board goals) failed: ranking catalog source unavailable",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1118",
+			"sourceUpdatedAt": "2026-11-26T23:17:21Z",
+			"sourceFingerprint": "a8cd378dd1e5600ffe212cc5810e053ae1d6faf7914f928ef1837758615cf45e",
+			"score": 55,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The ranking catalog script deliberately refused to produce a partial catalog because minion_hub source data was unavailable, which blocks this pipeline but needs root-cause investigation before a fix is actionable.",
+			"evidence": [
+				"script threw 'ranking catalog source unavailable for minion_hub; refusing a partial catalog'",
+				"clean clone succeeded (6719/6719 files), no infra/timeout signature"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T23:47:26.655Z"
+		},
+		{
 			"key": "issue:minion-meta#1131",
 			"kind": "issue",
 			"stage": "proposal",
@@ -12662,38 +12694,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:34:44.083Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-4edb99019bc2",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/charts/Chart.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4edb99019bc2.md",
-			"sourceUpdatedAt": "2026-11-26",
-			"sourceFingerprint": "de05619ed174db4e297b7149699f7583a0980bd7e3ef0919bc6f59f06f04050d",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A chart-rendering correctness gap (mixed category axes without a builder) can silently misalign data across multiple hub dashboards, and a concrete ChartEncoder fix direction is already outlined.",
-			"evidence": [
-				"TODO(handoff): dataset/encode, mixed category axes and chart kinds without a builder",
-				"diagnosis warns of category index drift causing data to plot against wrong labels in multi-series dashboards"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T23:20:30.254Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-547fb86d71ab",
@@ -24210,38 +24210,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
-		},
-		{
-			"key": "issue:minion-meta#1118",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1118 [monitor:unstick] Run 2df37b00 (rank board goals) failed: ranking catalog source unavailable",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1118",
-			"sourceUpdatedAt": "2026-11-26T23:17:21Z",
-			"sourceFingerprint": "a8cd378dd1e5600ffe212cc5810e053ae1d6faf7914f928ef1837758615cf45e",
-			"score": 41,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A guard clause deliberately blocked the ranking catalog build because minion_hub failed to supply source data, and the diagnosis gives a concrete, bounded next step (inspect minion_hub repo/config and the upstream feed) rather than a blind retry.",
-			"evidence": [
-				"\"ranking catalog source unavailable for minion_hub; refusing a partial catalog\" guard clause, not a crash",
-				"clean clone (6719/6719 files updated OK), no network/timeout/OOM signatures"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T23:20:30.254Z"
 		},
 		{
 			"key": "issue:minion-meta#443",
@@ -36230,6 +36198,38 @@
 			"scoredAt": "2026-12-03T01:49:32.453Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-4edb99019bc2",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/charts/Chart.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-4edb99019bc2.md",
+			"sourceUpdatedAt": "2026-11-26",
+			"sourceFingerprint": "de05619ed174db4e297b7149699f7583a0980bd7e3ef0919bc6f59f06f04050d",
+			"score": 31,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "The finding speculates a category-axis encoding risk and proposes a new ChartEncoder utility rather than confirming an actual observed bug, so it needs a narrower, verifiable problem statement before implementation.",
+			"evidence": [
+				"diagnosis says 'potential misalignment' and 'could drop silently' rather than confirmed failure",
+				"fix direction proposes extracting a new ChartEncoder abstraction, a design proposal not a bounded fix"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T23:47:26.655Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-96f1290718f8",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -39334,38 +39334,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T02:02:26.754Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-0c59fdd23fd5",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/assistant/pill-status.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-0c59fdd23fd5.md",
-			"sourceUpdatedAt": "2026-11-19",
-			"sourceFingerprint": "87a1421f2d4b294b4d3911a25e94c07eef5f50c392ca1d27191b7fc03ca72c52",
-			"score": 29,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A small, well-scoped UX gap (unmapped tool IDs shown raw) with a clear fallback-mapping fix direction confined to one hub component.",
-			"evidence": [
-				"TODO(handoff) marker in src/lib/assistant/pill-status.ts about readable tool ids",
-				"fix direction: audit tool-to-label mapping and add a fallback for unmapped tools"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-26T23:20:30.254Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-559bcf211073",
@@ -43249,6 +43217,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:33:20.180Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-0c59fdd23fd5",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/assistant/pill-status.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-0c59fdd23fd5.md",
+			"sourceUpdatedAt": "2026-11-19",
+			"sourceFingerprint": "87a1421f2d4b294b4d3911a25e94c07eef5f50c392ca1d27191b7fc03ca72c52",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A small, well-located UI label-mapping gap in pill-status.ts has a clear fallback-and-audit fix path and bounded scope.",
+			"evidence": [
+				"TODO(handoff) marker names missing fallback for unmapped tool ids",
+				"fix direction: audit mapping, add fallback, consider shared constant"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-03T23:47:26.655Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-0f6b2d0e3194",
