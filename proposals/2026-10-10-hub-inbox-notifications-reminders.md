@@ -3,7 +3,7 @@ id: 2026-10-10-hub-inbox-notifications-reminders
 title: In-app inbox with scope tiers — reminders, daily feed, app changelog, operational extras
 status: in-spec
 created: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-04
 repos: [minion_hub]
 tags: [data, ui, logic]
 value: 8
@@ -266,3 +266,22 @@ stay open; line numbers are from hub `master` `d5616b95`.
    `crm/[contactId]` loads by `crm_contacts.id`, so hub #770 sends both CRM notices (birthday and
    pending DNI) to the list `/crm/customers`. Linking the record needs a `crm_contacts.party_id`
    lookup; `TODO(handoff)` in `src/server/services/inbox/rules/crm-dni-pending.ts` (#770's branch).
+
+## Spec 139 §6 open ends (reminders resume, hub PR #773, 2026-12-04)
+
+Hub PR #773 skips late reminder stages, makes the 24h/2h day word follow the dates, and adds the
+`reminders.send_failed` / `reminders.account_unlinked` inbox notices. Left open, each with a
+`TODO(handoff)` at the site:
+
+1. **Reminders use the hub's system gateway, not the org's lease** (`reminders.service.ts`, the
+   `channels.send` call). Needed when the org's number is missing from the Recordatorios picker, or
+   when the WhatsApp number claim (meta #1159) moves the reminder number to another gateway. Fix:
+   `gatewayCallAsUser(method, params, undefined, { orgId })` for both the send and the picker's
+   `getChannelCatalog`.
+2. **No retry for a failed send** (`reminders.service.ts`, the `finalize('failed', …)` call).
+   Staff now get a notice. A capped retry would re-claim only while the stage is still on time
+   (`planStages`) and at most 3 times.
+3. **`/api/pos/shifts/auto-close` is missing from `system-automations.ts`** (Vercel hourly cron,
+   spec 148). Adding it needs `automation_pos_shift_auto_close_{title,desc}` messages.
+4. **The reminder notices are deduplicated per UTC day** (`reminders-failing.ts`, `// shortcut:`).
+   A failure that lasts past midnight UTC raises a new notice the next day and resolves the old one.
