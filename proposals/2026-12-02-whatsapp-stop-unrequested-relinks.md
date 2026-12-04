@@ -307,6 +307,9 @@ S1 (gateway NikolasP98/minion-ai#386, hub NikolasP98/minion_hub#769):
 - **The existing duplicate is fixed by an operator step, not a migration.** One `insert` into
   `whatsapp_number_claims` gives the claim on the number ending 738 to `faces` before the S1
   gateway image is deployed. The repositories are public, so the full number is not committed.
+- **CLI logout keeps the claim.** A standalone `minion channels logout` runs outside the gateway,
+  where the hub client is not set up, so the release fails and the claim stays until an operator
+  deletes it (`TODO(handoff)` in `extensions/whatsapp/src/channel.ts`).
 - **Refused pairing.** When the claim refuses a fresh pairing, the gateway logs the new device out
   (`unlinkRefusedDevice`). If that fails within 20 s, the phone may keep a ghost "Linked devices"
   entry. The folder is deleted either way.
@@ -321,3 +324,7 @@ S4 (gateway NikolasP98/minion-ai#387, hub NikolasP98/minion_hub#772):
   WhatsApp recipient and another connected account in the same org can send. Whether production
   sets it was not checked. Without it, only the inbox leg is sent.
 - **The inbox row is not resolved on relink.** The owner dismisses it.
+- **Shutdown-flush diagnostics wait for S2.** S4 as specified above also reports the last
+  shutdown-flush time and whether it timed out. Those values come from S2, which was not started.
+  Until S2 ships, the alert reports the `creds.json` and `creds.json.bak` modification times in
+  their place, and S4's proof covers only the fields it sends.
