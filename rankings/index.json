@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T04:46:57.959Z",
+	"generatedAt": "2026-12-04T05:17:33.580Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -16717,41 +16717,6 @@
 			"scoredAt": "2026-11-30T16:29:55.267Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-57ee06a8c832",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in tests/e2e/ui-audit/aria-snapshots.spec.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-57ee06a8c832.md",
-			"sourceUpdatedAt": "2026-11-27",
-			"sourceFingerprint": "ab3af2202fa9a4f2e356603a93dcb80ae5935a9f75b1d5ef7b39ac8376302d98",
-			"score": 50,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-5c57a059e102",
-				"proposal:postmerge-minion-hub-6261ff26e819"
-			],
-			"rationale": "A real WCAG grid-semantics gap in the week view is identified with a specific file/line, but scope and fix bounds need confirmation before paid work.",
-			"evidence": [
-				"TODO(handoff) at tests/e2e/ui-audit/aria-snapshots.spec.ts:55 notes no grid/row/column roles",
-				"merged PR #756 in minion_hub@master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T05:17:06.252Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-5e6d2717c59c",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -23782,38 +23747,6 @@
 			"scoredAt": "2026-11-30T08:47:30.406Z"
 		},
 		{
-			"key": "issue:minion-meta#940",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#940 [monitor:unstick] rank board goals run 625195b4 failed: ranking catalog source unavailable for pixel-agents",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/940",
-			"sourceUpdatedAt": "2026-11-06T03:17:20Z",
-			"sourceFingerprint": "81e0e8a0cb4da1c60b4e6c6b7fdb7d4e8a0b1fc486924afd1cb37f37eec07c6e",
-			"score": 42,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Deterministic guard-rail failure with a clear diagnosis pointing to a missing/misconfigured pixel-agents ranking source.",
-			"evidence": [
-				"script throws 'ranking catalog source unavailable for ${repo.id}' at line 107",
-				"exit code 1, clean error, no hang per diagnosis"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T04:47:39.498Z"
-		},
-		{
 			"key": "pr:minion (gateway)#377",
 			"kind": "pr",
 			"stage": "development",
@@ -29653,6 +29586,38 @@
 			"scoredAt": "2026-11-30T16:20:13.840Z"
 		},
 		{
+			"key": "issue:minion-meta#940",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#940 [monitor:unstick] rank board goals run 625195b4 failed: ranking catalog source unavailable for pixel-agents",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/940",
+			"sourceUpdatedAt": "2026-11-06T03:17:20Z",
+			"sourceFingerprint": "81e0e8a0cb4da1c60b4e6c6b7fdb7d4e8a0b1fc486924afd1cb37f37eec07c6e",
+			"score": 38,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "The ranking pipeline deterministically aborts when pixel-agents' catalog source is missing, so a human needs to confirm whether its registration was dropped or the feed is transiently down.",
+			"evidence": [
+				"board-ranking-catalog.mjs throws 'ranking catalog source unavailable for pixel-agents; refusing a partial catalog'",
+				"exit code 1, clean guard-rail error, not a hang"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T05:17:33.397Z"
+		},
+		{
 			"key": "issue:minion-meta#941",
 			"kind": "issue",
 			"stage": "proposal",
@@ -32197,19 +32162,19 @@
 				"specification": 6,
 				"implementation": 5
 			},
-			"confidence": 5,
+			"confidence": 6,
 			"recommendation": "group",
 			"relatedKeys": [
 				"proposal:postmerge-minion-hub-6261ff26e819"
 			],
-			"rationale": "Same scripts/a11y.mjs Chromium-only CI gap as the other a11y proposal, so these should become one goal to add Firefox/WebKit coverage once.",
+			"rationale": "Both findings flag the same scripts/a11y.mjs gap (Chromium-only Playwright config missing Firefox/WebKit), so they should become one CI-coverage goal rather than two separate tickets.",
 			"evidence": [
-				"TODO(handoff) in scripts/a11y.mjs: Chromium only; Firefox and WebKit projects not in CI",
-				"Fix direction: add Firefox/WebKit projects to Playwright config and CI workflow"
+				"TODO(handoff): Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
+				"same file scripts/a11y.mjs, same merged PR #756"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T05:17:06.252Z"
+			"scoredAt": "2026-12-04T05:17:33.397Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-5ecd8380b71c",
@@ -32263,19 +32228,19 @@
 				"specification": 6,
 				"implementation": 5
 			},
-			"confidence": 5,
+			"confidence": 6,
 			"recommendation": "group",
 			"relatedKeys": [
 				"proposal:postmerge-minion-hub-5c57a059e102"
 			],
-			"rationale": "Duplicate of the other scripts/a11y.mjs TODO about missing Firefox/WebKit CI projects, differing only in which config block it references.",
+			"rationale": "Duplicate of the sibling a11y.mjs finding (workshop-specific wording of the same Chromium-only Firefox/WebKit gap), so it should be merged into one goal instead of tracked separately.",
 			"evidence": [
-				"TODO(handoff) in scripts/a11y.mjs: Chromium only; workshop config's Firefox and WebKit projects not in CI",
-				"Same file and merged PR #756 as the related finding"
+				"TODO(handoff): Chromium only; the workshop config's Firefox and WebKit projects are not in",
+				"same file scripts/a11y.mjs, same merged PR #756 as the sibling finding"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T05:17:06.252Z"
+			"scoredAt": "2026-12-04T05:17:33.397Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-635403793743",
@@ -35533,6 +35498,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T08:47:15.429Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-57ee06a8c832",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in tests/e2e/ui-audit/aria-snapshots.spec.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-57ee06a8c832.md",
+			"sourceUpdatedAt": "2026-11-27",
+			"sourceFingerprint": "ab3af2202fa9a4f2e356603a93dcb80ae5935a9f75b1d5ef7b39ac8376302d98",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "A pinned snapshot documents a WCAG Level A gap (no grid/row/column roles) in the hub week view, but fixing it requires a component restructuring beyond the snapshot itself.",
+			"evidence": [
+				"TODO(handoff) marker: 'no grid, row or column roles, a flat' structure in aria-snapshots.spec.ts",
+				"auto-diagnosis flags it as a WCAG 2.1 Level A violation"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T05:17:33.397Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-59d73ac679ec",
