@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T21:18:59.576Z",
+	"generatedAt": "2026-12-04T21:48:08.059Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1231,6 +1231,40 @@
 			"scoredAt": "2026-11-14T21:48:33.163Z"
 		},
 		{
+			"key": "pr:minion_hub#773",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#773 fix(reminders): after a pause, late reminders are skipped instead of sent, and staff are told when reminders fail",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/773",
+			"sourceUpdatedAt": "2026-12-04T21:37:51Z",
+			"sourceFingerprint": "85e37b699ba175e4c932370512eff0cdaa55ad75ecc091ebcf1f40e19c464a78",
+			"score": 78,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 9,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion-meta#1162"
+			],
+			"rationale": "Addresses a real incident where a paused reminder tick would have burst-sent 25 misdated messages to patients, now blocked with staff alerting and heavy PGlite proof.",
+			"evidence": [
+				"25 Nov launch: all 25 sends failed and tick paused",
+				"Real-PostgreSQL race proof shows late stages are skipped not sent"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
 			"key": "pr:minion-meta#900",
 			"kind": "pr",
 			"stage": "development",
@@ -1973,42 +2007,6 @@
 			"scoredAt": "2026-11-29T05:47:48.073Z"
 		},
 		{
-			"key": "pr:minion_hub#773",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#773 fix(reminders): after a pause, late reminders are skipped instead of sent, and staff are told when reminders fail",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/773",
-			"sourceUpdatedAt": "2026-12-04T20:51:10Z",
-			"sourceFingerprint": "53de42d9adafeeaa5f1d54cf71f425b4660d8aa39cec4e71037173ccc2b08019",
-			"score": 72,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 6
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion-meta#1162",
-				"pr:minion (gateway)#387"
-			],
-			"rationale": "Prevents a 25-message-per-minute reminder burst to patients on resume after the 25 Nov pairing failure, though still in draft.",
-			"evidence": [
-				"25 Nov launch failed all 25 sends and paused the tick",
-				"PGlite test shows 2/4 master tests fail without the fix",
-				"status: draft"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T21:18:23.394Z"
-		},
-		{
 			"key": "pr:minion-meta#1055",
 			"kind": "pr",
 			"stage": "development",
@@ -2073,41 +2071,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T09:17:21.665Z"
-		},
-		{
-			"key": "pr:minion-meta#1162",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1162 spec(139): resuming after a pause skips late reminders; staff are told when reminders fail",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1162",
-			"sourceUpdatedAt": "2026-12-04T20:48:00Z",
-			"sourceFingerprint": "c2e2c958b7f694bbb62408c00590fc2ddb66298dbb5a935d4c5b6f19bcc36a98",
-			"score": 72,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#773"
-			],
-			"rationale": "Spec amendment formalizing the late-reminder-skip fix that addresses the 25 Nov patient-messaging incident.",
-			"evidence": [
-				"owner: use 833 and do the code change",
-				"documents 25-message-per-minute burst risk on resume",
-				"implementation PR #773 linked"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "proposal:2026-09-16-hub-qa-stack-first-pass-defects",
@@ -6534,6 +6497,40 @@
 			"scoredAt": "2026-11-28T01:17:13.909Z"
 		},
 		{
+			"key": "pr:minion-meta#1162",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1162 spec(139): resuming after a pause skips late reminders; staff are told when reminders fail",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1162",
+			"sourceUpdatedAt": "2026-12-04T21:21:37Z",
+			"sourceFingerprint": "4ad3c8463a4957e6ea1fbf02464eed250dc5400c2dd513069b280c7aaf93862f",
+			"score": 61,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 7,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#773"
+			],
+			"rationale": "Spec amendment formalizing the owner-directed reminder-pause fix that hub #773 implements, part of the required spec-before-code sequence.",
+			"evidence": [
+				"Owner, 4 Dec: 'use 833 and do the code change'",
+				"Hub PR #773 links back to this spec amendment"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
 			"key": "pr:minion-meta#882",
 			"kind": "pr",
 			"stage": "development",
@@ -8368,6 +8365,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:28:41.817Z"
+		},
+		{
+			"key": "pr:minion_hub#777",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#777 fix(scheduling): two first loads of the calendar in a new org no longer fail",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/777",
+			"sourceUpdatedAt": "2026-12-04T21:41:20Z",
+			"sourceFingerprint": "4567ed26d45d5ab481c8e4603d7550d25dc4ea9dbe05f7f1b51c0cf2aa641c3d",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 9,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Fixes a concurrency bug causing 500 errors on first calendar load for new orgs, proven against real PostgreSQL under race conditions.",
+			"evidence": [
+				"Old code: 20 of 40 concurrent loads failed in real-PostgreSQL test",
+				"This branch: 0 of 40 failed across 20 rounds"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
 		},
 		{
 			"key": "pr:minion-meta#1090",
@@ -17409,6 +17438,38 @@
 			"scoredAt": "2026-12-02T19:18:07.779Z"
 		},
 		{
+			"key": "pr:minion_hub#774",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#774 perf(vercel): run Hub functions in cle1, the database's region",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/774",
+			"sourceUpdatedAt": "2026-12-04T21:16:20Z",
+			"sourceFingerprint": "c2776854a6d3234e02b3f87349c4d3c1290e5a93d9642e805678895f71ee3269",
+			"score": 49,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 9,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "One-line Vercel region fix with strong measured evidence of a 68% latency reduction on every DB-bound page.",
+			"evidence": [
+				"Measured 703ms (-68%) reduction on /pos/appointments",
+				"Preview deployment confirmed running in cle1 via vercel inspect"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
 			"key": "pr:minion-base#43",
 			"kind": "pr",
 			"stage": "development",
@@ -18405,39 +18466,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T00:17:24.740Z"
-		},
-		{
-			"key": "pr:minion_hub#774",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#774 perf(vercel): run Hub functions in cle1, the database's region",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/774",
-			"sourceUpdatedAt": "2026-12-04T21:05:30Z",
-			"sourceFingerprint": "241bf040e377ba5568ce1bdefa74e73176f994d94170173f47e1f5301ac10621",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "One-line region change shows large local latency gains but the author explicitly flags production evidence, cache-regression tradeoffs, and owner verification steps as still pending.",
-			"evidence": [
-				"\"Placement evidence: pending\" and \"Gates: pending\"",
-				"cache round trips to Valkey get ~10ms slower from cle1",
-				"savings measured only via local QA with simulated distance"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "proposal:2026-08-17-hub-workforce-error-body-leak",
@@ -20659,6 +20687,72 @@
 			"scoredAt": "2026-11-28T01:47:53.949Z"
 		},
 		{
+			"key": "pr:minion_hub#770",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#770 fix(links): server-built links land on pages that exist (UI/UX Slice A2)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/770",
+			"sourceUpdatedAt": "2026-12-04T21:42:49Z",
+			"sourceFingerprint": "3e6576ce8d8accf93d5b094e4165b04fa41778752e360efe9a23020892684371",
+			"score": 46,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 8
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion-meta#1161"
+			],
+			"rationale": "Well-tested fix for multiple broken/dead links in inbox notices and stock entries, ready to merge.",
+			"evidence": [
+				"New route-existence test fails on master for 5 links",
+				"Confirms no file overlap with other in-flight hub PRs"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
+			"key": "pr:minion_hub#775",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#775 fix(scheduling): booking screens say why a change failed, not a status number",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/775",
+			"sourceUpdatedAt": "2026-12-04T21:27:35Z",
+			"sourceFingerprint": "bbbfe95096b9a73c9e335f3429a574bda61be31aee6c3f3546e86b60267bf73c",
+			"score": 46,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Useful error-messaging fix but still draft, stacked on an unmerged dependency, and explicitly skipped click-through QA.",
+			"evidence": [
+				"Draft until #771 merges and branch is rebased",
+				"Click-through not done; host load prevented QA stack"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
 			"key": "proposal:2026-08-13-crm-customers-server-pagination",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -21959,6 +22053,40 @@
 			"scoredAt": "2026-11-28T00:17:24.740Z"
 		},
 		{
+			"key": "pr:minion-meta#1164",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1164 feat(ui): Input, Textarea and Select require an accessible name by type (AI-ready S4b)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1164",
+			"sourceUpdatedAt": "2026-12-04T21:23:52Z",
+			"sourceFingerprint": "f38a1e325c4d78267a2ba2da45da46ecfbcbd7d1a149efad259643e94397d1fa",
+			"score": 44,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 9,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#776"
+			],
+			"rationale": "Foundational package-level accessible-name requirement with a negative-control typecheck proof, blocking the dependent hub PR until merged.",
+			"evidence": [
+				"42/42 tests pass, 0 typecheck errors",
+				"Negative control: removing union branch yields exactly 3 expected errors"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
 			"key": "pr:minion-meta#853",
 			"kind": "pr",
 			"stage": "development",
@@ -22786,42 +22914,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
-		},
-		{
-			"key": "pr:minion_hub#775",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#775 fix(scheduling): booking screens say why a change failed, not a status number",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/775",
-			"sourceUpdatedAt": "2026-12-04T21:12:46Z",
-			"sourceFingerprint": "470b5fd2488c4a39d85364b142e4bc7405c7f4a003a4d65a9bf153c0c3bf9a86",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#771",
-				"pr:minion-meta#1160"
-			],
-			"rationale": "Replaces raw status-code error toasts with localized messages across 12 booking-write sites, but is draft, blocked on #771, and lacks a click-through.",
-			"evidence": [
-				"status: draft, built on #771's head",
-				"click-through not done due to host load",
-				"58-file vitest run passes"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "pr:minion-meta#1096",
@@ -24111,6 +24203,38 @@
 			"scoredAt": "2026-11-30T08:47:30.406Z"
 		},
 		{
+			"key": "issue:minion-meta#1165",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1165 [monitor:unstick] run 122f8c0a (minion-meta, rank board goals) failed mid-ranking batch",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1165",
+			"sourceUpdatedAt": "2026-12-04T21:17:29Z",
+			"sourceFingerprint": "71b4111e6a04266e8c8fc720c042c5a0042d77b7735888addebac7672e3038eb",
+			"score": 42,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Automated alert flags a ranking-pipeline failure but the root cause is explicitly not visible from logs and no fix is proposed yet.",
+			"evidence": [
+				"Process exited after only 14/1654 candidates ranked",
+				"Diagnosis states root cause 'not fully visible from logs alone'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
 			"key": "pr:minion (gateway)#377",
 			"kind": "pr",
 			"stage": "development",
@@ -25078,14 +25202,14 @@
 			"scoredAt": "2026-11-27T23:17:30.185Z"
 		},
 		{
-			"key": "pr:minion-meta#1164",
+			"key": "pr:minion_hub#776",
 			"kind": "pr",
 			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1164 feat(ui): Input, Textarea and Select require an accessible name by type (AI-ready S4b)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1164",
-			"sourceUpdatedAt": "2026-12-04T21:11:51Z",
-			"sourceFingerprint": "4148466f4e0577b760f8b0e0da29427bc9ccd0ba23d0bd61c26fb16d35936f8f",
+			"repo": "minion_hub",
+			"title": "#776 feat(components): Input, Textarea and Select always have an accessible name (AI-ready S4b)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/776",
+			"sourceUpdatedAt": "2026-12-04T21:38:09Z",
+			"sourceFingerprint": "15b73c50fb80947e5e5f55692f24dbc9124fb5fd43024e844d3e01dfe96f3720",
 			"score": 41,
 			"band": "low",
 			"axes": {
@@ -25097,18 +25221,19 @@
 				"specification": 8,
 				"implementation": 8
 			},
-			"confidence": 6,
+			"confidence": 8,
 			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Requires an accessible name on shared Input/Textarea/Select primitives with negative-control tests proving enforcement, ready to merge first in its stack.",
+			"relatedKeys": [
+				"pr:minion-meta#1164"
+			],
+			"rationale": "Accessibility fix for unnamed form fields with real headless-browser AX-tree verification, gated on its package dependency merging first.",
 			"evidence": [
-				"42/42 tests, 0 typecheck errors",
-				"negative control: removing the requirement produces exactly 3 errors",
-				"no other repo depends on this package except vendored hub/site archives"
+				"21 previously unnamed app fields now get ariaLabel",
+				"AX tree names verified via CDP across 4+ stories"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T21:18:23.394Z"
+			"scoredAt": "2026-12-04T21:48:07.874Z"
 		},
 		{
 			"key": "pr:minion-meta#825",
@@ -31843,39 +31968,6 @@
 			"scoredAt": "2026-11-28T12:27:37.816Z"
 		},
 		{
-			"key": "pr:minion_hub#770",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#770 fix(links): server-built links land on pages that exist (UI/UX Slice A2)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/770",
-			"sourceUpdatedAt": "2026-12-04T20:36:43Z",
-			"sourceFingerprint": "84f5044687b2d3183bfc9bce7e082a08fb4d4dd3b4b887fe841ca6b6766545a1",
-			"score": 36,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Bounded fix for several dead/incorrect server-built links with a new source test guarding against regressions, though marked draft.",
-			"evidence": [
-				"new hrefs.source.test.ts checks every inbox rule href against the route tree",
-				"five concrete broken-link mappings listed with before/after paths",
-				"status is draft"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
-		},
-		{
 			"key": "pr:minion-base#45",
 			"kind": "pr",
 			"stage": "development",
@@ -38386,6 +38478,38 @@
 			"scoredAt": "2026-11-30T16:28:42.615Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-04",
+			"sourceFingerprint": "8327815ea7dadb26ee1e04cc4159f12f63e330f390eb6cf4e34284b9a540f809",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 2
+			},
+			"confidence": 3,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "The flagged markers sit in a generated rankings/index.json data file rather than real source TODOs, suggesting the handoff-sweep scanned the wrong artifact rather than finding genuine unresolved work.",
+			"evidence": [
+				"All 17 markers point into rankings/index.json, a generated output file",
+				"Lines read as quoted excerpts from unrelated PR rationale/evidence text, not code comments"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-2739849359",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -39760,6 +39884,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:18:22.173Z"
+		},
+		{
+			"key": "pr:minion-meta#1161",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1161 docs(proposal): open ends for appointment links and inbox notice targets (UI/UX Slice A ledger)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1161",
+			"sourceUpdatedAt": "2026-12-04T21:44:02Z",
+			"sourceFingerprint": "619a52bc249cbefd54d02c6dfc41e05c159916fed01ad537fc0610da67d1f203",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#770"
+			],
+			"rationale": "Low-risk ledger documentation appending open ends from Slice A work, with its proposal-index check already passing.",
+			"evidence": [
+				"proposal-index.mjs --check passed (1263 proposals)",
+				"Documents 6 concrete open ends tied to hub #770/#771"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:48:07.874Z"
 		},
 		{
 			"key": "pr:minion-meta#861",
@@ -43257,42 +43415,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T19:17:42.404Z"
-		},
-		{
-			"key": "pr:minion-meta#1161",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1161 docs(proposal): open ends for appointment links and inbox notice targets (UI/UX Slice A ledger)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1161",
-			"sourceUpdatedAt": "2026-12-04T20:29:57Z",
-			"sourceFingerprint": "4b2024c976f958d64b86db151585b9a5570fd11617d1d56069a6df350d33d31a",
-			"score": 26,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#770",
-				"pr:minion_hub#771"
-			],
-			"rationale": "Low-risk documentation appending open ends left by the Slice A link fixes, keeping the ledger accurate.",
-			"evidence": [
-				"proposal-index.mjs --check passed, 1263 proposals",
-				"lists five concrete open items with file:line anchors",
-				"hub code for these ends stays out of scope"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
 		},
 		{
 			"key": "pr:minion-meta#555",
@@ -51651,38 +51773,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-04T02:00:53.576Z"
-		},
-		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-04",
-			"sourceFingerprint": "37c86c2b570d79135df9cb9233244099accbc6abaeda057238a8ea2824ef7443",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 0
-			},
-			"confidence": 1,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "All 16 quoted markers describe application/database logic (transactions, audits, accruals) but are attributed to rankings/index.json, a generated JSON ranking artifact, indicating a sweep file-mismatch rather than a real finding.",
-			"evidence": [
-				"rankings/index.json is a generated ranking data file, not application source",
-				"quoted marker content (pg transactions, accrual admission, closures) does not match a JSON data file"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:40.839Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3062843045",
