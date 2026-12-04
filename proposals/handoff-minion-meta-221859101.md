@@ -43,12 +43,12 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L6044
 - `NikolasP98/minion-meta@dev rankings/index.json:6110` — Persist realization admission with the status change",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L6110
-- `NikolasP98/minion-meta@dev rankings/index.json:7092` — ties at identical microsecond timestamps could skip a row",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7092
-- `NikolasP98/minion-meta@dev rankings/index.json:7158` — First-document branding needs an SSR compatibility audit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7158
-- `NikolasP98/minion-meta@dev rankings/index.json:7619` — A profile has one immutable gateway binding; concurrent multi-org",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7619
+- `NikolasP98/minion-meta@dev rankings/index.json:7124` — ties at identical microsecond timestamps could skip a row",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7124
+- `NikolasP98/minion-meta@dev rankings/index.json:7190` — First-document branding needs an SSR compatibility audit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7190
+- `NikolasP98/minion-meta@dev rankings/index.json:7651` — A profile has one immutable gateway binding; concurrent multi-org",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L7651
 - `NikolasP98/minion-meta@dev rankings/index.json:9016` — the F1 mapping cutover writer and its cutover_pending_sources census refusal do",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L9016
 - `NikolasP98/minion-meta@dev rankings/index.json:9247` — dragging/dropping an event INTO a closure is not warned",
@@ -89,8 +89,8 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18759
 - `NikolasP98/minion-meta@dev rankings/index.json:18823` — an all-or-nothing variant needs setBookingStatus",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18823
-- `NikolasP98/minion-meta@dev rankings/index.json:20727` — proven against the pure isStaleCompleted/isVisitFunded unit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L20727
+- `NikolasP98/minion-meta@dev rankings/index.json:20760` — proven against the pure isStaleCompleted/isVisitFunded unit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L20760
 - `NikolasP98/minion-meta@dev rankings/index.json:23003` — spec 039 marker in dataset-ctx.ts",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23003
 - `NikolasP98/minion-meta@dev rankings/index.json:23131` — the gateway's strict AgentEntrySchema has no per-agent session object",
@@ -129,27 +129,27 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32625
 - `NikolasP98/minion-meta@dev rankings/index.json:32691` — Client ID Metadata Documents (CIMD) are not supported",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32691
-- `NikolasP98/minion-meta@dev rankings/index.json:33028` — the plan button is gated on pos:create, but server-side",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L33028
-- `NikolasP98/minion-meta@dev rankings/index.json:35169` — ${owner} not implemented in audit.sql.integration.test.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35169
-- `NikolasP98/minion-meta@dev rankings/index.json:35267` — no org business-hours/timezone table exists yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35267
-- `NikolasP98/minion-meta@dev rankings/index.json:35560` — assistant opens this party form via ?new=1, but POST",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35560
-- `NikolasP98/minion-meta@dev rankings/index.json:35592` — leave bars + holiday shading come from the loader's current-year",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35592
-- `NikolasP98/minion-meta@dev rankings/index.json:35692` — resourceId is only ever set from the calendar's",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35692
-- `NikolasP98/minion-meta@dev rankings/index.json:43887` — plain limit, newest-first — no server pagination. Fine at...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43887
-- `NikolasP98/minion-meta@dev rankings/index.json:44127` — raw fetch + hardcoded EN strings moved verbatim from TeamTab",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44127
-- `NikolasP98/minion-meta@dev rankings/index.json:44327` — duplicates the b.qty <= i.reorder_level predicate",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44327
-- `NikolasP98/minion-meta@dev rankings/index.json:44489` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44489
-- `NikolasP98/minion-meta@dev rankings/index.json:47413` — raw fetch moved verbatim from TeamTab — migrate to",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47413
-- `NikolasP98/minion-meta@dev rankings/index.json:47782` — 'when attachment_links (spec S1) lands, delete this'",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47782
+- `NikolasP98/minion-meta@dev rankings/index.json:33061` — the plan button is gated on pos:create, but server-side",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L33061
+- `NikolasP98/minion-meta@dev rankings/index.json:35202` — ${owner} not implemented in audit.sql.integration.test.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35202
+- `NikolasP98/minion-meta@dev rankings/index.json:35300` — no org business-hours/timezone table exists yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35300
+- `NikolasP98/minion-meta@dev rankings/index.json:35593` — assistant opens this party form via ?new=1, but POST",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35593
+- `NikolasP98/minion-meta@dev rankings/index.json:35625` — leave bars + holiday shading come from the loader's current-year",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35625
+- `NikolasP98/minion-meta@dev rankings/index.json:35725` — resourceId is only ever set from the calendar's",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35725
+- `NikolasP98/minion-meta@dev rankings/index.json:43920` — plain limit, newest-first — no server pagination. Fine at...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43920
+- `NikolasP98/minion-meta@dev rankings/index.json:44160` — raw fetch + hardcoded EN strings moved verbatim from TeamTab",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44160
+- `NikolasP98/minion-meta@dev rankings/index.json:44360` — duplicates the b.qty <= i.reorder_level predicate",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44360
+- `NikolasP98/minion-meta@dev rankings/index.json:44522` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44522
+- `NikolasP98/minion-meta@dev rankings/index.json:47446` — raw fetch moved verbatim from TeamTab — migrate to",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47446
+- `NikolasP98/minion-meta@dev rankings/index.json:47815` — 'when attachment_links (spec S1) lands, delete this'",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47815
