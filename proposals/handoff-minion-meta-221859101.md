@@ -99,57 +99,57 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23164
 - `NikolasP98/minion-meta@dev rankings/index.json:23260` — Add an explicitly reviewed indeterminate recovery policy",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L23260
-- `NikolasP98/minion-meta@dev rankings/index.json:25299` — the' — truncated/corrupted",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L25299
-- `NikolasP98/minion-meta@dev rankings/index.json:26917` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L26917
-- `NikolasP98/minion-meta@dev rankings/index.json:26949` — dialog names the VISIT's service titles, not every...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L26949
-- `NikolasP98/minion-meta@dev rankings/index.json:26983` — apps that still have a connection are never pruned; add an unused-for-90-days",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L26983
-- `NikolasP98/minion-meta@dev rankings/index.json:27051` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27051
-- `NikolasP98/minion-meta@dev rankings/index.json:27083` — ?shift= deep-link param is not wired into /pos/shifts yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27083
-- `NikolasP98/minion-meta@dev rankings/index.json:28012` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28012
-- `NikolasP98/minion-meta@dev rankings/index.json:30424` — RUC parties created BEFORE 2026-09-17 are unverified",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L30424
-- `NikolasP98/minion-meta@dev rankings/index.json:32140` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32140
-- `NikolasP98/minion-meta@dev rankings/index.json:32206` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32206
-- `NikolasP98/minion-meta@dev rankings/index.json:32238` — qualify provider sign-in and file drops in installed OS webviews",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32238
-- `NikolasP98/minion-meta@dev rankings/index.json:32337` — effectScatter/lines effects need engine-specific reduced-motion",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32337
-- `NikolasP98/minion-meta@dev rankings/index.json:32369` — this file is a partial regression guard, not the migration",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32369
-- `NikolasP98/minion-meta@dev rankings/index.json:32625` — 'Link to…' takes a raw object id, needs a Picker per object",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32625
-- `NikolasP98/minion-meta@dev rankings/index.json:32691` — Client ID Metadata Documents (CIMD) are not supported",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32691
-- `NikolasP98/minion-meta@dev rankings/index.json:33061` — the plan button is gated on pos:create, but server-side",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L33061
-- `NikolasP98/minion-meta@dev rankings/index.json:35202` — ${owner} not implemented in audit.sql.integration.test.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35202
-- `NikolasP98/minion-meta@dev rankings/index.json:35300` — no org business-hours/timezone table exists yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35300
-- `NikolasP98/minion-meta@dev rankings/index.json:35593` — assistant opens this party form via ?new=1, but POST",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35593
-- `NikolasP98/minion-meta@dev rankings/index.json:35625` — leave bars + holiday shading come from the loader's current-year",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35625
-- `NikolasP98/minion-meta@dev rankings/index.json:35725` — resourceId is only ever set from the calendar's",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35725
-- `NikolasP98/minion-meta@dev rankings/index.json:43920` — plain limit, newest-first — no server pagination. Fine at...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43920
-- `NikolasP98/minion-meta@dev rankings/index.json:44160` — raw fetch + hardcoded EN strings moved verbatim from TeamTab",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44160
-- `NikolasP98/minion-meta@dev rankings/index.json:44360` — duplicates the b.qty <= i.reorder_level predicate",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44360
-- `NikolasP98/minion-meta@dev rankings/index.json:44522` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44522
-- `NikolasP98/minion-meta@dev rankings/index.json:47446` — raw fetch moved verbatim from TeamTab — migrate to",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47446
-- `NikolasP98/minion-meta@dev rankings/index.json:47815` — 'when attachment_links (spec S1) lands, delete this'",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47815
+- `NikolasP98/minion-meta@dev rankings/index.json:25300` — the' — truncated/corrupted",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L25300
+- `NikolasP98/minion-meta@dev rankings/index.json:26918` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L26918
+- `NikolasP98/minion-meta@dev rankings/index.json:26950` — dialog names the VISIT's service titles, not every...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L26950
+- `NikolasP98/minion-meta@dev rankings/index.json:26984` — apps that still have a connection are never pruned; add an unused-for-90-days",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L26984
+- `NikolasP98/minion-meta@dev rankings/index.json:27052` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27052
+- `NikolasP98/minion-meta@dev rankings/index.json:27084` — ?shift= deep-link param is not wired into /pos/shifts yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L27084
+- `NikolasP98/minion-meta@dev rankings/index.json:28013` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28013
+- `NikolasP98/minion-meta@dev rankings/index.json:30457` — RUC parties created BEFORE 2026-09-17 are unverified",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L30457
+- `NikolasP98/minion-meta@dev rankings/index.json:32173` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32173
+- `NikolasP98/minion-meta@dev rankings/index.json:32239` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32239
+- `NikolasP98/minion-meta@dev rankings/index.json:32271` — qualify provider sign-in and file drops in installed OS webviews",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32271
+- `NikolasP98/minion-meta@dev rankings/index.json:32370` — effectScatter/lines effects need engine-specific reduced-motion",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32370
+- `NikolasP98/minion-meta@dev rankings/index.json:32402` — this file is a partial regression guard, not the migration",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32402
+- `NikolasP98/minion-meta@dev rankings/index.json:32658` — 'Link to…' takes a raw object id, needs a Picker per object",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32658
+- `NikolasP98/minion-meta@dev rankings/index.json:32724` — Client ID Metadata Documents (CIMD) are not supported",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L32724
+- `NikolasP98/minion-meta@dev rankings/index.json:33094` — the plan button is gated on pos:create, but server-side",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L33094
+- `NikolasP98/minion-meta@dev rankings/index.json:35235` — ${owner} not implemented in audit.sql.integration.test.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35235
+- `NikolasP98/minion-meta@dev rankings/index.json:35333` — no org business-hours/timezone table exists yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35333
+- `NikolasP98/minion-meta@dev rankings/index.json:35626` — assistant opens this party form via ?new=1, but POST",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35626
+- `NikolasP98/minion-meta@dev rankings/index.json:35658` — leave bars + holiday shading come from the loader's current-year",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35658
+- `NikolasP98/minion-meta@dev rankings/index.json:35758` — resourceId is only ever set from the calendar's",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35758
+- `NikolasP98/minion-meta@dev rankings/index.json:43921` — plain limit, newest-first — no server pagination. Fine at...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43921
+- `NikolasP98/minion-meta@dev rankings/index.json:44161` — raw fetch + hardcoded EN strings moved verbatim from TeamTab",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44161
+- `NikolasP98/minion-meta@dev rankings/index.json:44361` — duplicates the b.qty <= i.reorder_level predicate",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44361
+- `NikolasP98/minion-meta@dev rankings/index.json:44523` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L44523
+- `NikolasP98/minion-meta@dev rankings/index.json:47447` — raw fetch moved verbatim from TeamTab — migrate to",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47447
+- `NikolasP98/minion-meta@dev rankings/index.json:47816` — 'when attachment_links (spec S1) lands, delete this'",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47816
