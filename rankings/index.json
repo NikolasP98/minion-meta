@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T07:17:08.502Z",
+	"generatedAt": "2026-12-04T07:47:14.951Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -6831,6 +6831,38 @@
 			"scoredAt": "2026-11-28T12:18:51.163Z"
 		},
 		{
+			"key": "pr:minion (gateway)#367",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion (gateway)",
+			"title": "#367 Gateway: time-bound Hub fetches in ledger flusher and memory sink (MIN-25)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/367",
+			"sourceUpdatedAt": "2026-11-06T05:07:18Z",
+			"sourceFingerprint": "9c5282cb28a971893e175fe374fe361ed1f172b2fbd6fd76d92e5e5dac730134",
+			"score": 60,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Bounded, tested fix for unbounded gateway→Hub fetches that could stall ledger flushing and memory sink indefinitely during Hub degradation.",
+			"evidence": [
+				"Adds AbortSignal.timeout to ledger flusher (15s) and memory-sink ingest/delete (10s) POSTs with an in-flight flush guard",
+				"26 unit tests passing on touched files; lint/format clean; pre-existing unrelated tsgo error and test suite not fully run"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T07:47:14.756Z"
+		},
+		{
 			"key": "proposal:2026-10-12-hub-pos-package-semantics",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -8085,38 +8117,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:28:41.817Z"
-		},
-		{
-			"key": "pr:minion (gateway)#367",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion (gateway)",
-			"title": "#367 Gateway: time-bound Hub fetches in ledger flusher and memory sink (MIN-25)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/367",
-			"sourceUpdatedAt": "2026-11-06T05:07:18Z",
-			"sourceFingerprint": "9c5282cb28a971893e175fe374fe361ed1f172b2fbd6fd76d92e5e5dac730134",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Adds timeouts/in-flight guard to prevent gateway hangs when Hub is degraded, with tests passing though author flags unrelated pre-existing failures and an incomplete full test run.",
-			"evidence": [
-				"AbortSignal.timeout added to ledger flusher and memory sink requests",
-				"26 tests passed on touched files; unrelated tsgo/test failures noted as pre-existing"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T07:17:08.420Z"
 		},
 		{
 			"key": "pr:minion-meta#1090",
@@ -21532,39 +21532,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T00:17:24.740Z"
-		},
-		{
-			"key": "pr:minion_hub#766",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#766 feat(components): serve the manifest to agents — MCP tools, CLI, llms.txt (AI-ready S2)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/766",
-			"sourceUpdatedAt": "2026-12-02T03:07:07Z",
-			"sourceFingerprint": "10e488a43cfc7960957538544e3c486ec7eaed9a339761cc3f8ad7c7bb3186dd",
-			"score": 44,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Well-specified, test-proven AI-ready MCP slice ready to merge with clean gates.",
-			"evidence": [
-				"156/156 vitest suites pass including S1 staleness test",
-				"bun run check 0 errors, prettier clean",
-				"MCP tools components_search/components_get added to /api/mcp with CLI parity"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T03:17:25.926Z"
 		},
 		{
 			"key": "pr:minion-meta#853",
@@ -52140,6 +52107,37 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:32.470Z"
+		},
+		{
+			"key": "run:minion_hub#47291204673",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47291204673",
+			"sourceUpdatedAt": "2026-12-04T07:41:21Z",
+			"sourceFingerprint": "419ddec3304f61001a2ea90faf2f64b5ac1ddf8235f39b97e833c033eb6a43cc",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is a routine in-progress CI run status, not a scoped work item with a defined outcome.",
+			"evidence": [
+				"kind=run, status=in_progress, title just 'CI', summary 'push on master'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T07:47:14.756Z"
 		},
 		{
 			"key": "run:minion_site#31686953033",
