@@ -11,7 +11,7 @@
 - No layout change, so there is no FigCraft step; the PR body says so.
 - If the fix turns out to need a server change, stop and ask the coordinator.
 
-In this plan, `src/...` and `messages/...` are hub paths. Line numbers are at hub `master` `d5616b95`.
+In this plan, `src/...` and `messages/...` are hub paths. Line numbers are at hub `master` `d5616b95`. After the rebase onto Slice A they move; the quoted code, not the line number, identifies each site.
 
 ## 1. Helper (Create)
 
@@ -72,6 +72,7 @@ Add `import { refusalMessage, refusalBody } from './kit/write-refusal';` to the 
 - **Site 4 (`:776-784`).**
   - In the 409 branch, `conflictMessage = m.sched_detail_service_overlap_message();` replaces the `j.message ?? …` expression. The dialog still opens.
   - The `!res.ok` line becomes the same block as above.
+  - Delete the now-unused `const j = await res.json()…` read at `:777`.
 - **Sites 1–7, `catch` blocks.** `err = e instanceof Error ? e.message : 'error'` becomes `err = m.sched_write_failed();`. This applies at `:601`, `:674`, `:694`, `:787`, `:877`, `:895` and `:913`. The `finally` blocks stay as they are.
 - **Site 8 (`:715-723`, dialog `:1843`).**
   - Add `let removeFailure = $state<string | null>(null);`.
@@ -103,12 +104,12 @@ Add `import { refusalMessage, refusalBody } from './kit/write-refusal';` to the 
 | Action | File | Cases |
 |---|---|---|
 | Create | `src/lib/components/scheduling/kit/write-refusal.test.ts` | Mocks `$lib/paraglide/messages` with these keys: `no_permission`, `sched_detail_conflict`, `sched_detail_service_remove_blocked`, `sched_visit_last_service`, `sched_write_failed`. It covers every SC-001 case and asserts that no result matches `/\b\d{3}\b/` or contains the English input text. |
-| Modify | `src/lib/components/scheduling/kit/booking-mover.test.ts` | Add the same five keys to the existing message mock (`:8-12`). Update two `moveBooking` assertions to the generic sentence: `:126` (`'boom'`) and `:136` (`'HTTP 500'`). Leave `:278` (`'nope'`) as it is, because it covers the unchanged `reorderVisit`. Add a 403 move case that expects `onError('<no_permission>')`. The existing property case and conflicts case must still pass. |
+| Modify | `src/lib/components/scheduling/kit/booking-mover.test.ts` | Add the same five keys to the existing message mock (`:8-12`); each returns `'<key>'`, so `:126` and `:136` expect `'<sched_write_failed>'`. Update two `moveBooking` assertions to the generic sentence: `:126` (`'boom'`) and `:136` (`'HTTP 500'`). Leave `:278` (`'nope'`) as it is, because it covers the unchanged `reorderVisit`. Add a 403 move case that expects `onError('<no_permission>')`. The existing property case and conflicts case must still pass. |
 | Modify | `src/lib/components/scheduling/booking-detail-drawer.mounted.test.ts` | See the harness steps below. |
 | Keep green | `consumption-confirm-dialog.mounted.test.ts`, `calendar-*.mounted.test.ts`, `booking-*.mounted.test.ts` | The TO-BE invariants. |
 
 **Drawer test harness changes.**
-- Add `writeReply?: (method: string, url: string, body: unknown) => Response | undefined` to `Net`. The `fetch` stub at `:79-82` calls it before answering `{ ok: true }`. Add a `throws` flag that makes the stub reject, for the network-error case.
+- Add `writeReply?: (method: string, url: string, body: unknown) => Response | undefined` to `Net`. The `fetch` stub at `:79-82` calls it for non-GET requests before answering `{ ok: true }`. Add a `throws` flag that makes only non-GET requests reject, for the network-error case; detail reads keep working.
 - Add a detail fixture with `visit.members` of length 2 and `referenced: []` on each row, so the reorder, separate and remove controls render (`BookingDetailDrawer.svelte:1203-1243`). Give it one `products` row, so remove product and quantity render.
 - Mount with `canEdit: true`.
 - Cases:
@@ -118,6 +119,8 @@ Add `import { refusalMessage, refusalBody } from './kit/write-refusal';` to the 
   - remove service → 403. The alert reads `<no_permission>`.
   - remove product → 500. The `.bad` line reads the generic sentence.
   - separate → a rejected `fetch`. The `.bad` line reads the generic sentence.
+- This test does not mock messages; it sees the real English strings (`messages/en.json`): "You don't have permission for this.", "Already paid, invoiced or consumed — cancel it or separate it instead", "An appointment must keep at least one service.", "The change could not be saved. Please try again."
+- "Remove" names several buttons; scope queries to the services list or the dialog.
 - Assert only on the `.bad` line or the dialog alert.
 
 ## 5. Proof

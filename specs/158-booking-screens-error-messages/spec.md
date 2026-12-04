@@ -5,7 +5,7 @@
 **Status**: Approved by the owner, 2026-12-04, verbatim: "yes, write and review Slice B".
 **Input**: Improvement 2 ("Slice B") of the UI/UX research report
 `~/.orca/bots/kip/memory/minion-uiux-calibre-improvements-2026-12-04.md`. This is the client half of house
-rule 7 (`proposals/2026-11-19-hub-opinionated-erp-standards.md`, rule 7: "The client helper turns
+rule 7 (the house-rules proposal behind spec 138, not yet on `dev`; rule 7: "The client helper turns
 403 into 'your role can't do this'"), applied early to three screens: the booking drawer, the POS
 calendar and the scheduling calendar.
 **Repos**: `minion_hub` (base `master`). This spec lives in `minion-meta` (base `dev`).
@@ -36,7 +36,7 @@ All paths are in the hub repository.
 | 8 | same file `:715-723`, dialog `:1843-1852` | remove a service | every failure, including a 403, a 409 `last_service`, a 400, a 500 or a network error, reads `m.sched_detail_service_remove_blocked()` ("Ya está pagado…") |
 | 9 | same file `:795-802`, dialog `:1854-1865` | add a service over a time conflict | every failure reads `m.sched_book_unavailable()` ("Ese horario ya no está disponible") |
 | 10 | `src/routes/(app)/pos/appointments/PageBody.svelte:607-609` | drop an unscheduled service on a time | toast "No se pudo mover la cita", detail `HTTP 403` |
-| 11 | same file `:920-923` | split a service off the visit | toast title, detail `j.message ?? HTTP 403`. The central 403 has no `message`, so it shows `HTTP 403`; a 400 shows English text |
+| 11 | same file `:920-923` | split a service off the visit | toast title, detail `j.message ?? HTTP 403`. The central write gate answers first, and its 403 has no `message`, so it shows `HTTP 403`; a 400 shows English text |
 | 12 | `src/lib/components/scheduling/kit/booking-mover.ts:105-116` | drag to move, on both calendars | toast "No se pudo mover la cita", detail `j.message ?? HTTP 403` |
 
 Sites 1–7 also show the browser's English text ("Failed to fetch") when the network fails, because their `catch` blocks show `e.message`.
@@ -48,8 +48,8 @@ Sites 1–7 also show the browser's English text ("Failed to fetch") when the ne
 | `groupBookingResponse` (`src/routes/api/scheduling/bookings/_handlers.ts:574-666`), behind both `/api/scheduling/bookings/[id]/group` and `/api/pos/appointments/[id]/group` | sites 2–9, 11, the mover's merged-visit move | 409 `{ error: 'conflict' \| 'referenced' \| 'last_service', message }`; 400 `{ message: <English> }` |
 | `patchBookingResponse` (`_handlers.ts:423-465`, with `statusFailureResponse` `:402-421`) | site 1 without a visit, the mover's plain move | 409 `{ error: <code>, message }`; 400 `{ message }` |
 | `/api/pos/tickets/[id]/schedule` (`bookAndLinkTicketLine`, `handlePosError`, `src/routes/api/pos/_errors.ts:84-86`) | site 10 | `{ error: <English>, code }`; 404 when POS is off or the ticket or line is gone |
-| Central write gate (`src/hooks.server.ts:641-644`) | every `/api/scheduling` write | 403 `{ error: 'You do not have permission to perform this action.' }` |
-| `requireOrgCapability` (`src/server/services/rbac.service.ts:1116-1119`) | the POS group route | 403 `{ message: 'pos: edit required' }` |
+| Central write gate (`src/hooks.server.ts:641-644`, capability map `src/server/services/rbac.service.ts:1080-1095`) | every `/api/scheduling` and `/api/pos` write; it runs before the route handler | 403 `{ error: 'You do not have permission to perform this action.' }` |
+| `requireOrgCapability` (`src/server/services/rbac.service.ts:1116-1119`) | the POS group route, reached only after the central gate passed | 403 `{ message: 'pos: edit required' }` |
 | Module switched off (`.../group/+server.ts:23-24`) | both group routes | 403 `{ message: 'scheduling module disabled' }` |
 | Property refusal (`_handlers.ts:77-78`, `:113`) | the mover's move | `{ error: 'property', code, message: code }`; the mover keeps its own branch for it |
 
@@ -68,12 +68,12 @@ Sites 1–7 also show the browser's English text ("Failed to fetch") when the ne
 A refused or failed write on these 12 sites shows one localised sentence:
 - **403** → `m.no_permission()` ("No tienes permiso para esto.").
 - **Known refusal code.** The helper looks up the body's `code` field first. If `code` is missing or unknown, it looks up the `error` field. Each known code gets its own message:
-  - `conflict` → `m.sched_detail_conflict()`;
+  - `conflict` → `m.sched_detail_conflict()` ("Ese horario ya está ocupado para este miembro del equipo."). Site 9's 409 changes from "Ese horario ya no está disponible. Elige otro." to this text;
   - `referenced` → `m.sched_detail_service_remove_blocked()`;
   - `last_service` → a new message, "Una cita debe conservar al menos un servicio." (en: "An appointment must keep at least one service.")
 - **Anything else** → a new message, "No se pudo guardar el cambio. Inténtalo de nuevo." (en: "The change could not be saved. Please try again.") "Anything else" covers 400, 401, 404, 500, an unknown code and a network failure.
 
-The screen never shows a status number, `HTTP <n>`, "Request failed" or text the server wrote in English.
+The screen never shows a status number, `HTTP <n>` or text the server wrote in English.
 
 **One example.** Before, a receptionist whose role has the `pos:create` capability but not `pos:edit` removes a service, and the dialog reads "Ya está pagado, facturado o consumido…". After, it reads "No tienes permiso para esto."
 
@@ -118,7 +118,7 @@ The book is about API design. Here it supports reading the machine code and then
 
 ## Requirements
 
-- **FR-001** On sites 1–12, a refused or failed write never shows a 3-digit status, `HTTP <n>`, "Request failed" or text written by the server or browser in English.
+- **FR-001** On sites 1–12, a refused or failed write never shows a 3-digit status, `HTTP <n>` or text written by the server or browser in English. One accepted edge: site 12's property branch keeps its `HTTP <n>` fallback inside `m.cal_move_property_refused`, which the server cannot reach today because it always sends `code` (`_handlers.ts:78`).
 - **FR-002** A 403 shows `m.no_permission()`.
 - **FR-003** A refusal is identified by the body's `code` field, or, if that is missing or unknown, its `error` field. `conflict`, `referenced` and `last_service` get their own message. Everything else gets the generic sentence.
 - **FR-004** The remove-service dialog shows "Ya está pagado…" only for `referenced`.
@@ -167,12 +167,13 @@ The book is about API design. Here it supports reading the machine code and then
 
 ## Not covered
 
+- Site 9 (add over a conflict) has no automated test. It uses the same state-and-throw pattern as site 8, which SC-002 tests.
 - Sites 10 and 11 sit in the POS calendar page, which has no mounted test harness. The helper's unit test covers the mapping. Only click-through steps (c) and (d) cover the wiring, and only if the click-through runs.
-- A switched-off module answers 403 and reads "No tienes permiso para esto." The real cause is a module setting. Telling those apart needs a server code (spec 138 #701).
+- A switched-off module answers 403 and reads "No tienes permiso para esto." The real cause is a module setting. Telling those apart needs a server code (spec 138).
 - The overlap dialog no longer names the conflicting appointment, because the server only sends that name as English text with ISO timestamps.
-- Reads that show a number outside these screens:
-  - `ClientAccountDrawer.svelte:136`;
-  - the charge pre-read at `pos/appointments/PageBody.svelte:935`.
+- Reads that show a number:
+  - `ClientAccountDrawer.svelte:136` (outside these screens);
+  - the charge pre-read at `pos/appointments/PageBody.svelte:935` (on the POS calendar, but a read, not a write).
 - Writes outside these screens, recorded for house-rules rule 11:
   - `BookingEditForm.svelte:262` (a delete refused with 403 reads "time no longer available");
   - `CashCountDue.svelte:95`.

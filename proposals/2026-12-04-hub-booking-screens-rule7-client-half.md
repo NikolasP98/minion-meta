@@ -13,6 +13,10 @@ source: uiux-calibre-research-2026-12-04
 
 # Rule 7 client half for the booking and POS calendar screens
 
+Rule 7 of the hub house rules (spec 138, not yet on `dev`) says a refused
+write tells the user why, and a 403 reads "your role can't do this". This proposal does the client half
+on three screens.
+
 **Owner decision (2026-12-04, verbatim):** "yes, write and review Slice B".
 
 ## Problem
@@ -71,6 +75,11 @@ Two things get less specific than today:
   that name only inside English text with ISO timestamps.
 
 Left for later:
+- Sites 10 and 11 (POS calendar drop and split) and site 9 (add over a conflict) have no automated
+  screen test; the helper's unit test covers their mapping, and click-through steps cover 10 and 11
+  only if a local stack runs.
+- `BookingsView` builds a mover that ignores errors, so failures there stay silent.
+- Server 400 texts stay English on the server; spec 138 turns them into codes.
 - Reads and writes outside these screens:
   - `BookingEditForm` delete;
   - `ClientAccountDrawer`;
