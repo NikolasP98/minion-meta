@@ -1,9 +1,9 @@
 ---
 id: 2026-12-02-whatsapp-stop-unrequested-relinks
 title: "WhatsApp: stop relinks the user did not ask for"
-status: draft
+status: approved
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 repos: [minion, minion_hub]
 tags: [data, logic]
 value: 9
@@ -12,6 +12,18 @@ source: erp-voice-note-2026-12-02
 ---
 
 # WhatsApp: stop relinks the user did not ask for
+
+## Owner decisions (4 Dec 2026)
+
+- **Go:** "Merge and start slices 1 and 4." S1 ships first, then S4 on top of it. S2, S3
+  and S5 wait.
+- **Question 1, +51 90…738:** it stays with the **faces** gateway. The default gateway must
+  not start it. The claim is set for faces by an operator step before the S1 gateway
+  image is deployed, so the result does not depend on which gateway restarts first (see
+  S1, "Existing duplicate").
+- **Question 3, the S4 alert:** it goes to **both** the hub inbox and a WhatsApp message to
+  the owner.
+- **Question 2** (a relink that scans a different number) is still open. It belongs to S5.
 
 Owner (voice note, 2 Dec 2026): "I feel like I'm constantly getting disconnected from WhatsApp.
 And either I have to reconnect or the reconnection logic is stupid... it should have some kind of
@@ -144,8 +156,11 @@ Two more rules:
 - **Hub unreachable:** the gateway starts the account anyway, logs the failed claim, and retries
   on the next health check. A down hub must not take the front desk offline.
 
-For the production pair, a person seeds the claim for the gateway that keeps +51 90…738 before S1
-is switched on. Otherwise the first gateway to restart wins.
+**Existing duplicate.** For the production pair, an operator writes the claim for the faces
+gateway before the S1 gateway image is deployed: one `insert` into the claims table, run on the
+server, naming the faces gateway row and its account id for +51 90…738. It is not a committed
+seed migration, because this repository and the hub repository are public and the full number
+would be published. Without that row, the first gateway to restart wins.
 
 ### S2: wait for the credential save before closing
 
@@ -272,3 +287,44 @@ test files, never the full suite.
    them.
 3. **The S4 alert:** where should it go? The options are the hub inbox, Telegram, or the WhatsApp
    number of another account.
+
+Answers to 1 and 3 are recorded under "Owner decisions" at the top. Question 2 is open.
+
+## Open items from S1 and S4 (handoff ledger, 4 Dec 2026)
+
+Each item below is also a `TODO(handoff)` or a "Not covered" line in the PR named.
+
+S1 (gateway NikolasP98/minion-ai#386, hub NikolasP98/minion_hub#769):
+
+- **A blocked account stays down.** The account that lost the claim does not start again on its
+  own, even after the holder releases the number. Someone has to start it from the hub, reload
+  config or restart the gateway. (`TODO(handoff)` in
+  `extensions/whatsapp/src/number-claim-gate.ts`.)
+- **Cross-org claims.** The first gateway in any org to claim a number holds it, because the
+  hub cannot verify a number before pairing. An operator can delete the row. The claim route also
+  answers "is this number held somewhere" (yes or no, never by whom across orgs). It is limited to
+  30 calls a minute per gateway.
+- **The existing duplicate is fixed by an operator step, not a migration.** One `insert` into
+  `whatsapp_number_claims` gives the claim on the number ending 738 to `faces` before the S1
+  gateway image is deployed. The repositories are public, so the full number is not committed.
+- **CLI logout keeps the claim.** A standalone `minion channels logout` runs outside the gateway,
+  where the hub client is not set up, so the release fails and the claim stays until an operator
+  deletes it (`TODO(handoff)` in `extensions/whatsapp/src/channel.ts`).
+- **Refused pairing.** When the claim refuses a fresh pairing, the gateway logs the new device out
+  (`unlinkRefusedDevice`). If that fails within 20 s, the phone may keep a ghost "Linked devices"
+  entry. The folder is deleted either way.
+
+S4 (gateway NikolasP98/minion-ai#387, hub NikolasP98/minion_hub#772):
+
+- **A number that never paired is not covered.** It never closes with 401 or 440, so it raises no
+  alert. This is how appointment reminders failed on 25 Nov (`/api/scheduling/reminders/tick` has
+  been paused since then). A separate slice should alert when an account that sends reminders
+  has never linked.
+- **The WhatsApp leg depends on `update.notify`.** It is sent only when that config lists a
+  WhatsApp recipient and another connected account in the same org can send. Whether production
+  sets it was not checked. Without it, only the inbox leg is sent.
+- **The inbox row is not resolved on relink.** The owner dismisses it.
+- **Shutdown-flush diagnostics wait for S2.** S4 as specified above also reports the last
+  shutdown-flush time and whether it timed out. Those values come from S2, which was not started.
+  Until S2 ships, the alert reports the `creds.json` and `creds.json.bak` modification times in
+  their place, and S4's proof covers only the fields it sends.
