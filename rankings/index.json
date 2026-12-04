@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T22:03:06.589Z",
+	"generatedAt": "2026-12-04T22:17:31.868Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -2743,42 +2743,6 @@
 			"scoredAt": "2026-12-02T11:19:13.677Z"
 		},
 		{
-			"key": "pr:minion (gateway)#387",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion (gateway)",
-			"title": "#387 feat(whatsapp): alert on every forced logout (401/440) and send needsRelink to the hub (S4)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/387",
-			"sourceUpdatedAt": "2026-12-04T21:57:23Z",
-			"sourceFingerprint": "e7fee3eae752dbdac4b14d117d51c10be64f943ff1bbe8fdb93db88c36b8e6e8",
-			"score": 68,
-			"band": "medium",
-			"axes": {
-				"criticality": 7,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 8,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion_hub#772",
-				"pr:minion_hub#773"
-			],
-			"rationale": "Gateway-side alerting for forced WhatsApp logout only becomes user-visible once its Hub counterpart ships, so the two should be treated as one goal.",
-			"evidence": [
-				"Hub side: NikolasP98/minion_hub (S4 PR, stacked on #769)",
-				"owner go 4 Dec",
-				"pnpm check passes"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:01:01.145Z"
-		},
-		{
 			"key": "pr:minion_hub#687",
 			"kind": "pr",
 			"stage": "development",
@@ -2846,42 +2810,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T10:47:10.996Z"
-		},
-		{
-			"key": "pr:minion_hub#772",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#772 feat(channels): forced WhatsApp logout alerts the inbox and shows \"Needs relink\" instead of Error",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/772",
-			"sourceUpdatedAt": "2026-12-04T21:57:20Z",
-			"sourceFingerprint": "318c0738634881d07e8d9868bd6f0f4af45ea3c20358141f852eaef548570d80",
-			"score": 68,
-			"band": "medium",
-			"axes": {
-				"criticality": 7,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 8,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion (gateway)#387",
-				"pr:minion_hub#773"
-			],
-			"rationale": "Hub counterpart to gateway #387 for the same forced-logout alerting slice; both halves are needed together to replace the 'Error' state and notify owners.",
-			"evidence": [
-				"Gateway side: NikolasP98/minion-ai#387",
-				"new state, \"Needs relink\"",
-				"owner go 4 Dec"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:01:01.145Z"
 		},
 		{
 			"key": "proposal:2026-09-12-hub-booking-stock-postcommit-recovery",
@@ -4716,6 +4644,41 @@
 			"scoredAt": "2026-12-02T09:48:27.135Z"
 		},
 		{
+			"key": "pr:minion (gateway)#387",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion (gateway)",
+			"title": "#387 feat(whatsapp): alert on every forced logout (401/440) and send needsRelink to the hub (S4)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/387",
+			"sourceUpdatedAt": "2026-12-04T22:02:13Z",
+			"sourceFingerprint": "b087f806eeb751fbf79fddd5e9c3abfd94e9475f1bb0d0576039ca327a58887a",
+			"score": 63,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#772"
+			],
+			"rationale": "Well-specified WhatsApp forced-logout alerting slice with tests and proof, but still stacked on an unmerged base PR (#386).",
+			"evidence": [
+				"Stacked on #386 (S1); retarget to DEV once #386 merges",
+				"forced-logout-alert.test.ts (6) plus mutation-checked monitor integration test",
+				"Not covered: numbers never paired still show as Error, production notify config unverified"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T22:17:31.648Z"
+		},
+		{
 			"key": "pr:minion_hub#679",
 			"kind": "pr",
 			"stage": "development",
@@ -4783,6 +4746,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-27T23:17:30.185Z"
+		},
+		{
+			"key": "pr:minion_hub#772",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#772 feat(channels): forced WhatsApp logout alerts the inbox and shows \"Needs relink\" instead of Error",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/772",
+			"sourceUpdatedAt": "2026-12-04T22:03:22Z",
+			"sourceFingerprint": "683ed462ec16c892365dee016214e78b49b2d4b3bec20578bec9790d84826bbd",
+			"score": 63,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion (gateway)#387"
+			],
+			"rationale": "Hub-side companion to the gateway logout-alert slice, equally well-specified but also stacked on an unmerged base (#769).",
+			"evidence": [
+				"Stacked on #769 (S1); retarget to master once #769 merges",
+				"logout-alert/server.test.ts (4) and channel-display-state.test.ts cover dedupe, org routing, masking",
+				"Not covered: inbox row isn't auto-resolved on relink"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T22:17:31.648Z"
 		},
 		{
 			"key": "pr:minion-meta#1062",
@@ -8388,39 +8386,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-04T21:48:07.874Z"
-		},
-		{
-			"key": "pr:minion_hub#778",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#778 feat(scheduling): orgs get their default event kinds at creation; the calendar GET only reads",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/778",
-			"sourceUpdatedAt": "2026-12-04T21:54:01Z",
-			"sourceFingerprint": "a03f11c208c6dcc93ef8e691122c19928ffe269c304ab213c0ce7f9b61e7148b",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Owner-decided migration moving default event-kind creation to org bootstrap, with idempotent SQL and a native-Postgres test proof, ready pending the stacked prerequisite merge.",
-			"evidence": [
-				"Owner decision (2026-12-04): ... At org creation, plus a one-time fill",
-				"Stacked on #777",
-				"Running it twice changes nothing (tested)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:01:01.145Z"
 		},
 		{
 			"key": "pr:minion-meta#1090",
@@ -12560,6 +12525,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-27T23:17:30.185Z"
+		},
+		{
+			"key": "pr:minion_hub#778",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#778 feat(scheduling): orgs get their default event kinds at creation; the calendar GET only reads",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/778",
+			"sourceUpdatedAt": "2026-12-04T22:10:22Z",
+			"sourceFingerprint": "5c27d5369f1491129480ec95fa7ecdb9284108ecad96183d272c8a707af8e396",
+			"score": 53,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Idempotent, tested migration that moves default event-kind creation off the hot GET path, unblocking a known calendar perf fix, but depends on #777 merging first.",
+			"evidence": [
+				"Owner decision 2026-12-04 directs creation-time seeding plus one-time fill",
+				"Migration SQL shown is idempotent and tested twice-run",
+				"Builds on #777; data-tagged so owner must merge"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T22:17:31.648Z"
 		},
 		{
 			"key": "pr:minion_site#25",
@@ -38400,38 +38398,6 @@
 			"scoredAt": "2026-11-30T16:28:42.615Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-04",
-			"sourceFingerprint": "8327815ea7dadb26ee1e04cc4159f12f63e330f390eb6cf4e34284b9a540f809",
-			"score": 30,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "The flagged markers sit in a generated rankings/index.json data file rather than real source TODOs, suggesting the handoff-sweep scanned the wrong artifact rather than finding genuine unresolved work.",
-			"evidence": [
-				"All 17 markers point into rankings/index.json, a generated output file",
-				"Lines read as quoted excerpts from unrelated PR rationale/evidence text, not code comments"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T21:48:07.874Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-2739849359",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -51789,6 +51755,39 @@
 			"scoredAt": "2026-12-04T02:00:53.576Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-04",
+			"sourceFingerprint": "428d1cc9e06dffb44b822a2a87a6b4ae21247e8f9af1c45487515cc5334f94c5",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "The listed markers point at line numbers inside rankings/index.json, a generated data artifact rather than application source, so there is no real code fix to make.",
+			"evidence": [
+				"All markers cite NikolasP98/minion-meta@dev rankings/index.json:<line>",
+				"File described as filed automatically by the handoff-ledger sweep",
+				"Definition of done only requires removing the TODO text, not fixing application behavior"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T22:17:31.648Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-3062843045",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -55516,8 +55515,8 @@
 			"repo": "minion (gateway)",
 			"title": "CI",
 			"sourceUrl": "https://github.com/NikolasP98/minion-ai/actions/runs/47433525273",
-			"sourceUpdatedAt": "2026-12-04T21:58:08Z",
-			"sourceFingerprint": "1eefd0e4a3c5b7b8e0fe2d3d97d02d8d0ae10e673a17fdc73948b9a432923a59",
+			"sourceUpdatedAt": "2026-12-04T22:03:44Z",
+			"sourceFingerprint": "21a39eaf3882d44244153d9d87b31892e5253068d658ee304a94591b22720094",
 			"score": 10,
 			"band": "low",
 			"axes": {
@@ -55526,161 +55525,21 @@
 				"impact": 1
 			},
 			"readiness": {
-				"specification": 0,
-				"implementation": 0
+				"specification": 1,
+				"implementation": 1
 			},
-			"confidence": 3,
+			"confidence": 2,
 			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion (gateway)#47433525384",
-				"run:minion (gateway)#47433527247"
-			],
-			"rationale": "An in-progress routine CI run on a push is automated infrastructure noise, not an actionable goal.",
+			"relatedKeys": [],
+			"rationale": "This is an in-progress automated CI run status, not an actionable work item.",
 			"evidence": [
-				"status: in_progress",
-				"title: CI, summary: push on DEV"
+				"kind: run, stage: testing",
+				"title: CI, summary: push on DEV",
+				"status: in_progress"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:03:06.389Z"
-		},
-		{
-			"key": "run:minion (gateway)#47433525384",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion (gateway)",
-			"title": "Docker Release",
-			"sourceUrl": "https://github.com/NikolasP98/minion-ai/actions/runs/47433525384",
-			"sourceUpdatedAt": "2026-12-04T21:57:30Z",
-			"sourceFingerprint": "4e8b8f0384f26d185962223c8184f53411b1cf90f1d1da9ef9da5e89c71dc828",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion (gateway)#47433525273",
-				"run:minion (gateway)#47433527247"
-			],
-			"rationale": "In-progress Docker release pipeline run triggered by a routine push, no decision needed.",
-			"evidence": [
-				"status: in_progress",
-				"title: Docker Release, summary: push on DEV"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:03:06.389Z"
-		},
-		{
-			"key": "run:minion (gateway)#47433527247",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion (gateway)",
-			"title": "npm publish",
-			"sourceUrl": "https://github.com/NikolasP98/minion-ai/actions/runs/47433527247",
-			"sourceUpdatedAt": "2026-12-04T21:57:20Z",
-			"sourceFingerprint": "52a81ae3e237a382a9a41aea81af54f4fa8138f40b88fc3fadf832fec12a9bb1",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion (gateway)#47433525273",
-				"run:minion (gateway)#47433525384"
-			],
-			"rationale": "In-progress npm publish run from a routine push is automated and non-actionable as a goal.",
-			"evidence": [
-				"status: in_progress",
-				"title: npm publish, summary: push on DEV"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:03:06.389Z"
-		},
-		{
-			"key": "run:minion_hub#47433512513",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47433512513",
-			"sourceUpdatedAt": "2026-12-04T21:57:11Z",
-			"sourceFingerprint": "b3adde1d152391e519c14ef58b9c72b6d6316c077448a5f98d93c9ed0c58ac57",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion_hub#47433512608"
-			],
-			"rationale": "In-progress Storybook deploy run from a routine push is routine CI, not a goal needing ranking.",
-			"evidence": [
-				"status: in_progress",
-				"title: storybook-deploy, summary: push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:03:06.389Z"
-		},
-		{
-			"key": "run:minion_hub#47433512608",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47433512608",
-			"sourceUpdatedAt": "2026-12-04T21:57:12Z",
-			"sourceFingerprint": "8b49e814b76ea490b4c759f7a4d0e31ff859709d7ea63cc2294acdfd96ad404b",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion_hub#47433512513"
-			],
-			"rationale": "In-progress CI run from a routine push with no indication of failure or decision needed.",
-			"evidence": [
-				"status: in_progress",
-				"title: CI, summary: push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T22:03:06.389Z"
+			"scoredAt": "2026-12-04T22:17:31.648Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3902597288",
