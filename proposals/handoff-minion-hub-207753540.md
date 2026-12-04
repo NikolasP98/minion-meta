@@ -27,9 +27,9 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-04)
 
-- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:471` — that till-side draw happens on CLICK, not on submit, so an
-  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L471
-- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:526` — this synthetic line posts finProductId: null, so
-  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L526
-- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:841` — HS-011 in minion-meta/proposals/2026-10-02-hub-gateway-production-readiness-recon.md
-  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L841
+- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:472` — that till-side draw happens on CLICK, not on submit, so an
+  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L472
+- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:527` — this synthetic line posts finProductId: null, so
+  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L527
+- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:842` — HS-011 in minion-meta/proposals/2026-10-02-hub-gateway-production-readiness-recon.md
+  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L842
