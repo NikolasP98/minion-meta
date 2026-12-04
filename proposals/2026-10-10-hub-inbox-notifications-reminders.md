@@ -262,3 +262,7 @@ stay open; line numbers are from hub `master` `d5616b95`.
    (`:1157`, `/scheduling/calendar?view=day&date=`) and invoice "edit booking"
    (`finances/invoices/[id]/PageBody.svelte:644`, `/scheduling/bookings/<id>/edit`) are still shown
    to roles that cannot open scheduling.
+6. **The pending-DNI notice cannot link to the person.** The rule holds `parties.id`, but
+   `crm/[contactId]` loads by `crm_contacts.id`, so hub #770 sends both CRM notices (birthday and
+   pending DNI) to the list `/crm/customers`. Linking the record needs a `crm_contacts.party_id`
+   lookup; `TODO(handoff)` in `src/server/services/inbox/rules/crm-dni-pending.ts` (#770's branch).
