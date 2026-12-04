@@ -1,6 +1,20 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
 
+  /** A text field always has an accessible name: its own visible `label`, the id of a visible
+   *  label elsewhere on screen (`labelledBy`), or, with no visible label, `ariaLabel`. */
+  export type FieldName =
+    | {
+        /** Visible label above the control. */
+        label: string;
+        /** Id of a visible label elsewhere on screen (for example a column header). */
+        labelledBy?: string;
+        /** Name for assistive technology when nothing on screen names the field. */
+        ariaLabel?: string;
+      }
+    | { label?: string; labelledBy: string; ariaLabel?: string }
+    | { label?: string; labelledBy?: string; ariaLabel: string };
+
   export interface FormFieldControl {
     id: string;
     describedBy?: string;

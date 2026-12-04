@@ -71,10 +71,11 @@ loading, it removes `href`, removes the tab stop, blocks the handler, and expose
 
 ### Accessible names
 
-Use a visible label for fields. If a compatibility call site omits `Input`,
-`Textarea`, or `Select`'s visible `label`, it must pass a localized `aria-label`
-or `aria-labelledby`. `IconButton` and `Toggle` make their accessible labels
-mandatory in TypeScript.
+`Input`, `Textarea` and `Select` require a name in TypeScript (`FieldName`): a
+visible `label`, `labelledBy` (the id of a visible label elsewhere on screen, such
+as a column header), or, when nothing on screen names the field, a localized
+`ariaLabel`. Prefer the visible label. `IconButton` and `Toggle` make their
+accessible labels mandatory in the same way.
 
 ### Hub-owned composites
 
