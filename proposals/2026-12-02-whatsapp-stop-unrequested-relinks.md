@@ -289,3 +289,35 @@ test files, never the full suite.
    number of another account.
 
 Answers to 1 and 3 are recorded under "Owner decisions" at the top. Question 2 is open.
+
+## Open items from S1 and S4 (handoff ledger, 4 Dec 2026)
+
+Each item below is also a `TODO(handoff)` or a "Not covered" line in the PR named.
+
+S1 (gateway NikolasP98/minion-ai#386, hub NikolasP98/minion_hub#769):
+
+- **A blocked account stays down.** The account that lost the claim does not start again on its
+  own, even after the holder releases the number. Someone has to start it from the hub, reload
+  config or restart the gateway. (`TODO(handoff)` in
+  `extensions/whatsapp/src/number-claim-gate.ts`.)
+- **Cross-org claims.** The first gateway in any org to claim a number holds it, because the
+  hub cannot verify a number before pairing. An operator can delete the row. The claim route also
+  answers "is this number held somewhere" (yes or no, never by whom across orgs). It is limited to
+  30 calls a minute per gateway.
+- **The existing duplicate is fixed by an operator step, not a migration.** One `insert` into
+  `whatsapp_number_claims` gives the claim on the number ending 738 to `faces` before the S1
+  gateway image is deployed. The repositories are public, so the full number is not committed.
+- **Refused pairing.** When the claim refuses a fresh pairing, the gateway logs the new device out
+  (`unlinkRefusedDevice`). If that fails within 20 s, the phone may keep a ghost "Linked devices"
+  entry. The folder is deleted either way.
+
+S4 (gateway NikolasP98/minion-ai#387, hub NikolasP98/minion_hub#772):
+
+- **A number that never paired is not covered.** It never closes with 401 or 440, so it raises no
+  alert. This is how appointment reminders failed on 25 Nov (`/api/scheduling/reminders/tick` has
+  been paused since then). A separate slice should alert when an account that sends reminders
+  has never linked.
+- **The WhatsApp leg depends on `update.notify`.** It is sent only when that config lists a
+  WhatsApp recipient and another connected account in the same org can send. Whether production
+  sets it was not checked. Without it, only the inbox leg is sent.
+- **The inbox row is not resolved on relink.** The owner dismisses it.
