@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T11:17:06.559Z",
+	"generatedAt": "2026-12-04T11:47:31.406Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -23957,19 +23957,20 @@
 			},
 			"readiness": {
 				"specification": 7,
-				"implementation": 6
+				"implementation": 4
 			},
 			"confidence": 6,
-			"recommendation": "execute",
+			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "A deliberate guard in board-ranking-catalog.mjs is blocking automated ranking for minion-meta due to a missing ranking-source input, with a clear diagnosis and next step already identified.",
+			"rationale": "A deliberate guard in the ranking script blocks catalog generation for minion-meta, but the root cause (why the source is missing) needs human investigation before a fix can be executed.",
 			"evidence": [
-				"script throws 'ranking catalog source unavailable for minion-meta; refusing a partial catalog' at board-ranking-catalog.mjs:107",
-				"clone/checkout succeeded fully, ruling out a transient infra fault per the diagnosis"
+				"scripts/board-ranking-catalog.mjs:107 throws 'ranking catalog source unavailable for minion-meta'",
+				"clone/checkout completed successfully, ruling out a transient infra fault",
+				"diagnosis recommends checking for a missing/renamed data file or stale manifest entry"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T11:17:31.187Z"
+			"scoredAt": "2026-12-04T11:47:31.209Z"
 		},
 		{
 			"key": "issue:minion-meta#1083",
