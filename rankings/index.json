@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T20:48:41.036Z",
+	"generatedAt": "2026-12-04T21:18:59.576Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1534,78 +1534,6 @@
 			"scoredAt": "2026-11-30T16:43:44.724Z"
 		},
 		{
-			"key": "pr:minion (gateway)#386",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion (gateway)",
-			"title": "#386 feat(whatsapp): one number, one gateway account — hub claim at pairing and start (S1)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/386",
-			"sourceUpdatedAt": "2026-12-04T20:18:22Z",
-			"sourceFingerprint": "e5ee6bccdda8fb6087273a5ad5a8ee93c4d3e38cfbb3f3312bfe25e91faa9233",
-			"score": 75,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 8,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#769",
-				"pr:minion-meta#1159"
-			],
-			"rationale": "Fixes a live duplicate-number collision between two gateways with owner-approved rollout and detailed test proof.",
-			"evidence": [
-				"number ending 738 linked in both faces and default gateways today",
-				"owner go recorded in minion-meta#1159",
-				"10+4 tests plus mutation check per PR body"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
-		},
-		{
-			"key": "pr:minion_hub#769",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#769 feat(channels): one WhatsApp number per gateway account — \"Same number as …, not started\"",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/769",
-			"sourceUpdatedAt": "2026-12-04T20:45:15Z",
-			"sourceFingerprint": "07a565e53f5c0457d8eef6e5ea717166cb3f54620249292df69c752b93297258",
-			"score": 75,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 8,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion (gateway)#386",
-				"pr:minion-meta#1159"
-			],
-			"rationale": "Hub-side mirror of the approved claim fix with its own PGlite migration test suite and explicit rollout steps.",
-			"evidence": [
-				"server.test.ts 9/9 against real migration",
-				"owner go recorded in minion-meta#1159",
-				"rollout order specified across both repos"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
-		},
-		{
 			"key": "spec:2026-10-03-readiness-hub-fresh-authority-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -2045,6 +1973,42 @@
 			"scoredAt": "2026-11-29T05:47:48.073Z"
 		},
 		{
+			"key": "pr:minion_hub#773",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#773 fix(reminders): after a pause, late reminders are skipped instead of sent, and staff are told when reminders fail",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/773",
+			"sourceUpdatedAt": "2026-12-04T20:51:10Z",
+			"sourceFingerprint": "53de42d9adafeeaa5f1d54cf71f425b4660d8aa39cec4e71037173ccc2b08019",
+			"score": 72,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion-meta#1162",
+				"pr:minion (gateway)#387"
+			],
+			"rationale": "Prevents a 25-message-per-minute reminder burst to patients on resume after the 25 Nov pairing failure, though still in draft.",
+			"evidence": [
+				"25 Nov launch failed all 25 sends and paused the tick",
+				"PGlite test shows 2/4 master tests fail without the fix",
+				"status: draft"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
+		},
+		{
 			"key": "pr:minion-meta#1055",
 			"kind": "pr",
 			"stage": "development",
@@ -2109,6 +2073,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T09:17:21.665Z"
+		},
+		{
+			"key": "pr:minion-meta#1162",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1162 spec(139): resuming after a pause skips late reminders; staff are told when reminders fail",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1162",
+			"sourceUpdatedAt": "2026-12-04T20:48:00Z",
+			"sourceFingerprint": "c2e2c958b7f694bbb62408c00590fc2ddb66298dbb5a935d4c5b6f19bcc36a98",
+			"score": 72,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#773"
+			],
+			"rationale": "Spec amendment formalizing the late-reminder-skip fix that addresses the 25 Nov patient-messaging incident.",
+			"evidence": [
+				"owner: use 833 and do the code change",
+				"documents 25-message-per-minute burst risk on resume",
+				"implementation PR #773 linked"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "proposal:2026-09-16-hub-qa-stack-first-pass-defects",
@@ -2782,14 +2781,14 @@
 			"scoredAt": "2026-12-02T11:19:13.677Z"
 		},
 		{
-			"key": "pr:minion (gateway)#387",
+			"key": "pr:minion (gateway)#386",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion (gateway)",
-			"title": "#387 feat(whatsapp): alert on every forced logout (401/440) and send needsRelink to the hub (S4)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/387",
-			"sourceUpdatedAt": "2026-12-04T20:34:05Z",
-			"sourceFingerprint": "32560172a5524829364da414077731b36d4abd46f40d658800a54d4bfcd2acd8",
+			"title": "#386 feat(whatsapp): one number, one gateway account — hub claim at pairing and start (S1)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/386",
+			"sourceUpdatedAt": "2026-12-04T21:08:32Z",
+			"sourceFingerprint": "e59356ba662c94c5338d97d23687ff0938fa8969b8d4547d7f050425c53722db",
 			"score": 68,
 			"band": "medium",
 			"axes": {
@@ -2801,21 +2800,22 @@
 				"specification": 8,
 				"implementation": 8
 			},
-			"confidence": 7,
+			"confidence": 6,
 			"recommendation": "execute",
 			"relatedKeys": [
-				"pr:minion_hub#772",
-				"pr:minion (gateway)#386"
+				"pr:minion_hub#769",
+				"pr:minion-meta#1159",
+				"pr:minion (gateway)#387"
 			],
-			"rationale": "Adds forced-logout alerting stacked on the approved S1 claim fix, with concrete test coverage, though it does not cover never-paired numbers.",
+			"rationale": "Fixes an active production duplicate-WhatsApp-number conflict, owner-approved, with extensive tests ready to merge.",
 			"evidence": [
-				"stacked on #386, owner go 4 Dec",
-				"6+2 tests cited in proof section",
-				"does not alert on a number that was never paired (named gap)"
+				"number ending 738 linked in both faces and default gateways today",
+				"owner approved S1+S4 go in #1159",
+				"10+4 tests pass, pnpm check passes"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
+			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "pr:minion_hub#687",
@@ -2887,14 +2887,14 @@
 			"scoredAt": "2026-11-30T10:47:10.996Z"
 		},
 		{
-			"key": "pr:minion_hub#772",
+			"key": "pr:minion_hub#769",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion_hub",
-			"title": "#772 feat(channels): forced WhatsApp logout alerts the inbox and shows \"Needs relink\" instead of Error",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/772",
-			"sourceUpdatedAt": "2026-12-04T20:43:04Z",
-			"sourceFingerprint": "99e6f2342ce9773e5528df80fa4a9663f1c9ee9c666ef9c54f93b62314ed7d3e",
+			"title": "#769 feat(channels): one WhatsApp number per gateway account — \"Same number as …, not started\"",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/769",
+			"sourceUpdatedAt": "2026-12-04T21:14:16Z",
+			"sourceFingerprint": "ee0f5bcd8dc337127cebe074b7fe4928438ebca870856ff1d16cb564c9a5c080",
 			"score": 68,
 			"band": "medium",
 			"axes": {
@@ -2906,54 +2906,22 @@
 				"specification": 8,
 				"implementation": 8
 			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion (gateway)#387",
-				"pr:minion_hub#769"
-			],
-			"rationale": "Hub-side alerting/UI state for forced logouts, stacked on the approved S1 PR, with Storybook and server test proof.",
-			"evidence": [
-				"stacked on #769, owner go 4 Dec",
-				"4 server tests plus channel-display-state cases cited",
-				"inbox row not auto-resolved on relink (named gap)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
-		},
-		{
-			"key": "pr:minion-meta#1162",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1162 spec(139): resuming after a pause skips late reminders; staff are told when reminders fail",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1162",
-			"sourceUpdatedAt": "2026-12-04T20:34:49Z",
-			"sourceFingerprint": "230aef366c173502d38ee6a162b14f6f9ca39ff9f554634cdacb3bd35bbcd7e6",
-			"score": 68,
-			"band": "medium",
-			"axes": {
-				"criticality": 7,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 5
-			},
 			"confidence": 6,
 			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Addresses a real incident (25 Nov reminder failure) where naive resume would spam patients with late/incorrect reminders; owner approved the approach.",
+			"relatedKeys": [
+				"pr:minion (gateway)#386",
+				"pr:minion-meta#1159",
+				"pr:minion_hub#772"
+			],
+			"rationale": "Hub counterpart enforcing single-claim-per-number with PGlite-backed tests, required before the gateway S1 deploy.",
 			"evidence": [
-				"first reminders launch on 25 Nov failed because the chosen number was never paired",
-				"owner: 'use 833 and do the code change'",
-				"resuming as-is today would send a burst of late messages, detailed in spec"
+				"9/9 PGlite server tests",
+				"operator SQL step required before gateway deploy",
+				"owner go in #1159"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
+			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "proposal:2026-09-12-hub-booking-stock-postcommit-recovery",
@@ -4055,6 +4023,43 @@
 			"scoredAt": "2026-12-03T06:17:40.002Z"
 		},
 		{
+			"key": "pr:minion (gateway)#387",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion (gateway)",
+			"title": "#387 feat(whatsapp): alert on every forced logout (401/440) and send needsRelink to the hub (S4)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-ai/pull/387",
+			"sourceUpdatedAt": "2026-12-04T21:08:39Z",
+			"sourceFingerprint": "6ef424655cf58b11e7237d2b69b8293e6206098ed1ad48337a50340d26e6196e",
+			"score": 65,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion (gateway)#386",
+				"pr:minion_hub#772",
+				"pr:minion-meta#1159"
+			],
+			"rationale": "Adds forced-logout alerting that would have surfaced the 25 Nov reminder-failure root cause, stacked and tested on #386.",
+			"evidence": [
+				"owner go 4 Dec per proposal",
+				"6+2 tests pass, pnpm check passes",
+				"stacked on #386, retarget to DEV after merge"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
+		},
+		{
 			"key": "pr:minion_hub#647",
 			"kind": "pr",
 			"stage": "development",
@@ -4085,6 +4090,43 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
+		},
+		{
+			"key": "pr:minion_hub#772",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#772 feat(channels): forced WhatsApp logout alerts the inbox and shows \"Needs relink\" instead of Error",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/772",
+			"sourceUpdatedAt": "2026-12-04T21:12:48Z",
+			"sourceFingerprint": "c100a050255487a3f5ad4ebaa8d3eeec62ca31848bb38bc8594e2ca60d3637ae",
+			"score": 65,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion (gateway)#387",
+				"pr:minion_hub#769",
+				"pr:minion-meta#1159"
+			],
+			"rationale": "Surfaces forced-WhatsApp-logout as an inbox alert and relink state instead of a silent Error, stacked on #769.",
+			"evidence": [
+				"4 server tests + display-state tests pass",
+				"stacked on #769, retarget to master after merge",
+				"owner go 4 Dec"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "pr:minion_site#29",
@@ -4655,6 +4697,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T21:50:26.123Z"
+		},
+		{
+			"key": "spec:2026-12-04-role-simulation-admission-one-read-amendment",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion_hub",
+			"title": "Role simulation admission reads session and capabilities in one statement after the lock",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-12-04-role-simulation-admission-one-read-amendment.md",
+			"sourceUpdatedAt": "2026-12-04",
+			"sourceFingerprint": "d30f0d6fa13158c50df8f0ed34d2ad9ba05af2f634b6782f0629d194aa9958ca",
+			"score": 64,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 5
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Detailed AS-IS/TO-BE spec reduces per-request DB round trips on the security/auth admission path used by every authenticated Hub request, with human gates already named for approval and merge.",
+			"evidence": [
+				"admission check runs on every request (80,533 calls in production for lock+session read)",
+				"requirements RS-A1/RS-A2 specify combining two reads into one while keeping the lock"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:59.371Z"
 		},
 		{
 			"key": "pr:minion (gateway)#255",
@@ -8329,6 +8403,43 @@
 			"scoredAt": "2026-11-30T23:17:06.543Z"
 		},
 		{
+			"key": "pr:minion-meta#1159",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1159 docs(proposal): owner decisions for the WhatsApp relink proposal (S1 + S4 go)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1159",
+			"sourceUpdatedAt": "2026-12-04T20:59:00Z",
+			"sourceFingerprint": "2f7e266329a46458e8711ad3e31c87b1bd757e2397aeeeac187499f224274b26",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion (gateway)#386",
+				"pr:minion_hub#769",
+				"pr:minion (gateway)#387"
+			],
+			"rationale": "Owner decision record that gates and unblocks merging the WhatsApp S1/S4 implementation PRs.",
+			"evidence": [
+				"records 4 Dec owner decisions to merge S1 and S4",
+				"proposal-index check passes",
+				"links to #386, #769, #387, #772"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
+		},
+		{
 			"key": "proposal:2026-08-17-hub-updatesellable-silent-drop",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -10884,76 +10995,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T05:18:11.349Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-53479ead2d8d",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/ui/Popover.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-53479ead2d8d.md",
-			"sourceUpdatedAt": "2026-12-04",
-			"sourceFingerprint": "f1c561c9b0c5af7fa94362b75c94bfb6216f6a462d58a43293f7d6504e84af10",
-			"score": 56,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-e8460333c9cf"
-			],
-			"rationale": "A well-specified keyboard-trap accessibility bug in the shared Popover component, best combined with the companion Select finding from the same merged PR into one hub UI-accessibility goal.",
-			"evidence": [
-				"Popover.svelte:76 focus stays on trigger when panel has nothing focusable",
-				"merged PR #768 on minion_hub master",
-				"fix direction given: tabindex panel or global Escape binding"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:40.839Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-e8460333c9cf",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/ui/Select.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-e8460333c9cf.md",
-			"sourceUpdatedAt": "2026-12-04",
-			"sourceFingerprint": "45eaf63daffba506e2f8fac52091ac972e540a6606a93c48278ba25ad6997fc2",
-			"score": 56,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-53479ead2d8d"
-			],
-			"rationale": "Reusable Select component lacks an enforced accessible name, affecting every usage across the hub, and pairs naturally with the Popover a11y finding from the same PR into one goal.",
-			"evidence": [
-				"Select.svelte:19 label/aria-label/aria-labelledby still optional",
-				"merged PR #768 on minion_hub master",
-				"fix direction: make one naming prop required"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:40.839Z"
 		},
 		{
 			"key": "spec:2026-10-03-agent-settings-ownership-spec",
@@ -16673,6 +16714,41 @@
 			"scoredAt": "2026-12-03T20:18:11.873Z"
 		},
 		{
+			"key": "pr:minion_hub#771",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#771 fix(scheduling): appointment links open the appointment in the calendar the viewer can open",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/771",
+			"sourceUpdatedAt": "2026-12-04T20:48:40Z",
+			"sourceFingerprint": "3c9b962c9d419818293b4e574e7b0cae093f9c2894baf122b5511f9b9009993f",
+			"score": 50,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#775"
+			],
+			"rationale": "Fixes four broken appointment deep links across CRM, invoices, and POS tickets with passing tests, unblocking #775.",
+			"evidence": [
+				"120/121 mounted tests pass",
+				"4 link sites fixed",
+				"blocks dependent draft PR #775"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
+		},
+		{
 			"key": "proposal:2026-08-17-hub-funnel-atomic-write",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -18331,6 +18407,39 @@
 			"scoredAt": "2026-11-28T00:17:24.740Z"
 		},
 		{
+			"key": "pr:minion_hub#774",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#774 perf(vercel): run Hub functions in cle1, the database's region",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/774",
+			"sourceUpdatedAt": "2026-12-04T21:05:30Z",
+			"sourceFingerprint": "241bf040e377ba5568ce1bdefa74e73176f994d94170173f47e1f5301ac10621",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 4
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "One-line region change shows large local latency gains but the author explicitly flags production evidence, cache-regression tradeoffs, and owner verification steps as still pending.",
+			"evidence": [
+				"\"Placement evidence: pending\" and \"Gates: pending\"",
+				"cache round trips to Valkey get ~10ms slower from cle1",
+				"savings measured only via local QA with simulated distance"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
+		},
+		{
 			"key": "proposal:2026-08-17-hub-workforce-error-body-leak",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -19174,6 +19283,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T09:18:22.438Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-e8460333c9cf",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/ui/Select.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-e8460333c9cf.md",
+			"sourceUpdatedAt": "2026-12-04",
+			"sourceFingerprint": "c45bb440c4ac84b6c499f2fc207b432d4304392dff2915039163ad68863930b4",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-53479ead2d8d"
+			],
+			"rationale": "Approved accessible-name fix on a widely reused Select component, with a concrete prop-interface change proposed.",
+			"evidence": [
+				"status: approved",
+				"Select is a reusable component used throughout the hub"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:59.371Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-fb3cad8ba259",
@@ -20878,6 +21021,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T09:48:27.135Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-53479ead2d8d",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/ui/Popover.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-53479ead2d8d.md",
+			"sourceUpdatedAt": "2026-12-04",
+			"sourceFingerprint": "829c7ca8cf0042d3bbd8c5ce520e81a297843f6718ad34a8ba97edae2d317899",
+			"score": 46,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-e8460333c9cf"
+			],
+			"rationale": "Approved, file/line-scoped accessibility fix with a clear fix direction (focusable panel or global Escape binding) for a keyboard-trap risk.",
+			"evidence": [
+				"status: approved",
+				"marker at Popover.svelte:76 with explicit fix direction given"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:59.371Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-66cd0246e677",
@@ -22609,6 +22786,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
+		},
+		{
+			"key": "pr:minion_hub#775",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#775 fix(scheduling): booking screens say why a change failed, not a status number",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/775",
+			"sourceUpdatedAt": "2026-12-04T21:12:46Z",
+			"sourceFingerprint": "470b5fd2488c4a39d85364b142e4bc7405c7f4a003a4d65a9bf153c0c3bf9a86",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#771",
+				"pr:minion-meta#1160"
+			],
+			"rationale": "Replaces raw status-code error toasts with localized messages across 12 booking-write sites, but is draft, blocked on #771, and lacks a click-through.",
+			"evidence": [
+				"status: draft, built on #771's head",
+				"click-through not done due to host load",
+				"58-file vitest run passes"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "pr:minion-meta#1096",
@@ -24865,40 +25078,37 @@
 			"scoredAt": "2026-11-27T23:17:30.185Z"
 		},
 		{
-			"key": "pr:minion-meta#1159",
+			"key": "pr:minion-meta#1164",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion-meta",
-			"title": "#1159 docs(proposal): owner decisions for the WhatsApp relink proposal (S1 + S4 go)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1159",
-			"sourceUpdatedAt": "2026-12-04T20:27:38Z",
-			"sourceFingerprint": "734eb1932c25575bd396a26382c31928ff4628401955f0d0ccc3f1609f5f3283",
+			"title": "#1164 feat(ui): Input, Textarea and Select require an accessible name by type (AI-ready S4b)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1164",
+			"sourceUpdatedAt": "2026-12-04T21:11:51Z",
+			"sourceFingerprint": "4148466f4e0577b760f8b0e0da29427bc9ccd0ba23d0bd61c26fb16d35936f8f",
 			"score": 41,
 			"band": "low",
 			"axes": {
-				"criticality": 4,
+				"criticality": 3,
 				"importance": 5,
-				"impact": 3
+				"impact": 5
 			},
 			"readiness": {
-				"specification": 9,
-				"implementation": 9
+				"specification": 8,
+				"implementation": 8
 			},
 			"confidence": 6,
 			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion (gateway)#386",
-				"pr:minion_hub#769"
-			],
-			"rationale": "Low-risk documentation PR that records already-made owner decisions and unblocks the S1/S4 implementation PRs it links.",
+			"relatedKeys": [],
+			"rationale": "Requires an accessible name on shared Input/Textarea/Select primitives with negative-control tests proving enforcement, ready to merge first in its stack.",
 			"evidence": [
-				"records owner's 4 Dec decisions",
-				"proposal-index.mjs --check passes",
-				"gates deployment of #386/#769"
+				"42/42 tests, 0 typecheck errors",
+				"negative control: removing the requirement produces exactly 3 errors",
+				"no other repo depends on this package except vendored hub/site archives"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
+			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "pr:minion-meta#825",
@@ -26589,6 +26799,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:27:37.816Z"
+		},
+		{
+			"key": "pr:minion-meta#1160",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1160 spec(158): booking screens say why a change failed (rule 7 client half)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1160",
+			"sourceUpdatedAt": "2026-12-04T21:12:53Z",
+			"sourceFingerprint": "c634db7315157759ace3a4bb41bf3c120494273bcb7767ce8dd6f1954edab1d3",
+			"score": 40,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#775",
+				"pr:minion_hub#771"
+			],
+			"rationale": "Spec for clearer booking-write-failure messages passed EGM implementation-readiness, but is draft and depends on #771/#775 landing.",
+			"evidence": [
+				"EGM round 2 implementation-readiness passed",
+				"status: draft",
+				"hub implementation #775 still draft"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:23.394Z"
 		},
 		{
 			"key": "proposal:2026-08-17-site-member-gateway-swallowed-errors",
@@ -28396,74 +28642,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:43:44.724Z"
-		},
-		{
-			"key": "issue:minion-meta#1011",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1011 [monitor:unstick] rank run 31fcfc9b: both ranking providers failed on batch 1",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1011",
-			"sourceUpdatedAt": "2026-11-13T19:17:29Z",
-			"sourceFingerprint": "b93ca389d2047a0ca5ee0fed890d4c5d086fbd2df5801c1df481828be0f7713b",
-			"score": 38,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1012"
-			],
-			"rationale": "Transient dual-provider ranking failure on batch 1, near-duplicate of #1012, best consolidated into one classifier-improvement goal.",
-			"evidence": [
-				"both ranking providers failed on batch 1",
-				"near-identical failure in run 4eac9305 ~22min earlier"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T20:47:03.911Z"
-		},
-		{
-			"key": "issue:minion-meta#1012",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#1012 [monitor:unstick] rank run 4eac9305: both ranking providers failed on batch 1",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1012",
-			"sourceUpdatedAt": "2026-11-13T19:17:30Z",
-			"sourceFingerprint": "8dfadfafc3baa9add62e0e2170ad4399997b601e0c1c1b059849172663d9888b",
-			"score": 38,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"issue:minion-meta#1011"
-			],
-			"rationale": "Same recurring transient dual-provider ranking failure as #1011, should be merged into a single native-classifier goal rather than tracked twice.",
-			"evidence": [
-				"both ranking providers failed on batch 1",
-				"near-identical failure in run 31fcfc9b ~22min later"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T20:47:03.911Z"
 		},
 		{
 			"key": "issue:minion-meta#1027",
@@ -31698,41 +31876,6 @@
 			"scoredAt": "2026-12-04T20:48:00.842Z"
 		},
 		{
-			"key": "pr:minion_hub#771",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#771 fix(scheduling): appointment links open the appointment in the calendar the viewer can open",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/771",
-			"sourceUpdatedAt": "2026-12-04T20:37:01Z",
-			"sourceFingerprint": "6481bd8e5166a8dec6bb4d667bc84d498e4cfdf54403d14ac12457a80f7ffa35",
-			"score": 36,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#770"
-			],
-			"rationale": "Consolidates four appointment deep-links into one permission-aware helper with targeted tests, bounded in scope.",
-			"evidence": [
-				"bookingHref() reuses existing canViewPath() policy",
-				"120/121 tests passed per PR body",
-				"click-through not done (named gap)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
-		},
-		{
 			"key": "pr:minion-base#45",
 			"kind": "pr",
 			"stage": "development",
@@ -31763,39 +31906,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:18:25.858Z"
-		},
-		{
-			"key": "pr:minion-meta#1160",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1160 spec(158): booking screens say why a change failed (rule 7 client half)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1160",
-			"sourceUpdatedAt": "2026-12-04T20:43:06Z",
-			"sourceFingerprint": "0dc4a05f64f452d9f08137873a8a653ef34c9bedc6d19532eb6ed9a3fada8eb7",
-			"score": 36,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Spec for client-side error-message fixes is owner-approved but explicitly not yet implementation-ready pending EGM results.",
-			"evidence": [
-				"status draft",
-				"EGM implementation-readiness results will be added before this PR is marked ready",
-				"hub change is a separate PR landing after Slice A"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
 		},
 		{
 			"key": "pr:minion-meta#815",
@@ -39652,39 +39762,6 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
-			"key": "pr:minion-meta#1163",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1163 spec(112): amendment — one role-simulation read after the lock instead of two",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1163",
-			"sourceUpdatedAt": "2026-12-04T20:41:33Z",
-			"sourceFingerprint": "49530f00edff4654c4c0d87421391b7a76cad5f0a0234761013f539c81abb985",
-			"score": 29,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Well-specified performance amendment collapsing two reads into one, but modeled savings are small (~28ms, shrinking further after a planned region move) with no bug driving it.",
-			"evidence": [
-				"modeled benefit ~28 ms per request today, ~3-8 ms after region move",
-				"spec PR only, no Hub code yet",
-				"open question for spec owner left unmeasured"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:00.842Z"
-		},
-		{
 			"key": "pr:minion-meta#861",
 			"kind": "pr",
 			"stage": "development",
@@ -45154,6 +45231,74 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T05:18:11.349Z"
+		},
+		{
+			"key": "issue:minion-meta#1011",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1011 [monitor:unstick] rank run 31fcfc9b: both ranking providers failed on batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1011",
+			"sourceUpdatedAt": "2026-11-13T19:17:29Z",
+			"sourceFingerprint": "b93ca389d2047a0ca5ee0fed890d4c5d086fbd2df5801c1df481828be0f7713b",
+			"score": 25,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1012"
+			],
+			"rationale": "Transient ranking-provider failure already recommended for retry, and it duplicates the near-identical #1012 signature 22 minutes apart.",
+			"evidence": [
+				"recommendation: retry run — transient provider issue",
+				"near-identical failure in run 4eac9305 (#1012) ~22 minutes earlier"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:59.371Z"
+		},
+		{
+			"key": "issue:minion-meta#1012",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1012 [monitor:unstick] rank run 4eac9305: both ranking providers failed on batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1012",
+			"sourceUpdatedAt": "2026-11-13T19:17:30Z",
+			"sourceFingerprint": "8dfadfafc3baa9add62e0e2170ad4399997b601e0c1c1b059849172663d9888b",
+			"score": 25,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1011"
+			],
+			"rationale": "Same both-providers-failed-on-batch signature as #1011, filed minutes apart, so tracking should merge into one issue.",
+			"evidence": [
+				"same note/stage as run 31fcfc9b (#1011)",
+				"only 2/1426 candidates pending, consistent with transient fault"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T21:18:59.371Z"
 		},
 		{
 			"key": "issue:minion-meta#265",
@@ -55364,38 +55509,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
-		},
-		{
-			"key": "run:minion_hub#47420716525",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47420716525",
-			"sourceUpdatedAt": "2026-12-04T20:40:40Z",
-			"sourceFingerprint": "4e6b393e4851df48e6dafdda9794ab6d514dcfca4481ad3d37c7a4b8335f30d4",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 1,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "An in-progress CI run status is a monitoring event, not an actionable work item to rank as a board goal.",
-			"evidence": [
-				"status: in_progress",
-				"trigger: push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T20:48:40.839Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3902597288",
