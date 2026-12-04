@@ -18,37 +18,42 @@ source: uiux-calibre-research-2026-12-04
 ## Problem
 
 When the server refuses a change in the booking drawer or on the POS and scheduling calendars,
-staff see one of three things:
+staff see one of four things:
 - a status number ("403");
 - an `HTTP 403` line under the title of an error toast;
-- a wrong fixed message. A missing permission on "remove service" reads "Ya está pagado,
-  facturado o consumido".
+- English text written by the server;
+- a fixed message that names the wrong cause. A missing permission on "remove service" reads
+  "Ya está pagado, facturado o consumido".
 
-I checked 13 sites at hub `master` `d5616b95`. The list, with what each one shows today, is in
+I checked every candidate site line by line at hub `master` `d5616b95` and kept 12. The list, with
+what each one shows today and the sites I dropped, is in
 [spec 158](../specs/158-booking-screens-error-messages/spec.md).
 
 ## Fix
 
 A refused write shows one localised sentence:
 - 403 → "No tienes permiso para esto.";
-- 404 → "Esta cita ya no existe.";
-- the 409 codes `conflict`, `referenced` and `last_service` → their own messages;
-- anything else → "No se pudo guardar el cambio. Inténtalo de nuevo."
+- the refusal codes `conflict`, `referenced` and `last_service` → their own messages;
+- anything else, including 404, 500 and a network failure → "No se pudo guardar el cambio.
+  Inténtalo de nuevo."
 
 The change is client only: no load function, API route or reply shape changes, and no layout
-changes.
+changes, so there is no FigCraft step.
 
-Before: a receptionist without edit rights removes a service and reads "Ya está pagado…".
-After: "No tienes permiso para esto."
+Before: a receptionist whose role has `pos:create` but not `pos:edit` removes a service and reads
+"Ya está pagado…". After: "No tienes permiso para esto."
 
 ## Proof plan
 
-- Unit tests for the mapping, in both reply shapes.
-- Mounted drawer tests with mocked 403, 404 and 409 replies.
-- A mover test.
+- Unit tests for the mapping, in both reply shapes: the scheduling shape (`error`) and the POS shape
+  (`code`).
+- Mounted drawer tests with mocked 403, 409 (`referenced`, `last_service`) and 500 replies, and a
+  network failure.
+- Mover tests, including a 403 move.
 - The existing localised branches stay green.
-- A click-through on a local stack. If no local stack can be signed in to, the PR says so;
-  production is never used.
+- A click-through on a local stack bound to 127.0.0.1: remove a service and drag an appointment with
+  a `pos:create`-only role; both should read "No tienes permiso para esto." If no local stack can be
+  signed in to, the PR says so; production is never used.
 
 ## Overlap
 
@@ -59,12 +64,20 @@ After: "No tienes permiso para esto."
 
 ## Not covered
 
+Two things get less specific than today:
+- A switched-off scheduling module answers 403, so it will read "No tienes permiso para esto." The
+  real cause is a module setting. Telling them apart needs a server code (spec 138).
+- The add-service overlap dialog will no longer name the conflicting appointment. The server sends
+  that name only inside English text with ISO timestamps.
+
+Left for later:
 - Reads and writes outside these screens:
   - `BookingEditForm` delete;
   - `ClientAccountDrawer`;
   - `CashCountDue`;
   - the charge pre-read.
-- The drawer load's non-404 failures, which belong to Slice A.
+- **Open end, no owner yet:** the drawer load's non-404 failures. Slice A covers only the load's
+  404. A follow-up can route them through the same helper.
 
 ## Book advice (advice, not proof)
 

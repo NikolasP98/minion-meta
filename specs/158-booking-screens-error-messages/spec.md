@@ -67,15 +67,15 @@ Sites 1–7 also show the browser's English text ("Failed to fetch") when the ne
 
 A refused or failed write on these 12 sites shows one localised sentence:
 - **403** → `m.no_permission()` ("No tienes permiso para esto.").
-- **Known refusal code.** The code is read as `code`, then `error`. Each known code gets its own message:
+- **Known refusal code.** The helper looks up the body's `code` field first. If `code` is missing or unknown, it looks up the `error` field. Each known code gets its own message:
   - `conflict` → `m.sched_detail_conflict()`;
   - `referenced` → `m.sched_detail_service_remove_blocked()`;
-  - `last_service` → a new message, "Una cita debe conservar al menos un servicio."
-- **Anything else** → a new message, "No se pudo guardar el cambio. Inténtalo de nuevo." "Anything else" covers 400, 401, 404, 500, an unknown code and a network failure.
+  - `last_service` → a new message, "Una cita debe conservar al menos un servicio." (en: "An appointment must keep at least one service.")
+- **Anything else** → a new message, "No se pudo guardar el cambio. Inténtalo de nuevo." (en: "The change could not be saved. Please try again.") "Anything else" covers 400, 401, 404, 500, an unknown code and a network failure.
 
 The screen never shows a status number, `HTTP <n>`, "Request failed" or text the server wrote in English.
 
-**One example.** Before, a receptionist who can create but not edit POS appointments removes a service, and the dialog reads "Ya está pagado, facturado o consumido…". After, it reads "No tienes permiso para esto."
+**One example.** Before, a receptionist whose role has the `pos:create` capability but not `pos:edit` removes a service, and the dialog reads "Ya está pagado, facturado o consumido…". After, it reads "No tienes permiso para esto."
 
 ### TO-BE invariants (must not change)
 
@@ -92,9 +92,9 @@ The screen never shows a status number, `HTTP <n>`, "Request failed" or text the
 ### DELTA
 
 - One pure helper, `refusalMessage(status, body)`, maps a refusal to a sentence. A small `refusalBody(res)` reads the JSON body, or `null`.
-- Each of the 12 sites uses the helper where it showed `String(res.status)`, `HTTP ${res.status}`, `j.message` or a fixed dialog text.
+- Sites 1–3 and 5–12 call the helper where they showed `String(res.status)`, `HTTP ${res.status}`, `j.message` or a fixed dialog text. Site 4 calls it for non-409 refusals; its 409 opens the overlap dialog with the fixed `m.sched_detail_service_overlap_message()`.
 - The seven drawer `catch` blocks show the generic sentence instead of `e.message`.
-- The two dialogs (sites 8 and 9) take their failure text from a state value. The value is reset when the confirm handler starts and set before the throw. This is the `BookingEditForm.svelte:240-255` pattern.
+- The two dialogs (sites 8 and 9) take their failure text from a state value. `ConfirmDialog` stays open and shows `failureMessage` only when its confirm handler throws (`ConfirmDialog.svelte:62-67`). So the handler resets the value when it starts, sets it from the helper, then throws. This is the `BookingEditForm.svelte:240-255` pattern.
 - Two new message keys are added in both `messages/en.json` and `messages/es.json`.
 
 ## Overlap with other work
@@ -103,7 +103,7 @@ The screen never shows a status number, `HTTP <n>`, "Request failed" or text the
   - #700 makes thrown scheduling errors carry `{ message, error, code }`.
   - #700 does not change the hand-built 409 bodies in `_handlers.ts`. I read its diff read-only; `_handlers.ts` appears only in a debt-count file.
   - Because the helper reads `code` first, it keeps working after #700. It does not wait for the chain.
-  - #693 counts `String(res.status)` sites. This change lowers that count, so whichever of the two lands second updates #693's baseline.
+  - #693 adds a debt counter for `String(res.status)` sites. This change lowers that count. If #693 lands after this PR, its stored baseline must be re-captured.
 - **Spec 134 (meta #1056).** It owns status writes and their refusal text. This spec does not touch them.
 - **Slice A (appointment links, workspace `uiux-booking-links-a`).** It edits the same drawer file (the load `catch` at `:363`) and the POS calendar page (a deep-link reader near `:277`). This spec edits other lines in both files. Slice A lands first, and this PR is rebased on it.
 - **Slice A2 (inbox rules, stock `entry-document.ts`).** No shared files.
@@ -120,7 +120,7 @@ The book is about API design. Here it supports reading the machine code and then
 
 - **FR-001** On sites 1–12, a refused or failed write never shows a 3-digit status, `HTTP <n>`, "Request failed" or text written by the server or browser in English.
 - **FR-002** A 403 shows `m.no_permission()`.
-- **FR-003** A refusal is identified by `code`, then `error`. `conflict`, `referenced` and `last_service` get their own message. Everything else gets the generic sentence.
+- **FR-003** A refusal is identified by the body's `code` field, or, if that is missing or unknown, its `error` field. `conflict`, `referenced` and `last_service` get their own message. Everything else gets the generic sentence.
 - **FR-004** The remove-service dialog shows "Ya está pagado…" only for `referenced`.
 - **FR-005** Every TO-BE invariant holds.
 - **FR-006** New keys exist in both message files.
@@ -150,15 +150,24 @@ The book is about API design. Here it supports reading the machine code and then
   - a 409 with `conflicts` still returns them;
   - the two `moveBooking` assertions on English text (`:126`, `:136`) are updated to the generic sentence. `reorderVisit`'s test is left unchanged.
 - **SC-004** The existing drawer, consumption-dialog, calendar and mover tests still pass. `bun run check`, `bun run lint:design` and `bun run lint:tokens` show no new debt.
-- **SC-005** Click-through on a running local hub, on the POS calendar, with a role that has `pos:create` but not `pos:edit`. This is the only role that sees the drawer's service controls yet is refused by the POS group route:
-  - remove a service;
-  - drag an appointment.
+- **SC-005** Click-through on a local hub bound to 127.0.0.1, on `/pos/appointments`, signed in with a role whose capabilities include `pos:create` but not `pos:edit`.
+  - Why this role: the page shows it the drawer's service controls and lets it drag (`canSchedule = pos:edit || pos:create`, `pos/appointments/PageBody.svelte:274`). The central write gate refuses its writes with 403. `PATCH /api/pos/appointments/[id]`, `POST …/[id]/group` and `POST /api/pos/tickets/[id]/schedule` all need `pos:edit` (`rbac.service.ts:1080-1095`); only the exact collection paths are `create` work (`:952-960`).
+  - Each action and its expected text:
+
+    | Action | Site | Expected after the fix |
+    |---|---|---|
+    | (a) remove a service from a two-service appointment | 8 | the dialog's alert reads "No tienes permiso para esto." |
+    | (b) drag an appointment to a new time | 12 | toast "No se pudo mover la cita", detail "No tienes permiso para esto." |
+    | (c) drop an unscheduled service on a time | 10 | toast "No se pudo mover la cita", detail "No tienes permiso para esto." |
+    | (d) split a service off a visit | 11 | the toast detail reads "No tienes permiso para esto." |
+
+  (a) and (b) are required; (c) and (d) run if the seed data has an unscheduled service and a multi-service visit.
 
   If no signed-in local stack can run, this goes under Not covered with the concrete blocker. Production is never used.
 
 ## Not covered
 
-- Sites 10 and 11 sit in the POS calendar page, which has no mounted test harness. The helper's unit test and the click-through cover them.
+- Sites 10 and 11 sit in the POS calendar page, which has no mounted test harness. The helper's unit test covers the mapping. Only click-through steps (c) and (d) cover the wiring, and only if the click-through runs.
 - A switched-off module answers 403 and reads "No tienes permiso para esto." The real cause is a module setting. Telling those apart needs a server code (spec 138 #701).
 - The overlap dialog no longer names the conflicting appointment, because the server only sends that name as English text with ISO timestamps.
 - Reads that show a number outside these screens:
@@ -168,5 +177,5 @@ The book is about API design. Here it supports reading the machine code and then
   - `BookingEditForm.svelte:262` (a delete refused with 403 reads "time no longer available");
   - `CashCountDue.svelte:95`.
 - `BookingsView.svelte:75-79` builds a mover with `onError: () => {}`, so failures there stay silent.
-- The drawer load's non-404 failures (`:307`) belong to Slice A's line. A follow-up can route them through the same helper.
+- The drawer load's non-404 failures (`:307`) have no owner today. Slice A covers only the load's 404. This is an open end, recorded in the proposal; a follow-up can route them through the same helper.
 - Turning the server's 400 texts into sentences is spec 138 (#700).

@@ -78,7 +78,7 @@ Add `import { refusalMessage, refusalBody } from './kit/write-refusal';` to the 
   - The first line of `confirmRemoveService` becomes `removeFailure = null;`.
   - On any non-OK reply, read the body once: `const j = await refusalBody(res);`.
   - Keep `track('visit_service_remove_blocked', …)` for the 409. Read `references` from `j`, cast as today.
-  - Set `removeFailure = refusalMessage(res.status, j)`, then `throw new Error('refused')`.
+  - Set `removeFailure = refusalMessage(res.status, j)`, then `throw new Error('refused')`. The throw is what keeps `ConfirmDialog` open and makes it show `failureMessage` (`ConfirmDialog.svelte:62-67`); the error's own text is never shown.
   - The dialog prop becomes `failureMessage={removeFailure ?? m.sched_write_failed()}`. A thrown network error therefore reads the generic sentence, not "already paid".
 - **Site 9 (`:795-802`, dialog `:1854`).**
   - Use the same pattern, with `overrideFailure`. Reset it at the top of `confirmAddOverride`.
@@ -127,10 +127,8 @@ Run each command as its own step, never piped, and read its exit code.
 1. `bunx vitest run src/lib/components/scheduling`.
 2. `bun run check`, `bun run lint:design`, `bun run lint:tokens`.
 3. Click-through on a local hub bound to 127.0.0.1, never production.
-   - Use a role with `pos:create` but not `pos:edit`. The POS calendar shows it the service controls (`pos/appointments/PageBody.svelte:274`), and the POS group route refuses it with 403.
-   - Do two things on `/pos/appointments`:
-     - (a) remove a service from a two-service appointment;
-     - (b) drag an appointment to a new time.
+   - Use a role whose capabilities include `pos:create` but not `pos:edit`. The POS calendar shows it the service controls and drag (`pos/appointments/PageBody.svelte:274`); the central write gate refuses its writes with 403 (`rbac.service.ts:1080-1095`).
+   - Run the four actions in the spec's SC-005 table on `/pos/appointments` and compare each with its expected text. (a) remove a service (site 8) and (b) drag (site 12) are required; (c) drop an unscheduled service (site 10) and (d) split (site 11) run if the seed data allows.
    - If no signed-in local stack can run (earlier workers found that the QA database does not decrypt), record the concrete blocker under Not covered in the PR body.
 4. CI on the PR is green.
 
