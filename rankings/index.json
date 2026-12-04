@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T08:17:08.197Z",
+	"generatedAt": "2026-12-04T08:47:12.515Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -19064,6 +19064,39 @@
 			"scoredAt": "2026-11-28T12:15:32.098Z"
 		},
 		{
+			"key": "pr:minion_hub#767",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#767 feat(components): register every exported component in the manifest (AI-ready S3)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/767",
+			"sourceUpdatedAt": "2026-12-04T08:22:03Z",
+			"sourceFingerprint": "688641855c9f826cfba18749af0de47a02e83b379f1f6e4d1d259b34a6ee035f",
+			"score": 47,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Open PR with concrete diff, passing tests (303/303, 0 lint/type errors), and verified manifest growth from 40 to 71 components improves AI-agent discoverability.",
+			"evidence": [
+				"component-manifest.test.ts now fails when barrels export unregistered components",
+				"static/components.json regenerated: 40 → 71 components",
+				"vitest 303/303, bun run check: 0 errors"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T08:47:12.327Z"
+		},
+		{
 			"key": "proposal:2026-09-29-hub-data-view-container",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -21532,38 +21565,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T00:17:24.740Z"
-		},
-		{
-			"key": "pr:minion_hub#767",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#767 feat(components): register every exported component in the manifest (AI-ready S3)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/767",
-			"sourceUpdatedAt": "2026-12-04T08:05:39Z",
-			"sourceFingerprint": "5f28346449d36ab9dce6793058320c36c089b3cb6fc29833f0ecdf38560c96b1",
-			"score": 44,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Open PR with detailed proof of passing tests and lint that completes the component manifest for AI tooling discoverability.",
-			"evidence": [
-				"40 → 71 components",
-				"vitest 303/303, bun run check 0 errors"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T08:17:07.992Z"
 		},
 		{
 			"key": "pr:minion-meta#853",
@@ -32795,6 +32796,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:48:36.033Z"
+		},
+		{
+			"key": "issue:minion-meta#1158",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1158 [monitor:unstick] rank run 1927a6a3 (minion-meta) failed: both ranking providers errored on batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1158",
+			"sourceUpdatedAt": "2026-12-04T08:17:22Z",
+			"sourceFingerprint": "e0f8dde90cb366c3bc3110ee062612f9c715f2e427579bb3cf3fe6786b1eabf7",
+			"score": 35,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "Automated monitor diagnosis itself concludes this was a transient provider outage with no spec/code problem, safe to retry as-is.",
+			"evidence": [
+				"Diagnosis: transient/infra fault, not a task-logic failure",
+				"Recommendation: safe to retry the run as-is",
+				"No evidence of a spec/code problem or injected instructions in the log"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T08:47:12.327Z"
 		},
 		{
 			"key": "issue:minion-meta#326",
