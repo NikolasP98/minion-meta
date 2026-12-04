@@ -3,7 +3,7 @@ id: postmerge-minion-hub-5dceed7cf979
 title: "Post-merge finding — scan-gap in static/components.json (minion_hub)"
 status: review
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 repos: [minion-hub]
 tags: [infra]
 source: postmerge-discovery
@@ -36,19 +36,10 @@ A complete rescan retrieves this file, or a human confirms the gap is expected a
 3. If it's hand-authored config, re-run the scan on it explicitly or add a pre-commit hook to validate its schema.
 4. File the scan gap with the CI team — GitHub may have a size/type limit on patches; the scan pipeline may need a fallback for large added files.
 
+
 ## Latest occurrence
 
-- repo: `NikolasP98/minion_hub@a2200c4`
-- merged PR: https://github.com/NikolasP98/minion_hub/pull/760
+- repo: `NikolasP98/minion_hub@d5616b9`
+- merged PR: https://github.com/NikolasP98/minion_hub/pull/767
 - file: `static/components.json`
-- checked: 2026-12-02
-
-## Reconciliation note (2026-12-02, proposal-sweep)
-
-Same class of finding already tracked under `2026-09-08-platform-qc-remediation`'s
-scan-pipeline-gap tracking (dozens of prior large/binary/generated-file scan gaps
-in this repo and `minion_site` are flagged there). Flagged `duplicate_candidate`
-rather than merged: `static/components.json` is a distinct file from prior
-occurrences, so a human should confirm it's covered by the same remediation
-slice (or is a new instance of the same root cause — large added files bypassing
-diff scanning) before folding it in or closing it separately.
+- checked: 2026-12-04
