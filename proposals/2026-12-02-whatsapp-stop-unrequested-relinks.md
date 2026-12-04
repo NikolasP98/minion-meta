@@ -1,9 +1,9 @@
 ---
 id: 2026-12-02-whatsapp-stop-unrequested-relinks
 title: "WhatsApp: stop relinks the user did not ask for"
-status: draft
+status: approved
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 repos: [minion, minion_hub]
 tags: [data, logic]
 value: 9
@@ -12,6 +12,18 @@ source: erp-voice-note-2026-12-02
 ---
 
 # WhatsApp: stop relinks the user did not ask for
+
+## Owner decisions (4 Dec 2026)
+
+- **Go:** "Merge and start slices 1 and 4." S1 ships first, then S4 on top of it. S2, S3
+  and S5 wait.
+- **Question 1, +51 90…738:** it stays with the **faces** gateway. The default gateway must
+  not start it. The claim is set for faces by an operator step before the S1 gateway
+  image is deployed, so the result does not depend on which gateway restarts first (see
+  S1, "Existing duplicate").
+- **Question 3, the S4 alert:** it goes to **both** the hub inbox and a WhatsApp message to
+  the owner.
+- **Question 2** (a relink that scans a different number) is still open. It belongs to S5.
 
 Owner (voice note, 2 Dec 2026): "I feel like I'm constantly getting disconnected from WhatsApp.
 And either I have to reconnect or the reconnection logic is stupid... it should have some kind of
@@ -144,8 +156,11 @@ Two more rules:
 - **Hub unreachable:** the gateway starts the account anyway, logs the failed claim, and retries
   on the next health check. A down hub must not take the front desk offline.
 
-For the production pair, a person seeds the claim for the gateway that keeps +51 90…738 before S1
-is switched on. Otherwise the first gateway to restart wins.
+**Existing duplicate.** For the production pair, an operator writes the claim for the faces
+gateway before the S1 gateway image is deployed: one `insert` into the claims table, run on the
+server, naming the faces gateway row and its account id for +51 90…738. It is not a committed
+seed migration, because this repository and the hub repository are public and the full number
+would be published. Without that row, the first gateway to restart wins.
 
 ### S2: wait for the credential save before closing
 
@@ -272,3 +287,5 @@ test files, never the full suite.
    them.
 3. **The S4 alert:** where should it go? The options are the hub inbox, Telegram, or the WhatsApp
    number of another account.
+
+Answers to 1 and 3 are recorded under "Owner decisions" at the top. Question 2 is open.
