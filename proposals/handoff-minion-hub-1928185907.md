@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-1928185907
 title: Handoff marker — src/lib/components/ui/Select.svelte (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-e8460333c9cf
 created: 2026-12-04
 updated: 2026-12-04
 repos: [minion-hub]

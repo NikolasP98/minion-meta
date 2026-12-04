@@ -40,3 +40,10 @@ The `TODO(handoff)` marker at `src/lib/components/ui/Popover.svelte` is removed,
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/768
 - file: `src/lib/components/ui/Popover.svelte`
 - checked: 2026-12-04
+
+## Merged from handoff-minion-hub-1411190441
+
+The handoff-ledger sweep independently flagged the same marker:
+
+- `NikolasP98/minion_hub@master src/lib/components/ui/Popover.svelte:76` — when the panel has nothing focusable, focus stays on the trigger and Escape does
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ui/Popover.svelte#L76

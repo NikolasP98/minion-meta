@@ -40,3 +40,10 @@ The `TODO(handoff)` marker at `src/lib/components/ui/Select.svelte` is removed, 
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/768
 - file: `src/lib/components/ui/Select.svelte`
 - checked: 2026-12-04
+
+## Merged from handoff-minion-hub-1928185907
+
+The handoff-ledger sweep independently flagged the same marker:
+
+- `NikolasP98/minion_hub@master src/lib/components/ui/Select.svelte:19` — the name (label, aria-label or aria-labelledby) is still optional here.
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ui/Select.svelte#L19

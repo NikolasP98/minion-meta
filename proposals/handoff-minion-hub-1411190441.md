@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-1411190441
 title: Handoff marker — src/lib/components/ui/Popover.svelte (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-53479ead2d8d
 created: 2026-12-04
 updated: 2026-12-04
 repos: [minion-hub]
