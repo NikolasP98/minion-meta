@@ -16,6 +16,8 @@ const input = { value: '', type: 'email' as const };
 ({ ...input, label: 'Email' }) satisfies InputProps;
 ({ ...input, labelledBy: 'email-heading' }) satisfies InputProps;
 ({ ...input, ariaLabel: 'Email' }) satisfies InputProps;
+({ ...input, 'aria-labelledby': 'email-heading' }) satisfies InputProps;
+({ ...input, 'aria-label': 'Email' }) satisfies InputProps;
 // @ts-expect-error an input with no name
 input satisfies InputProps;
 
@@ -24,6 +26,8 @@ const textarea = { value: '', rows: 3 };
 ({ ...textarea, label: 'Notes' }) satisfies TextareaProps;
 ({ ...textarea, labelledBy: 'notes-heading' }) satisfies TextareaProps;
 ({ ...textarea, ariaLabel: 'Notes' }) satisfies TextareaProps;
+({ ...textarea, 'aria-labelledby': 'notes-heading' }) satisfies TextareaProps;
+({ ...textarea, 'aria-label': 'Notes' }) satisfies TextareaProps;
 // @ts-expect-error a textarea with no name
 textarea satisfies TextareaProps;
 
@@ -32,6 +36,8 @@ const select = { value: 'main', options: [{ value: 'main', label: 'Main' }] };
 ({ ...select, label: 'Clinic' }) satisfies SelectProps;
 ({ ...select, labelledBy: 'clinic-heading' }) satisfies SelectProps;
 ({ ...select, ariaLabel: 'Clinic' }) satisfies SelectProps;
+({ ...select, 'aria-labelledby': 'clinic-heading' }) satisfies SelectProps;
+({ ...select, 'aria-label': 'Clinic' }) satisfies SelectProps;
 // @ts-expect-error a select with no name
 select satisfies SelectProps;
 
@@ -68,8 +74,10 @@ describe.each(controls)('%s accessible name', (_name, Component, tag) => {
     expect(body).not.toContain('<label');
   });
 
-  it('keeps a native aria-label passed through the rest props', () => {
-    const { element } = control({ label: '', 'aria-label': 'Clinic' });
-    expect(element).toContain('aria-label="Clinic"');
+  it('takes the native spellings, which win over the camelCase ones', () => {
+    const { element } = control({ 'aria-labelledby': 'clinic-heading', labelledBy: 'other' });
+    expect(element).toContain('aria-labelledby="clinic-heading"');
+    expect(element).not.toContain('other');
+    expect(control({ 'aria-label': 'Clinic' }).element).toContain('aria-label="Clinic"');
   });
 });
