@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-ai-424533940
 title: Handoff marker — extensions/whatsapp/src/channel.ts (minion-ai)
-status: draft
+status: merged
+merged_into: 2026-12-02-whatsapp-stop-unrequested-relinks
 created: 2026-12-04
 updated: 2026-12-04
 repos: [minion-ai]
