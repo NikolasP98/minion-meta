@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-53479ead2d8d
 title: "Post-merge finding — todo-handoff in src/lib/components/ui/Popover.svelte (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-04
 updated: 2026-12-04
 repos: [minion-hub]
