@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-04T05:17:33.580Z",
+	"generatedAt": "2026-12-04T05:47:25.638Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -22814,38 +22814,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-04T01:59:11.839Z"
-		},
-		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-04",
-			"sourceFingerprint": "2d81bf01c98b87fa2f36bb7bbe57fed616369c86e79838384f2e1ca705a6d60c",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "Fifteen unrelated TODO fragments across receivables, scheduling, CRM/POS auth, billing, and gateway binding are bundled under a single rankings/index.json marker, so no coherent single outcome can be executed.",
-			"evidence": [
-				"Markers span disparate domains: RLS transaction client, agenda closures, CRM/POS auth, accrual counting, gateway binding immutability",
-				"15 distinct line-anchored fragments in one file"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T02:02:30.043Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-2988591151",
@@ -48469,19 +48437,19 @@
 			},
 			"readiness": {
 				"specification": 6,
-				"implementation": 3
+				"implementation": 2
 			},
 			"confidence": 6,
 			"recommendation": "prune",
 			"relatedKeys": [],
-			"rationale": "The attached diagnosis already concludes this was a transient provider JSON-parse fault with a healthy repo/catalog state and recommends simply retrying the run.",
+			"rationale": "The attached diagnosis itself concludes the catalog and repo state were healthy and only a single ranking-provider JSON-parse call misbehaved transiently.",
 			"evidence": [
-				"diagnosis: catalog and git state are healthy, only the batch-1 ranking call misbehaved",
-				"recommendation: safe to retry the run"
+				"\"the catalog and git state are healthy, only the batch-1 ranking call misbehaved\"",
+				"\"Recommendation: safe to retry the run\""
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-27T05:23:50.070Z"
+			"scoredAt": "2026-12-04T05:47:25.438Z"
 		},
 		{
 			"key": "issue:minion-meta#1125",
@@ -51116,6 +51084,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-04T02:00:53.576Z"
+		},
+		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-04",
+			"sourceFingerprint": "a4e4a46f65a454ce2d2dae95fa2212dc501cea4eece2a504ec76d21728138387",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 4,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "The listed markers reference unrelated subsystems (RLS pg-pool, CRM/POS, agenda closures, F1 mapping) inside a generated catalog file, indicating quoted candidate text was misidentified as literal source TODOs rather than an actionable defect in rankings/index.json itself.",
+			"evidence": [
+				"markers cite rankings/index.json lines about 'RLS client', 'CRM/POS leave-return', 'F1 mapping cutover' — unrelated to minion-meta ranking logic",
+				"summary notes markers are 'text copied out of repository source this sweep did not write'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-04T05:47:25.438Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3062843045",
