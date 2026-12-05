@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-8827a7378fae
 title: "Post-merge finding — todo-handoff in src/server/services/reminders.service.ts (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-05
 updated: 2026-12-05
 repos: [minion-hub]
