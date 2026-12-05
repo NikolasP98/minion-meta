@@ -27,5 +27,5 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-05)
 
-- `NikolasP98/minion_hub@master src/server/services/inbox/rules/appointment-overdue.ts:64` — the
+- `NikolasP98/minion_hub@master src/server/services/inbox/rules/appointment-overdue.ts:64` — a
   https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/inbox/rules/appointment-overdue.ts#L64
