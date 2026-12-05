@@ -7,6 +7,7 @@ updated: 2026-12-05
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+merged_from: handoff-minion-hub-3905766313
 ---
 
 # Post-merge finding — todo-handoff in `src/lib/automations/system-automations.ts`
@@ -44,3 +45,6 @@ The `TODO(handoff)` marker at `src/lib/automations/system-automations.ts` is rem
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/773
 - file: `src/lib/automations/system-automations.ts`
 - checked: 2026-12-05
+
+Merged from `handoff-minion-hub-3905766313` (handoff-sweep, same marker): source line
+https://github.com/NikolasP98/minion_hub/blob/master/src/lib/automations/system-automations.ts#L48

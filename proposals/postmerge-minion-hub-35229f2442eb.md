@@ -1,12 +1,13 @@
 ---
 id: postmerge-minion-hub-35229f2442eb
 title: "Post-merge finding — scan-gap in deps/minion-stack-ui-0.1.0-durability.h6037b84443f4cf296fa096dd4f85c1e525ebc0b743d6b823572afc5ecea8016e.tgz (minion_hub)"
-status: draft
+status: review
 created: 2026-12-05
 updated: 2026-12-05
 repos: [minion-hub]
 tags: [infra]
 source: postmerge-discovery
+duplicate_candidate: 2026-09-08-platform-qc-remediation
 ---
 
 # Post-merge finding — scan-gap in `deps/minion-stack-ui-0.1.0-durability.h6037b84443f4cf296fa096dd4f85c1e525ebc0b743d6b823572afc5ecea8016e.tgz`
