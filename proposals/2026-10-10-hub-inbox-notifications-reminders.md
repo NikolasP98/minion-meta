@@ -236,3 +236,33 @@ live Postgres, `qa:seed:verify` 225/225.
     because a cron-auth request has no locale; fixed in the data by hand for
     this release. Use a fixed Spanish title like the evaluator rules do, or
     resolve the locale explicitly, before the next release.
+
+## Open ends (2026-12-04, appointment links — UI/UX calibre plan, Slice A)
+
+Hub Slice A adds `bookingHref(id)` (`src/lib/components/scheduling/kit/booking-href.ts`): an
+appointment link goes to `/scheduling/calendar?booking=<id>` when the viewer can open it, else
+`/pos/appointments?booking=<id>`, else plain text. Both calendars now read `?booking=`. These ends
+stay open; line numbers are from hub `master` `d5616b95`.
+
+1. **`?line=` is unread.** `service-paid-unscheduled.ts:47` links `/pos/appointments?line=<id>`;
+   no page reads `line`. Spec 134's "Pendientes" tray is meant to replace this notice.
+2. **`?grant=`, `?plan=` and `?item=` are unread.** `package-expiring.ts:89`
+   (`/pos/accounts?grant=`), `plan-overdue.ts:78` (`/pos/accounts?plan=`) and `stock-low.ts:73`
+   (`/stock/items?item=`) land on the whole page.
+3. **A notice stored per role has one link for everyone.** Notices are stored once per role
+   (`inbox.service.ts:288` skips existing `dedupe_key`s), so their `href` cannot follow the reader's
+   access the way `bookingHref()` does. `visit-unpaid.ts:126` and `appointment-overdue.ts` link
+   `/scheduling/calendar?booking=`, which a POS-only reader cannot open. The `TODO(handoff)` in
+   `appointment-overdue.ts` points here; the one in `visit-unpaid.ts:125` points at it.
+4. **`pos/accounts/PageBody.svelte:140-143` `TODO(handoff)`.** The pending-invoice link still hops
+   to the calendar day; it can now use `bookingHref(<id>)` instead. The comment still names the
+   missing proposal `2026-09-28-hub-booking-deep-link-param.md`.
+5. **Scheduling-only links next to the fixed ones.** CRM contact "new booking"
+   (`crm/[contactId]/PageBody.svelte:1141`, `/scheduling/bookings/new?contact=`), CRM "day view"
+   (`:1157`, `/scheduling/calendar?view=day&date=`) and invoice "edit booking"
+   (`finances/invoices/[id]/PageBody.svelte:644`, `/scheduling/bookings/<id>/edit`) are still shown
+   to roles that cannot open scheduling.
+6. **The pending-DNI notice cannot link to the person.** The rule holds `parties.id`, but
+   `crm/[contactId]` loads by `crm_contacts.id`, so hub #770 sends both CRM notices (birthday and
+   pending DNI) to the list `/crm/customers`. Linking the record needs a `crm_contacts.party_id`
+   lookup; `TODO(handoff)` in `src/server/services/inbox/rules/crm-dni-pending.ts` (#770's branch).
