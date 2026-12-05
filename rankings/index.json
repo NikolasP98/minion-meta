@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-05T04:16:57.310Z",
+	"generatedAt": "2026-12-05T04:47:16.566Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1532,6 +1532,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:43:44.724Z"
+		},
+		{
+			"key": "issue:minion-meta#265",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#265 [monitor:unstick] Factory queue wedged",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/265",
+			"sourceUpdatedAt": "2026-12-05T04:17:02Z",
+			"sourceFingerprint": "4972f1c98fc4c3a1e69499be9181741dc3e762d998c3ea9e795fd5d7b8a21977",
+			"score": 75,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 7,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 4
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "An automated monitor reports the factory queue wedged with runs stuck >15m, which blocks all downstream factory work until the runner is restarted or diagnosed.",
+			"evidence": [
+				"source: unstick, fingerprint unstick-queue-wedged",
+				"queued run(s) with nothing running for >15m; runner may need a restart"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T04:47:16.384Z"
 		},
 		{
 			"key": "spec:2026-10-03-readiness-hub-fresh-authority-spec",
@@ -23675,6 +23707,38 @@
 			"scoredAt": "2026-12-02T07:19:17.531Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-76f26ce09e5c",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/mcp/oauth.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-76f26ce09e5c.md",
+			"sourceUpdatedAt": "2026-11-21",
+			"sourceFingerprint": "6520efdd9793d49a63f0937876b80c3c3f6f8f6b7b66e8d62efe7072356e221a",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A clear, bounded fix (90-day inactivity cleanup job for OAuth apps) addresses a security/hygiene gap in minion_hub with a defined definition of done.",
+			"evidence": [
+				"TODO(handoff): apps that still have a connection are never pruned; add an unused-for-90-days",
+				"Fix direction: Add a background cleanup job... soft-deletes apps unused for 90 days"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T04:47:16.384Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-7d52df5770f2",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -27562,40 +27626,6 @@
 			"scoredAt": "2026-11-30T16:30:59.673Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-76f26ce09e5c",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/mcp/oauth.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-76f26ce09e5c.md",
-			"sourceUpdatedAt": "2026-11-21",
-			"sourceFingerprint": "6520efdd9793d49a63f0937876b80c3c3f6f8f6b7b66e8d62efe7072356e221a",
-			"score": 40,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-fdcedcc97f88"
-			],
-			"rationale": "Unpruned stale OAuth apps are a hygiene/security concern but not urgent given no reported exploitation.",
-			"evidence": [
-				"TODO(handoff): apps that still have a connection are never pruned; add an unused-for-90-days",
-				"file: src/server/mcp/oauth.service.ts:265"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T04:16:59.320Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-7fcc585521e0",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -28691,6 +28721,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T13:17:54.482Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-fdcedcc97f88",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/mcp/oauth-logic.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-fdcedcc97f88.md",
+			"sourceUpdatedAt": "2026-11-21",
+			"sourceFingerprint": "482916b976d1d1edd59c40731affcdc14f437b181a5db4b4674298972744ede4",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Adding a well-known OAuth client metadata endpoint is a clearly scoped interop/security improvement that currently blocks strict OAuth providers from integrating.",
+			"evidence": [
+				"TODO(handoff): Client ID Metadata Documents (CIMD) are not supported",
+				"Fix direction: Add a .well-known/oauth-client-metadata.json endpoint... improves both security and interop"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T04:47:16.384Z"
 		},
 		{
 			"key": "spec:2026-08-03-crm-icp-score-spec",
@@ -33486,40 +33548,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T11:48:36.648Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-fdcedcc97f88",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/mcp/oauth-logic.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-fdcedcc97f88.md",
-			"sourceUpdatedAt": "2026-11-21",
-			"sourceFingerprint": "482916b976d1d1edd59c40731affcdc14f437b181a5db4b4674298972744ede4",
-			"score": 36,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-76f26ce09e5c"
-			],
-			"rationale": "Lack of CIMD support may block strict OAuth clients but no concrete blocked integration is cited.",
-			"evidence": [
-				"TODO(handoff): Client ID Metadata Documents (CIMD) are not supported",
-				"file: src/server/mcp/oauth-logic.ts:86"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T04:16:59.320Z"
 		},
 		{
 			"key": "spec:2026-10-03-site-alternate-metadata-spec",
@@ -45512,38 +45540,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-04T21:18:59.371Z"
-		},
-		{
-			"key": "issue:minion-meta#265",
-			"kind": "issue",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "#265 [monitor:unstick] Factory queue wedged",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/265",
-			"sourceUpdatedAt": "2026-11-19T00:17:02Z",
-			"sourceFingerprint": "6dc883eb4e933508595dabbff7e975d70081331c9c639a123d4430fb77a495b2",
-			"score": 25,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Two-week-old automated queue-wedged alert appears stale given subsequent factory commit activity.",
-			"evidence": [
-				"alert dated 2026-11-19 while repo shows factory commits through 2026-12-03",
-				"generic runner-restart suggestion with no further detail"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-03T01:43:19.249Z"
 		},
 		{
 			"key": "issue:minion-meta#707",
