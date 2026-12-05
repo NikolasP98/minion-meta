@@ -9,6 +9,8 @@ tags: [logic]
 source: postmerge-discovery
 ---
 
+<!-- merged from handoff-minion-hub-3342285018 (handoff-sweep marker for the same TODO(handoff)) -->
+
 # Post-merge finding — todo-handoff in `src/server/services/inbox/rules/crm-dni-pending.ts`
 
 Filed automatically by the factory post-merge discovery loop: a deterministic
@@ -44,3 +46,7 @@ The mismatch between `crm_contacts.id` and `parties.id` creates a data-loading b
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/770
 - file: `src/server/services/inbox/rules/crm-dni-pending.ts`
 - checked: 2026-12-05
+
+## From merged duplicate (handoff-minion-hub-3342285018)
+
+Permalink to the marker line: https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/inbox/rules/crm-dni-pending.ts#L75

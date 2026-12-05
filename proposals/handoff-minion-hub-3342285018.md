@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-3342285018
 title: Handoff marker — src/server/services/inbox/rules/crm-dni-pending.ts (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-5020d7f91260
 created: 2026-12-05
 updated: 2026-12-05
 repos: [minion-hub]
