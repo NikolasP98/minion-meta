@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-05T03:17:44.982Z",
+	"generatedAt": "2026-12-05T03:47:29.682Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -9302,6 +9302,41 @@
 			"scoredAt": "2026-11-30T16:32:04.398Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-8827a7378fae",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/reminders.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-8827a7378fae.md",
+			"sourceUpdatedAt": "2026-12-05",
+			"sourceFingerprint": "343f79a47b0410506b7e4726174ef217e0d193f1b414bf3a9db3c0d05b469d30",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-cecd7f9bafc2"
+			],
+			"rationale": "Failed reminder sends are never retried, causing permanent message loss to users, and the proposal gives a concrete backoff-retry fix direction.",
+			"evidence": [
+				"TODO(handoff): spec 139 §6 - a failed send is never retried",
+				"merged PR #773 in src/server/services/reminders.service.ts",
+				"approved status"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T03:47:29.481Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-9e33ef1698dc",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -9462,6 +9497,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T11:48:36.648Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-cecd7f9bafc2",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/reminders.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-cecd7f9bafc2.md",
+			"sourceUpdatedAt": "2026-12-05",
+			"sourceFingerprint": "aa189d9ea799e0a79226b51c5bff429e67db0a6d30321a0711fccfadfa3cfe38",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-8827a7378fae"
+			],
+			"rationale": "Reminder sends route through the hub's shared SYSTEM gateway instead of the org's own lease, risking silent failures or wrong auth, though the fix needs more design than a simple patch.",
+			"evidence": [
+				"TODO(handoff): spec 139 §6 - sends go through the hub's SYSTEM gateway, not the org's lease",
+				"merged PR #773 in src/server/services/reminders.service.ts",
+				"approved status"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T03:47:29.481Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-dca03692bd9a",
@@ -11641,38 +11711,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-28T12:36:52.107Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-b9cf004e84e8",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/automations/system-automations.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b9cf004e84e8.md",
-			"sourceUpdatedAt": "2026-12-05",
-			"sourceFingerprint": "cbc8ff000c472f51d87a9a6ef96b4d17a501dbb7aeb3d9425faac8f19abc1170",
-			"score": 55,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Missing automations-registry entry means the hourly POS shift auto-close job required by spec 148 never fires.",
-			"evidence": [
-				"TODO(handoff): /api/pos/shifts/auto-close missing from automations list per spec 148",
-				"fix steps given: add registry entry, verify vercel.json cron trigger"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T03:17:44.785Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-be63058477f5",
@@ -17210,6 +17248,39 @@
 			"scoredAt": "2026-12-03T23:17:18.262Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-b9cf004e84e8",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/automations/system-automations.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b9cf004e84e8.md",
+			"sourceUpdatedAt": "2026-12-05",
+			"sourceFingerprint": "2a75158ed63dc1473f4b5b4223ded538f68bd5346f4e721dda6edc78760c1d66",
+			"score": 50,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "The hourly POS shift auto-close endpoint is missing from the automations registry, leaving shifts incomplete instead of auto-closing per spec 148, with a clear concrete fix.",
+			"evidence": [
+				"TODO(handoff): /api/pos/shifts/auto-close ... missing from this list",
+				"merged from two independent sweeps (handoff + postmerge) confirming recurrence",
+				"approved status"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T03:47:29.481Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-c1b3044762bb",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -19302,41 +19373,6 @@
 			"scoredAt": "2026-11-29T04:47:16.599Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-8827a7378fae",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/reminders.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-8827a7378fae.md",
-			"sourceUpdatedAt": "2026-12-05",
-			"sourceFingerprint": "9e0cb208690775f37c504bc56799061902850b5c11115cb9de751f48f1501751",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-cecd7f9bafc2"
-			],
-			"rationale": "Both postmerge findings sit in the same reminders.service.ts file under spec 139 §6 and should become one reminders-reliability goal rather than two separate ones.",
-			"evidence": [
-				"marker cites spec 139 §6 in reminders.service.ts",
-				"fix direction proposes retry queue with backoff",
-				"auto-filed by post-merge discovery loop, not yet actioned"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T03:06:33.162Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-92e3e453a2ae",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -19431,41 +19467,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T09:48:27.135Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-cecd7f9bafc2",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/reminders.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-cecd7f9bafc2.md",
-			"sourceUpdatedAt": "2026-12-05",
-			"sourceFingerprint": "fc34600fc5fbbcd281ac7eb9113b2eac54190efbba5b579dc62d901fed68df3b",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-8827a7378fae"
-			],
-			"rationale": "Shares the same file and spec 139 §6 section as the retry-logic finding, so both should be folded into a single reminders-delivery-reliability goal.",
-			"evidence": [
-				"marker cites spec 139 §6 in reminders.service.ts",
-				"sends currently use hub SYSTEM gateway rather than org's own lease",
-				"auto-filed finding, no fix started yet"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T03:06:33.162Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-e7685a39cf2a",
@@ -35129,38 +35130,6 @@
 			"scoredAt": "2026-12-04T22:01:01.145Z"
 		},
 		{
-			"key": "pr:minion_hub#780",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#780 fix(stock): one entry per unit in the unit picker",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/780",
-			"sourceUpdatedAt": "2026-12-05T03:15:38Z",
-			"sourceFingerprint": "29b479f2e002bcc2a71181293f8192f048d56aab6df1d324e86f05e9fbf5963e",
-			"score": 33,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Ready, already-tested PR fixing a narrow duplicate-entry bug in the unit picker with CI green.",
-			"evidence": [
-				"stock tests 101/101 passing, CI green",
-				"PR open with Storybook proof of single-entry behavior"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T03:17:44.785Z"
-		},
-		{
 			"key": "pr:minion_site#28",
 			"kind": "pr",
 			"stage": "development",
@@ -43726,40 +43695,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T19:17:42.404Z"
-		},
-		{
-			"key": "pr:minion-meta#1167",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1167 spec(159): one entry per unit in the hub unit picker (compressed hotfix spec)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1167",
-			"sourceUpdatedAt": "2026-12-05T02:28:02Z",
-			"sourceFingerprint": "35407d2e9d30e5f777301c4881279918d2ec309cf191ddee4ee79ae40f65074c",
-			"score": 26,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#780"
-			],
-			"rationale": "Compressed hotfix spec explicitly naming the bypassed Spec Kit steps, paired one-to-one with the already-tested #780 implementation.",
-			"evidence": [
-				"names bypassed steps: clarify, plan, tasks, analyze, board stub",
-				"Implementation: minion_hub#780, branch fix/unit-picker-dedupe"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T02:48:09.875Z"
 		},
 		{
 			"key": "pr:minion-meta#886",
@@ -54644,6 +54579,38 @@
 			"scoredAt": "2026-12-02T13:48:04.340Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-05",
+			"sourceFingerprint": "f85d7372c60316cbc4fdd4fbc0d4ef9d13435f19e4e388c107e49f4f7874e7d8",
+			"score": 15,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "The listed markers are quoted text pulled from rankings/index.json's own catalog content (other proposals' summaries), indicating a self-referential scan artifact rather than a real code TODO to fix.",
+			"evidence": [
+				"source file is rankings/index.json itself, the ranking system's own data",
+				"marker quotes match text found verbatim in other proposal summaries in this same batch"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T03:47:29.481Z"
+		},
+		{
 			"key": "issue:minion-meta#1052",
 			"kind": "issue",
 			"stage": "proposal",
@@ -55495,38 +55462,6 @@
 			"scoredAt": "2026-12-05T02:00:16.925Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-05",
-			"sourceFingerprint": "745393d312ccc8379e00d9067c89cc06ccf67ab23b3155375e122983c38d08c9",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Target file rankings/index.json is this ranking pipeline's own generated data store, so the 'markers' appear to be quoted rationale fragments, not real code TODOs.",
-			"evidence": [
-				"target path is rankings/index.json (a generated ranking output file)",
-				"quoted fragments are truncated sentences with trailing JSON commas/escapes typical of stored rationale text"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T03:17:44.785Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-3236367837",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -55843,37 +55778,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
-		},
-		{
-			"key": "run:minion_hub#47471033205",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47471033205",
-			"sourceUpdatedAt": "2026-12-05T03:07:32Z",
-			"sourceFingerprint": "8934d1bacb2f365c5da108f22f3130cc46b2464f4f5c44d443b4fbafeb85719a",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Routine in-progress CI run status is not a scoped work item for the goal board.",
-			"evidence": [
-				"kind: run, stage: testing, status: in_progress"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T03:17:44.785Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3652542388",
