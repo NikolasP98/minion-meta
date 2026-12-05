@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-05T23:16:58.347Z",
+	"generatedAt": "2026-12-05T23:47:36.966Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -10308,38 +10308,6 @@
 			"scoredAt": "2026-12-05T13:33:01.102Z"
 		},
 		{
-			"key": "proposal:2026-11-10-faces-weekly-sync-backlog",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "FACES weekly sync (2026-11-10) — receivables noise, client lookup, campaign attribution, variable consumption",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-10-faces-weekly-sync-backlog.md",
-			"sourceUpdatedAt": "2026-11-10",
-			"sourceFingerprint": "8078c6b858865caece7fc86250b3262919dc42a55c4cdf2a2701aeb5355f2cb9",
-			"score": 56,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "Bundles a well-measured billing bug with several unrelated ops/training/decision items that need separate scoping before paid execution.",
-			"evidence": [
-				"111 bookings have service price 0 yet count as owed forever",
-				"~143 past priced bookings in Sep-Nov are unlinked to any charge"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T23:17:28.087Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-3273969561",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -10833,6 +10801,39 @@
 			"scoredAt": "2026-12-02T11:48:36.648Z"
 		},
 		{
+			"key": "proposal:2026-11-10-faces-weekly-sync-backlog",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "FACES weekly sync (2026-11-10) — receivables noise, client lookup, campaign attribution, variable consumption",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-10-faces-weekly-sync-backlog.md",
+			"sourceUpdatedAt": "2026-11-10",
+			"sourceFingerprint": "8078c6b858865caece7fc86250b3262919dc42a55c4cdf2a2701aeb5355f2cb9",
+			"score": 55,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "Contains a verified billing/receivables bug with real revenue impact but bundles it with ten other disparate ops/training/UI items in one draft, so it needs splitting into scoped specs before any piece is executable.",
+			"evidence": [
+				"111 bookings with service price 0 can never be charged yet count as owed forever",
+				"past-priced unlinked October bookings ~127, a genuine backlog",
+				"11 separate staff requests of mixed type (bug, training, ops, UI) triaged in one proposal"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T23:47:36.771Z"
+		},
+		{
 			"key": "proposal:handoff-minion-hub-207753540",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -11055,6 +11056,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T08:47:30.406Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-fbbb4b2d4696",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in supabase/migrations/20261017120000_retire_sellable_stock_bridge.sql (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-fbbb4b2d4696.md",
+			"sourceUpdatedAt": "2026-10-17",
+			"sourceFingerprint": "9cbbdebbbd1eb4be1eec75e10c3533391b97ac36e4e147f2013210f4fd8502cc",
+			"score": 55,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Already approved, with a clear bounded fix (complete or revert the migration) after a single verification step on live code references.",
+			"evidence": [
+				"migration leaves stk_items.fin_product_id and its unique constraint live despite intent to retire them",
+				"diagnosis gives two concrete options: add missing DDL or revert incomplete migration, after checking hub code references"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T23:47:36.771Z"
 		},
 		{
 			"key": "pr:minion-meta#1035",
@@ -12737,38 +12770,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-29T05:47:48.073Z"
-		},
-		{
-			"key": "proposal:merge-scan-minion-hub-25e2bb7",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Merge-scan deficiencies — minion-hub @ 25e2bb7",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-25e2bb7.md",
-			"sourceUpdatedAt": "2026-09-12",
-			"sourceFingerprint": "fca373cc727b9a3be6d4afb72144e1eed12348ef3bd65547aed495576b39a11f",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 6
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Contains concrete runtime-crash findings in customer-facing CRM pages that are narrow and cheap to fix, though the ledger is two months stale.",
-			"evidence": [
-				"c.tag_ids spread without null check throws at runtime",
-				"b.startTime passed to fmtBooking() without null check fails at runtime"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T23:17:28.087Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-547fb86d71ab",
@@ -18640,6 +18641,38 @@
 			"scoredAt": "2026-12-05T13:35:25.441Z"
 		},
 		{
+			"key": "proposal:merge-scan-minion-hub-25e2bb7",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Merge-scan deficiencies — minion-hub @ 25e2bb7",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/merge-scan-minion-hub-25e2bb7.md",
+			"sourceUpdatedAt": "2026-09-12",
+			"sourceFingerprint": "fca373cc727b9a3be6d4afb72144e1eed12348ef3bd65547aed495576b39a11f",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "An automated scan bundles dozens of findings of mixed severity across many files with no single verifiable outcome, so it needs triage into individually scoped fixes before it is actionable paid work.",
+			"evidence": [
+				"17+ distinct findings spanning empty-catch, missing-handoff, and unchecked-access across many files",
+				"several high-severity unchecked-access items could crash at runtime but each needs its own scoped fix"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T23:47:36.771Z"
+		},
+		{
 			"key": "proposal:merge-scan-minion-hub-f97efb2",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -21631,6 +21664,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T15:17:51.300Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-8c6ed5b4021d",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingCalendar.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-8c6ed5b4021d.md",
+			"sourceUpdatedAt": "2026-10-10",
+			"sourceFingerprint": "fbf0b49f7defde96baf86e012b61f2ef19445c9effe36ad308bda37d4cb6daf1",
+			"score": 45,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "The drag-state bug has a clear diagnosis and fix direction, but the proposal itself flags a likely duplicate with an existing handoff ledger that must be reconciled before execution.",
+			"evidence": [
+				"TODO(handoff) HC-017: while a copy is being dragged only THAT copy should move",
+				"reconciliation note flags possible duplicate with handoff-minion-hub-1194287278, same marker text, unresolved"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T23:47:36.771Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-b27d16c7cc07",
@@ -25596,38 +25661,6 @@
 			"scoredAt": "2026-12-05T14:20:16.485Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-fbbb4b2d4696",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in supabase/migrations/20261017120000_retire_sellable_stock_bridge.sql (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-fbbb4b2d4696.md",
-			"sourceUpdatedAt": "2026-10-17",
-			"sourceFingerprint": "9cbbdebbbd1eb4be1eec75e10c3533391b97ac36e4e147f2013210f4fd8502cc",
-			"score": 42,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Approved, narrowly-scoped migration gap with a clear verify-then-DDL-or-revert fix direction.",
-			"evidence": [
-				"DROP COLUMN and DROP CONSTRAINT statements are missing from the migration",
-				"status: approved"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T23:17:28.087Z"
-		},
-		{
 			"key": "spec:2026-08-17-gw-nostr-dispatch-pipeline-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -29224,19 +29257,19 @@
 			},
 			"readiness": {
 				"specification": 7,
-				"implementation": 5
+				"implementation": 4
 			},
 			"confidence": 6,
-			"recommendation": "execute",
+			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "Clear AS-IS/TO-BE/DELTA spec for closing a false-green CI formatting gate, with no production urgency behind it.",
+			"rationale": "Closes a false-green iOS/shared formatting gap with a clear AS-IS/TO-BE/DELTA, but it is non-urgent quality work that still needs an inventory pass before it is a bounded execution task.",
 			"evidence": [
-				"Verified run exited zero while formatting no files",
-				"Must fail if intended target set is empty or a malformed source is accepted"
+				"verified run exited zero while formatting no files",
+				"requires inventory of intended source set and legacy formatting debt before a gate can be enabled"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T23:17:28.087Z"
+			"scoredAt": "2026-12-05T23:47:36.771Z"
 		},
 		{
 			"key": "proposal:2026-10-10-hub-pos-stock-fix-batch",
@@ -35852,38 +35885,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T01:54:50.669Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-8c6ed5b4021d",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/BookingCalendar.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-8c6ed5b4021d.md",
-			"sourceUpdatedAt": "2026-10-10",
-			"sourceFingerprint": "fbf0b49f7defde96baf86e012b61f2ef19445c9effe36ad308bda37d4cb6daf1",
-			"score": 35,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 4
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "The finding itself flags likely duplication with another handoff ledger not present in this batch, so dedup should happen before execution.",
-			"evidence": [
-				"Possible duplicate of handoff-minion-hub-1194287278",
-				"unscoped drag state moves multiple calendar copies simultaneously"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T23:17:28.087Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-d4a019b21d9a",
