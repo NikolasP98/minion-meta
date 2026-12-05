@@ -85,12 +85,12 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15782
 - `NikolasP98/minion-meta@dev rankings/index.json:18732` — these rows, the shift dialog opened from them and the unscheduled sheet have",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18732
-- `NikolasP98/minion-meta@dev rankings/index.json:18998` — Retain tombstones until provider write-quiescence",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18998
-- `NikolasP98/minion-meta@dev rankings/index.json:21058` — proven against the pure isStaleCompleted/isVisitFunded unit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L21058
-- `NikolasP98/minion-meta@dev rankings/index.json:24630` — spec 039 marker in dataset-ctx.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24630
+- `NikolasP98/minion-meta@dev rankings/index.json:18965` — Retain tombstones until provider write-quiescence",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18965
+- `NikolasP98/minion-meta@dev rankings/index.json:21025` — proven against the pure isStaleCompleted/isVisitFunded unit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L21025
+- `NikolasP98/minion-meta@dev rankings/index.json:24597` — spec 039 marker in dataset-ctx.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24597
 - `NikolasP98/minion-meta@dev rankings/index.json:24694` — apps that still have a connection are never pruned; add an unused-for-90-days",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24694
 - `NikolasP98/minion-meta@dev rankings/index.json:24727` — the confirmed root cause (QA-stack app logs) was' is incomplete in src/routes/api/pos/settings/+server.ts"
