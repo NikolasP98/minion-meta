@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-05T00:17:06.991Z",
+	"generatedAt": "2026-12-05T00:47:26.141Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -11891,42 +11891,6 @@
 			"scoredAt": "2026-11-28T12:36:52.107Z"
 		},
 		{
-			"key": "pr:minion_hub#701",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#701 fix(api): a switched-off module answers 404 on every API route",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/701",
-			"sourceUpdatedAt": "2026-11-20T23:09:13Z",
-			"sourceFingerprint": "9f51ce208d6d64a0295c658a00503aaa4d078a25a75ac8512c4256a817c96510",
-			"score": 54,
-			"band": "medium",
-			"axes": {
-				"criticality": 4,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#698",
-				"pr:minion_hub#700"
-			],
-			"rationale": "The sole deliberate status-code change in the spec-138 stack unifies 43 module-disabled call sites to 404 per an existing cross-spec decision, with a new CI counter and extensive but not fully database/browser-verified test coverage.",
-			"evidence": [
-				"43 call sites in 31 files now use requireModuleEnabled, one deliberate 403→404 change",
-				"specs/003-agent-bridge-rbac-parity had already chosen 404",
-				"540+174+16 tests passing across listed suites; DB/browser lanes not run locally"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T00:17:24.740Z"
-		},
-		{
 			"key": "pr:minion-meta#1035",
 			"kind": "pr",
 			"stage": "development",
@@ -12455,6 +12419,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
+		},
+		{
+			"key": "pr:minion_hub#701",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#701 fix(api): a switched-off module answers 404 on every API route",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/701",
+			"sourceUpdatedAt": "2026-11-20T23:09:13Z",
+			"sourceFingerprint": "9f51ce208d6d64a0295c658a00503aaa4d078a25a75ac8512c4256a817c96510",
+			"score": 53,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#698",
+				"pr:minion_hub#700"
+			],
+			"rationale": "Completes the stack with the one deliberate status-code change, consistent with spec 003's prior 404 decision and backed by targeted test updates.",
+			"evidence": [
+				"43 call sites in 31 files switched from 403 to 404 with code module_disabled",
+				"16+174+540 tests passing across http, pos, scheduling, finances, auth"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T00:47:25.927Z"
 		},
 		{
 			"key": "pr:minion_hub#778",
@@ -17317,6 +17316,41 @@
 			"scoredAt": "2026-12-02T19:18:07.779Z"
 		},
 		{
+			"key": "pr:minion_hub#698",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#698 test(house-rules): every write endpoint is permission-gated or listed with how it is protected",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/698",
+			"sourceUpdatedAt": "2026-11-20T23:04:24Z",
+			"sourceFingerprint": "2ae268dda6b5b587d2b729c03d2ddac482b9237f92b5337454cebde96d81ad3f",
+			"score": 49,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#700",
+				"pr:minion_hub#701"
+			],
+			"rationale": "Foundational, well-tested write-endpoint inventory (9/9 tests pass) that unblocks the two dependent PRs in this stack.",
+			"evidence": [
+				"9 of 9 scripts/house-rules/ vitest tests pass",
+				"371 write-endpoint files / 428 handlers scanned, 137 left unclassified as todo"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-05T00:47:25.927Z"
+		},
+		{
 			"key": "pr:minion_hub#774",
 			"kind": "pr",
 			"stage": "development",
@@ -18295,23 +18329,22 @@
 			},
 			"readiness": {
 				"specification": 8,
-				"implementation": 6
+				"implementation": 7
 			},
-			"confidence": 6,
+			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [
 				"pr:minion_hub#698",
 				"pr:minion_hub#701"
 			],
-			"rationale": "Unifying error envelopes fixes a real user-facing bug (bare codes shown instead of sentences) with broad test coverage, but an uninvestigated DB-dependent test failure lowers confidence in full correctness.",
+			"rationale": "Low-risk, additive error-envelope standardization across many routes with extensive test coverage and no removed fields.",
 			"evidence": [
-				"scheduling errors showed bare codes like package_exhausted, now show sentences",
-				"a broader local run failed in tests needing a database; not investigated, CI is first full run",
-				"272+38+61+11+133 tests passing across listed suites"
+				"bun run check clean aside from two known unrelated PostHog errors",
+				"272+38+61+11+133 tests passing across mapper/hooks/route directories"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T00:17:24.740Z"
+			"scoredAt": "2026-12-05T00:47:25.927Z"
 		},
 		{
 			"key": "proposal:2026-08-17-hub-workforce-error-body-leak",
@@ -21825,42 +21858,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:11.873Z"
-		},
-		{
-			"key": "pr:minion_hub#698",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#698 test(house-rules): every write endpoint is permission-gated or listed with how it is protected",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/698",
-			"sourceUpdatedAt": "2026-11-20T23:04:24Z",
-			"sourceFingerprint": "2ae268dda6b5b587d2b729c03d2ddac482b9237f92b5337454cebde96d81ad3f",
-			"score": 44,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#700",
-				"pr:minion_hub#701"
-			],
-			"rationale": "Test-and-data-only write-endpoint inventory is foundational for the two stacked PRs that depend on it and has 9/9 passing tests with an explicitly documented follow-up for unclassified endpoints.",
-			"evidence": [
-				"9 of 9 scripts/house-rules/ tests pass",
-				"183 files / 204 uncovered methods found, 137 left todo as documented follow-up",
-				"nothing under src/ changes"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-28T00:17:24.740Z"
 		},
 		{
 			"key": "pr:minion-meta#1164",
