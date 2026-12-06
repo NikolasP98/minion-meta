@@ -1,7 +1,7 @@
 ---
 id: 2026-12-06-transcript-hybrid-pointer-space
 title: Qualify deliberate mixed pointer and Space input in transcripts
-status: draft
+status: approved
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion_hub]
