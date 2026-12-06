@@ -82,6 +82,8 @@ Weights alone do not bring back the exact-name losses: G3 and D3 stay out of the
 0. Exact identifiers found again without losing the paraphrase gains: re-run the 38 queries on
    production with 0.75/0.25 and with `union`, adopt a change only if hit@5 stays ≥ 0.76 and G3/S5
    come back.
+   Measured 2026-12-06 (sweep table above): no vector-only setting qualifies; `union` 0.75/0.25
+   reaches hit@5 0.79 but G3 only comes back to 8 and S5 to 9, at about 5 s per search. The owner decides.
 1. A hung server fails fast: the unit's watchdog (`sd_notify` + `WatchdogSec`, or a health-check
    timer that restarts it) bounds a stall to well under 120 s.
 2. A model change behind the URL is detected by mempalace itself (upstream: record
