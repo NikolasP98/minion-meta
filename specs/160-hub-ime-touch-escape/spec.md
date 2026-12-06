@@ -2,7 +2,7 @@
 
 **Feature Branch**: meta `fix/hub-ime-touch-escape`; Hub `fix/ime-touch-escape`
 **Created**: 2026-12-06 UTC
-**Status**: Draft; fresh baseline complete, two-pass review pending
+**Status**: Approved for implementation; fresh baseline and two independent review passes complete
 **Input**: Owner: “merge both if green and check production. Then start fixing the deeper findings.” Item70 authorizes D-01/D-02/D-03 and quiet D-04 investigation. New deeper PRs may open after validation; new merges are not authorized.
 
 ## User Scenarios & Testing

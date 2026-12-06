@@ -8,7 +8,7 @@ parallel: heavy gates and reviewers run sequentially in this workspace.
 - [x] T001 Preserve release evidence/custody and create fresh meta/Hub branches.
 - [x] T002 Reproduce D-01/D-02/D-03 on current source in all3 engines; measure fine/coarse baselines privately.
 - [x] T003 Specify scope in feature160 and extend the original deeper proposal.
-- [ ] T004 Complete sequential fresh-context EGM/codebase/spec review and record per-finding decisions, at most2 rounds.
+- [x] T004 Complete sequential fresh-context EGM/codebase/spec review and record per-finding decisions, at most2 rounds.
 - [ ] T005 Create the typed actual-component fixture/runner/strict qualifier under `minion_hub/tests/fixtures/modern-web-deeper/` and run TO-BE contracts red before product changes.
 
 ## US1 — Composition ownership

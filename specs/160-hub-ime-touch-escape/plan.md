@@ -72,11 +72,16 @@ token value, app.css floor, native form or broad global hotkey rewrite is allowe
 | Create | `tests/fixtures/modern-web-deeper/qualification.test.mjs` | Reject missing engine/case, duplicate, unexpected, error, failed result and filtered run. |
 | Create | `tests/fixtures/modern-web-deeper/README.md` | Reproducible setup/commands, evidence limits and transport/voice isolation. |
 
-Meta changes: feature160 spec/plan/tasks/research/data-model/quickstart/contracts
-and quality checklist; top-level spec160 stub and review sidecar; implementation
-continuation in the existing deeper proposal; generated spec/proposal indexes;
-Spec Kit feature selection if tracked. Private baselines, reviewer reports,
-screenshots, traces and release report remain under `.local/`, never public.
+Meta write allowlist (all paths repository-relative): modify
+`specs/160-hub-ime-touch-escape/spec.md`, `plan.md`, `tasks.md`, `research.md`,
+`data-model.md`, `quickstart.md`, `contracts/interaction.md`,
+`contracts/required-scenarios.json`, and `checklists/requirements.md` beneath that
+same feature directory; modify `specs/2026-12-06-hub-ime-touch-escape-spec.md`,
+`specs/2026-12-06-hub-ime-touch-escape-spec.review.md`,
+`proposals/2026-12-01-hub-modern-web-deeper.md`, and generated `specs/index.json`
+and `proposals/index.json`. `.specify/feature.json` is ignored local selection,
+not a tracked change and excluded from publication. Private evidence under
+`.local/` is never published.
 
 ## Detailed Implementation Plan
 

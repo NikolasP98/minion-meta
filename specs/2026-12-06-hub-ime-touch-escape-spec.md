@@ -3,14 +3,14 @@ id: 2026-12-06-hub-ime-touch-escape-spec
 title: Fix Hub composition, touch disclosures and focused Escape
 stage: spec
 status: review
-pass: 1
+pass: 2
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion_hub]
 tags: [ui, test]
 type: fix
 proposal: 2026-12-01-hub-modern-web-deeper
-verdict: changes_requested
+verdict: approved
 ---
 
 # Hub IME, touch and focused Escape
@@ -20,7 +20,7 @@ This is the owner-authorized build continuation of three researched families
 after the original five-fix release. D-04 remains quiet profiling only.
 
 AS-IS: current Enter boundaries, private disclosure minima and assistant Escape
-retain the researched seams; fresh component baseline and EGM review are pending.
+retain the researched seams; fresh three-engine component baseline and sequential EGM reviews confirm them.
 
 TO-BE: confirmation does not submit, coarse disclosures honor the shared floor,
 and focused ordinary dialogs own Escape without losing existing assistant rules.

@@ -1,12 +1,13 @@
 ---
 spec: 2026-12-06-hub-ime-touch-escape-spec
-pass: 1
-verdict: changes_requested
-reviewer: egm-codebase-details
+pass: 2
+verdict: approved
+reviewer: egm-implementation-readiness
 created: 2026-12-06
-reviewed_commit: 4764a9a5a1f538cc8b453a8d9c2b480e98f9d451
+reviewed_commit: 9aba2a17b1058f92829fe992fd693761a1b0afff
 ---
 
-Machine gate state only. Detailed EGM reports and dispositions remain in private
-workspace audit evidence. Regression fixture prerequisites and profiling
-instructions were revised; second-round validation remains pending.
+Machine gate state only. Sequential real codebase-details and independent
+implementation-readiness reviews found the repaired plan actionable; private
+reports retain the two-round cap and per-finding outcomes. Runtime regressions,
+profiling, implementation Standards/Spec review and final-head gates remain open.
