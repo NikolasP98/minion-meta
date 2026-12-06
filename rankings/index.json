@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T09:49:55.171Z",
+	"generatedAt": "2026-12-06T10:13:24.476Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -811,8 +811,8 @@
 			"repo": "minion_hub",
 			"title": "#813 fix(crm): AI features work again after the default model was retired, and outages show an error",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/813",
-			"sourceUpdatedAt": "2026-12-06T09:14:04Z",
-			"sourceFingerprint": "7e85af4cd449d9779e6dc669125cb4837d9e0b279a0e17a0097521f74b3ef992",
+			"sourceUpdatedAt": "2026-12-06T09:59:12Z",
+			"sourceFingerprint": "5f64937beacf9f6c04b48d54eafa89a0e4320da121be32c72c6ed9732444dc8b",
 			"score": 82,
 			"band": "high",
 			"axes": {
@@ -822,22 +822,20 @@
 			},
 			"readiness": {
 				"specification": 9,
-				"implementation": 8
+				"implementation": 9
 			},
 			"confidence": 8,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion (gateway)#391"
-			],
-			"rationale": "Nine production CRM AI features are currently broken due to a retired default model, making this the most time-sensitive item and a direct counterpart to the gateway fix.",
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Production hotfix restoring nine broken CRM/doors/reminder AI features after the default model was retired, with per-feature verification evidence.",
 			"evidence": [
-				"nine CRM, doors and reminder AI features fail in production",
-				"gateway counterpart NikolasP98/minion-ai fix/retired-gemini-alias cited",
-				"per-feature probe table shows parse failures before fix, 5/5 after"
+				"OpenRouter stopped serving google/gemini-2.5-flash, breaking nine AI features",
+				"per-feature probe table shows parsed-after 5/5 or better across all nine paths",
+				"status open, hotfix spec referenced"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T09:48:20.378Z"
+			"scoredAt": "2026-12-06T10:13:24.286Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-807f018d50fd",
@@ -29001,76 +28999,6 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
-			"key": "pr:minion_hub#809",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#809 feat(ui): adopt a named NumberInput across Hub (AI-ready S7)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/809",
-			"sourceUpdatedAt": "2026-12-06T09:13:10Z",
-			"sourceFingerprint": "8a6c8bc033ff500b6f3188a174794b2681aba85be2d5dc6135beac60779fe0f4",
-			"score": 39,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"pr:minion_hub#814"
-			],
-			"rationale": "Useful component-adoption slice but still draft with a CI typecheck fix just pushed and fresh CI pending.",
-			"evidence": [
-				"status: draft",
-				"CI type checking found two errors, fix pushed, fresh CI running",
-				"#814 depends on this PR"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T09:48:20.378Z"
-		},
-		{
-			"key": "pr:minion_hub#814",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#814 feat(ui): adopt named DateInput and TimeInput in Hub (AI-ready S7)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/814",
-			"sourceUpdatedAt": "2026-12-06T09:33:33Z",
-			"sourceFingerprint": "20c5ace9c661be553bd5ebfb2ea635bc312df3e0b71e7ed4f22b907e60344c0b",
-			"score": 39,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"pr:minion_hub#809"
-			],
-			"rationale": "Date/time input adoption is well-tested but explicitly depends on #809 and stays draft pending that PR's merge and a rebase.",
-			"evidence": [
-				"depends on #809",
-				"draft against master only to start CI",
-				"rebase onto master after #809 lands before considering a merge"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T09:48:20.378Z"
-		},
-		{
 			"key": "pr:minion-base#41",
 			"kind": "pr",
 			"stage": "development",
@@ -36010,6 +35938,76 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-04T23:47:32.993Z"
+		},
+		{
+			"key": "pr:minion_hub#809",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#809 feat(ui): adopt a named NumberInput across Hub (AI-ready S7)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/809",
+			"sourceUpdatedAt": "2026-12-06T09:54:56Z",
+			"sourceFingerprint": "8ca0de7e394b22686f09f12c671b5f58f68b3e1e7fb9ed6ef2c1c7c8c8c19874",
+			"score": 34,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#814"
+			],
+			"rationale": "Well-evidenced, scoped UI-consistency migration (42→1 raw number inputs) with passing local tests and lint, ready to merge.",
+			"evidence": [
+				"raw number inputs 42 → 1 ceiling drop",
+				"77 focused tests and 13 manifest tests passed locally",
+				"depended on by #814"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:13:24.286Z"
+		},
+		{
+			"key": "pr:minion_hub#814",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#814 feat(ui): adopt named DateInput and TimeInput in Hub (AI-ready S7)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/814",
+			"sourceUpdatedAt": "2026-12-06T09:54:43Z",
+			"sourceFingerprint": "8ad90e213fad9761f74c8a2f883d584c62ac7903fb28ce84bcc9c8611c73cc7e",
+			"score": 34,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"pr:minion_hub#809"
+			],
+			"rationale": "Solid, well-tested UI migration but explicitly blocked pending #809 merge and rebase before it can be considered for merge.",
+			"evidence": [
+				"Depends on #809",
+				"raw date/time ceiling 40 → 0 locally",
+				"\"Rebase onto master after #809 lands before considering a merge\""
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:13:24.286Z"
 		},
 		{
 			"key": "pr:minion-meta#825",
@@ -46637,39 +46635,6 @@
 			"scoredAt": "2026-12-05T12:48:16.971Z"
 		},
 		{
-			"key": "pr:minion_hub#800",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#800 feat(design-lint): count raw radios (ceiling 1); Provision channel toggles use Checkbox (AI-ready gap 3)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/800",
-			"sourceUpdatedAt": "2026-12-06T09:18:33Z",
-			"sourceFingerprint": "732f396e92a530bd60392a893cc1046ba5e28795cb4db7430ecdcd4ba4cdcd7b",
-			"score": 26,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Small, fully proven lint-rule and component swap that closes a design-governance gap with no regressions.",
-			"evidence": [
-				"ceiling drops raw-checkbox 28->25, raw-radio new at 1",
-				"9/9 and 58/58 tests pass",
-				"strict design lint passes"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T09:48:20.378Z"
-		},
-		{
 			"key": "pr:minion_hub#811",
 			"kind": "pr",
 			"stage": "development",
@@ -55226,6 +55191,40 @@
 			"scoredAt": "2026-12-05T14:19:10.983Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-6413d73e84b6",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — scan-gap in docs/verification/components-gap-provision-checkbox/before.png (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-6413d73e84b6.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "ce85b0b9f034ddc050a885d6fb9a5e74022916ebece94eb5b074e15d4ec1df1b",
+			"score": 16,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-f5edab7e316c"
+			],
+			"rationale": "Low-stakes scanner false-positive on a binary file, identical root cause and fix direction to the companion after.png finding.",
+			"evidence": [
+				"binary .png files don't generate text diffs by design",
+				"fix direction: whitelist/skip binary extensions in post-merge scan"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:13:24.286Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-8b315b355b71",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -55388,6 +55387,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:34:28.193Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-f5edab7e316c",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — scan-gap in docs/verification/components-gap-provision-checkbox/after.png (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-f5edab7e316c.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "903051242662b518bdf4fd232ffc4c3ebaee55d7b53dd42a609094ce29b3df39",
+			"score": 16,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-6413d73e84b6"
+			],
+			"rationale": "Same scan-gap root cause as the before.png finding for the same merged PR; should become one scanner fix rather than two goals.",
+			"evidence": [
+				"same merged PR #800, same scanner limitation on binary files",
+				"three proposed fix options are the same class of change as the before.png finding"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:13:24.286Z"
 		},
 		{
 			"key": "spec:2026-08-17-hub-dead-mirrors-cleanup-spec",
@@ -56704,38 +56737,6 @@
 			"scoredAt": "2026-12-02T07:19:17.531Z"
 		},
 		{
-			"key": "run:minion_hub#47631763756",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47631763756",
-			"sourceUpdatedAt": "2026-12-06T09:11:17Z",
-			"sourceFingerprint": "afa0c130feb2225b3188e9495ad98051a08e1a06fef03a0c707a00e370a9ab43",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "A queued CI run on master is routine pipeline status, not an actionable goal.",
-			"evidence": [
-				"status: queued",
-				"push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T09:49:54.964Z"
-		},
-		{
 			"key": "issue:minion-meta#420",
 			"kind": "issue",
 			"stage": "proposal",
@@ -56830,6 +56831,99 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:11:20.050Z"
+		},
+		{
+			"key": "run:minion_hub#47637010063",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47637010063",
+			"sourceUpdatedAt": "2026-12-06T10:10:30Z",
+			"sourceFingerprint": "1f0a6b456922e30616912e425f7f7bef806404ec7b78ca0050612e465184902a",
+			"score": 0,
+			"band": "low",
+			"axes": {
+				"criticality": 0,
+				"importance": 0,
+				"impact": 0
+			},
+			"readiness": {
+				"specification": 0,
+				"implementation": 0
+			},
+			"confidence": 2,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "An automatically queued CI run status, not an actionable goal to rank or execute.",
+			"evidence": [
+				"status queued, triggered by push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:13:24.286Z"
+		},
+		{
+			"key": "run:minion_hub#47637010095",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "Release notes",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47637010095",
+			"sourceUpdatedAt": "2026-12-06T10:10:30Z",
+			"sourceFingerprint": "0d482cb24df1c8fb0f101a2f5aa9297eccb4ac8e402aed927b520b946fdd9f4d",
+			"score": 0,
+			"band": "low",
+			"axes": {
+				"criticality": 0,
+				"importance": 0,
+				"impact": 0
+			},
+			"readiness": {
+				"specification": 0,
+				"implementation": 0
+			},
+			"confidence": 2,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "An automatically queued CI run status, not an actionable goal to rank or execute.",
+			"evidence": [
+				"status queued, triggered by push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:13:24.286Z"
+		},
+		{
+			"key": "run:minion_hub#47637010125",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "storybook-deploy",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47637010125",
+			"sourceUpdatedAt": "2026-12-06T10:10:30Z",
+			"sourceFingerprint": "5dbdec10de13f94d603380895ef3770cc779e1375fec2e655107f06243b69481",
+			"score": 0,
+			"band": "low",
+			"axes": {
+				"criticality": 0,
+				"importance": 0,
+				"impact": 0
+			},
+			"readiness": {
+				"specification": 0,
+				"implementation": 0
+			},
+			"confidence": 2,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "An automatically queued CI run status, not an actionable goal to rank or execute.",
+			"evidence": [
+				"status queued, triggered by push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:13:24.286Z"
 		}
 	]
 }
