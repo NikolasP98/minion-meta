@@ -61,8 +61,9 @@ Found while implementing or reviewing; none is fixed.
 15. Staff cannot chat with an agent shared by the organisation. Private per-person chats on shared
     agents need a `user:<userId>` session-key shape, about 20 hub call sites, and a second
     ownership rule on the gateway.
-16. Earlier chats on shared agents under the old keys lack a member ownership binding.
-    They are not covered by the org-admin read exception.
+16. Earlier chats on shared agents under old keys lack a reliable individual owner. The owner
+    included these chats in the same-org audit exception on 2026-12-06. Unattributed, conflicting
+    and mixed-organization Gateway transcripts need reconciliation before exposure.
 17. The four pass-3 drafts do not implement the 2026-12-06 org-admin read decision. Hub
     `issueGatewayJwt` issues `user` for org admins and Hub #679's exemption is platform-only.
     Gateway #380/#381 treat `org_admin` as a member and have no trusted same-org chat read
@@ -74,9 +75,11 @@ Found while implementing or reviewing; none is fixed.
 - 2: each event is either split into a person-safe payload or stays admin-only by decision.
 - 3 to 9: each closed or accepted in writing, before spec 045 step T051 for 3 to 6.
 - 10 to 14: scoped, or accepted.
-- 15, 16: an owner decision.
+- 15: retain the current limit for new member chats on shared agents.
+- 16: reconcile legacy transcripts using trusted historical organization provenance and document
+  uncovered cases. Keep an unknown individual owner empty.
 - 17: implement the read-only exception using canonical membership and a trustworthy chat
-  organization binding, without read logging. See pass 4 in the spec and tasks T602–T607.
+  organization binding, without read logging. See pass 5 in the spec and tasks T602–T608.
 
 ## DELTA
 

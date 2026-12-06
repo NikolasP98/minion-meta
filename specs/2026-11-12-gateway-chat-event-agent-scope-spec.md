@@ -4,7 +4,7 @@ title: Each person's chats are their own
 stage: spec
 status: review
 verdict: pending
-pass: 4
+pass: 5
 created: 2026-11-12
 updated: 2026-12-06
 repos: [minion, minion_hub]
@@ -23,15 +23,16 @@ before merge and merges.
 ## 0. Product
 
 A member sees only their own chats. Any organization admin, including the owner, may read
-member chats in that organization through the hub and gateway. The exception does not permit
+all chats of that organization through the Hub and Gateway, including old shared-agent chats. The exception does not permit
 mutating someone else's chats or reading another organization's chats. Do not add chat-read logging.
 
 ## 0.1 Review outcome
 
 On 2026-12-06 the owner decided “actually, any admin can read. No logging for reads required.”
 This supersedes the earlier answer. The four pass-3 code drafts do not yet implement the
-admin exception. Pass 4 requires an organization-scoped authorization path, not a gateway
-admin bypass. Keep the security approval and merge gates with the owner.
+admin exception. Later the same day the owner added “org admins can view chats for auditing,
+also include all old chats.” Pass 5 requires proven historical organization attribution,
+not a gateway admin bypass or current gateway assignment. Keep the security approval and merge gates with the owner.
 
 ## AS-IS
 
@@ -48,7 +49,8 @@ events. Retain current machine and platform privileges without extending them to
 
 The [plan](117-gateway-chat-event-agent-scope/plan.md) specifies the trusted org claim,
 separate read and mutation decisions, list filtering before transcript reads, and the
-same event rule for general and targeted broadcasts.
+same event rule for general and targeted broadcasts. It also defines the legacy inventory,
+additive backfill and rollback contract.
 
 ## 2. Slices
 

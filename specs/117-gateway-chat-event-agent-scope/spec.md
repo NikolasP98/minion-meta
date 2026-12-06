@@ -2,9 +2,9 @@
 
 **Feature Branch**: `spec/116-pos-booking-state-hardening` (meta, shared with spec 116); hub code on its own branches (PR base `master`), gateway code on its own branches (PR base `DEV`)
 
-**Created**: 2026-11-12 · **Pass 4**: 2026-12-06 (organization-admin read decision)
+**Created**: 2026-11-12 · **Pass 5**: 2026-12-06 (organization-admin reads include legacy chats)
 
-**Status**: Draft, pass 4. Admin read policy decided. The four pass-3 code drafts do not implement that policy yet. Security approval and merge are still owner gates.
+**Status**: Draft, pass 5. The owner decided the read policy and included old chats. The legacy attribution, implementation and rollout gates below remain open. Security approval and merge are still owner gates.
 
 **Input**: Found during the implicit-state-machine audit the owner requested on 2026-11-11. Owner 2026-11-14, on the isolation model: "right, each person has their own chats, not shared." Owner 2026-11-14: "begin implementation using egm + speckit (opus 5.5 for writing code)".
 
@@ -27,16 +27,28 @@ Once browsers connect with their own token, the gateway still does not know whic
 
 ## The rule
 
-**A member sees only their own chats. An organization admin can read any member's chat in that organization.** The owner decided on 2026-12-06: “actually, any admin can read. No logging for reads required.” This supersedes the earlier answer. Do not add chat-read audit logging.
+**A member sees only their own chats. An organization admin can read every chat of that organization for auditing, including old shared-agent chats.** The owner decided on 2026-12-06: “actually, any admin can read. No logging for reads required.” The later decision that day was “org admins can view chats for auditing, also include all old chats.” Do not add chat-read audit logging.
 
 - A **member** here is a signed-in organization member without the admin read exception. At the gateway this must be a validated human JWT. Existing platform/gateway administrator and machine credentials keep their current access. Do not grant those credentials or scopes to organization admins.
 - An **organization admin** is a signed-in human with a current built-in admin or owner membership in the target organization. Platform role, cached UI state and a client-supplied organization ID do not establish that membership.
 - An **owned session** in this slice belongs to the caller's stored personal assistant and current organization. Resolve and normalize the canonical key `agent:<agentId>:…` before checking it. Explicit assignment to an agent does not by itself make the assignee the owner.
 - The hub must use the stored assistant id when issuing tokens. The November audit found legacy ids that cannot be derived as `personal-<user id>`.
 
-For members, ownership gates reading, live delivery, and mutation. For org admins, the exception covers history, previews, session listing and live chat/session events for member chats whose organization is established by a trusted server-side binding. It does not grant sending, aborting, editing, deleting, cancelling, other members' agents, unrelated events or administrative capabilities. Unknown ownership or organization is not eligible for the exception. Do not treat an unscoped agent, shared audience or gateway association alone as proof that a chat belongs to the admin's organization.
+For members, ownership gates reading, live delivery, and mutation. For org admins, the exception covers history, previews, session listing and live chat/session events for member chats whose organization is established by a trusted server-side binding. It does not grant sending, aborting, editing, deleting, cancelling, other members' agents, unrelated events or administrative capabilities. An unknown person does not block audit reads when the organization is proven. An unknown organization always blocks the exception. Do not treat an unscoped agent, shared audience or gateway association alone as proof that a chat belongs to the admin's organization.
 
-The present drafts carry no session owner field. Confirm that trusted assistant and organization bindings can establish these rules before choosing whether a new ownership field is necessary. Untagged legacy shared-agent conversations are not reclassified as member chats here.
+## Existing chats and attribution
+
+Gateway session entries store a session ID and transcript path, not the originating organization or signed-in profile. A shared-agent key can be reused by several people or organizations. Hub `gateway.org_id` is a mutable assignment and multiple organization rows can share a URL (Hub `supabase/migrations/20260719210000_gateway_channel_lease.sql`). A live lease or roster does not prove historical custody. The earlier volume-split design also allowed copies of some historical data and required human review to map agents to organizations ([volume tenancy §6](../2026-07-10-per-org-volume-tenancy.md)). The current volume name is not proof of exclusive origin.
+
+| Existing chat | Organization and person evidence | What a member sees | What an organization admin sees |
+|---|---|---|---|
+| Hub stored personal chat | Its tenant-scoped row establishes the Hub copy's organization. The canonical `personal_agents` stored agent ID, gateway binding and profile establish the owner where they agree with the row and key. This includes legacy stored agent IDs. | The owner can read and write. Other members cannot. | Same-org admin reads; only the owner can write under organization roles. |
+| Hub stored shared-agent chat or workshop run | Use the stored tenant scope. Use a trustworthy persisted creator where the schema has one, such as a workshop run. Never pick an owner from the agent roster, an assignment, or a request parameter. | An unowned chat gives no member a new read or write. A workshop run with a known creator remains creator-scoped. | Same-org admin reads, including old rows with no creator. No new write access. |
+| Gateway old personal-assistant chat | Match its canonical key and transcript/session identity to verified historical organization evidence and the canonical personal-assistant owner. A current assistant assignment is not evidence that an old transcript stayed in that organization. | The proven owner can read and write while an active member of that org. Others cannot. | The proven org's admin can read only. |
+| Gateway old shared-agent chat with provable organization | Attest its exact transcript/session identity using a trusted historical record or proven exclusive custody of that transcript. Leave person ownership empty unless there is trustworthy per-person evidence. | No new access for an unowned chat. | The proven org's admin can read only. |
+| Gateway old mixed-org or unattributed chat | Preserve the original. No permission follows from its current path, audience, or holding organization. A mixed transcript needs a separately qualified partition with message-level provenance before it can be exposed as org-only history. | No newly granted access. | No access through the organization-admin exception until provenance is resolved. Existing platform access is unchanged. |
+
+The rollout must reconcile all legacy chats, including historical records the active session lists do not enumerate. Report recognized, unknown, conflicting, mixed and archived items separately. Unknown or mixed items are a coverage gap, not a successful backfill. No broad fallback or per-person claims from legacy request bodies. Do not declare the “all old chats” requirement met while any attributable history is omitted or any remaining cases lack an owner-approved resolution. The implementer must not query production to reconcile these records before merge.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,8 +140,8 @@ Historical baseline below: gateway `4d13f613`, hub `644aa215` and production obs
 
 ## TO-BE (invariants)
 
-- **I1**: A member receives only their own chat frames. An org admin is eligible for the organization's verified member chat frames, never other organizations' frames.
-- **I2**: Members cannot list, read or mutate foreign sessions. Org admins may list and read same-org member chats through hub and gateway, with no chat-read log and no expanded write authority.
+- **I1**: A member receives only their own chat frames. An org admin is eligible for the organization's verified chat frames, never other organizations' frames.
+- **I2**: Members cannot list, read or mutate foreign sessions. Org admins may list and read current and old same-org chats through Hub and Gateway, with no chat-read log and no expanded write authority.
 - **I3**: a new content-bearing event, or a new session-taking method, cannot ship unclassified (FR-007).
 - **Unchanged**: existing platform/gateway administrator and machine access, node delivery, the broadcast sequence counter. Reuse existing wire fields if they can safely represent the policy.
 
@@ -158,8 +170,8 @@ Historical baseline below: gateway `4d13f613`, hub `644aa215` and production obs
 
 1. **Staff chat only with their own assistant.** A non-admin can no longer chat with an agent shared by the organisation; they get a clear refusal. Production shows one such chat in 30 days. Per-person chats on shared agents are a follow-up (a hub-wide session-key change at about 20 call sites).
 2. **Staff lose the gateway's view of everything that is not theirs**: channel conversations with customers, cron runs, other agents' sessions, heartbeats. The hub's Sessions page and pickers show a non-admin only their assistant's sessions.
-3. **Shared-agent workshop sessions remain outside this ownership model.** Preserve existing privileged access while separately enforcing creator/tenant scope for stored group runs.
-4. **Existing gateway admins retain their access.** An organization admin's exception is read-only and confined to verified member chats in their organization.
+3. **Old shared-agent chats are in the audit read scope.** A verified organization can audit its old shared-agent chats even when they have no individual owner. This does not enable new member chats on shared agents or transfer ownership of old chats.
+4. **Existing gateway admins retain their access.** An organization admin's exception is read-only and confined to verified chats in their organization, including old shared-agent chats.
 5. **Gateway privacy depends on spec 045 cutover.** Hub stored-row enforcement does not depend on browser gateway credentials.
 
 ## Out of scope (each recorded in the ledger)
@@ -181,3 +193,5 @@ Historical baseline below: gateway `4d13f613`, hub `644aa215` and production obs
 - Pass 2 (2026-11-15): owner from the session key, including a `user:<id>` key shape for shared agents and a hub key helper.
 - Pass 3 (2026-11-15): reviews in `egm/pass2_reviews.md`. Changes: production has no user-token clients yet; person defined by token role; assistant id comes from the token list (legacy ids); shared-agent chats and the hub key helper dropped; events allowed by a reviewed list instead of passed by default; hub stored-row routes added; `agent.wait` and `exec.approval.request` dropped from the gate.
 - Pass 4 (2026-12-06): the owner confirmed the same-organization admin read exception and no read logging. The original review evidence is historical. The admin authorization path and requalification remain open in [the plan](./plan.md).
+
+- Pass 5 (2026-12-06): the owner explicitly included all old chats. Separate organization and person attribution, require reconciliation of legacy and archived transcripts, and do not infer historical tenancy from a current gateway assignment.
