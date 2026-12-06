@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-8fe551354f9c
 title: "Post-merge finding — todo-handoff in src/server/services/crm-contacts.service.ts (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
