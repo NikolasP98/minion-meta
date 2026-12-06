@@ -94,6 +94,13 @@ Hub tests (PGlite):
   `channels.accountOrgs`. It never checks that the gateway serves those organizations.
   A gateway can therefore add a number to its own config, have the row written, and then
   claim the number. The sync itself is out of scope for this change.
+- **An authenticated gateway can probe and cause alerts.** The answer is the same
+  whether another organization has the number in its channels or holds the claim. It
+  still differs from "unknown number, claimed", so any gateway token can learn that a
+  number belongs to some other organization (rate limit 30/min per gateway). The same
+  gateway can create up to 30 alerts a minute in another organization by cycling
+  numbers, because the dedupe is per number. Requiring proof of pairing before the check
+  would need a gateway change, which is out of scope here.
 - The rule is only as fresh as the last channel sync. A number re-homed on the server
   but not yet re-synced follows its old rows; clause 2 covers the observed FACES case
   (738 and 833 live on the faces gateway, with FACES rows).
