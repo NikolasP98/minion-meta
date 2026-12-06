@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T03:47:58.313Z",
+	"generatedAt": "2026-12-06T04:17:53.038Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1266,38 +1266,6 @@
 			"scoredAt": "2026-12-06T03:17:30.056Z"
 		},
 		{
-			"key": "pr:minion_hub#792",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#792 fix(db-migrate): migrations stop waiting on long readers; CI flags contracting migrations",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/792",
-			"sourceUpdatedAt": "2026-12-06T03:43:48Z",
-			"sourceFingerprint": "a35760f56d0402e5e28ee368093cc32e8f50a43916878dbcdebc28dead59a25d",
-			"score": 78,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 8,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Addresses an observed production lock-contention pattern (9-50s readers blocking ALTERs) with a lock_timeout+retry and a new CI contracting-migration gate, backed by native-PG tests.",
-			"evidence": [
-				"lock_timeout=5s with retry on 55P03 after observed 9-50s reader statements on messages table",
-				"new check-migration-compat.ts flags 10 of 143 existing migrations in calibration run"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T03:47:58.107Z"
-		},
-		{
 			"key": "proposal:2026-08-28-factory-supervised-release-defense-in-depth",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -1736,6 +1704,41 @@
 			"scoredAt": "2026-12-03T20:18:11.873Z"
 		},
 		{
+			"key": "pr:minion_hub#792",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#792 fix(db-migrate): migrations stop waiting on long readers; CI flags contracting migrations",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/792",
+			"sourceUpdatedAt": "2026-12-06T03:46:54Z",
+			"sourceFingerprint": "a7582a949c2011bd1cbd81a48f00c0298d53a480c458aa356314a31a5a2d25bc",
+			"score": 73,
+			"band": "high",
+			"axes": {
+				"criticality": 7,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#793"
+			],
+			"rationale": "Addresses an observed production lock-contention risk in migrations with a tested fix and a new CI compatibility gate.",
+			"evidence": [
+				"9-50s long readers on messages observed in production blocking ALTER TABLE",
+				"lock_timeout=5s with retry/backoff added, tested against disposable pgvector container (10/10)",
+				"calibration against 143 existing migrations flags 10 contracting statements"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T04:17:52.829Z"
+		},
+		{
 			"key": "proposal:2026-09-08-platform-qc-remediation",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -2071,39 +2074,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T22:17:35.831Z"
-		},
-		{
-			"key": "pr:minion-meta#1072",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1072 spec(144): stock value always adds up",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1072",
-			"sourceUpdatedAt": "2026-11-23T08:50:32Z",
-			"sourceFingerprint": "7a881c4e38f7d199571339e7f18059d9b5c96d1838ed7ba1dd752341326499f1",
-			"score": 72,
-			"band": "high",
-			"axes": {
-				"criticality": 8,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Owner-directed data-integrity fix with the one-time repair already applied and a future-proofing spec started, gated by explicit owner approval before code.",
-			"evidence": [
-				"9 FACES items had movements that did not add up to stock value (S/ 4,399.55)",
-				"Owner, 2026-11-21: apply the fix and start the spec",
-				"Tagged data: owner approves before code and merges"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-30T09:17:21.665Z"
 		},
 		{
 			"key": "proposal:2026-09-16-hub-qa-stack-first-pass-defects",
@@ -3019,8 +2989,8 @@
 			"repo": "minion_hub",
 			"title": "#721 fix(stock): stock value always adds up — residuals booked, gaps shown, unit-vs-total warning",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/721",
-			"sourceUpdatedAt": "2026-11-23T09:37:46Z",
-			"sourceFingerprint": "7f2db5f1c4dff7723cd335ce64a7dd7cb98454d7de7917b9eb9d3dbf6ba1e458",
+			"sourceUpdatedAt": "2026-12-06T04:15:48Z",
+			"sourceFingerprint": "0fa8129551e74e77f78036840ca5e071f3935e63ffe572cbad369fa763c08164",
 			"score": 68,
 			"band": "medium",
 			"axes": {
@@ -3029,21 +2999,23 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 9,
-				"implementation": 8
+				"specification": 8,
+				"implementation": 7
 			},
 			"confidence": 7,
 			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A draft PR fixing stock-ledger value drift with residual booking, gap visibility, and warnings has detailed tests and gate results, making it close to mergeable.",
+			"relatedKeys": [
+				"pr:minion-meta#1072"
+			],
+			"rationale": "Fixes a real production data-integrity issue in stock valuation with tests and no migration risk, implementing spec 144.",
 			"evidence": [
-				"ledgerValueGaps finds seeded gaps and first diverging receipt",
-				"336 scoped tests passed; bun run check only pre-existing errors",
-				"full suite and a11y/browser pass not run"
+				"9 FACES items had movements not adding up to stock value (S/4,399.55) before repair",
+				"engine change applies only to postings made after deploy; residual rows now booked in-transaction",
+				"rebased onto master e5cef83c with fixture fix f122125e"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-30T10:47:10.996Z"
+			"scoredAt": "2026-12-06T04:17:52.829Z"
 		},
 		{
 			"key": "pr:minion_hub#790",
@@ -5006,6 +4978,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T09:17:21.665Z"
+		},
+		{
+			"key": "pr:minion-meta#1072",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1072 spec(144): stock value always adds up",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1072",
+			"sourceUpdatedAt": "2026-12-06T03:52:50Z",
+			"sourceFingerprint": "b8b848cccc306f2f072913c63fb5c2c557cdb975c3846869614d30b6ddb2c2dd",
+			"score": 63,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"pr:minion_hub#721"
+			],
+			"rationale": "The spec driving the stock-valuation fix is tagged data and still needs owner approval before the already-implemented PR can merge.",
+			"evidence": [
+				"tagged data: owner approves before code and merges",
+				"data repair already applied for 9 FACES items (S/4,399.55) before this spec",
+				"implementation already exists as draft PR #721 carrying only this spec"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T04:17:52.829Z"
 		},
 		{
 			"key": "pr:minion-meta#936",
@@ -17797,6 +17804,41 @@
 			"scoredAt": "2026-12-05T00:47:25.927Z"
 		},
 		{
+			"key": "pr:minion_hub#793",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#793 feat(jobs-tick): ping a dead-man URL after a tick with no errors",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/793",
+			"sourceUpdatedAt": "2026-12-06T04:06:28Z",
+			"sourceFingerprint": "2ead58034f6b75011cdbf79578f99607e300972f901996186100365d68f9fac1",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"pr:minion_hub#792"
+			],
+			"rationale": "Adds dead-man monitoring for a job that has silently failed for weeks before, but the PR itself states the monitoring service, recipient, and env var are not yet chosen.",
+			"evidence": [
+				"nine netcup ticks were silently missing from the crontab for seven weeks in 2026",
+				"owner has not picked the dead-man service or set JOBS_TICK_HEARTBEAT_URL anywhere",
+				"worker not redeployed since 2026-11-25, so change has no effect until redeploy"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T04:17:52.829Z"
+		},
+		{
 			"key": "proposal:2026-08-17-hub-workforce-error-body-leak",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -21241,6 +21283,72 @@
 			"scoredAt": "2026-12-05T13:27:05.589Z"
 		},
 		{
+			"key": "pr:minion_hub#795",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#795 fix(pos): on a phone the sale ticket's Totals card no longer draws over Payments",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/795",
+			"sourceUpdatedAt": "2026-12-06T04:07:23Z",
+			"sourceFingerprint": "bef61a4fa53db425d1d37369c0698fab71d96edb09fba4d71ce2699d1e47ecec",
+			"score": 45,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Fixes a production-observed phone layout bug where cards overlap, with a regression story that fails on master and passes after the one-line fix.",
+			"evidence": [
+				"seen on production on FACES ticket POS-2026-00223 at 390px",
+				"new story play assertion fails on master (card 2 overlaps card 4; page scrolls sideways) and passes after fix",
+				"wide-screen layout verified pixel-identical before/after"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T04:17:52.829Z"
+		},
+		{
+			"key": "pr:minion_hub#796",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#796 fix(scheduling): on a phone the appointment drawer shows each service's name again",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/796",
+			"sourceUpdatedAt": "2026-12-06T04:10:03Z",
+			"sourceFingerprint": "382320650be78ad47d6e8df8013c8e5a6c630a8dcc3dc1801849f2db2271c50b",
+			"score": 45,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Fixes a recent production phone-layout bug hiding service names and cutting off action buttons, with a failing-then-passing regression story and incidental a11y fix.",
+			"evidence": [
+				"seen on production 4-5 December with service names hidden and Remove button cut off",
+				"new phone story fails on master (name is 0px wide; Remove is cut off) and passes with fix",
+				"wide/desktop drawer geometry unchanged before and after"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T04:17:52.829Z"
+		},
+		{
 			"key": "proposal:2026-08-28-factory-release-probe-red-and-silent",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -23787,38 +23895,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
-		},
-		{
-			"key": "pr:minion_hub#793",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#793 feat(jobs-tick): ping a dead-man URL after a tick with no errors",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/793",
-			"sourceUpdatedAt": "2026-12-06T03:45:05Z",
-			"sourceFingerprint": "ba5e9fa42015a09e522908010ac00910917aa90ebcccd2bd3d2380ae5144bf33",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Heartbeat ping code is tested but has no effect until a dead-man service is chosen and the already-stale netcup worker is redeployed.",
-			"evidence": [
-				"worker build not redeployed since 2026-11-25; ping only fires after redeploy plus env var set",
-				"no monitoring service has been picked per the PR's own 'Not covered' section"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "pr:minion-meta#833",
@@ -27735,6 +27811,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:28:16.923Z"
+		},
+		{
+			"key": "pr:minion_hub#794",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#794 fix(scheduling): an appointment link on the phone calendar leaves the address after opening",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/794",
+			"sourceUpdatedAt": "2026-12-06T04:05:09Z",
+			"sourceFingerprint": "5f83b76af7b146c9650f1c29af4ae36dcee7452c94f9e9e133f3139792dacd68",
+			"score": 40,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Well-diagnosed phone UX bug with a root-caused fix, regression test that fails on master, and real-browser verification.",
+			"evidence": [
+				"new mounted test fails on master (expected 'bk-1' to be null) and passes with fix",
+				"root cause traced to SvelteKit replaceState not updating page.url across two shallow writes",
+				"restores spec 139 T031 contract that the parameter is read once and removed"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T04:17:52.829Z"
 		},
 		{
 			"key": "proposal:2026-08-17-site-member-gateway-swallowed-errors",
@@ -35697,38 +35806,6 @@
 			"scoredAt": "2026-12-04T23:47:32.993Z"
 		},
 		{
-			"key": "pr:minion_hub#782",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#782 feat(design-lint): count and cap raw dialogs, inputs, checkboxes and date fields (AI-ready S5)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/782",
-			"sourceUpdatedAt": "2026-12-05T02:35:41Z",
-			"sourceFingerprint": "7f46dfa659908f06b97d1bebdc82333e6d93a918b00fceeeed07525598f2182c",
-			"score": 34,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Extends the existing decrease-only design-debt ratchet to five more raw-primitive categories, giving S7 a number to lower, with new tests validating the counting logic.",
-			"evidence": [
-				"adds raw-dialog/text-input/number-input/checkbox/date-input ceilings",
-				"2 new design-lint.test.ts cases plus a deliberate-violation check"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T02:48:09.875Z"
-		},
-		{
 			"key": "pr:minion-meta#825",
 			"kind": "pr",
 			"stage": "development",
@@ -43405,6 +43482,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:11.873Z"
+		},
+		{
+			"key": "pr:minion_hub#782",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#782 feat(design-lint): count and cap raw dialogs, inputs, checkboxes and date fields (AI-ready S5)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/782",
+			"sourceUpdatedAt": "2026-12-06T04:14:07Z",
+			"sourceFingerprint": "74eb737ae0801e6b2cb116fa81bc1cbe1cbbef5835022faeef8aa1be99b2ac8f",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Low-urgency but well-specified and tested design-lint ratchet slice that is ready to merge with no behavior change.",
+			"evidence": [
+				"adds 5 new decrease-only ratchet rules with documented ceilings",
+				"2 new tests including a deliberate-violation fixture that fails as expected",
+				"no component behaviour or appearance changed; part of slice plan S5 following S4b"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T04:17:52.829Z"
 		},
 		{
 			"key": "pr:minion-meta#1048",
