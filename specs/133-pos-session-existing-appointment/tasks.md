@@ -66,7 +66,7 @@
 - [X] T017 [US4] `bookAndLinkTicketLine`: compute `lineIssuedAtSaleInTx`, write the mark in the line-claim transaction, skip `accrueForBooking` when marked
 - [X] T018 [US4] `realizeAccrualsInTx` (`src/server/services/stock-accruals.service.ts`): live mark and no movement → release open rows, issue nothing; `reopenReleasedAccrualsInTx` for the void path
 - [X] T019 [US4] `GET /api/stock/accruals` (`src/routes/api/stock/accruals/+server.ts`) returns `issuedAtSale` for a booking source
-- [ ] T020 [US4] `ConsumptionConfirmDialog.svelte`: a marked member shows "Los insumos ya salieron con la venta POS-…" instead of its rows; mounted test; Storybook story of that state; i18n es/en (coordinator C1, visible change not in the demo)
+- [X] T020 [US4] `ConsumptionConfirmDialog.svelte`: a marked member shows "Los insumos ya salieron con la venta POS-…" instead of its rows; mounted test; Storybook story of that state; i18n es/en (coordinator C1, visible change not in the demo)
 - [X] T021 [US4] Test + code: spec 124 swap on a sale with a marked line no longer refuses `stock_drift` (`resolveIssueLinesTx` counts the marked line as issued at the sale)
 - [X] T022 [US4] Test + code: `voidTicket` clears marks naming the sale; live appointment → reservation reopened (or accrued); completed without own movement → realized once; completed with own movement (`issuedTwice`) → nothing
 - [X] T023 [US4] Test: reschedule (`patchBooking` start/end) and service change (`updateBooking` event type) keep the mark; a reservation accrued later is released at completion
@@ -87,7 +87,7 @@
 
 ## Phase 7: Polish and proof
 
-- [ ] T029 Storybook stories for the changed screens (cart line states, schedule step with a candidate, completion dialog marked); `storybook build` from the PR commit; drive each with real mouse and keys (Playwright), screenshots
+- [X] T029 Storybook stories for the changed screens (cart line states, schedule step with a candidate, completion dialog marked). Build from the PR commit and capture real mouse and keyboard interactions in Chromium.
 - [ ] T030 Gates one at a time, foreground, capped (`systemd-run --user --scope -p MemoryMax=6G`): scoped vitest, `bun run lint`, `bun run lint:design`, `bun run lint:tokens`, prettier; full `svelte-check` left to CI (out of memory locally)
 - [X] T031 Meta proposals: G1 (tray and create panel) and G2 (agenda booking after a counter sale: line stays "pendiente", a package picked in the agenda draws a second session) appended to an open proposal or a new one
 - [ ] T032 PR body: migration none; "Visible change not in the demo" (completion dialog line); how to list `issuedTwice` (research R6 query); what is proven and what is not
@@ -98,6 +98,8 @@
 ### Build evidence
 
 Hub [#810](https://github.com/NikolasP98/minion_hub/pull/810) carries the implementation. Focused tests exercise the POS and scheduling service seams, the schedule route and mounted cart. The PostgreSQL-logic fixtures use local PGlite, not a full real-database cashier journey. The stock-correction test proves the `resolveIssueLinesTx` derivation, not a complete swap. There is no retained unmodified-master baseline for T002, and the build did not contact production databases or SUNAT.
+
+Storybook built from `8a49cdba67eb4b14a253afc03f77d54997a8ff83`. In the served fixture, Enter linked the cart line, the pointer unlinked it, and the agenda handoff had no unlink action. The schedule step offered the existing appointment first and moved the selected line to scheduled. The marked dialog displayed the sale number with no recipe rows at 1280 px and 390 px. Escape dismissed it at both widths.
 
 ## Dependencies
 
