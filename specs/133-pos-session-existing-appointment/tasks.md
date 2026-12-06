@@ -91,7 +91,7 @@
 - [X] T030 Gates one at a time, foreground, capped (`systemd-run --user --scope -p MemoryMax=6G`): scoped Vitest, optimistic controls, design and token lint, Prettier, manifest, and accessibility. Full `svelte-check` stays in CI.
 - [X] T031 Meta proposals: G1 (tray and create panel) and G2 (agenda booking after a counter sale: line stays "pendiente", a package picked in the agenda draws a second session) appended to an open proposal or a new one
 - [X] T032 PR body: migration none; "Visible change not in the demo" (completion dialog line); how to list `issuedTwice` (research R6 query); what is proven and what is not
-- [ ] T033 Watch CI and reviews until green; report head commit and check state
+- [X] T033 Watch CI and reviews until green; report head commit and check state
 
 ---
 
@@ -102,6 +102,8 @@ Hub [#810](https://github.com/NikolasP98/minion_hub/pull/810) carries the implem
 Storybook built from `8a49cdba67eb4b14a253afc03f77d54997a8ff83`. In the served fixture, Enter linked the cart line, the pointer unlinked it, and the agenda handoff had no unlink action. The schedule step offered the existing appointment first and moved the selected line to scheduled. The marked dialog displayed the sale number with no recipe rows at 1280 px and 390 px. Escape dismissed it at both widths.
 
 183 focused tests passed. With Node 22 and loopback-only fixture settings, the local `bun run a11y --ci` run passed all four backend-free gates, including 198 pattern tests and 1,259 Storybook checks with zero regressions. The local page sweep was not run. The first full CI run exposed two void-route tests that used a fake error class. The test-only fix in `0c1459138c2ffbcbf4b246a4c8adc80cba1ee9ca` uses the shared domain class and passes all five void-route cases. No production or Storybook source changed after the captured proof.
+
+On `0c1459138c2ffbcbf4b246a4c8adc80cba1ee9ca`, the full local unit suite recorded 11,571 passed and 303 skipped with zero failures. All 18 Hub PR checks passed, including the full Svelte check, build, hosted unit suite, accessibility, and critical journeys. Owner review and merge remain. Meta #1055 stays draft.
 
 ## Dependencies
 
