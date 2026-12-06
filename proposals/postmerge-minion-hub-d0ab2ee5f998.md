@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-d0ab2ee5f998
 title: "Post-merge finding — todo-handoff in src/lib/components/my-agent/ChatInput.svelte (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
