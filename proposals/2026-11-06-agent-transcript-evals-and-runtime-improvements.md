@@ -3,7 +3,7 @@ id: 2026-11-06-agent-transcript-evals-and-runtime-improvements
 title: Evaluate real agent traces and correct date, outcome, access, and completion behavior
 status: in-spec
 created: 2026-11-06
-updated: 2026-11-11
+updated: 2026-12-05
 repos: [minion-meta, minion, minion_hub]
 ---
 
@@ -141,7 +141,7 @@ Additional independent review corrections close per-bucket finance cost exposure
 
 ### Remaining boundaries retained explicitly
 
-- **Global calendar writer exclusion:** the new assistant path can serialize assistant moves targeting one resource, but legacy create/group/human override writers do not share that lock. Existing explicit human overlap overrides require a separate calendar concurrency policy; no global exclusion guarantee is claimed. The exact new assistant lock carries `TODO(handoff)` with this pointer. Native fixture tests qualify assistant-to-assistant contention, not every deployed writer/policy.
+- **Global calendar writer exclusion:** the new assistant path can serialize assistant moves targeting one resource, but legacy create/group/human override writers do not share that lock. Existing explicit human overlap overrides require a separate calendar concurrency policy; no global exclusion guarantee is claimed. The exact new assistant lock carries `TODO(handoff)` with this pointer. Native fixture tests qualify assistant-to-assistant contention, not every deployed writer/policy. 2026-12-05: the owner approved one shared resource lock for every calendar writer; follow-up in [2026-12-05-hub-calendar-writer-lock-and-agent-booking-replay](2026-12-05-hub-calendar-writer-lock-and-agent-booking-replay.md).
 - **Remote KG deletion mirror:** acknowledged automatic-memory writes do not make `deleteMemory` remote KG mirroring acknowledged or bounded. Local KG forget remains a separate durable local operation. The sink's exact-site TODO points here and to existing Gateway PR367's deadline work; do not duplicate its message-ledger scope or claim remote deletion success without a receipt.
 - **Live business tool restrictions:** existing explicit scope-removal hard ceilings are preserved and tested. Personal-agent IDs do not identify business-only intent, so no developer agent is silently restricted. Current live agent configuration must be inspected and the intended business scope qualified before declaring environment-tool restriction fixed.
 - **Evidence age/runtime:** retained conversation evidence still ends November3. Deterministic aggregate/provenance tests do not prove current model interpretation or quality. The native PostgreSQL fixture uses explicit task schema/RLS and actual service/role/GUC composition; it is not qualification of deployed migration policies. Live identity/configuration/safe read verification remains required.
