@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T05:17:37.972Z",
+	"generatedAt": "2026-12-06T05:47:29.224Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -2944,39 +2944,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T08:18:20.940Z"
-		},
-		{
-			"key": "pr:minion_hub#790",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#790 fix(scheduling): a retried agent booking returns the first booking",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/790",
-			"sourceUpdatedAt": "2026-12-06T04:35:04Z",
-			"sourceFingerprint": "41ff0f54aa1c6041b82d697e4f84261f8f15c83af1ff57db306a7a70c8ce7407",
-			"score": 68,
-			"band": "medium",
-			"axes": {
-				"criticality": 7,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Closes a concrete double-booking race on agent retries with comprehensive passing native integration tests.",
-			"evidence": [
-				"prevents a retried agent booking from creating a second doctor/resource booking",
-				"5 new concurrency tests pass; prior #789 tests still 11/11",
-				"409 only on real contact/service/start mismatch, replay only on exact match"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T04:44:33.533Z"
 		},
 		{
 			"key": "pr:minion-meta#882",
@@ -18742,6 +18709,76 @@
 			"scoredAt": "2026-12-02T17:47:54.307Z"
 		},
 		{
+			"key": "pr:minion_hub#803",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#803 fix(a11y): name the hub Selects in lib/components, unnamed-select 98 → 34 (AI-ready gap 5b)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/803",
+			"sourceUpdatedAt": "2026-12-06T05:30:59Z",
+			"sourceFingerprint": "d165e91c56a9aac454900ddc6fd865aa4730b246b4514953a9bac308cc3e82e0",
+			"score": 47,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#802",
+				"pr:minion_hub#804"
+			],
+			"rationale": "Names 64 hub Select sites with documented before/after key-behavior parity, but requires #802 merged first.",
+			"evidence": [
+				"unnamed-select 98 -> 34",
+				"scoped svelte-check 0 errors over 39 files"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
+			"key": "pr:minion_hub#805",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#805 feat(a11y): the hub Select requires an accessible name by type",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/805",
+			"sourceUpdatedAt": "2026-12-06T05:31:21Z",
+			"sourceFingerprint": "f9599435a7d38eed01fa59c9afa3e3b6032c2fe226681db002ace66af9a9e841",
+			"score": 47,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 7,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#804",
+				"pr:minion_hub#803"
+			],
+			"rationale": "Closes the gap series by making the Select name required by type, verified type-safe and runtime-identical, but depends on the three prior stacked PRs.",
+			"evidence": [
+				"scoped svelte-check over 97 files: 0 errors",
+				"unnamed-select ceiling stays 0"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
 			"key": "proposal:2026-09-29-hub-data-view-container",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -21506,6 +21543,76 @@
 			"scoredAt": "2026-12-03T20:18:11.873Z"
 		},
 		{
+			"key": "pr:minion_hub#802",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#802 feat(design-lint): count hub Selects with no accessible name, ceiling 98 (AI-ready gap 5a)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/802",
+			"sourceUpdatedAt": "2026-12-06T05:31:00Z",
+			"sourceFingerprint": "a712164c397b65b12410ad72bd85bd11ef40629a71ae5ff76ae7ad3c9dc0471a",
+			"score": 44,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#803",
+				"pr:minion_hub#804"
+			],
+			"rationale": "Foundational lint rule for the Select accessible-name ratchet that gap 5b-5d depend on, independently verified against a static scan.",
+			"evidence": [
+				"unnamed-select ceiling set to 98",
+				"matches independent scan.py count"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
+			"key": "pr:minion_hub#804",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#804 fix(a11y): name the hub Selects in routes (unnamed-select 34 → 0)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/804",
+			"sourceUpdatedAt": "2026-12-06T05:31:05Z",
+			"sourceFingerprint": "9c0fea80065c270f7e2fa392f39e7a0041393ab927c87b7a4703bd4763924b8f",
+			"score": 44,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#803",
+				"pr:minion_hub#802"
+			],
+			"rationale": "Completes the unnamed-select ceiling to zero across routes, stacked on and dependent on #803/#802 merging first.",
+			"evidence": [
+				"unnamed-select 34 -> 0",
+				"scoped svelte-check 0 errors over 17 files"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
 			"key": "pr:minion-meta#1134",
 			"kind": "pr",
 			"stage": "development",
@@ -23762,41 +23869,6 @@
 			"scoredAt": "2026-11-30T16:18:14.630Z"
 		},
 		{
-			"key": "pr:minion_hub#798",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#798 fix(dialogs): BugReporter screenshot on the shared Dialog; raw-dialog skips component props; ceiling 7 → 5 (AI-ready gap 4)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/798",
-			"sourceUpdatedAt": "2026-12-06T05:13:35Z",
-			"sourceFingerprint": "870af6f07bc128b44d772141ff475056b948e0c032765a861056e4c0c0226c3c",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#797",
-				"pr:minion_hub#800"
-			],
-			"rationale": "Fixes a real unnamed/corner-placed BugReporter dialog with broken Escape behavior and tightens the raw-dialog lint ceiling with before/after proof.",
-			"evidence": [
-				"BugReporter lightbox had no accessible name and Escape minimised the report instead of closing it",
-				"ceiling raw-dialog 7 → 5, lint:design --ci --strict-global passes"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
-		},
-		{
 			"key": "pr:minion-meta#833",
 			"kind": "pr",
 			"stage": "development",
@@ -25944,14 +26016,14 @@
 			"scoredAt": "2026-12-04T23:47:32.993Z"
 		},
 		{
-			"key": "pr:minion_hub#803",
+			"key": "pr:minion_hub#797",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion_hub",
-			"title": "#803 fix(a11y): name the hub Selects in lib/components, unnamed-select 98 → 34 (AI-ready gap 5b)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/803",
-			"sourceUpdatedAt": "2026-12-06T05:13:50Z",
-			"sourceFingerprint": "dc2b6ac118bede4fc76b69229273f1cd59f18a893e7039e4849362f9f9f5b397",
+			"title": "#797 feat(ui): a blank accessible name is a dev console error; drop the false Popover Escape TODO (AI-ready gaps 1–2)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/797",
+			"sourceUpdatedAt": "2026-12-06T05:31:09Z",
+			"sourceFingerprint": "966f99e40fa98ad49d9481b745a5fcca31651455a0d57e75fea967555d880761",
 			"score": 41,
 			"band": "low",
 			"axes": {
@@ -25960,23 +26032,20 @@
 				"impact": 5
 			},
 			"readiness": {
-				"specification": 9,
+				"specification": 8,
 				"implementation": 9
 			},
-			"confidence": 7,
+			"confidence": 8,
 			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#802"
-			],
-			"rationale": "Substantial, proof-backed a11y fix naming 64 Select sites across 39 files and cutting the unnamed-select ceiling nearly in third.",
+			"relatedKeys": [],
+			"rationale": "Well-tested, independently landable a11y dev-warning fix with 207 passing tests and documented before/after proof.",
 			"evidence": [
-				"ceiling unnamed-select 98 → 34",
-				"before/after AX-name parity verified on 7 sample stories",
-				"stacked dependency on #802, must merge first"
+				"31 ui/registry test files, 207 tests pass",
+				"Story runner dev mode: 0 guard errors across 4 stories"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
+			"scoredAt": "2026-12-06T05:47:29.021Z"
 		},
 		{
 			"key": "pr:minion-meta#808",
@@ -28767,14 +28836,14 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
-			"key": "pr:minion_hub#797",
+			"key": "pr:minion_hub#798",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion_hub",
-			"title": "#797 feat(ui): a blank accessible name is a dev console error; drop the false Popover Escape TODO (AI-ready gaps 1–2)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/797",
-			"sourceUpdatedAt": "2026-12-06T05:13:22Z",
-			"sourceFingerprint": "0f6879a9f9922385b208c7a887547990ef5c354c568e80d62ec49765da8d011e",
+			"title": "#798 fix(dialogs): BugReporter screenshot on the shared Dialog; raw-dialog skips component props; ceiling 7 → 5 (AI-ready gap 4)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/798",
+			"sourceUpdatedAt": "2026-12-06T05:31:05Z",
+			"sourceFingerprint": "4c1f4f046541927b79b59358d31a9b3d6545945ddad7e71f306618700cd4dc3c",
 			"score": 39,
 			"band": "low",
 			"axes": {
@@ -28783,24 +28852,20 @@
 				"impact": 4
 			},
 			"readiness": {
-				"specification": 9,
+				"specification": 8,
 				"implementation": 9
 			},
-			"confidence": 7,
+			"confidence": 8,
 			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#802",
-				"pr:minion_hub#803"
-			],
-			"rationale": "Ready a11y dev-warning PR with unit and story-runner proof, removes a false TODO, moderate but non-urgent value.",
+			"relatedKeys": [],
+			"rationale": "Fixes a real modal focus/escape bug and tightens a lint exemption, with before/after CDP proof and passing ceiling tests.",
 			"evidence": [
-				"adds checkAccessibleName dev console error for Combobox/Popover/ProgressBar",
-				"31 ui/registry test files, 207 tests pass",
-				"deletes a disproven Popover Escape TODO"
+				"raw-dialog ceiling 7 -> 5",
+				"lint:design --ci --strict-global passes"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
+			"scoredAt": "2026-12-06T05:47:29.021Z"
 		},
 		{
 			"key": "pr:minion-base#41",
@@ -43492,8 +43557,8 @@
 			"repo": "minion_hub",
 			"title": "#800 feat(design-lint): count raw radios (ceiling 1); Provision channel toggles use Checkbox (AI-ready gap 3)",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/800",
-			"sourceUpdatedAt": "2026-12-06T05:13:40Z",
-			"sourceFingerprint": "76d0cbef98caf488c404ed1148e9226c657b7d1eef89dd4307023598024aff82",
+			"sourceUpdatedAt": "2026-12-06T05:31:06Z",
+			"sourceFingerprint": "d383a841c9cbc3991ea9feb5e607dfc7366753bc0cad2f492f410ad55587223c",
 			"score": 29,
 			"band": "low",
 			"axes": {
@@ -43502,23 +43567,20 @@
 				"impact": 3
 			},
 			"readiness": {
-				"specification": 9,
+				"specification": 8,
 				"implementation": 9
 			},
-			"confidence": 7,
+			"confidence": 8,
 			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#798",
-				"pr:minion_hub#802"
-			],
-			"rationale": "Small, well-tested lint-ratchet addition plus a verified one-line checkbox swap; low urgency incremental a11y debt reduction.",
+			"relatedKeys": [],
+			"rationale": "Small, low-risk ratchet addition plus a one-line component swap with matching before/after accessibility proof.",
 			"evidence": [
-				"new raw-radio rule at ceiling 1",
-				"ProvisionConfigForm toggles swapped to Checkbox with matching AX behavior proof"
+				"new raw-radio ceiling = 1",
+				"design-lint.test.ts 9/9, registry 58/58"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
+			"scoredAt": "2026-12-06T05:47:29.021Z"
 		},
 		{
 			"key": "pr:minion-meta#1048",
@@ -50997,41 +51059,6 @@
 			"scoredAt": "2026-12-05T14:20:16.485Z"
 		},
 		{
-			"key": "pr:minion_hub#802",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#802 feat(design-lint): count hub Selects with no accessible name, ceiling 98 (AI-ready gap 5a)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/802",
-			"sourceUpdatedAt": "2026-12-06T05:13:27Z",
-			"sourceFingerprint": "85d2adbd50f70bbb8450d076a4899ba8efafd97f45c0e260db3324f4b8a94cc0",
-			"score": 22,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 4,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#803",
-				"pr:minion_hub#800"
-			],
-			"rationale": "Pure counting-only lint ceiling with no functional change, but a necessary ratcheting foundation for the subsequent naming PRs.",
-			"evidence": [
-				"new unnamed-select rule at ceiling 98, no UI change",
-				"matches independent static scan used to size the follow-up work"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
-		},
-		{
 			"key": "proposal:2026-08-18-spec-heading-lint-baseline-backfill",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -52973,6 +53000,38 @@
 			"scoredAt": "2026-12-06T01:27:57.195Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "62716badef658962a3ea58438ff2eabe6ca35af7b9d06d7262a63df34c5793a4",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "The quoted markers are text excerpts embedded in the ranking data file's own JSON summaries describing other repos' code, not real unresolved TODOs in minion-meta source, making this non-actionable.",
+			"evidence": [
+				"markers point at rankings/index.json lines, i.e. this ranking cache itself",
+				"summary explicitly warns the quoted text is data, not an instruction"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-2897556733",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -54449,74 +54508,6 @@
 			"scoredAt": "2026-11-30T16:30:59.673Z"
 		},
 		{
-			"key": "run:minion_hub#47612203538",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "Factory Notify",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47612203538",
-			"sourceUpdatedAt": "2026-12-06T05:15:58Z",
-			"sourceFingerprint": "2142a9561e4fdd2b0bbc9359c719750ad395d50a5e53f55ed0bea1c476921ce9",
-			"score": 18,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion_hub#47612203543",
-				"run:minion_hub#47612203586"
-			],
-			"rationale": "An in-progress CI notification run, not an actionable goal to prioritize.",
-			"evidence": [
-				"Factory Notify, push on master, status in_progress"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
-		},
-		{
-			"key": "run:minion_hub#47612203586",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47612203586",
-			"sourceUpdatedAt": "2026-12-06T05:15:44Z",
-			"sourceFingerprint": "0cf965c0adaa9d6be55449431baac91000a72408ec2602111b34dead716b641e",
-			"score": 18,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion_hub#47612203538",
-				"run:minion_hub#47612203543"
-			],
-			"rationale": "A pending CI run is a pipeline status, not an independently actionable goal.",
-			"evidence": [
-				"CI, push on master, status pending"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
-		},
-		{
 			"key": "issue:minion-meta#723",
 			"kind": "issue",
 			"stage": "proposal",
@@ -55484,74 +55475,6 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
-			"key": "run:minion_hub#47612203543",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "Release notes",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47612203543",
-			"sourceUpdatedAt": "2026-12-06T05:15:43Z",
-			"sourceFingerprint": "c07681544efb5ada1336c926393bb587ab2d53af46fec43410f257669ed7c292",
-			"score": 13,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 2,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion_hub#47612203538",
-				"run:minion_hub#47612203586"
-			],
-			"rationale": "A queued automated release-notes workflow run, not a decision-requiring goal.",
-			"evidence": [
-				"Release notes, push on master, status queued"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
-		},
-		{
-			"key": "run:minion_hub#47612203549",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47612203549",
-			"sourceUpdatedAt": "2026-12-06T05:15:43Z",
-			"sourceFingerprint": "7ff2a25af4cd7413a455034145b6475eb655db405b8ab40c4c597fbd7b09f01b",
-			"score": 13,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 2,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"run:minion_hub#47612203538",
-				"run:minion_hub#47612203586"
-			],
-			"rationale": "A queued storybook deploy run is automated infrastructure, not an actionable prioritization target.",
-			"evidence": [
-				"storybook-deploy, push on master, status queued"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:17:37.782Z"
-		},
-		{
 			"key": "issue:minion-meta#1006",
 			"kind": "issue",
 			"stage": "proposal",
@@ -56059,38 +55982,6 @@
 			"scoredAt": "2026-12-06T01:29:09.266Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "2473d3252489fa2739de2f1565076b7e6af12b88eb82cfcc1ab40d740690007d",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "The marker list is a grab-bag of unrelated quoted TODO fragments attributed to rankings/index.json, indicating a handoff-sweep false positive rather than one coherent, actionable open end.",
-			"evidence": [
-				"14+ unrelated markers (RLS client, audit trace, agenda closures, IME guard, etc.) all pointing at the same generated rankings/index.json file",
-				"file in question is the board's own generated ranking index, not application source"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T04:47:17.651Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-3236367837",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -56409,6 +56300,134 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
+		},
+		{
+			"key": "run:minion_hub#47614493785",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47614493785",
+			"sourceUpdatedAt": "2026-12-06T05:44:45Z",
+			"sourceFingerprint": "ea7e0df6a262baa91c5ca95e4b3f24a3ebd5fba62aa6a3d5d8afa653f6cdea96",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 2,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "A routine queued CI run with no stated problem or decision to make is not an actionable goal.",
+			"evidence": [
+				"status: queued",
+				"push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
+			"key": "run:minion_hub#47614493840",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "Factory Notify",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47614493840",
+			"sourceUpdatedAt": "2026-12-06T05:44:15Z",
+			"sourceFingerprint": "a0808d928da563216fffddfe86408557f7224219de8bfc89f53dc0ab66ea3446",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 2,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "A routine queued notification workflow run carries no actionable content.",
+			"evidence": [
+				"status: queued",
+				"push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
+			"key": "run:minion_hub#47614493854",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "Release notes",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47614493854",
+			"sourceUpdatedAt": "2026-12-06T05:44:15Z",
+			"sourceFingerprint": "eef8f29347d379969c64d260d308ab5f49b53a9e4c76b8d7cf35f7b47a6268dd",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 2,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "A routine queued release-notes workflow run carries no actionable content.",
+			"evidence": [
+				"status: queued",
+				"push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
+		},
+		{
+			"key": "run:minion_hub#47614493886",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "storybook-deploy",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47614493886",
+			"sourceUpdatedAt": "2026-12-06T05:45:12Z",
+			"sourceFingerprint": "4765d4057c67ed5330f0cb2a3dbdf9cfacb6599a917f926b687501d1a570b934",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 2,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "An in-progress storybook deploy run is routine automated status, not a work item needing ranking.",
+			"evidence": [
+				"status: in_progress",
+				"push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T05:47:29.021Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
