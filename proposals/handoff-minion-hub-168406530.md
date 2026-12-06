@@ -27,5 +27,5 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-06)
 
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/ConsumptionConfirmDialog.svelte:100` — the defaults read posts stk_consumption item ids
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/ConsumptionConfirmDialog.svelte#L100
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/ConsumptionConfirmDialog.svelte:107` — the defaults read posts stk_consumption item ids
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/ConsumptionConfirmDialog.svelte#L107
