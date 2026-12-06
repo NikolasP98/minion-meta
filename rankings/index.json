@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T12:17:47.906Z",
+	"generatedAt": "2026-12-06T12:26:05.641Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -15659,8 +15659,8 @@
 			"repo": "minion_hub",
 			"title": "#819 feat(scheduling): show past open appointments as Por cerrar",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/819",
-			"sourceUpdatedAt": "2026-12-06T12:14:50Z",
-			"sourceFingerprint": "5eaa1945dc9975c09f2a2bcb7043ed10d81f47c54c4594634a23d2e042c7a74e",
+			"sourceUpdatedAt": "2026-12-06T12:16:48Z",
+			"sourceFingerprint": "c6d310e9eec44c0b7c965b0f5ad438c9f662211068f164cdf7c53aa1974a8f6e",
 			"score": 49,
 			"band": "low",
 			"axes": {
@@ -15669,21 +15669,20 @@
 				"impact": 5
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 8
+				"specification": 7,
+				"implementation": 6
 			},
-			"confidence": 6,
+			"confidence": 5,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "Spec-134-slice-1 scheduling status change is org-gated and off by default, with solid midnight/DST/tenant-isolation test coverage and byte-identical Storybook verification.",
+			"rationale": "Scoped scheduling lifecycle slice with opt-in rollout, DST/midnight tests, and rollback-safe design ships disabled by default pending org-ID activation.",
 			"evidence": [
-				"HUB_BOOKING_LIFECYCLE_134_ORG_IDS empty by default",
-				"focused unit + embedded PostgreSQL tests cover midnight/DST, tenant isolation, duplicate-free retries",
-				"Storybook captures reproduced byte for byte"
+				"HUB_BOOKING_LIFECYCLE_134_ORG_IDS is empty by default",
+				"Focused unit and embedded PostgreSQL tests cover midnight/DST, tenant isolation, log failure rollback"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T12:17:47.715Z"
+			"scoredAt": "2026-12-06T12:26:05.409Z"
 		},
 		{
 			"key": "pr:minion-base#43",
@@ -21678,41 +21677,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T11:48:11.037Z"
-		},
-		{
-			"key": "pr:minion_hub#804",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#804 fix(a11y): name the hub Selects in routes (unnamed-select 34 → 0)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/804",
-			"sourceUpdatedAt": "2026-12-06T05:31:05Z",
-			"sourceFingerprint": "9c0fea80065c270f7e2fa392f39e7a0041393ab927c87b7a4703bd4763924b8f",
-			"score": 44,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#803",
-				"pr:minion_hub#802"
-			],
-			"rationale": "Completes the unnamed-select ceiling to zero across routes, stacked on and dependent on #803/#802 merging first.",
-			"evidence": [
-				"unnamed-select 34 -> 0",
-				"scoped svelte-check 0 errors over 17 files"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:47:29.021Z"
 		},
 		{
 			"key": "pr:minion-meta#809",
@@ -35978,14 +35942,14 @@
 			"scoredAt": "2026-12-04T23:47:32.993Z"
 		},
 		{
-			"key": "pr:minion_hub#803",
+			"key": "pr:minion_hub#804",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion_hub",
-			"title": "#803 fix(a11y): name the hub Selects in lib/components, unnamed-select 98 → 34 (AI-ready gap 5b)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/803",
-			"sourceUpdatedAt": "2026-12-06T11:54:49Z",
-			"sourceFingerprint": "038eeb730e3e4b11dc038eef5a8673b8ea114508af29274cd5e73ff97fd1a62c",
+			"title": "#804 fix(a11y): name the hub Selects in routes (unnamed-select 34 → 0)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/804",
+			"sourceUpdatedAt": "2026-12-06T12:24:48Z",
+			"sourceFingerprint": "02335223da15625a7d83942e8c46868dd7a036a2d18ee5c2e20e66b544ce3ef0",
 			"score": 34,
 			"band": "low",
 			"axes": {
@@ -35994,21 +35958,20 @@
 				"impact": 5
 			},
 			"readiness": {
-				"specification": 9,
-				"implementation": 9
+				"specification": 8,
+				"implementation": 8
 			},
-			"confidence": 7,
+			"confidence": 6,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "Low-risk, well-tested accessibility fix with clear before/after evidence and a shrinking ceiling, ready to land.",
+			"rationale": "Stacked a11y fix with concrete before/after accessibility-tree proof and zero unnamed-select remaining, but gated behind merging #802/#803 first.",
 			"evidence": [
-				"unnamed-select ceiling 98 → 34",
-				"39 focused tests pass, strict design lint passes",
-				"Storybook AX-tree verification shown before/after"
+				"stacked on #803, which is stacked on #802: merge those first",
+				"unnamed-select 34 → 0, lint:design --ci --strict-global passes"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T12:17:47.715Z"
+			"scoredAt": "2026-12-06T12:26:05.409Z"
 		},
 		{
 			"key": "pr:minion_hub#814",
@@ -55459,6 +55422,70 @@
 			"scoredAt": "2026-12-06T10:48:26.331Z"
 		},
 		{
+			"key": "run:minion_hub#47648988285",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "storybook-deploy",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47648988285",
+			"sourceUpdatedAt": "2026-12-06T12:23:32Z",
+			"sourceFingerprint": "ac530a55cc38bd141b2f73ed7abbd0b0ba377a433cb753faf0244b63e10a72b4",
+			"score": 16,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 7,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "Routine in-progress CI deploy run on master with no actionable decision needed.",
+			"evidence": [
+				"storybook-deploy push on master",
+				"status in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T12:26:05.409Z"
+		},
+		{
+			"key": "run:minion_hub#47648988440",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47648988440",
+			"sourceUpdatedAt": "2026-12-06T12:24:21Z",
+			"sourceFingerprint": "9548fd76b4292b316fe2bc00f846e0d32e69d6cb74ab67c581ebc45d15447f91",
+			"score": 16,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 7,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "Routine in-progress CI run on master with no actionable decision needed.",
+			"evidence": [
+				"CI push on master",
+				"status in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T12:26:05.409Z"
+		},
+		{
 			"key": "spec:2026-08-17-hub-dead-mirrors-cleanup-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -56738,39 +56765,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
-		},
-		{
-			"key": "run:minion_hub#47645890736",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47645890736",
-			"sourceUpdatedAt": "2026-12-06T12:02:50Z",
-			"sourceFingerprint": "24c0926f868ecc8d4c2a14771df4ed30022908451b6b58d406934ef8d367abd4",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 8,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is a live CI run status on master, not a decidable work item.",
-			"evidence": [
-				"kind: run, stage: testing",
-				"status in_progress",
-				"summary: \"push on master\""
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T12:17:47.715Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
