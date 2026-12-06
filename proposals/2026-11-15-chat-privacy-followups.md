@@ -47,10 +47,9 @@ Found while implementing or reviewing; none is fixed.
 
 **Hub:**
 
-10. `POST /api/workshop/groupchat/[id]/advance` is not creator-scoped (returns no text).
+10. The original draft left `POST /api/workshop/groupchat/[id]/advance` unscoped. Pass 5 adds a persisted creator check before advancing the run.
 11. Session task routes (`/api/servers/[id]/sessions/[sessionKey]/tasks`) are not scoped per person.
-12. `GET /api/servers/[id]/sessions` filters on the row's `agentId`; opening a row checks the key.
-    A row where the two disagree lists and then returns 403.
+12. The original Hub draft used different ownership rules for list and open. Pass 5 checks the persisted assistant ID and canonical key in both member paths.
 13. `user_agents` is empty and has no assignment UI; `userState.allowedAgentIds` is never filled,
     so a non-admin sees every agent of the organisation in pickers and is refused when they chat.
 14. The hub applies `chat` events from any session of an agent when no run is in flight
@@ -64,6 +63,9 @@ Found while implementing or reviewing; none is fixed.
 16. Earlier chats on shared agents under old keys lack a reliable individual owner. The owner
     included these chats in the same-org audit exception on 2026-12-06. Unattributed, conflicting
     and mixed-organization Gateway transcripts need reconciliation before exposure.
+    The Gateway loader serves only active-store identities. Reset/rotation archives need
+    a qualified reader; intentionally deleted transcripts need an explicit scope decision.
+    The offline plan reports archives separately and never emits live bindings for them.
 17. The four pass-3 drafts do not implement the 2026-12-06 org-admin read decision. Hub
     `issueGatewayJwt` issues `user` for org admins and Hub #679's exemption is platform-only.
     Gateway #380/#381 treat `org_admin` as a member and have no trusted same-org chat read
