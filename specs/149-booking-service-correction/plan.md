@@ -1,6 +1,6 @@
 # Implementation Plan: 149 booking service correction
 
-**Spec**: [spec.md](spec.md) · **Repo**: `minion_hub` (base `master`) · **Status**: waiting for owner approval of the spec.
+**Spec**: [spec.md](spec.md) · **Repo**: `minion_hub` (base `master`) · **Status**: owner approved on 2026-12-06. Show the owner the design demo before starting Hub implementation. No merge approval.
 
 ## Technical context
 
@@ -13,21 +13,20 @@
 
 ### Server: `correctBookingService` (new, in `stock-corrections.service.ts`)
 
-1. `planBookingServiceCorrectionInTx(tx, ctx, req)` is read-only. It loads the booking, the target product/event type (same org, active), the booking's accrual rows and its source entry (`stk_entries.metadata.source='booking'`, `sourceId`), the candidate ticket line and the lock and window state. It returns a `case` (1/2/3), stock deltas from the target recipe (with spec-131 choices), the money facts (read-only) and any blocking refusal.
+1. `planBookingServiceCorrectionInTx(tx, ctx, req)` is read-only. For `in_place`, load the original appointment and active target product/event type. For `adopt`, load the original and existing replacement, validate eligibility and use the replacement's service. Resolve accruals and booking-sourced entries for every affected appointment (`stk_entries.metadata.source='booking'`, `sourceId`), the live sale links and candidate line, and record/period locks. Use the original start time for the correction window. Return the mode, selected stock case, recipe choices, stock and line actions, unchanged-money facts and any blocking refusal.
 2. `previewBookingServiceCorrection` hashes the plan (`previewHashOf`).
-3. `applyBookingServiceCorrection` opens one `withOrgCoreTransaction`. It runs `lockStockWrite`, re-plans inside the transaction, compares `previewHash`, inserts the `stk_corrections` row first (the unique `operation_key` is what makes a retry safe), then by case:
-   - case 1: patch the booking service, then `accrueConsumption` (replace the open set);
-   - case 2: `cancelEntryInTx(source)` → set the old realized rows to `released` → `createServiceIssueInTx` + `submitEntryInTx` for the new recipe (source = booking, `metadata.correctionId`) → insert realized accrual rows → patch the booking service;
-   - case 3: release the open/draft rows, re-accrue, then `realizeAccrualsInTx`.
-   After the case runs, it links the ticket line (spec 133 check), writes the audit entry and stamps `after` + `replacement_entry_id`. A negative-stock refusal throws before any write.
+3. `applyBookingServiceCorrection` opens one `withOrgCoreTransaction`. Reuse a receipt only for a matching operation key and payload. Use `lockStockWrite` and lock affected bookings and line rows in a stable order. Re-plan and check `previewHash`, permissions, locks and projected balances before writes. Persist the operation and its receipt in that transaction.
+   - **In place:** patch title, event type and product on the original ID. Case 1 replaces the open accruals. Case 2 uses `cancelEntryInTx` (D9 releases the old realized accruals), then issues the correct recipe and attaches its realized accruals under the same ID. Case 3 replaces the unposted accrual/draft state and realizes the corrected recipe. Keep or attach the verified sale line to that ID.
+   - **Adopt:** release the original's open accruals and cancel its active issue if present. Complete the replacement and issue under its ID, or keep its verified correct issue and accruals. Keep the verified line on the replacement or re-link it to the replacement. Retire the original with a traceable pointer to the receipt and surviving appointment. Never hard-delete either record.
+   - **Both:** the line can switch service identity only under the same-price rule. Preserve monetary and fiscal fields. Write before/after appointment IDs, the line action and reversed/issued/kept entry IDs with the audit. A conflict or late failure rolls back booking, line, ledger and receipt together.
 
 ### Migration
 
-`stk_corrections`: extend `stk_corrections_kind_chk`, `stk_corrections_source_type_chk` and `stk_corrections_kind_matrix_chk` with `booking_service` / `sched_booking`, plus a partial unique index `(org_id, source_id) WHERE kind='booking_service' AND replacement_entry_id IS NOT NULL AND …` only if the race test shows one is needed. The row lock on the booking may be enough.
+`stk_corrections`: extend `stk_corrections_kind_chk`, `stk_corrections_source_type_chk` and `stk_corrections_kind_matrix_chk` with `booking_service` / `sched_booking`. Keep the original appointment as the correction source. Record the surviving ID and stock actions in the receipt, including a retained issue. Prove the race with booking locks first. Do not use the presence of a replacement entry as the uniqueness condition, since an adoption can retain an existing issue.
 
 ### Booking edit (D2)
 
-`patchBooking`: when `productId` changes on a non-completed booking, call `accrueForBooking` after commit, the same way create does. Completed bookings refuse a service change through the general editor and point to the correction (`409 use_service_correction`). This stops the silent label-only edit.
+`patchBooking`: when the service changes on a non-completed booking, replace open accruals in the same transaction as the service change. Completed bookings refuse a service change through the general editor and point to the correction (`409 use_service_correction`). This stops the silent label-only edit.
 
 ### Routes
 
@@ -37,9 +36,9 @@
 
 ### UI
 
-- `BookingDetailDrawer.svelte`: hint row (from the preview's `link` suggestion, computed in the detail read) and a kebab item, "Corregir servicio…", which opens `Picker` (single, `serviceColumns()`), then the sheet.
+- `BookingDetailDrawer.svelte`: precise unlinked-sale hint plus "Corregir servicio…" in the kebab menu. For in place, use the house `Picker` (single, `serviceColumns()`). Offer "Usar una cita existente" when the original is completed and an eligible replacement exists. Let staff select and identify the replacement before confirmation.
 - Window setting: `pos_settings.service_correction_window_hours` (additive column, default 24). `pos_settings` has `pos_settings_lock_*` statement triggers, so check that the update trigger admits the new column. Add a field in POS settings (owner/admin) and set FACES to 168 in a one-row data step at deploy (owner-approved 2026-11-26).
-- New `BookingServiceCorrectionSheet.svelte` (house `Modal`/drawer, service picker = existing sellables picker filtered to services, reason chips, preview table). It reuses `CorrectionFlow.svelte` patterns for preview → confirm → receipt.
+- New `BookingServiceCorrectionSheet.svelte` (house `Modal`/drawer, reason chips, preview table). Reuse `CorrectionFlow.svelte` patterns for preview → confirm → receipt. Show the surviving appointment, what happens to the old one, any sale link change, and whether each stock entry is reversed, issued or kept. Deliver a static desktop and phone demo of both paths before Hub implementation.
 - S2: `SellCart.svelte`, with a booking badge + swap button opening `Picker` on lines that have `bookingId`; trash keeps the appointment pending (toast only); `submitTicket` carries `bookingServiceChanges[]`, applied through case 1 inside the ticket transaction.
 
 ### i18n, a11y, design
@@ -50,9 +49,11 @@
 
 ## Gates (foreground, one at a time)
 
-`bun run test -- <touched test files>`, the SQL integration tests for corrections, `bun run check` on the touched area, and the design lints. Never run the full gateway suite.
+`bun run test -- <touched test files>`, the SQL integration tests for corrections, and the design lints. Use CI for the full Hub type check. Do not run full svelte-check locally or the full gateway suite.
 
 ## Risks
 
 - **Spec 126 facets read accruals.** Flipping old rows to `released` must keep its "posted" view right. Test D8 covers it.
 - **Draft entries from failed realizes (case 3)** must not leave two active source entries. Re-plan inside the transaction and refuse `manual_review` when two exist.
+- **Retirement touches booking consumers.** Verify calendar, client history, visit membership, unpaid scheduling queues, spec 126 stock facets and spec 133 sale links. The retired appointment is not actionable, and the correction receipt provides its history.
+- **Detached issues and fiscal descriptions.** Refuse uncertain stock attribution and do not rewrite a fiscal document even when the internal line description changes. Prove that the preview says this before confirmation.

@@ -3,10 +3,10 @@ id: 149-booking-service-correction
 title: Fix the wrong service on an appointment in one step (stock follows, money does not move)
 stage: spec
 status: draft
-verdict: pending
+verdict: approved
 pass: 1
 created: 2026-11-25
-updated: 2026-11-29
+updated: 2026-12-06
 repos: [minion_hub]
 tags: [ui, data]
 relationship: extends
@@ -19,7 +19,7 @@ related: [124-stock-correction-workflow, 133-pos-session-existing-appointment, 1
 
 **Created**: 2026-11-25
 
-**Status**: Draft. The owner approves the spec before any code is written. This is data-tagged work, so the owner also merges.
+**Status**: Draft PR. The owner approved the spec for build on 2026-12-06, with the design demo first. Show the demo to the owner before starting Hub implementation. This is data-tagged work, so the owner also merges.
 
 **Input**: Owner, 2026-11-25: "there has to be a simpler way to make this change in case of a mistake. … Design the happy path and spec. Backend should be able to handle these short-term fixes."
 
@@ -72,17 +72,23 @@ Read-only prod reads, 2026-11-25 ~19:30 Lima. Hub `origin/master` `133c4154`.
 
 ### Happy path (what staff do)
 
-**After the fact (the incident):**
+**Correct this appointment (default):**
 
 1. Staff open the appointment "Rino Sculpt Aileene Vol 3" (calendar → drawer). The drawer shows a hint: **"Se cobró como RinoSculpt – Saypha Volume Plus (POS-2026-00180). ¿Corregir la cita?"**
-2. One tap on **Corregir** opens a confirmation sheet:
+2. One tap on **Corregir** opens a confirmation sheet with **Cambiar en esta cita** selected:
    - Servicio: ~~Rino Sculpt Aileene Vol 3~~ → **RinoSculpt – Saypha Volume Plus**
    - Stock: **devuelve 1 Aileene Vol 3 · saca 1 HA Saypha Volume Plus**
    - Cobro: **sin cambios** (S/ 900 ya cobrado en POS-2026-00180, ahora unido a esta cita)
    - Motivo: chips "Me equivoqué de servicio" (default) / "El paciente cambió" / otro (text)
-3. Staff tap **Confirmar**. A toast says "Cita corregida · stock actualizado", with a link to the correction receipt. The appointment, the client's history, the visit's stock view and the sale all agree.
+3. Staff tap **Confirmar**. A toast says "Cita corregida · stock actualizado", with a link to the correction receipt. The same appointment ID remains in the calendar, client history and visit. Its title, event type and product now reflect the corrected service.
 
 Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the house **Picker** window (`src/lib/components/ui/Picker.svelte`, `selectionMode="single"`, the shared `serviceColumns()`, services only). The current service shows as picked. The sale's unlinked service lines for this client are listed first. Picking a row opens the same confirmation sheet.
+
+**Adopt an appointment that staff already made (27/11 precedent):**
+
+1. From the original appointment, staff choose **Usar una cita existente**, then pick the replacement from eligible appointments in the same visit. This action never creates an appointment.
+2. The preview names both appointments and shows that the replacement stays active and the original is retired. It identifies the line that stays on, or is re-linked to, the replacement, and shows which stock moves will be reversed, issued or kept. The replacement's service comes from the appointment staff selected.
+3. Staff confirm once. The replacement is completed if needed. The original stops appearing as an active visit member or an appointment pending payment. Its ID and before-state remain auditable through the receipt, which links both IDs.
 
 **At checkout (prevent the mistake):**
 
@@ -92,20 +98,19 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 ### Rules
 
 - **Money never moves.** A correction changes the appointment, its reservation or issued stock, and its link to a sale line. It never changes prices, totals, payments, payment dates or fiscal documents. If the charged line is a different service at a different price, the sheet says so and points to the sale correction (spec 124/120). It does not re-price anything.
-- **One operation, three cases.** These are chosen by the server, not the UI:
+- **In-place correction keeps the original appointment ID.** Update title, event type and product together. The server chooses the stock case:
   1. *Appointment not completed*: change the service and **re-accrue** the open reservation to the new service's recipe. This also fixes AS-IS item 2 for every edit of the service, not only corrections.
-  2. *Completed, stock issued*: in **one transaction**, cancel the issued movement (reversal ledger rows, nothing deleted), issue the new recipe sourced to the same appointment, mark the old reservation rows `released` and add realized rows for the new ones. Then change the service, link the sale line and write the correction receipt.
+  2. *Completed, stock issued*: in **one transaction**, cancel the issued movement (append reversal rows, never delete ledger history), release the old accruals and issue the correct recipe under the same appointment. Its new realized accruals point to the new entry. Change the service, reconcile the sale line and write the correction receipt in that transaction.
   3. *Completed, stock not issued* (a warning or a draft): change the service, re-accrue, then retry the existing realize.
 - **Short-term fixes need no manager, and "short-term" is an org setting.** A new setting, `pos_settings.service_correction_window_hours`, defaults to **24 hours** for new orgs. **FACES is set to 168 (7 days)** (owner, 2026-11-26). The window is measured from the appointment's start time, which staff can see on the calendar. Within the window, anyone who can edit appointments may correct a completed appointment, unless spec 140 locks it. Outside the window, or when 140 locks it, the correction needs `stock:manage`, plus the owner unlock when 140 requires it. A locked accounting period refuses the correction outright. Owners and admins edit the window in POS settings. Appointments that are not completed (case 1) need no window.
 - **The hint is precise, not a name comparison** (AS-IS item 8). It shows only when an appointment of the visit is `completed` **and not linked to any live sale line**, while a live sale of the same client on the same day has a service line **with no appointment**. That is the POS-2026-00180 pattern; FACES had 0 other matches on 29/11, against 12 intentional name differences.
-- **A correction retires what it replaces** (AS-IS item 5). Case 2 changes the service on the same appointment, so no second appointment ever exists. If a replacement appointment already exists (staff added one, as on 27/11), the sheet offers **"Usar esta cita y retirar la anterior"**: one transaction releases the old reservation, cancels its movement, deletes or archives the old appointment, and completes the replacement. Stock moves once.
+- **Adoption replaces the active visit member, not the receipt history** (AS-IS item 5). For a completed original, adopt only a different, existing, `accepted` or `completed` appointment for the same org, client and visit, with the intended service. Retire the original without reopening or hard-deleting it. Release its open accruals and reverse its issued entry if still active. Complete the replacement and realize its recipe under its own ID if needed. If it already has exactly one valid issued entry for the right recipe with matching realized accruals, keep it and do not issue again. A cancelled original entry is not reversed twice. Confirm only when the resulting stock has one correct issue (or none for a recipe with no stock items) and no realized accrual points to a cancelled entry. Retirement, stock, sale link and audit commit together.
 - **Cancelling an appointment's movement releases its reservation** (AS-IS item 6). `cancelEntryInTx` releases the matching `realized` reservation rows in the same transaction when the movement's `metadata.source` is `booking`, so the appointment's stock view and delete rules stay true.
-- **Linking a sale line** follows the spec 133 server check:
-  - same organization and same client;
-  - a service line on a live (not void) sale;
-  - the line has no appointment yet;
-  - the appointment is not linked to another live line.
-  The hint appears only when exactly one such line matches.
+- **Use one verified live service line.** Validate the organization and client as in spec 133, and find live links on both the original and any replacement before applying:
+  - **In place:** keep a line already linked to the original. If that line has the wrong service, allow a same-price service substitution only. Update the line's service identity and description without rewriting its monetary fields or fiscal documents. If the intended service was already sold on a verified unlinked line, link it to the original without changing the line's service or amounts.
+  - **Adopt:** keep the existing link if the correct line is already on the replacement, as on POS-2026-00180. Otherwise move the original's verified line or link the selected unlinked line to the replacement. Apply the same same-price rule if the line's service must change. The retired appointment must not keep a live sale link.
+  - Do not infer a charge. If the appointment is verified unpaid, keep it unpaid. Refuse a void sale, non-service line, unrelated booking, conflicting live links or unresolved choice of lines. Never replace an intentional service mapping based only on a name difference.
+- **Refuse without writes** for an ineligible or already retired replacement, an ambiguous stock source (including a detached manual issue that could double consumption), an unavailable recipe choice, insufficient stock, a stale preview, a price-changing substitution, or a missing required permission/unlock. Do not reschedule, change the client or practitioner, or turn a correction into a fiscal edit. A locked accounting period always refuses.
 - **Recipe choices** (spec 131 substitutes): if the new service's recipe has a choice, the sheet asks for it. It never guesses.
 - **Short bin**: if the new supplies are not in stock, the correction is refused before anything changes. The sheet names the item and quantity, using the existing negative-stock refusal. A half-applied correction never commits.
 - **Idempotent**: one operation key per sheet. A retry or a double tap returns the same receipt. Two people correcting the same appointment get one win and one "ya se corrigió" refusal.
@@ -113,15 +118,16 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 
 ### API (backend owns the whole fix)
 
-- `POST /api/scheduling/bookings/:id/service-correction/preview` `{ toProductId | toEventTypeId, ticketLineId?, choices? }` → `{ case, before, after, stock: [{itemId, name, qtyDelta}], money: {unchanged: true, chargedLine?}, link?, window: { hours, startsAt, state: 'within'|'manager'|'locked' }, blocked?: {code, message}, previewHash }`
-- `POST /api/scheduling/bookings/:id/service-correction` `{ ...same, reason, previewHash, operationKey }` → the correction receipt (`stk_corrections` row id, new entry id, booking).
-- Typed refusals, each with a Spanish message: `stale_preview`, `already_corrected`, `period_locked`, `record_locked`, `needs_manager`, `negative_stock`, `choice_required`, `line_not_linkable`, `same_service`.
+- Both endpoints take an explicit target: `{ mode: 'in_place', toProductId | toEventTypeId }` or `{ mode: 'adopt', replacementBookingId }`, plus `ticketLineId?` and `choices?`. The route ID always identifies the original appointment.
+- `POST /api/scheduling/bookings/:id/service-correction/preview` → mode, stock case, before/after booking IDs and services, stock actions and deltas, unchanged-money facts, line action, lock/window state, typed refusal if blocked, and `previewHash`.
+- `POST /api/scheduling/bookings/:id/service-correction` takes the same target plus `reason`, `previewHash` and `operationKey`. The receipt records original and surviving booking IDs, before/after service, sale line action, and the reversed, issued or retained stock entry IDs when present.
+- Typed refusals, each with a Spanish message: `stale_preview`, `already_corrected`, `period_locked`, `record_locked`, `needs_manager`, `negative_stock`, `choice_required`, `line_not_linkable`, `same_service`, `replacement_not_eligible`, `price_change_not_allowed`, `manual_review`.
 
 ## DELTA
 
 | # | Transition | Proved by |
 |---|---|---|
-| D1 | `stk_corrections` accepts `kind='booking_service'`, `source_type='sched_booking'` (additive check-constraint migration; matrix: `source_entry_id` and `replacement_entry_id` both null for case 1, both set for case 2) | migration test + SQL integration test |
+| D1 | `stk_corrections` accepts `kind='booking_service'`, `source_type='sched_booking'`. The additive constraint matrix allows absent entry IDs when no reversal or issue is needed and distinguishes an issued entry from a retained one in the receipt | migration test + SQL integration test |
 | D2 | `patchBooking` service/product change on a non-completed appointment re-accrues the open set (case 1); completion then issues the new recipe | service unit test: change Aileene→Saypha, complete, ledger = 1 Saypha |
 | D3 | `correctBookingService` preview/apply in `stock-corrections.service.ts`, reusing `cancelEntryInTx`, `createServiceIssueInTx`, `submitEntryInTx`, the preview/payload hashes, record locks and audit | SQL integration: incident fixture → Aileene +1, Saypha −1, booking product = Saypha, ticket line linked, payments/totals byte-identical |
 | D4 | `pos_settings.service_correction_window_hours` (int, default 24, check 1–8760) + POS settings field. Within the window: scheduling edit; outside: `stock:manage`; period lock refuses. FACES row set to 168 | migration test; capability matrix test (3 personas × inside/outside/locked); settings form mounted test |
@@ -131,13 +137,14 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 | D8 | Spec 126 visit stock and sold facets agree after a correction (old rows `released`, new rows realized) | facet regression test on the incident fixture |
 | D9 | `cancelEntryInTx` releases `realized` reservations whose `realized_entry_id` is the cancelled movement (booking-sourced only); the appointment can then be deleted | SQL integration: complete → cancel movement → reservation `released`, `deleteBooking` succeeds |
 | D10 | Hint rule = completed + unlinked appointment AND same-client same-day live service line with no appointment; never a name comparison | unit test with the incident fixture (fires) and an "Afinamiento completo on individual" fixture (silent) |
-| D11 | "Usar esta cita y retirar la anterior": when the visit already holds a replacement appointment, one transaction retires the old one (release, cancel movement, delete/archive) and completes the replacement | SQL integration on the 27/11 state: net stock −1 Saypha once, one appointment left |
+| D11 | "Usar una cita existente": one transaction retires the original, reconciles the sale line and completes or retains the replacement with one correct realized stock issue | SQL integration on the 27/11 state plus already-issued replacement and refusal fixtures. One active visit member, one link and no duplicate issue |
 | D12 | A visit member created with a start time in the past is flagged in the drawer ("Esta cita ya pasó: ¿completar?") instead of sitting as `accepted` | mounted test; coordinate with spec 134/135 |
+| D13 | Correct an already-linked, wrong service at the same price without altering totals, payments or fiscal records. Refuse a price-changing substitution | SQL integration on a synthetic POS-2026-00184 fixture plus a different-price refusal fixture |
 
 ## Slices
 
-- **S1, backend + after-the-fact sheet** (D1–D6, D8). This alone fixes the incident and every later one.
-- **S1b, close the loopholes found 29/11** (D9–D12). D9 is a small, separate PR and can ship before S1.
+- **S1, backend + after-the-fact sheet** (D1–D6, D8, D10, D11, D13). Deliver both modes. D9 must land first or with S1.
+- **S1b, supporting fixes** (D9, D12). D9 can land separately before S1. Coordinate D12 with spec 134/135.
 - **S2, prevent at checkout** (D7). It depends on S1's service-change path.
 - **Data repair of POS-2026-00180.** Done by hand 28–29/11 (see "What happened next").
 
@@ -148,9 +155,9 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 - Changing the date, time, professional or client. This feature changes only the service.
 - A hub MCP tool. The API is agent-ready, and a tool can wrap it later.
 
-## FigCraft demo
+## Design review before Hub implementation
 
-Pending. The as-is/to-be frames (drawer hint, correction sheet, cart "Cambiar servicio" opening the Picker, delete toast) come from `design/figcraft/minion-hub.master.figcraft` into `specs/149-booking-service-correction/booking-service-correction.figcraft` before S1 UI work. Interactive happy-path preview for review now: https://claude.ai/artifact/DyL3j9GGmmro3fHwfW2qJ5 (source in the session scratchpad, `svc-fix/index.html`).
+Show the owner a self-contained Spanish desktop and phone demo of both drawer paths before any Hub implementation. Use the Hub component manifest, Storybook and semantic tokens as references. The demo uses synthetic data and performs no writes. It does not start S2 or replace the later Storybook and browser checks on working Hub code.
 
 ## Owner decisions (2026-11-26)
 
@@ -158,7 +165,7 @@ Pending. The as-is/to-be frames (drawer hint, correction sheet, cart "Cambiar se
 2. Deleting a booked line at the till keeps the appointment pending ("it can be paid later or separately"). No dialog.
 3. Service choice uses the house Picker primitive ("a primitive picker element that should pop out"), not an inline list.
 
-## Open decision (2026-11-29)
+## Owner decision (2026-12-06, item 78)
 
-4. **Correct in place, or replace?** Spec 116 says a closed appointment is corrected by a new booking. This spec changes the service on the same appointment, which keeps one record and one history, with the correction receipt holding the before. I recommend in place, with "use and retire" (D11) for the case where staff already made a replacement. The alternative is to always create a replacement and retire the old appointment. That is truer to 116, but it means two records per correction.
-
+4. How should a service correction work? **"Change it on the same appointment, plus a way to adopt a replacement staff already made"**. This is a narrow exception to spec 116's replacement convention. Neither mode reopens a closed appointment.
+5. Approve spec 149 for build with that answer (design demo first)? **"Yes"**. This is build approval after the demo gate, not merge approval.
