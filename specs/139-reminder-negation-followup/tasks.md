@@ -74,6 +74,24 @@ Blocked until the FigCraft demo (plan "FigCraft demo") is linked from the spec. 
 - [ ] T042 Meta proposal `proposals/2026-11-23-hub-reminder-negation-followups.md` listing every open end, each with its in-code `TODO(handoff)`: one offer round; no slot offer for grouped visits; a human reschedule does not reset reminder claims (research R6); the deep link on `/pos/appointments`; the unverified gateway auto-reply overlap; the handoff mapping for spec 134 (research R9)
 - [ ] T043 Owner/ops: schedule `/api/scheduling/reminders/tick` on netcup, set its `wiring` in `src/lib/automations/system-automations.ts:132-137` in a small hub PR, then follow quickstart "First day in production"
 
+## Phase 8: Resume after a pause (spec §6, amendment 2026-12-04, one hub PR)
+
+- [ ] T044 Test first: `planStages` in `src/server/scheduling/reminders.ts` returns `send` and `late`. Time-based grace = L/4, 10 min to 4 h; confirmation is on time for at most 6 h after the booking was created. `dueStages` keeps its signature (`send` only). Fix the comment at `:8`
+- [ ] T045 Test first: `processOrgReminders` records every late (stage, channel, role) as `skipped`/`late` outside the send budget, and never sends it on a later tick
+- [ ] T046 Test first: the 24h and 2h templates name today / tomorrow / the date from the resource timezone (`dayRelation` on `ReminderContext`)
+- [ ] T047 Test first: inbox rule `reminders.failing` (kinds `reminders.send_failed` and `reminders.account_unlinked`), one notice per org and cause, with resolve; inbox kind labels (es, en)
+- [ ] T048 `src/lib/automations/system-automations.ts`: the reminders tick is `paused` (scheduled on netcup, commented out 2026-11-25)
+- [ ] T049 Owner go-live: choose 833 on Recordatorios with reminders off, uncomment the crontab line, turn reminders on, test with an internal phone
+
+## Phase 9: Test mode, only listed phones (spec §7, amendment 2026-12-05, one hub PR)
+
+- [ ] T050 Migration `sched_reminder_config.test_phones text[]` (nullable), Drizzle column, `seed-unaffected` label (nullable column, no seed change)
+- [ ] T051 Test first: `sendReminderMessage` (`reminder-egress.ts`) is the only `channels.send` in the module. It reads the org's list and refuses an unlisted recipient. `processOrgReminders` and `sendAgentMessage` both call it
+- [ ] T052 Test first: `processOrgReminders` and `sendAgentMessage` check the list before claiming. Unlisted means no row, no budget, and eligible again once the list is cleared
+- [ ] T053 Config API and service: save the list as digits-only, deduped, at most 20 phones of 8 to 15 digits; reject anything else
+- [ ] T054 /scheduling/reminders: test-phones field (`ReminderTestPhones`, hub #801) (house components) and a banner while the list is non-empty; es/en strings; Storybook story checked with real keys
+- [ ] T055 Owner go-live: put the test phone on the list, choose the number ending 738, turn reminders on, uncomment the cron line, book a test appointment
+
 ## Dependencies
 
 - Phase 2 before phase 3. T003 → T004 → everything that touches the tables. T006 → T007.

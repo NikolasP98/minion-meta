@@ -1,8 +1,9 @@
 <script lang="ts" module>
+  import type { FieldName } from './FormField.svelte';
+
   export type TextareaSize = 'sm' | 'md' | 'lg';
-  export interface TextareaProps {
+  export type TextareaProps = FieldName & {
     value?: string;
-    label?: string;
     placeholder?: string;
     helper?: string;
     error?: string;
@@ -16,7 +17,7 @@
     textareaClass?: string;
     oninput?: (event: Event) => void;
     [key: string]: unknown;
-  }
+  };
 
   const SIZE: Record<TextareaSize, string> = {
     sm: 'min-h-16 px-2.5 py-2 text-[length:var(--font-size-label)]',
@@ -31,6 +32,8 @@
   let {
     value = $bindable(''),
     label = '',
+    labelledBy,
+    ariaLabel,
     placeholder,
     helper,
     error,
@@ -54,6 +57,8 @@
 <FormField {id} {label} {helper} {error} {required} {disabled} class={cls}>
   {#snippet children(field)}
     <textarea
+      aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
       {...rest}
       {placeholder}
       {rows}

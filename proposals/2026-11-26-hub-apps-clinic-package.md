@@ -3,7 +3,7 @@ id: 2026-11-26-hub-apps-clinic-package
 title: Apps — a new org starts with the agent chat; the Clinic app brings the modules, and each main page becomes an editable copy of its template
 status: approved
 created: 2026-11-26
-updated: 2026-11-28
+updated: 2026-12-06
 repos: [minion_hub, minion-meta]
 tags: [ui, logic, data]
 value: 9
@@ -91,9 +91,9 @@ whatever a viewer may not see today stays hidden on any copy, including in block
 - **Adding or removing an app changes pages and navigation only** (owner: "All orgs inherently
   have all modules, just unlocked via what UI they decide to pull"). Data, APIs, public booking
   links, reminders, automations and what the agent can do are untouched. The Remove dialog says so.
-- **Modules outside Clinic's first list** (memberships, support, overview) belong to no app yet.
-  Existing orgs keep them through a second, unlisted record written by the same backfill
-  (`extras`); a new org does not get them until they are assigned to an app. *(my call — confirm.)*
+- **Pages outside Clinic's first list** (memberships, support, overview) stay for existing orgs.
+  P1 records memberships and support under the unlisted `extras` app and does not change overview.
+  Starting in P3, new orgs do not get any of the three by default.
 - **Plans:** the chat (`/home`) and Apps need no plan feature. The agent builder and flow builder
   (`/agents`, `/builder`, `/workshop`, `/flow-editor`) stay behind the paid plan as today
   (`FEATURE_PAGES` → `ai`). Other plan gates are not changed by this program.
@@ -202,10 +202,11 @@ listen to filters.
 4. Who manages copies: "Managers and higher roles."
 5. Uninstall: "No uninstall, just remove the UI."
 
-Open after these answers: (a) memberships, support and overview are not in the list — kept for
-existing orgs, not given to new ones (Design, my call); (b) "platform pages visible to all orgs" —
-today most of them sit behind the `ai` plan feature (`availability.ts:160-175`); this program does
-not change those gates unless told to.
+On 2026-12-06 the owner confirmed the treatment of memberships, support and overview ("Yes, as the
+spec says") and approved building P1 ("Yes, approve and build").
+
+Still open: whether platform pages should be visible to all orgs. Today most sit behind the `ai`
+plan feature (`FEATURE_PAGES` in `availability.ts`). This program leaves those gates unchanged.
 
 ## Out of scope
 
