@@ -1,12 +1,13 @@
 ---
 id: postmerge-minion-hub-a6001e0040b4
 title: "Post-merge finding — todo-handoff in src/server/services/pos-auto-close.service.ts (minion_hub)"
-status: approved
+status: closed
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-11-29
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+closed_reason: "marker is absent and proposal is still approved — closing"
 ---
 
 # Post-merge finding — todo-handoff in `src/server/services/pos-auto-close.service.ts`

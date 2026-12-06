@@ -6,7 +6,7 @@ status: shipped
 verdict: approved
 pass: 1
 created: 2026-11-20
-updated: 2026-11-25
+updated: 2026-12-05
 repos: [minion_hub]
 tags: [data, security]
 related: [135-stock-checkpoints, 124-stock-correction-workflow]
@@ -18,13 +18,13 @@ related: [135-stock-checkpoints, 124-stock-correction-workflow]
 > - The slices: S1 #723 (tables), S2 #731 (policy, refusals, audit, cancel guard), S3 #732 (owner one-shot unlock), S4 #733 (webhook + `locks` key scope, per-key lock indexes, migration `20261125120000`).
 > - Three Opus audit rounds were run; the last was clean.
 > - S5 (sales/SUNAT) and S6 (manual entries) are NOT built: each needs owner confirmation, as the Assumptions section says.
-> - Open ends: `proposals/2026-11-25-specs-139-140-open-ends.md`.
+> - Open ends: `proposals/2026-11-25-specs-139-140-open-ends.md` (meta #1095).
 
 **Feature Branch**: `feat/140-record-lock-policy` (hub, base `master`)
 
 **Created**: 2026-11-20
 
-**Status**: Draft
+**Status**: Shipped, slices 1–4 (see the note above)
 
 **Input**: Owner, 2026-11-20: "The staff should be able to correct the qty of any past purchase. It should always be audit logged, though so that we know how qtys changed over time. The org can set this: lock after X days, lock after a webhook is run, after SUNAT is locked, etc."
 
