@@ -6,7 +6,7 @@ status: draft
 verdict: pending
 pass: 1
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-05
 repos: [minion_hub]
 tags: [ui, data]
 related: [120-till-corrections, 122-faces-stock-reconciliation, 141-stock-entry-drafts, 142-stock-exchange]

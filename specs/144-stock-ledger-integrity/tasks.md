@@ -32,3 +32,9 @@ Hub branch `fix/144-stock-ledger-integrity`, created from `feat/142-stock-exchan
 - Hub draft PR #721 (stacked on #705). T006 verified: #705 commit `480ba7e4` (rebased form of `90b5e3a`) with its `stock.exchange.test.ts` cases; no change.
 - "Es el total" converts that line, not the entry-wide "Costo por" toggle (the toggle would reinterpret every other line).
 - Open: the spec 122 reconciliation report is not on hub master; `ledgerValueGaps` is not wired there yet (`TODO(handoff)` + proposal `2026-11-17-hub-faces-stock-reconciliation-handoff.md` item 7).
+
+## Rebased onto master (2026-12-05)
+- Hub #721 rebased onto master `e5cef83c`; head `a8f77b9c`. No database migration.
+- Overlap: master's spec 140 record locks (#723/#731/#732) check the lock policy at the top of `cancelEntryInTx`. They compose with this spec's posting-order reversal. The spec 144 PGlite fixture gained the record-lock tables (`f122125e`).
+- [x] T011 Storybook proof: stories `Layouts/Stock/Overview` and `Layouts/Stock/Receipt`, driven with real mouse and keyboard events (gap line, "View" list, Enter to hide; unit-vs-total warning, "It's the total" → 61.5121, plausible cost → no warning).
+- Not proven: server load and submit against a real database (no preview sign-in, QA stack database does not decrypt). The engine is covered by the PGlite tests.
