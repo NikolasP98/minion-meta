@@ -77,6 +77,37 @@ In Peruvian Spanish *cancelar* means **to pay**. The clinic's own CRM tags are "
 
 FACES stock was squared to a physical count taken 2026-11-18 16:00 (adjustment STE-2026-00694, `metadata.reconciliation = true`, `metadata.countedAt`). Completing any of the old open appointments today issues supplies that the count already accounted for.
 
+## Slice 1 delivery boundary (2026-12-06)
+
+The owner said “Yes, start slice 1” after reviewing the status mapping. Kip scoped
+the implementation below for the owner to review before merge. This is not
+approval of the rest of pass 2.
+
+- Slice 1 maps existing calendar statuses and adds only the clock transition
+  from stored `pending` or `accepted` to `to_close`. A calendar read in an
+  enabled organization shows Por cerrar once the appointment's day ends in the
+  calendar's time zone. The first successful jobs tick after that boundary
+  stores the transition and one system log per changed booking. The existing
+  tick runs at :15 and :45, so the label does not wait for storage. The clock
+  rechecks the status and appointment date under the write lock.
+- With the slice disabled, no organization changes behavior. Activation is a
+  deployment setting, `HUB_BOOKING_LIFECYCLE_134_ORG_IDS`, left unset by
+  default. The release owner names the enabled organizations after the payment
+  and checkpoint guards are in place. The deployment that serves calendar reads
+  and the jobs worker use the same list.
+- Within the enabled calendar, pending is Agendada, accepted is Confirmada,
+  completed is Completada, cancelled is Anulada, and no_show is No vino
+  (anterior). Rejected is unchanged. This slice leaves the existing no-show
+  action and write path intact and introduces no new writer of `no_show`.
+  Removing the old action belongs with the Desagendar replacement.
+- The existing gate must not mistake stored `to_close` for a terminal status.
+  The clock moves no money, returns no package session, writes no stock and
+  sends no notification.
+- The Pendientes tray, daily inbox count and completion shortcut are follow-up
+  work after the payment gate and 135-S1. The owner ordered 135-S1 after this
+  mapping-only slice. No plan enforcement or production mapping re-run is part
+  of this implementation.
+
 ## TO-BE
 
 ### 1. Two-layer statuses
@@ -318,7 +349,9 @@ A duplicate is archived with reason "Duplicada": closed, nothing refunded. A cli
 
 ## Stock checkpoints
 
-Spec 135 defines checkpoints; this spec only reads them (FR-012). 135-S1 ships first.
+Spec 135 defines checkpoints; this spec only reads them (FR-012). The mapping-only
+134-S1 ships disabled before 135-S1. The follow-up that exposes closing actions
+depends on 135-S1 and the payment gate.
 
 ## Assumptions
 

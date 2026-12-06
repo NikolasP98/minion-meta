@@ -29,7 +29,9 @@ TO-BE invariants, DELTA and acceptance scenarios.
 
 ## Verification
 
-- Plan, research and FigCraft as-is/to-be demo: next (`/speckit-plan`). S1 depends on spec 135 (stock checkpoints).
+- The [Slice 1 delivery boundary](134-booking-closure/spec.md#slice-1-delivery-boundary-2026-12-06)
+  defines the mapping-only, disabled release. The tray, daily inbox count and
+  completion shortcut follow the payment gate and 135-S1 (stock checkpoints).
 
 ## Out of scope
 

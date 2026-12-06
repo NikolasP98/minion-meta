@@ -2,6 +2,13 @@
 
 > **Superseded in part by spec pass 2 (2026-11-20):** two-layer statuses, a hardened state machine with a DB trigger, payment as its own track, and the board view. The status-reader inventory (research R12), time-zone decision, tray and Archivar design still hold. This plan is being revised before `/speckit-tasks`.
 
+> **Slice 1 update (2026-12-06):** The [Slice 1 delivery boundary](spec.md#slice-1-delivery-boundary-2026-12-06)
+> replaces the derived-only implementation and 135-S1-first ordering below.
+> 134-S1 is mapping-only and ships disabled. 135-S1 follows it. The tray,
+> daily inbox count and completion shortcut depend on both 135-S1 and the
+> payment gate. The original S1 design below is retained as historical planning
+> for those follow-ups, not used as the implementation scope for 134-S1.
+
 **Branch**: `feat/134-booking-closure-s<N>` per slice (hub, base `master`) | **Date**: 2026-11-20 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/134-booking-closure/spec.md` (approved 2026-11-20, meta #1056)
