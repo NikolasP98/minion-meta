@@ -123,12 +123,40 @@ Owner, 2026-12-04: "use 833 and do the code change".
 - 24h text: today, tomorrow and later.
 - The inbox rule raises one notice per org and cause, and resolves it.
 
+### 7. Test mode: only listed phones receive reminders (amendment 2026-12-05)
+
+**Why.** The owner wants to try reminders on FACES' real settings, sending from the PANIK number (ending 738), without any patient getting a message. Owner, 2026-12-05: "FACES with PANIK, only to a list of allowed phones (small hub change)". Earlier: "I do want to link a separate number (PANIK: [the number ending 738]) for testing purposes (limited access and no contact with CRM entries".
+
+**AS-IS** (hub `origin/master` `9f74c76a6`). Reminders have no test mode. The account chosen on /scheduling/reminders only picks the sender; every booking of the org is a recipient. FACES has 76 upcoming bookings. Its reminders are off (`sched_reminder_config.enabled = false`), and the netcup cron line is commented out. One tick serves every org, and it also reads replies (confirmation, "no" follow-up).
+
+Every message to a client or staff member leaves the reminders module through one of two `channels.send` calls:
+- the stage send in `processOrgReminders` (`src/server/services/reminders.service.ts:286`);
+- `sendAgentMessage` (`src/server/services/reconfirm.service.ts:562`), used by the ask, the slot offer, the confirm and the closing of a "no" case (`advanceCases`, `advanceAnswers`, and the reply trigger that runs both on inbound messages).
+
+**TO-BE.**
+1. `sched_reminder_config.test_phones` (`text[]`, nullable) holds the test list, with each phone stored as digits only. Null or empty means normal behaviour.
+2. While the list is non-empty, a message is sent only when the recipient's phone, compared by its last 9 digits (as the module already matches phones), is on the list. This covers every stage, every channel (an email address never matches) and every follow-up message.
+3. **One gate.** Both sends above go through one function, `sendReminderMessage`. It reads the org's list itself and refuses to call the gateway for an unlisted recipient. A new stage or follow-up that sends through it cannot bypass the list.
+4. **Recording.** A recipient that is not on the list is checked before anything is claimed. No row is written, and no send budget is used. When the list is cleared, those bookings get their future stages normally. Stages that have become too late are skipped by §6.
+   - A follow-up message to an unlisted phone is not claimed and not sent, and the case stays where it is. In test mode an unlisted patient cannot reach a case anyway: a case opens only from a reply to a reminder sent in the last 7 days.
+   - If the gate refuses a send that the caller's pre-check allowed (the list changed during the tick), the stage is recorded `skipped` with error `test_mode` and is not sent later.
+5. **Settings.** /scheduling/reminders gets a field labelled "Modo prueba: solo estos teléfonos reciben recordatorios" (Spanish and English). While the list is non-empty, the page shows a banner saying test mode is on.
+6. No new inbox rule, and no per-stage, per-channel or expiring lists.
+
+**Unchanged.** The §6 late guard, the claim key, and the system gateway.
+
+**Proof (hub tests).**
+- With a list set, a listed phone gets the send. An unlisted phone gets nothing and no row, and gets its stage on the first tick after the list is cleared.
+- A follow-up (`sendAgentMessage`) to an unlisted phone sends nothing and claims nothing.
+- The gate refuses an unlisted recipient even when a caller skips its own check.
+
 ### Invariants
 
 - A client reply never closes an appointment by itself; it only moves it within Por hacer.
 - Staff are told about every negation.
 - Money and sessions move only by staff action.
 - A reminder is never sent after its time has passed (§6).
+- While the test list is non-empty, nothing in the reminders module messages a phone that is not on it (§7).
 
 ## DELTA
 
@@ -143,6 +171,8 @@ Owner, 2026-12-04: "use 833 and do the code change".
 | §6: a due-but-late stage is sent → recorded `skipped` (`late`), never sent | `reminders.test.ts` (pure windows) + `reminders-late.test.ts` (tick) |
 | §6: 24h text always says "para mañana" → today / tomorrow / date | `reminder-compose.test.ts` |
 | §6: a failed send or an unlinked account tells nobody → one inbox notice per org and cause | `reminders-failing.test.ts` |
+| §7: no test mode, every booking is a recipient → a non-empty test list limits every send to listed phones; unlisted rows are not written | `reminders-test-mode.pglite.test.ts`, `reminder-egress.test.ts` |
+| §7: no sign that sends are limited → settings field and banner | `ReminderTestPhones` story (real keys and mouse) + `reminders-settings.mounted.test.ts` |
 
 ## User Scenarios & Testing *(mandatory)*
 
