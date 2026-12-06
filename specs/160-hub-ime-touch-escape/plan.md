@@ -145,7 +145,7 @@ hide a confirmation effect.
 
 | Real consumer / case | Seed and input | Positive effect after ordinary key |
 | --- | --- | --- |
-| DryRunPanel / IME-caller-dry-run | Seed skillEditorState with one non-condition ChapterEntry: id fixture-chapter, name Synthetic chapter, empty description/guide/context/outputDef, positionX/Y0; chapterEdges=[] and chapterToolMap={}. Keep skill description empty so its onMount suggestion request exits normally. Fill actual #dry-run-prompt. | One intercepted `/api/builder/ai/dry-run` POST returning `{output:'Synthetic output',durationMs:1,usage:{promptTokens:1,completionTokens:1}}`, followed by one `/api/builder/ai/analyze-run` POST returning `{dimensions:[],summary:'Synthetic analysis'}`; running/analyzing finish. Both confirmations produce neither request nor dryRun state. |
+| DryRunPanel / IME-caller-dry-run | Seed skillEditorState with one non-condition ChapterEntry: id fixture-chapter, name Synthetic chapter, empty description/guide/context/outputDef, positionX/Y0; chapterEdges=[] and chapterToolMap={}. Keep skill description empty so its onMount suggestion request exits normally. Fill actual #dry-run-prompt. | One intercepted `/api/builder/ai/dry-run` POST returning `{output:'Synthetic output',durationMs:1,usage:{promptTokens:1,completionTokens:1}}`, followed by one `/api/builder/ai/analyze-run` POST returning `{overallScore:100,dimensions:[],recommendations:[]}`; running/analyzing finish. Both confirmations produce neither request nor dryRun state. |
 | CrmHygiene / IME-caller-hygiene | Render fixes=[], groups=[], blanks=[{id:'fixture-contact',name:null,messages:0}]. Native-click the section button named by m.crm_blanks_title() plus count1, exposed through fixture labels; do not assume it is the only .sec-toggle. Fill .brow input. | One intercepted `/api/crm/cleanup/standardize` POST, synthetic200 JSON{}, then .brow.done. Confirmation leaves the unfinished row and sends0 requests. |
 | PinboardOverlay / IME-caller-pinboard-add | Assign typed workshopState.elements directly with one pinboard: instanceId fixture-board, type pinboard, position{x:0,y:0}, label Synthetic board, pinboardItems=[]. Set hostsState.activeHostId='fixture-host'; no real host/gateway connection. Pass elementId/onClose and fill its add input by localized placeholder. | Exactly one actual pin with typed text and cleared draft. Call existing flushDbSave() to flush the real local autosave; `workshop:autosave:fixture-host:elements` contains that one pin. Confirmation keeps elements/draft unchanged and no local-save/request effect. No active DB workspace is opened; the positive proof here is actual mutation+local autosave, not an invented PUT. |
 | PinboardOverlay / IME-caller-pinboard-comment | Same typed board with one pin `{id:'fixture-pin',content:'Synthetic pin',pinnedBy:'user',pinnedAt:1,upvotes:[],downvotes:[],comments:[]}`. Native-click Add comment, fill its comment input. | Exactly one comment and cleared comment draft; flushDbSave persists that state locally. Confirmation preserves0 comments/no local autosave. Record all intercepted requests separately. |
@@ -290,8 +290,10 @@ assert logical row0. The first measured far jump is real Control+End, not bare
 End (which changes the column only). Completion requires row1999 rendered and
 the element named by the grid's aria-activedescendant having a closest
 [data-row-index="1999"] row, followed by2 frames.
-Then collect5 warm Control+Home→Control+End cycles in the same context; await
-row0 plus2 frames before each measured End, with no reload. Close the context
+Then collect5 warm cycles in the same context. The unmeasured reset is real
+Control+Home (header), then ArrowDown (first data row). Require its active
+descendant to belong to [data-row-index="0"], require row0 mounted and await
+2 frames before each timed Control+End, with no reload. Close the context
 before the next cold sample. This gives5 cold and25 warm samples.
 
 Around each measured jump collect Chromium CDP Tracing devtools.timeline,
