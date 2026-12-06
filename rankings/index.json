@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T10:48:26.564Z",
+	"generatedAt": "2026-12-06T11:15:24.793Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1804,6 +1804,41 @@
 			"scoredAt": "2026-12-03T20:18:11.873Z"
 		},
 		{
+			"key": "pr:minion-meta#1062",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1062 spec(138): hub house rules — enforced standards for documents and server paths (proposal + slices 0 to 2)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1062",
+			"sourceUpdatedAt": "2026-12-06T11:07:03Z",
+			"sourceFingerprint": "f2c5627c2b9941aed210cd73e5793e9b3bf240d37b463714c9c66c4518ec7cd8",
+			"score": 73,
+			"band": "high",
+			"axes": {
+				"criticality": 7,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 6
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#693"
+			],
+			"rationale": "The house-rules spec cleared two EGM review rounds and is blocking an already-ready implementation PR, with production-DB migration consequences on merge.",
+			"evidence": [
+				"Two EGM rounds, no finding contested",
+				"H2/H3/H4 change the production database when they merge",
+				"proposal-index and spec-index checks pass"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T11:15:24.598Z"
+		},
+		{
 			"key": "proposal:2026-09-08-platform-qc-remediation",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -2476,41 +2511,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T08:18:20.940Z"
-		},
-		{
-			"key": "pr:minion_hub#721",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#721 fix(stock): stock value always adds up — residuals booked, gaps shown, unit-vs-total warning",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/721",
-			"sourceUpdatedAt": "2026-12-06T10:16:23Z",
-			"sourceFingerprint": "906f372b05c76b95f5b845928e5687353974b8efc3d6b58c8e29e5b0623ef333",
-			"score": 71,
-			"band": "high",
-			"axes": {
-				"criticality": 7,
-				"importance": 8,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#810"
-			],
-			"rationale": "Stock valuation engine fix closes a real financial-ledger drift bug with no migration risk and passing tests, ready to merge.",
-			"evidence": [
-				"Engine never drifts (FR-001): residual rows now captured instead of dropped",
-				"No database migration... existing ledger rows are untouched",
-				"tests: s... (test suite passed, rebase conflict only in locale files)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T10:48:02.737Z"
 		},
 		{
 			"key": "pr:minion-factory#199",
@@ -5050,14 +5050,14 @@
 			"scoredAt": "2026-12-04T23:47:32.993Z"
 		},
 		{
-			"key": "pr:minion-meta#1062",
+			"key": "pr:minion-meta#1056",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion-meta",
-			"title": "#1062 spec(138): hub house rules — enforced standards for documents and server paths (proposal + slices 0 to 2)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1062",
-			"sourceUpdatedAt": "2026-11-23T08:50:21Z",
-			"sourceFingerprint": "1291592205d88b1bd84acbcd793b727698a62ac282e76d85085d95bb29aa71e8",
+			"title": "#1056 spec(134): appointment lifecycle — two-layer statuses, hardened state machine, payment track, board view",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1056",
+			"sourceUpdatedAt": "2026-12-06T11:08:47Z",
+			"sourceFingerprint": "88df61ab4a00c9c137f574af639780c17b9bbbbc8deac93f570e4d184900cbd0",
 			"score": 63,
 			"band": "medium",
 			"axes": {
@@ -5066,21 +5066,20 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 9,
-				"implementation": 8
+				"specification": 6,
+				"implementation": 3
 			},
-			"confidence": 7,
-			"recommendation": "execute",
+			"confidence": 6,
+			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "Spec 138 slices 0-2 passed two EGM review rounds and owner go-ahead, but two open owner questions on production-affecting migrations remain before merge.",
+			"rationale": "The appointment-closure spec is substantive but has an open stock cut-off question blocking progression to planning.",
 			"evidence": [
-				"Owner go-ahead for slices 0 to 2 on 2026-11-20",
-				"H2/H3/H4 change the production database when they merge",
-				"Two open questions for the owner are in the spec"
+				"Open: FR-012, the stock cut-off... needed before /speckit-plan",
+				"Tagged data: owner approves the spec and merges"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-30T09:17:21.665Z"
+			"scoredAt": "2026-12-06T11:15:24.598Z"
 		},
 		{
 			"key": "pr:minion-meta#1072",
@@ -7863,6 +7862,41 @@
 			"scoredAt": "2026-12-03T05:18:11.349Z"
 		},
 		{
+			"key": "pr:minion_hub#693",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#693 test(house-rules): convention debt is counted and cannot grow unnoticed",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/693",
+			"sourceUpdatedAt": "2026-12-06T11:13:11Z",
+			"sourceFingerprint": "061f3d5417671a6b3231ed974b40612d98007e69e9e0a47bd17f2fec3fd2e470",
+			"score": 59,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion-meta#1062"
+			],
+			"rationale": "Slice 0 of the approved house-rules spec is rebased with passing tests and ready to merge, enforcing a hub-wide debt gate.",
+			"evidence": [
+				"20/20 focused tests passed",
+				"rebased on master c542f29",
+				"walked all 17 API tick paths"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T11:15:24.598Z"
+		},
+		{
 			"key": "pr:minion_hub#810",
 			"kind": "pr",
 			"stage": "development",
@@ -7896,38 +7930,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T10:48:02.737Z"
-		},
-		{
-			"key": "pr:minion-meta#1056",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1056 spec(134): appointment lifecycle — two-layer statuses, hardened state machine, payment track, board view",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1056",
-			"sourceUpdatedAt": "2026-11-21T00:29:35Z",
-			"sourceFingerprint": "cdcb25db412035c7eb0479969c81b51d62145bfb09f2d406d47ce3dce4e3ea8a",
-			"score": 59,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 2
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A well-documented appointment lifecycle spec with owner decisions recorded, but an open FR-012 blocks planning and no implementation exists yet.",
-			"evidence": [
-				"Open: FR-012, the stock cut-off for appointments completed after a physical count; needed before /speckit-plan",
-				"status: draft, tagged data requiring owner approval"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T01:17:27.738Z"
 		},
 		{
 			"key": "pr:minion-meta#810",
@@ -9928,6 +9930,40 @@
 			"scoredAt": "2026-12-05T13:40:45.986Z"
 		},
 		{
+			"key": "pr:minion-meta#1105",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1105 proposal: Apps — a new org starts with the chat; the Clinic app brings the modules; main pages are editable template copies",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1105",
+			"sourceUpdatedAt": "2026-12-06T11:07:26Z",
+			"sourceFingerprint": "4abede9bc592999c566f0be44c3cf8ed0cbedca1db7f90d7e0f1557182863184",
+			"score": 57,
+			"band": "medium",
+			"axes": {
+				"criticality": 4,
+				"importance": 7,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"pr:minion-meta#1134"
+			],
+			"rationale": "A reviewed but proposal-stage architecture change for org/app packaging still requires per-slice Spec Kit specs before any execution.",
+			"evidence": [
+				"EGM pass 1 (zoom-out 3 blockers, design critic 9 blockers) all accepted",
+				"Proposal only. Each slice gets its own Spec Kit spec"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T11:15:24.598Z"
+		},
+		{
 			"key": "proposal:2026-08-17-gw-whatsapp-cloud-template-fallback",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -10613,39 +10649,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T20:47:29.241Z"
-		},
-		{
-			"key": "pr:minion-meta#1105",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1105 proposal: Apps — a new org starts with the chat; the Clinic app brings the modules; main pages are editable template copies",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1105",
-			"sourceUpdatedAt": "2026-11-29T00:35:12Z",
-			"sourceFingerprint": "d164b52cfeb078033ae2301d92223158b487a185c4ca96d850f38562711d58f3",
-			"score": 55,
-			"band": "medium",
-			"axes": {
-				"criticality": 3,
-				"importance": 8,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Strategically central architecture proposal but explicitly proposal-only, pending decomposition into per-slice Spec Kit specs before any slice is executable.",
-			"evidence": [
-				"\"Proposal only. Each slice gets its own Spec Kit spec.\"",
-				"five owner decisions still pending",
-				"two independent tracks interleaved with another proposal #1098"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:16:02.381Z"
 		},
 		{
 			"key": "proposal:2026-08-17-hub-igv-rate-from-org-config",
@@ -13249,6 +13252,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T23:47:14.912Z"
+		},
+		{
+			"key": "pr:minion-meta#1134",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1134 spec(156): which apps an org has added — the record and the rule, nothing visible changes (Apps P1)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1134",
+			"sourceUpdatedAt": "2026-12-06T11:10:56Z",
+			"sourceFingerprint": "c13512de635c2306589e2f149c226372d4be1db04d1193c6333ebea8fa6f2e8a",
+			"score": 52,
+			"band": "medium",
+			"axes": {
+				"criticality": 4,
+				"importance": 7,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"pr:minion-meta#1105"
+			],
+			"rationale": "The first slice of the Apps program records app-install state but is still mid-EGM review with plan and tasks not yet produced.",
+			"evidence": [
+				"EGM review in progress; plan and tasks follow",
+				"Tagged data → owner approves this spec before code"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T11:15:24.598Z"
 		},
 		{
 			"key": "proposal:2026-08-23-hub-archived-warehouse-submit-guard",
@@ -21712,38 +21749,6 @@
 			"scoredAt": "2026-12-06T05:47:29.021Z"
 		},
 		{
-			"key": "pr:minion-meta#1134",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1134 spec(156): which apps an org has added — the record and the rule, nothing visible changes (Apps P1)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1134",
-			"sourceUpdatedAt": "2026-11-29T00:44:27Z",
-			"sourceFingerprint": "acc503de371e67e2163838a00d3886e49239c3481d92b390411762dc259385c9",
-			"score": 44,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Foundational data-model spec for the approved Apps program is still mid-EGM-review with plan/tasks not yet produced, so it is not yet actionable for paid implementation.",
-			"evidence": [
-				"EGM review in progress; plan and tasks follow",
-				"Tagged data: owner must approve spec before code"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:44:37.153Z"
-		},
-		{
 			"key": "pr:minion-meta#809",
 			"kind": "pr",
 			"stage": "development",
@@ -26076,14 +26081,14 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
-			"key": "pr:minion_hub#693",
+			"key": "pr:minion_hub#816",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion_hub",
-			"title": "#693 test(house-rules): convention debt is counted and cannot grow unnoticed",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/693",
-			"sourceUpdatedAt": "2026-11-20T22:42:25Z",
-			"sourceFingerprint": "3d49cda25e79e90c12582f46d318948edd27ca33a3b635a2a7e211f6e45b9201",
+			"title": "#816 feat(ui): share the agent wizard stepper and file tree",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/816",
+			"sourceUpdatedAt": "2026-12-06T11:06:10Z",
+			"sourceFingerprint": "63f2eff3a11259151d849907ba280eb9b02c78526646f05d3b60896b7fdcc677",
 			"score": 41,
 			"band": "low",
 			"axes": {
@@ -26092,21 +26097,21 @@
 				"impact": 5
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 7
+				"specification": 7,
+				"implementation": 8
 			},
 			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "A verified, scoped test harness that enforces convention-debt counts without runtime changes, ready to merge.",
+			"rationale": "Shared stepper/tree component is validated with passing tests, axe, and pixel-matched screenshots and is ready to merge.",
 			"evidence": [
-				"20 of 20 tests pass per the PR's Verified section",
-				"No package.json change; adds scan.mjs/baseline.json counters",
-				"Pulse route's cron-auth path is explicitly unconfirmed, a pre-existing gap"
+				"Three mounted tests, Storybook, token integrity passed",
+				"Axe receipt shows zero violations",
+				"real-key browser paths passed again"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T23:47:32.993Z"
+			"scoredAt": "2026-12-06T11:15:24.598Z"
 		},
 		{
 			"key": "pr:minion-meta#808",
@@ -26764,6 +26769,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T06:17:40.002Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-9f29ef5540d4",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/stock.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-9f29ef5540d4.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "a7f471d1da7f53203f09f3c80997114a67b3f91ba397da48fef2228edbf4e663",
+			"score": 41,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "An auto-filed handoff marker flags a documented gap between spec 144 and the stock reconciliation report that still needs spec alignment before implementation.",
+			"evidence": [
+				"TODO(handoff): spec 144 TO-BE §2 also wants this in the spec 122 stock reconciliation report",
+				"Fix direction: align specs 122/144 then implement"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T11:15:24.598Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-de937a67722d",
@@ -51322,38 +51359,6 @@
 			"scoredAt": "2026-12-06T09:49:54.964Z"
 		},
 		{
-			"key": "pr:minion_hub#816",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#816 feat(ui): share the agent wizard stepper and file tree",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/816",
-			"sourceUpdatedAt": "2026-12-06T10:22:36Z",
-			"sourceFingerprint": "21232809d7e46239b729bc8e92f14073b7b7fdbc40a580167735e291e42befac",
-			"score": 21,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Narrow, tested UI consolidation of stepper and tree components with no functional risk.",
-			"evidence": [
-				"Three mounted tests, Storybook, token integrity and 91 manifest/reference entries passed",
-				"Real Chromium Tab/Right/Home/End keyboard evidence provided"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T10:48:02.737Z"
-		},
-		{
 			"key": "pr:minion_hub#817",
 			"kind": "pr",
 			"stage": "development",
@@ -55517,6 +55522,70 @@
 			"scoredAt": "2026-12-06T05:02:39.627Z"
 		},
 		{
+			"key": "run:minion_hub#47642526641",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47642526641",
+			"sourceUpdatedAt": "2026-12-06T11:12:30Z",
+			"sourceFingerprint": "773eaa9c797307555c5f51e18de76be22d489d86a14811abb1e902e706e33cad",
+			"score": 15,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 0,
+				"implementation": 0
+			},
+			"confidence": 8,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is an in-progress CI status entry, not an actionable work item.",
+			"evidence": [
+				"push on master",
+				"status: in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T11:15:24.598Z"
+		},
+		{
+			"key": "run:minion_hub#47642526648",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "storybook-deploy",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47642526648",
+			"sourceUpdatedAt": "2026-12-06T11:12:11Z",
+			"sourceFingerprint": "01af6eddf207c803ad86665d8acb8ace4ca0a6bb3503327473d34beee953c714",
+			"score": 15,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 0,
+				"implementation": 0
+			},
+			"confidence": 8,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is an in-progress deploy status entry, not an actionable work item.",
+			"evidence": [
+				"push on master",
+				"status: in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T11:15:24.598Z"
+		},
+		{
 			"key": "issue:minion-meta#1052",
 			"kind": "issue",
 			"stage": "proposal",
@@ -56795,37 +56864,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:11:20.050Z"
-		},
-		{
-			"key": "run:minion_hub#47637010063",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47637010063",
-			"sourceUpdatedAt": "2026-12-06T10:10:30Z",
-			"sourceFingerprint": "1f0a6b456922e30616912e425f7f7bef806404ec7b78ca0050612e465184902a",
-			"score": 0,
-			"band": "low",
-			"axes": {
-				"criticality": 0,
-				"importance": 0,
-				"impact": 0
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 2,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "An automatically queued CI run status, not an actionable goal to rank or execute.",
-			"evidence": [
-				"status queued, triggered by push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T10:13:24.286Z"
 		}
 	]
 }
