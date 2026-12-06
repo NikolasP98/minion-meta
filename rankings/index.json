@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T15:17:18.044Z",
+	"generatedAt": "2026-12-06T15:47:10.246Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -4909,41 +4909,6 @@
 				"Revoke DELETE and TRUNCATE on pos_tickets, pos_ticket_lines and pos_payments",
 				"All 17 focused local tests passed",
 				"Spec 138 is specs/138-hub-house-rules-s0-s2/spec.md"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T15:17:17.844Z"
-		},
-		{
-			"key": "pr:minion_hub#697",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#697 feat(stock): every stock ledger row records when it was written",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/697",
-			"sourceUpdatedAt": "2026-12-06T15:14:13Z",
-			"sourceFingerprint": "46716940eca4887f4c342d1012a42237d2ee35a7d371807031d9f8acba7883b2",
-			"score": 63,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#696"
-			],
-			"rationale": "Adds a nullable created_at expansion column with backfill to stk_ledger as a deliberate pre-step before a later NOT NULL contract, with tests covering backfill branches.",
-			"evidence": [
-				"Add nullable public.stk_ledger.created_at with DEFAULT now()",
-				"in-memory PostgreSQL tests exercise both historical fill branches",
-				"Do not add the NOT NULL contract in this PR"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
@@ -12041,6 +12006,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:18:14.630Z"
+		},
+		{
+			"key": "pr:minion_hub#697",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#697 feat(stock): every stock ledger row records when it was written",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/697",
+			"sourceUpdatedAt": "2026-12-06T15:34:06Z",
+			"sourceFingerprint": "6020fc7efbf863abf47cbf9a9bf32ef936b2cf5846db18d5fa5cb6a85548dfa1",
+			"score": 53,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Well-specified migration PR with tested backfill logic and documented production-run caveats, part of a defined spec sequence.",
+			"evidence": [
+				"92 focused tests, migration compatibility, seed pairing passed",
+				"nullable column with documented backfill rule",
+				"follow-up NOT NULL contract deliberately deferred"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T15:47:10.040Z"
 		},
 		{
 			"key": "pr:minion_site#25",
@@ -43750,6 +43748,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:18:22.173Z"
+		},
+		{
+			"key": "pr:minion-meta#1185",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1185 docs(mempalace-memory): CodeRankEmbed embedding, resumable rebuild and open ends",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1185",
+			"sourceUpdatedAt": "2026-12-06T15:37:36Z",
+			"sourceFingerprint": "dd2d623286b959579ed2814cc12fb169635602b4895b1e91b2f88b91119fabc5",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Low-risk docs-only PR with measured benchmark proof and a clear open-ends ledger already drafted.",
+			"evidence": [
+				"no code, no CI changes",
+				"production 38-query benchmark table included",
+				"proposal-index --check passes"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T15:47:10.040Z"
 		},
 		{
 			"key": "pr:minion-meta#815",
