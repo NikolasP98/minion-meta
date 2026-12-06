@@ -310,8 +310,13 @@ Each item is its own migration and pull request, so each can be merged or held a
 - Convert the inline module-off 403s tracked on current master. The newer Scheduling writes
   are `POST /api/scheduling/closures`, `POST /api/scheduling/closures/[id]/reopen`, and
   `POST /api/scheduling/reconfirmations/[id]/close`. Each changes from 403 to
-  `404 module_disabled`. The common booking drawer and both Scheduling and POS calendars
-  distinguish module-off from a missing appointment and a genuine permission 403.
+  `404 module_disabled`. The common booking drawer and both calendars distinguish module-off
+  from a missing appointment and a genuine permission 403. Appointment creation and slot
+  lookup in both booking forms use the same typed refusal. Scheduling-only endpoints say
+  Scheduling is off. POS booking endpoints can check Scheduling and POS, so the client says
+  a required module is off without guessing which one. The 404 envelope is unchanged and
+  does not expose a module discriminator. The legacy plain POS-off 404 from the ticket
+  scheduling endpoint remains outside that typed contract.
 - Stock correction preview and apply change `422 module_disabled` to `404 module_disabled`,
   retaining the existing error/code/outcome body. Other 422 business refusals are unchanged.
 - The `inline-module-403` source count is zero in H7, down from 46 calls in 34 files on master.
@@ -347,7 +352,7 @@ Each item is its own migration and pull request, so each can be merged or held a
 | D11 | A new named method without recognized coverage is listed | Temporary route tree; external alias and method isolation regression fixtures |
 | D12 | `todo` count above the ceiling → fails | Unit test |
 | D13 | Each of the seven mappers and the hook → body has `message`, `error`, `code`; doors has `error === code` | Unit test per mapper; hook test |
-| D14 | Listed disabled-module refusals become 404 `module_disabled` | Route and caller tests distinguish role and missing-row refusals; inline counter at zero |
+| D14 | Listed disabled-module refusals become 404 `module_disabled` | Route tests toggle each combined module separately; caller tests cover role, missing row, creation and slots; inline counter is zero |
 
 ## Proposed architecture
 
