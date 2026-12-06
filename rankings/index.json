@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T03:17:30.328Z",
+	"generatedAt": "2026-12-06T03:47:58.313Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1264,6 +1264,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T03:17:30.056Z"
+		},
+		{
+			"key": "pr:minion_hub#792",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#792 fix(db-migrate): migrations stop waiting on long readers; CI flags contracting migrations",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/792",
+			"sourceUpdatedAt": "2026-12-06T03:43:48Z",
+			"sourceFingerprint": "a35760f56d0402e5e28ee368093cc32e8f50a43916878dbcdebc28dead59a25d",
+			"score": 78,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Addresses an observed production lock-contention pattern (9-50s readers blocking ALTERs) with a lock_timeout+retry and a new CI contracting-migration gate, backed by native-PG tests.",
+			"evidence": [
+				"lock_timeout=5s with retry on 55P03 after observed 9-50s reader statements on messages table",
+				"new check-migration-compat.ts flags 10 of 143 existing migrations in calibration run"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "proposal:2026-08-28-factory-supervised-release-defense-in-depth",
@@ -3020,8 +3052,8 @@
 			"repo": "minion_hub",
 			"title": "#790 fix(scheduling): a retried agent booking returns the first booking",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/790",
-			"sourceUpdatedAt": "2026-12-06T03:15:07Z",
-			"sourceFingerprint": "f89b733c26588269362fa140150f1508a95d50474c22e07b1e883726ff17ae7f",
+			"sourceUpdatedAt": "2026-12-06T03:34:06Z",
+			"sourceFingerprint": "6268e8b064af898b5234c1d7ae8fd0100d2a8a058ce8e47f37487c2d009c1a35",
 			"score": 68,
 			"band": "medium",
 			"axes": {
@@ -3035,18 +3067,47 @@
 			},
 			"confidence": 8,
 			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#789",
-				"pr:minion-meta#1174"
-			],
-			"rationale": "Makes agent booking retries idempotent and is stacked cleanly on #789 with its own passing tests.",
+			"relatedKeys": [],
+			"rationale": "Idempotency fix for agent booking retries has native-PG proof across five race scenarios and is ready to merge on top of #789.",
 			"evidence": [
-				"a gateway retry without this fix creates a duplicate booking or a false conflict",
-				"four new integration tests pass, failing without the replay code"
+				"adds replayDuplicate flag so a model retry returns the first booking instead of double-booking",
+				"5 integration tests pass on this branch, fail without the change"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T03:17:30.056Z"
+			"scoredAt": "2026-12-06T03:47:58.107Z"
+		},
+		{
+			"key": "pr:minion_hub#791",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#791 fix(crm): account scope saves without losing a concurrent edit; a failed read fails the save",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/791",
+			"sourceUpdatedAt": "2026-12-06T03:43:58Z",
+			"sourceFingerprint": "238c5ee7d8943096be7b02586329550f046c83a859bc5f6fc8a7cd1f5c512e77",
+			"score": 68,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Compare-and-set fix for CRM scope lost-update and silent read-error widening is proven with 10/10 new tests and the full suite passing.",
+			"evidence": [
+				"lost edits between pause/add/remove/Meta-connect are now serialized with retry-then-409",
+				"getCrmSettings no longer masks a read error as 'every account in scope'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "pr:minion-meta#882",
@@ -5910,41 +5971,6 @@
 			"scoredAt": "2026-12-05T13:40:45.986Z"
 		},
 		{
-			"key": "spec:2026-11-20-hub-record-lock-policy-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion_hub",
-			"title": "Record lock policy — after X days, month close, SUNAT, or webhook",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-11-20-hub-record-lock-policy-spec.md",
-			"sourceUpdatedAt": "2026-11-20",
-			"sourceFingerprint": "25f76ef5c5456b73a99355f272bda2729163543e98a8deaa6094d6d8f400f759",
-			"score": 63,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"spec:2026-11-20-hub-stock-checkpoints-spec"
-			],
-			"rationale": "A data/security-tagged compliance control (SUNAT, record locking) is strategically important but still draft and explicitly sequenced after the stock-checkpoints spec, so it is not yet ready to execute.",
-			"evidence": [
-				"tags: data, security",
-				"\"Purchases first (spec 135 corrections)\"",
-				"status draft, plan next after owner approval"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T06:18:55.752Z"
-		},
-		{
 			"key": "spec:2026-11-20-hub-stock-checkpoints-spec",
 			"kind": "spec",
 			"stage": "spec",
@@ -8312,39 +8338,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:27:05.589Z"
-		},
-		{
-			"key": "pr:minion-meta#1090",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1090 spec(147): close the agenda with a reason, without booking a fake patient",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1090",
-			"sourceUpdatedAt": "2026-11-23T22:42:54Z",
-			"sourceFingerprint": "cfd55f8619f3014487d8f8bba0d12ff8c31efe865f33f2d4ce22b5bf7a74381c",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Spec Kit package addresses a real operational workaround (fake patient bookings to close agenda) with owner approval and a clear follow-on implementation branch.",
-			"evidence": [
-				"Owner approved on 2026-11-23 to proceed ASAP",
-				"spec.md has AS-IS/TO-BE/DELTA structure per repo PR",
-				"hub implementation follows on feat/147-agenda-closures"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-30T23:17:06.543Z"
 		},
 		{
 			"key": "pr:minion-meta#775",
@@ -15814,38 +15807,6 @@
 			"scoredAt": "2026-11-30T21:47:27.453Z"
 		},
 		{
-			"key": "pr:minion-meta#1093",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1093 spec(148): automatic cash register — opens with the first sale, closes itself at midnight",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1093",
-			"sourceUpdatedAt": "2026-11-29T23:55:10Z",
-			"sourceFingerprint": "eee2e0b3e087965ff8d69b626d56b2e09a31d06358ef7998d810722e2b8aac95",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 6
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Owner-approved spec for automatic shift open/close with a named follow-on implementation branch is ready to build.",
-			"evidence": [
-				"owner approved recommended option 2026-11-24",
-				"hub implementation follows on feat/148-caja-automatica"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-30T00:17:25.218Z"
-		},
-		{
 			"key": "pr:minion-meta#1166",
 			"kind": "pr",
 			"stage": "development",
@@ -21069,39 +21030,6 @@
 			"scoredAt": "2026-12-03T08:18:13.760Z"
 		},
 		{
-			"key": "spec:2026-11-20-hub-reminder-negation-followup-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion_hub",
-			"title": "Reminder negation follow-up — agent confirms, asks how to proceed, reports to staff",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-11-20-hub-reminder-negation-followup-spec.md",
-			"sourceUpdatedAt": "2026-11-20",
-			"sourceFingerprint": "7d3bd81150aee13feecca5fdb541709e6821cbd7c5e580f915590165ce110f7d",
-			"score": 46,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 2
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Client-facing appointment flow fix with clear product intent but still draft, pre-plan, and gated on owner approval before any implementation evidence exists.",
-			"evidence": [
-				"status draft",
-				"\"Plan: next (/speckit-plan) after owner approval\"",
-				"tags: data, ui"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T06:18:55.752Z"
-		},
-		{
 			"key": "issue:minion-meta#612",
 			"kind": "issue",
 			"stage": "proposal",
@@ -23861,14 +23789,14 @@
 			"scoredAt": "2026-11-30T16:18:14.630Z"
 		},
 		{
-			"key": "pr:minion-meta#1096",
+			"key": "pr:minion_hub#793",
 			"kind": "pr",
 			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1096 specs(139,140): slices 1–4 live; reminders stay paused until WhatsApp is relinked",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1096",
-			"sourceUpdatedAt": "2026-11-25T13:54:29Z",
-			"sourceFingerprint": "393b32c2d22dda638963e9c55f2a27891b1d52a2d56e0c475ac142aa1d1871c9",
+			"repo": "minion_hub",
+			"title": "#793 feat(jobs-tick): ping a dead-man URL after a tick with no errors",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/793",
+			"sourceUpdatedAt": "2026-12-06T03:45:05Z",
+			"sourceFingerprint": "ba5e9fa42015a09e522908010ac00910917aa90ebcccd2bd3d2380ae5144bf33",
 			"score": 43,
 			"band": "low",
 			"axes": {
@@ -23877,20 +23805,20 @@
 				"impact": 4
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 5
+				"specification": 7,
+				"implementation": 6
 			},
-			"confidence": 7,
+			"confidence": 6,
 			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "Status PR documents specs 139/140 going live but leaves S5/S6 and the WhatsApp relink dependency pending external/owner confirmation not resolvable here.",
+			"rationale": "Heartbeat ping code is tested but has no effect until a dead-man service is chosen and the already-stale netcup worker is redeployed.",
 			"evidence": [
-				"S5 (sales/SUNAT) and S6 (manual entries) still need owner confirmation",
-				"reminders tick stays paused until FACES WhatsApp is relinked"
+				"worker build not redeployed since 2026-11-25; ping only fires after redeploy plus env var set",
+				"no monitoring service has been picked per the PR's own 'Not covered' section"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T14:48:09.723Z"
+			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "pr:minion-meta#833",
@@ -29149,6 +29077,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T19:17:03.111Z"
+		},
+		{
+			"key": "proposal:2026-11-23-hub-agenda-closures-and-stock-count-followups",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Agenda closures follow-ups (slot engine, drag warnings, per person) + a stock count screen with loans and returns",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-11-23-hub-agenda-closures-and-stock-count-followups.md",
+			"sourceUpdatedAt": "2026-11-23",
+			"sourceFingerprint": "4623beeddd6dc7d7f98267000c234aee556bdd5af1c77176961c36d3913b478f",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "Bundles five loosely related follow-ups (slot engine, drag warnings, per-person closures, stock counts, loans) with no code yet, so it needs splitting into per-item specs before any slice is executable.",
+			"evidence": [
+				"doc itself states 'Each item is its own slice with its own spec'",
+				"no implementation evidence, status draft"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "proposal:handoff-minion-hub-2083867420",
@@ -37245,6 +37205,42 @@
 			"scoredAt": "2026-12-03T20:18:11.873Z"
 		},
 		{
+			"key": "pr:minion-meta#1176",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1176 docs(proposal): CRM scope saves without losing edits, migration lock timeout, tick heartbeat",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1176",
+			"sourceUpdatedAt": "2026-12-06T03:45:28Z",
+			"sourceFingerprint": "286dac3725afdc00b32377e5da190702f6da677dbf5d4e559155964d6553e515",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"pr:minion_hub#791",
+				"pr:minion_hub#792",
+				"pr:minion_hub#793"
+			],
+			"rationale": "This proposal's three findings are already implemented and proven in the linked hub PRs, leaving nothing further for the proposal itself to drive.",
+			"evidence": [
+				"PR body lists implementation as minion_hub#791, #792, #793",
+				"proposal-index check passes with no remaining open scope"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:47:58.107Z"
+		},
+		{
 			"key": "proposal:2026-08-17-hub-dead-mirrors-cleanup",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -40328,6 +40324,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:47:43.638Z"
+		},
+		{
+			"key": "issue:minion-meta#1175",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1175 [monitor:unstick] rank run 6ab840a0: batch 1 provider fallback chain failed",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1175",
+			"sourceUpdatedAt": "2026-12-06T03:17:47Z",
+			"sourceFingerprint": "d464056ae6996b3d2721319c7533d01c0b21d4510895531da4e13bbef6f7a106",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "The reported failure is framed as a run-blocking defect but the untrusted alert text itself calls it a transient provider outage, so the real actionable work is narrower: adding a host-classifier signature.",
+			"evidence": [
+				"note states both bounded providers failed/returned invalid JSON, described as provider-side transient",
+				"same failure shape recurs across runs 1c50b6a0, 882e8513, 7c228c43 per the alert text"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "issue:minion-meta#341",
@@ -43414,38 +43442,6 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
-			"key": "pr:minion-meta#1066",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1066 spec(142): trade products with a supplier (canje)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1066",
-			"sourceUpdatedAt": "2026-11-21T20:41:44Z",
-			"sourceFingerprint": "2580505ecee9c8abd5aeadf2828e16774cbfe77922c1ac574b6c273060fd687c",
-			"score": 29,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Well-specified draft feature prep for a trade-tracking UI, but it is data-tagged and explicitly gated on owner approval before any code or merge, with no stated urgency since the real trade hasn't occurred yet.",
-			"evidence": [
-				"Tagged data: owner approves before code and merges",
-				"Spec at specs/142-stock-exchange/spec.md with FigCraft demo and board stub"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T21:47:32.161Z"
-		},
-		{
 			"key": "pr:minion-meta#815",
 			"kind": "pr",
 			"stage": "development",
@@ -43734,39 +43730,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-04T03:47:04.071Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-8bd26180b9c7",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/app.css (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-8bd26180b9c7.md",
-			"sourceUpdatedAt": "2026-11-29",
-			"sourceFingerprint": "79cb9c33ceb86ff172c774483f19e359ad5949135610e1acd78ba84cf0634c9e",
-			"score": 29,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 4
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A leftover TODO marker flags app-local CSS that should migrate to the shared UI package, but it's low urgency housekeeping tied to an unscheduled tarball repack.",
-			"evidence": [
-				"TODO(handoff) marker in src/app.css",
-				"merged PR #761 in minion_hub@a7cf2cc",
-				"fix direction requires coordinating with 'next tarball repack cycle'"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-29T03:16:57.675Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-90633259e252",
@@ -46489,6 +46452,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T19:17:42.404Z"
+		},
+		{
+			"key": "pr:minion-meta#1177",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1177 docs(proposals): restore drill and receipt-cost addenda, hub CI build-once proposal (books report top five)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1177",
+			"sourceUpdatedAt": "2026-12-06T03:36:50Z",
+			"sourceFingerprint": "ee192bd848bd0ab8abce3b74c90938098be8435eedba59c211c85676a59faa5a",
+			"score": 26,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Documentation-only draft PR adding/skipping proposals is low urgency and needs an owner merge decision rather than further execution work.",
+			"evidence": [
+				"PR is still in draft status",
+				"two of five items were skipped as already covered by open PRs #1174/#1176"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "pr:minion-meta#886",
@@ -50589,6 +50584,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T14:20:16.485Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-8bd26180b9c7",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/app.css (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-8bd26180b9c7.md",
+			"sourceUpdatedAt": "2026-11-29",
+			"sourceFingerprint": "79cb9c33ceb86ff172c774483f19e359ad5949135610e1acd78ba84cf0634c9e",
+			"score": 23,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 3,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Small, already-approved, single-file tech-debt cleanup with a clear definition of done and no dependencies.",
+			"evidence": [
+				"status approved",
+				"scoped to moving one TODO-marked block in src/app.css to packages/ui"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:47:58.107Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-9288d166a192",
@@ -56064,38 +56091,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
-		},
-		{
-			"key": "run:minion_hub#47601300034",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47601300034",
-			"sourceUpdatedAt": "2026-12-06T03:03:40Z",
-			"sourceFingerprint": "d3bdfbb13b483a03dcff081a43d76723d34ef22cb369e9873e66759efc863ee5",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 2,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is a routine in-progress CI run status, not an actionable board goal.",
-			"evidence": [
-				"status: in_progress, push on master",
-				"kind: run, stage: testing"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T03:17:30.056Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
