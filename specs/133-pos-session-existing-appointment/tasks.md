@@ -101,7 +101,7 @@ Hub [#810](https://github.com/NikolasP98/minion_hub/pull/810) carries the implem
 
 Storybook built from `8a49cdba67eb4b14a253afc03f77d54997a8ff83`. In the served fixture, Enter linked the cart line, the pointer unlinked it, and the agenda handoff had no unlink action. The schedule step offered the existing appointment first and moved the selected line to scheduled. The marked dialog displayed the sale number with no recipe rows at 1280 px and 390 px. Escape dismissed it at both widths.
 
-178 focused tests passed. With Node 22 and loopback-only fixture settings, the local `bun run a11y --ci` run passed all four backend-free gates, including 198 pattern tests and 1,259 Storybook checks with zero regressions. The local page sweep was not run.
+183 focused tests passed. With Node 22 and loopback-only fixture settings, the local `bun run a11y --ci` run passed all four backend-free gates, including 198 pattern tests and 1,259 Storybook checks with zero regressions. The local page sweep was not run. The first full CI run exposed two void-route tests that used a fake error class. The test-only fix in `0c1459138c2ffbcbf4b246a4c8adc80cba1ee9ca` uses the shared domain class and passes all five void-route cases. No production or Storybook source changed after the captured proof.
 
 ## Dependencies
 
