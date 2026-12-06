@@ -11,6 +11,17 @@ source: hub-modern-web-audit-item-32
 
 # Deeper Hub interaction findings
 
+## Authorized implementation continuation — December 6 UTC
+
+The owner's later instruction, “merge both if green and check production. Then
+start fixing the deeper findings,” authorizes building D-01, D-02 and D-03 under
+item70, plus quiet D-04 investigation. The original five-fix PRs have merged and
+the coordinator accepted the observed production behavior prerequisite while
+keeping cumulative cancelled QA open on item69. The research-only boundaries
+below describe the original investigation; this continuation is specified in
+[Spec Kit 160](../specs/160-hub-ime-touch-escape/spec.md). New deeper PRs may open
+after validation, but their merges and production mutations are not authorized.
+
 Owner: "Keep looking for deeper opportunities". This is item 32, separate from the
 five authorized corrections in item 31. It authorizes research and recommendations,
 not these broader product changes.
