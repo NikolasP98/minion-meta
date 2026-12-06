@@ -9,22 +9,22 @@ parallel: heavy gates and reviewers run sequentially in this workspace.
 - [x] T002 Reproduce D-01/D-02/D-03 on current source in all3 engines; measure fine/coarse baselines privately.
 - [x] T003 Specify scope in feature160 and extend the original deeper proposal.
 - [x] T004 Complete sequential fresh-context EGM/codebase/spec review and record per-finding decisions, at most2 rounds.
-- [ ] T005 Create the typed actual-component fixture/runner/strict qualifier under `minion_hub/tests/fixtures/modern-web-deeper/` and run TO-BE contracts red before product changes.
+- [x] T005 Create the typed actual-component fixture/runner/strict qualifier under `minion_hub/tests/fixtures/modern-web-deeper/` and run TO-BE contracts red before product changes.
 
 ## US1 — Composition ownership
 
-- [ ] T006 Create `src/lib/hotkeys/composition.ts`; guard both attachment helpers in `src/lib/hotkeys/index.ts` before early engine handling.
-- [ ] T007 Guard `ChatInput.svelte` menu/send and use guarded Mod capture; guard `AiPromptInput.svelte` before confirmation hooks.
+- [x] T006 Create `src/lib/hotkeys/composition.ts`; guard both attachment helpers in `src/lib/hotkeys/index.ts` before early engine handling.
+- [x] T007 Guard `ChatInput.svelte` menu/send and use guarded Mod capture; guard `AiPromptInput.svelte` before confirmation hooks.
 - [ ] T008 Qualify bare/Mod bindings and all caller paths with synthetic transport; prove ordinary keys, parent ownership, native forms, queue/request counterfactuals.
 
 ## US2 — Touch disclosures
 
-- [ ] T009 Move only compact private min-height declarations into zero-specificity rules in AiSources/AiToolCall/AiSteps.
+- [x] T009 Move only compact private min-height declarations into zero-specificity rules in AiSources/AiToolCall/AiSteps.
 - [ ] T010 Prove320/390 floors, exact fine baseline, real input/aria-expanded and consumer/replay behavior.
 
 ## US3 — Focused modal Escape
 
-- [ ] T011 Add optional root-aware Escape ownership to `floating-assistant-modal.ts` and supply it only from FloatingAssistant Escape.
+- [x] T011 Add optional root-aware Escape ownership to `floating-assistant-modal.ts` and supply it only from FloatingAssistant Escape.
 - [ ] T012 Prove native modal/sheet ownership, both lifecycle orders, authority immediate/settled behavior, Mod+J, fallback and native focus callbacks.
 
 ## Profile and qualify

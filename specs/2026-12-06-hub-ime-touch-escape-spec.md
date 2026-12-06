@@ -1,8 +1,8 @@
 ---
 id: 2026-12-06-hub-ime-touch-escape-spec
 title: Fix Hub composition, touch disclosures and focused Escape
-stage: spec
-status: review
+stage: dev
+status: implementing
 pass: 2
 created: 2026-12-06
 updated: 2026-12-06

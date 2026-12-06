@@ -61,6 +61,7 @@ token value, app.css floor, native form or broad global hotkey rewrite is allowe
 | Modify | `src/lib/components/ai/AiSteps.svelte` | Same, preserving intrinsic fine26px layout. |
 | Modify | `src/lib/components/layout/floating-assistant-modal.ts` | Optional root-aware Escape gate after fresh suspension check. |
 | Modify | `src/lib/components/layout/FloatingAssistant.svelte` | Supply root only at Escape binding. |
+| Modify (comment only) | `src/lib/components/ui/foundations/Dialog.svelte` | Exact-site handoff ledger for independently reproduced pre-existing opener redirect; no runtime change. |
 | Modify | `src/lib/components/layout/floating-assistant-modal.test.ts` | Preserve existing authority/options tests; add useful focus cases if its DOM seam supports them. Native modal proof stays browser-based. |
 | Create | `tests/fixtures/modern-web-deeper/App.svelte` | Actual composers/disclosures/native dialog+sheet/assistant fixture modes. |
 | Create | `tests/fixtures/modern-web-deeper/TransportHosts.svelte` | Actual helper consumers with synthetic host state/callbacks, where their rendered seam is needed. |
@@ -78,7 +79,8 @@ Meta write allowlist (all paths repository-relative): modify
 `contracts/required-scenarios.json`, and `checklists/requirements.md` beneath that
 same feature directory; modify `specs/2026-12-06-hub-ime-touch-escape-spec.md`,
 `specs/2026-12-06-hub-ime-touch-escape-spec.review.md`,
-`proposals/2026-12-01-hub-modern-web-deeper.md`, and generated `specs/index.json`
+`proposals/2026-12-01-hub-modern-web-deeper.md`, create `proposals/2026-12-06-dialog-opener-redirect.md` solely as the handoff ledger;
+and generated `specs/index.json`
 and `proposals/index.json`. `.specify/feature.json` is ignored local selection,
 not a tracked change and excluded from publication. Private evidence under
 `.local/` is never published.
@@ -163,12 +165,14 @@ parent bubble observer reachable and defaultPrevented false. Ordinary matching
 Enter invokes one callback, forwards original event/context, prevents default
 and stops propagation as before. Bare helper Shift/Ctrl/Meta/Alt variants do not
 submit; Mod helper bare Enter remains a native textarea newline. Mac Mod uses
-an explicitly emulated navigator.platform before module load; it is not Apple
+an explicitly emulated navigator.platform before module load; the Control helper
+case explicitly emulates Linux platform and user agent so WebKit cannot silently
+resolve Mod to Meta. Other caller inputs follow the engine's detected Mod; it is not Apple
 hardware proof. Unattached native form: real Enter submits exactly once to a
 fixture onsubmit handler that prevents navigation; no hotkey is attached there.
 
 ChatInput's menu case seeds `gw.agents=[{id:'fixture-agent',name:'Synthetic agent'}]`
-with userState.allowedAgentIds=null, while the synthetic page has no mapped org
+with userState.allowedAgentIds reading null from the existing synthetic page (getter; never assign it), while the synthetic page has no mapped org
 list and conn.connected=false. Type `@Syn`, wait for its real suggestion list,
 then confirm that both IME variants preserve draft/menu/reference count; real
 Enter chooses the suggestion once. Plain ChatInput Enter submits once; guarded
