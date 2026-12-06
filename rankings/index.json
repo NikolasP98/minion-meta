@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T01:44:37.364Z",
+	"generatedAt": "2026-12-06T01:47:03.444Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -54885,38 +54885,6 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
-			"key": "run:minion_hub#47594333238",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47594333238",
-			"sourceUpdatedAt": "2026-12-06T01:41:05Z",
-			"sourceFingerprint": "0433d599356f49c2abbc721ff7260c2de0c307addb70fc5a5770f0a0536ebd4b",
-			"score": 13,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 2,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "An in-progress routine CI deploy run with no reported defect is not an actionable goal.",
-			"evidence": [
-				"status in_progress",
-				"push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:44:37.153Z"
-		},
-		{
 			"key": "run:minion_hub#47594333249",
 			"kind": "run",
 			"stage": "testing",
@@ -55463,7 +55431,7 @@
 			"title": "Handoff marker — rankings/index.json (minion-meta)",
 			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
 			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "f65dfbd38d60764b3f27ccf9d0566b83ea8351efcbd8392da1c2130bcc9603d9",
+			"sourceFingerprint": "32a3ef229d1a343cca8f64824cebf53ad2f78c2411ccd2a8cd8db24183929c0b",
 			"score": 10,
 			"band": "low",
 			"axes": {
@@ -55473,19 +55441,19 @@
 			},
 			"readiness": {
 				"specification": 1,
-				"implementation": 1
+				"implementation": 0
 			},
-			"confidence": 2,
+			"confidence": 7,
 			"recommendation": "prune",
 			"relatedKeys": [],
-			"rationale": "The flagged 'markers' are JSON-quoted substrings from other candidates' own text embedded in the ranking catalog file itself, not real TODO comments in source.",
+			"rationale": "This flags line numbers inside rankings/index.json itself (a generated data/output file), quoting other findings' summary text as if they were in-code TODO markers, which is not an actionable engineering task.",
 			"evidence": [
-				"title targets rankings/index.json, which is this catalog's own data file",
-				"quoted marker lines are themselves other proposals' summary text (e.g. POS/CRM references) not minion-meta source comments"
+				"target path is rankings/index.json, a generated ranking data file, not source code",
+				"the listed 'markers' are verbatim excerpts from unrelated proposal summaries, not actual TODO(handoff) comments in that file"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:30:42.872Z"
+			"scoredAt": "2026-12-06T01:47:03.249Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3236367837",
