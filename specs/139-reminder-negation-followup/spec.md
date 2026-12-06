@@ -6,7 +6,7 @@ status: draft
 verdict: approved
 pass: 1
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-04
 repos: [minion_hub, minion]
 tags: [data, ui]
 related: [134-booking-closure]
@@ -83,11 +83,39 @@ The scan keeps waiting, as today. After the wait time with only unclear replies,
 - If the organization has no connected WhatsApp, or reminders are off, nothing in this spec runs. The scheduling settings show why ("Recordatorios apagados" / "WhatsApp desconectado").
 - Every agent message and verdict is stored on the case (audit).
 
+### 6. Resuming after a pause: late stages are skipped (amendment 2026-12-04)
+
+**Why.** FACES' first launch on 2026-11-25 failed: the chosen WhatsApp account (+51 90…526) was never paired, all 25 sends failed, and the tick was paused the same day. The code at hub `origin/master` `d5616b952` would send every stage that came due while the tick was off:
+- `dueStages` (`src/server/scheduling/reminders.ts:37-64`) skips only appointments that already started, although its comment (`:8`) says elapsed windows are skipped;
+- so the first tick after a pause sends a late confirmation to every future booking without one, a 24h reminder that says "para mañana" to appointments that are today, and the 2h reminder, at 25 messages a minute, soonest patients first.
+
+Owner, 2026-12-04: "use 833 and do the code change".
+
+**TO-BE.**
+1. A stage is sent only while it is on time. Later, it is recorded as `skipped` with error `late` and never sent:
+   - **time-based stage** with lead time L (`minutesBefore`): on time from `start − L` until `start − L + grace`, where grace = L / 4, at least 10 min and at most 4 h. With the default stages: 24h is sent while 20 h or more remain, 2h while 90 min or more remain;
+   - **confirmation**: on time while the booking is at most 6 h old.
+2. A skipped stage counts as skipped, never as failed, and does not use the tick's 25-send budget.
+3. The 24h text names the day from the dates in the resource's timezone: "para hoy" when the appointment is today, "para mañana" when it is tomorrow, otherwise "para el <fecha>". The 2h text says "hoy" or "mañana" the same way.
+4. **Failure alert.** One inbox notice per org and cause, for staff with `scheduling:manage`, linking to the Recordatorios page:
+   - `reminders.send_failed`: the org has `failed` reminder rows in the last hour. It resolves after an hour without failures;
+   - `reminders.account_unlinked`: reminders are on and a chosen WhatsApp account reports not linked. It resolves when the account is linked, or reminders are off. When the gateway cannot be asked, the notice is left as it is.
+
+**Unchanged.** A failed send is still never retried. Reminders still go through the hub's system gateway, not the org's lease.
+
+**Proof (hub tests).**
+- A booking made last week for today 16:00, first tick at 09:00 after a pause: confirmation and 24h are skipped as `late`, nothing is sent; the 2h reminder is sent at 14:00.
+- A booking made 10 min ago for the day after tomorrow: the confirmation is sent.
+- After a long pause, the first tick sends only on-time stages, and a later tick never sends a skipped stage.
+- 24h text: today, tomorrow and later.
+- The inbox rule raises one notice per org and cause, and resolves it.
+
 ### Invariants
 
 - A client reply never closes an appointment by itself; it only moves it within Por hacer.
 - Staff are told about every negation.
 - Money and sessions move only by staff action.
+- A reminder is never sent after its time has passed (§6).
 
 ## DELTA
 
@@ -99,6 +127,9 @@ The scan keeps waiting, as today. After the wait time with only unclear replies,
 | "No continuar" → stays Por reconfirmar, staff report, no close | test |
 | No answer by the wait time → staff report "Sin respuesta" | tick test with fake clock |
 | Reminders off or WhatsApp disconnected → nothing runs; settings explain why | settings page test |
+| §6: a due-but-late stage is sent → recorded `skipped` (`late`), never sent | `reminders.test.ts` (pure windows) + `reminders-late.test.ts` (tick) |
+| §6: 24h text always says "para mañana" → today / tomorrow / date | `reminder-compose.test.ts` |
+| §6: a failed send or an unlinked account tells nobody → one inbox notice per org and cause | `reminders-failing.test.ts` |
 
 ## User Scenarios & Testing *(mandatory)*
 

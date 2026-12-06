@@ -1,6 +1,32 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
 
+  /** Every way a text field can be named. All optional here; `FieldName` requires one. */
+  interface FieldNameKeys {
+    /** Visible label above the control. */
+    label?: string;
+    /** Id of a visible label elsewhere on screen (for example a column header). */
+    labelledBy?: string;
+    /** Name for assistive technology when nothing on screen names the field. */
+    ariaLabel?: string;
+    /** Native spelling of `labelledBy`, for callers that hand out ARIA attributes (a form-field wrapper). */
+    'aria-labelledby'?: string;
+    /** Native spelling of `ariaLabel`. */
+    'aria-label'?: string;
+  }
+
+  /** A text field always has an accessible name: its own visible `label`, the id of a visible
+   *  label elsewhere on screen (`labelledBy` / `aria-labelledby`), or, with no visible label,
+   *  `ariaLabel` / `aria-label`. A native spelling wins over its camelCase twin. */
+  export type FieldName = FieldNameKeys &
+    (
+      | { label: string }
+      | { labelledBy: string }
+      | { ariaLabel: string }
+      | { 'aria-labelledby': string }
+      | { 'aria-label': string }
+    );
+
   export interface FormFieldControl {
     id: string;
     describedBy?: string;

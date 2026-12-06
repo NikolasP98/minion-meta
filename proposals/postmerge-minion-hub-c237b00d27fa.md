@@ -3,7 +3,7 @@ id: postmerge-minion-hub-c237b00d27fa
 title: "Post-merge finding — scan-gap in deps/minion-stack-ui-0.1.0-durability.hf35a998e0397229b84f9eb96d43f80c314d36347a4d834135566d182924348fd.tgz (minion_hub)"
 status: review
 created: 2026-10-16
-updated: 2026-10-16
+updated: 2026-12-05
 repos: [minion-hub]
 tags: [infra]
 source: postmerge-discovery
@@ -32,20 +32,10 @@ This matters because **a tarball was committed directly to git** — likely a bu
 
 **Fix direction**: (1) Determine if it's a build output (remove + `.gitignore` + regenerate via build script) or intentional vendoring (migrate to workspace/npm instead). (2) Add a pre-commit hook to catch `*.tgz` additions. (3) Audit the commit history to see how it landed and whether similar artifacts exist.
 
+
 ## Latest occurrence
 
-- repo: `NikolasP98/minion_hub@4897658`
-- merged PR: https://github.com/NikolasP98/minion_hub/pull/545
+- repo: `NikolasP98/minion_hub@251b88d`
+- merged PR: https://github.com/NikolasP98/minion_hub/pull/776
 - file: `deps/minion-stack-ui-0.1.0-durability.hf35a998e0397229b84f9eb96d43f80c314d36347a4d834135566d182924348fd.tgz`
-- checked: 2026-10-16
-
-## Reconciliation note (2026-10-16, proposal-sweep)
-
-Same class of finding already tracked under `2026-09-08-platform-qc-remediation`'s
-"Dependency/release provenance (UI-06)" priority item (no blanket version
-bump; publish distinct package versions/digests before adoption). That doc's
-packaging work so far is scoped to `@minion-stack/shared`
-("Shared package release emission gate"), not `@minion-stack/ui`. Flagged
-`duplicate_candidate` rather than merged — a human should confirm this
-specific package/version is covered by the same remediation slice before
-folding it in or closing it separately.
+- checked: 2026-12-05

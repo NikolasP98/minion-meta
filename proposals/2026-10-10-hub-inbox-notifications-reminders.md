@@ -3,7 +3,7 @@ id: 2026-10-10-hub-inbox-notifications-reminders
 title: In-app inbox with scope tiers — reminders, daily feed, app changelog, operational extras
 status: in-spec
 created: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-04
 repos: [minion_hub]
 tags: [data, ui, logic]
 value: 8
@@ -236,3 +236,52 @@ live Postgres, `qa:seed:verify` 225/225.
     because a cron-auth request has no locale; fixed in the data by hand for
     this release. Use a fixed Spanish title like the evaluator rules do, or
     resolve the locale explicitly, before the next release.
+
+## Open ends (2026-12-04, appointment links — UI/UX calibre plan, Slice A)
+
+Hub Slice A adds `bookingHref(id)` (`src/lib/components/scheduling/kit/booking-href.ts`): an
+appointment link goes to `/scheduling/calendar?booking=<id>` when the viewer can open it, else
+`/pos/appointments?booking=<id>`, else plain text. Both calendars now read `?booking=`. These ends
+stay open; line numbers are from hub `master` `d5616b95`.
+
+1. **`?line=` is unread.** `service-paid-unscheduled.ts:47` links `/pos/appointments?line=<id>`;
+   no page reads `line`. Spec 134's "Pendientes" tray is meant to replace this notice.
+2. **`?grant=`, `?plan=` and `?item=` are unread.** `package-expiring.ts:89`
+   (`/pos/accounts?grant=`), `plan-overdue.ts:78` (`/pos/accounts?plan=`) and `stock-low.ts:73`
+   (`/stock/items?item=`) land on the whole page.
+3. **A notice stored per role has one link for everyone.** Notices are stored once per role
+   (`inbox.service.ts:288` skips existing `dedupe_key`s), so their `href` cannot follow the reader's
+   access the way `bookingHref()` does. `visit-unpaid.ts:126` and `appointment-overdue.ts` link
+   `/scheduling/calendar?booking=`, which a POS-only reader cannot open. The `TODO(handoff)` in
+   `appointment-overdue.ts` points here; the one in `visit-unpaid.ts:125` points at it.
+4. **`pos/accounts/PageBody.svelte:140-143` `TODO(handoff)`.** The pending-invoice link still hops
+   to the calendar day; it can now use `bookingHref(<id>)` instead. The comment still names the
+   missing proposal `2026-09-28-hub-booking-deep-link-param.md`.
+5. **Scheduling-only links next to the fixed ones.** CRM contact "new booking"
+   (`crm/[contactId]/PageBody.svelte:1141`, `/scheduling/bookings/new?contact=`), CRM "day view"
+   (`:1157`, `/scheduling/calendar?view=day&date=`) and invoice "edit booking"
+   (`finances/invoices/[id]/PageBody.svelte:644`, `/scheduling/bookings/<id>/edit`) are still shown
+   to roles that cannot open scheduling.
+6. **The pending-DNI notice cannot link to the person.** The rule holds `parties.id`, but
+   `crm/[contactId]` loads by `crm_contacts.id`, so hub #770 sends both CRM notices (birthday and
+   pending DNI) to the list `/crm/customers`. Linking the record needs a `crm_contacts.party_id`
+   lookup; `TODO(handoff)` in `src/server/services/inbox/rules/crm-dni-pending.ts` (#770's branch).
+
+## Spec 139 §6 open ends (reminders resume, hub PR #773, 2026-12-04)
+
+Hub PR #773 skips late reminder stages, makes the 24h/2h day word follow the dates, and adds the
+`reminders.send_failed` / `reminders.account_unlinked` inbox notices. Left open, each with a
+`TODO(handoff)` at the site:
+
+1. **Reminders use the hub's system gateway, not the org's lease** (`reminders.service.ts`, the
+   `channels.send` call). Needed when the org's number is missing from the Recordatorios picker, or
+   when the WhatsApp number claim (meta #1159) moves the reminder number to another gateway. Fix:
+   `gatewayCallAsUser(method, params, undefined, { orgId })` for both the send and the picker's
+   `getChannelCatalog`.
+2. **No retry for a failed send** (`reminders.service.ts`, the `finalize('failed', …)` call).
+   Staff now get a notice. A capped retry would re-claim only while the stage is still on time
+   (`planStages`) and at most 3 times.
+3. **`/api/pos/shifts/auto-close` is missing from `system-automations.ts`** (Vercel hourly cron,
+   spec 148). Adding it needs `automation_pos_shift_auto_close_{title,desc}` messages.
+4. **The reminder notices are deduplicated per UTC day** (`reminders-failing.ts`, `// shortcut:`).
+   A failure that lasts past midnight UTC raises a new notice the next day and resolves the old one.
