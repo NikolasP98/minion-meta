@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T02:49:41.169Z",
+	"generatedAt": "2026-12-06T03:17:30.328Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -1229,6 +1229,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-14T21:48:33.163Z"
+		},
+		{
+			"key": "pr:minion_hub#789",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#789 fix(scheduling): every calendar writer takes one shared resource lock",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/789",
+			"sourceUpdatedAt": "2026-12-06T03:14:17Z",
+			"sourceFingerprint": "f8488a8c2e1fb2fc17057fd0d37f671fdc0afb909bf6d2c5294c1f358e244ed4",
+			"score": 78,
+			"band": "high",
+			"axes": {
+				"criticality": 8,
+				"importance": 8,
+				"impact": 7
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#790",
+				"pr:minion-meta#1174"
+			],
+			"rationale": "Fixes a real double-booking race condition with a proven lock and passing concurrency tests.",
+			"evidence": [
+				"two writers can both book the same doctor at 10:00 with no shared lock",
+				"new concurrency integration test passes on this branch and fails on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:17:30.056Z"
 		},
 		{
 			"key": "proposal:2026-08-28-factory-supervised-release-defense-in-depth",
@@ -2977,6 +3012,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T10:47:10.996Z"
+		},
+		{
+			"key": "pr:minion_hub#790",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#790 fix(scheduling): a retried agent booking returns the first booking",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/790",
+			"sourceUpdatedAt": "2026-12-06T03:15:07Z",
+			"sourceFingerprint": "f89b733c26588269362fa140150f1508a95d50474c22e07b1e883726ff17ae7f",
+			"score": 68,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#789",
+				"pr:minion-meta#1174"
+			],
+			"rationale": "Makes agent booking retries idempotent and is stacked cleanly on #789 with its own passing tests.",
+			"evidence": [
+				"a gateway retry without this fix creates a duplicate booking or a false conflict",
+				"four new integration tests pass, failing without the replay code"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:17:30.056Z"
 		},
 		{
 			"key": "pr:minion-meta#882",
@@ -17766,39 +17836,6 @@
 			"scoredAt": "2026-12-05T00:47:25.927Z"
 		},
 		{
-			"key": "pr:minion_hub#788",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#788 fix(tables): narrow tables scroll instead of clipping the first column under the row actions",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/788",
-			"sourceUpdatedAt": "2026-12-06T00:56:09Z",
-			"sourceFingerprint": "527f437de65ca71fd339cc740f93780a3ddbcc8a140681d8dc831a183448589e",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Well-specified UI fix with failing-before/passing-after unit test and real pointer-click Playwright proof across all affected DataTable usages.",
-			"evidence": [
-				"unit test documented as failing before fix (540 vs 696)",
-				"Playwright click target shifts from td to a.link after fix",
-				"affects every DataTable with rowActions and a fill column"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:16:02.381Z"
-		},
-		{
 			"key": "proposal:2026-08-17-hub-workforce-error-body-leak",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -28788,6 +28825,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:18:25.858Z"
+		},
+		{
+			"key": "pr:minion-meta#1174",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1174 docs(proposal): one shared lock for calendar writers, retry-safe agent bookings",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1174",
+			"sourceUpdatedAt": "2026-12-06T03:05:02Z",
+			"sourceFingerprint": "dc4126e561178b02c6cd12db1f1bd05d0300517f66eb4a8f0b5f93123af1a99b",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#789",
+				"pr:minion_hub#790"
+			],
+			"rationale": "Required proposal documentation that gives the two already-implemented hub fixes SDLC traceability.",
+			"evidence": [
+				"adds AS-IS/TO-BE/DELTA proposal file linking to the owner-approved finding",
+				"proposal-index.mjs --check passes"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:17:30.056Z"
 		},
 		{
 			"key": "proposal:2026-08-17-gateway-client-error-hook-consumer-adoption",
@@ -42367,6 +42439,38 @@
 			"scoredAt": "2026-11-30T16:28:42.615Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "b38efccafa0c8478e0fd6065ff48da9d82bd23bd28c906bbeddd24a98b60d654",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "Bundles over a dozen unrelated TODO markers from different domains into a single ticket with no coherent scope or clear priority.",
+			"evidence": [
+				"lists 15+ distinct markers spanning RLS transactions, audit trail, closures, SSR, retries",
+				"definition of done requires clearing every marker from one shared index file"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T03:17:30.056Z"
+		},
+		{
 			"key": "proposal:merge-scan-minion-ai-5ff1c51",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -55642,38 +55746,6 @@
 			"scoredAt": "2026-12-06T01:29:09.266Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "cee94fe40a9e21c517bcd5041b583fc8d166c8954ba0bf9bb0a86511e7e51e64",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "The flagged markers are quoted fragments from this ranking pipeline's own aggregated index file, not real TODOs in source code, making the finding non-actionable.",
-			"evidence": [
-				"All marker locations point to NikolasP98/minion-meta@dev rankings/index.json, the ranking output file itself",
-				"Marker text is a mix of unrelated quoted summary fragments (RLS client, agenda closures, IME guard) rather than a single coherent issue"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T02:47:22.649Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-3236367837",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -55994,14 +56066,14 @@
 			"scoredAt": "2026-12-02T07:19:17.531Z"
 		},
 		{
-			"key": "run:minion_hub#47599966704",
+			"key": "run:minion_hub#47601300034",
 			"kind": "run",
 			"stage": "testing",
 			"repo": "minion_hub",
 			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47599966704",
-			"sourceUpdatedAt": "2026-12-06T02:47:05Z",
-			"sourceFingerprint": "72fdc935fb68e5696123ce8da216d611dd80beab1d0a52a8d81200fc3e17ba10",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47601300034",
+			"sourceUpdatedAt": "2026-12-06T03:03:40Z",
+			"sourceFingerprint": "d3bdfbb13b483a03dcff081a43d76723d34ef22cb369e9873e66759efc863ee5",
 			"score": 10,
 			"band": "low",
 			"axes": {
@@ -56013,49 +56085,17 @@
 				"specification": 1,
 				"implementation": 1
 			},
-			"confidence": 3,
+			"confidence": 2,
 			"recommendation": "prune",
 			"relatedKeys": [],
-			"rationale": "This is an in-progress CI run telemetry entry, not a scoped goal with a problem statement or outcome to evaluate.",
+			"rationale": "This is a routine in-progress CI run status, not an actionable board goal.",
 			"evidence": [
-				"kind: run, stage: testing",
-				"status: in_progress"
+				"status: in_progress, push on master",
+				"kind: run, stage: testing"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T02:49:40.971Z"
-		},
-		{
-			"key": "run:minion_hub#47599966735",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47599966735",
-			"sourceUpdatedAt": "2026-12-06T02:47:04Z",
-			"sourceFingerprint": "71ece6593d1e534cf4024d99b3f4b6ca58257b90b08a97ddf2d0e3cdb7dd4549",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is an in-progress CI deploy run telemetry entry, not a scoped goal with a problem statement or outcome to evaluate.",
-			"evidence": [
-				"kind: run, stage: testing",
-				"status: in_progress"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T02:49:40.971Z"
+			"scoredAt": "2026-12-06T03:17:30.056Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
