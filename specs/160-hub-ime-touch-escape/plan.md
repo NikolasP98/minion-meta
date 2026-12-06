@@ -82,6 +82,8 @@ Meta write allowlist (all paths repository-relative): modify
 same feature directory; modify `specs/2026-12-06-hub-ime-touch-escape-spec.md`,
 `specs/2026-12-06-hub-ime-touch-escape-spec.review.md`,
 `proposals/2026-12-01-hub-modern-web-deeper.md`, create `proposals/2026-12-06-dialog-opener-redirect.md` solely as the handoff ledger;
+create `proposals/2026-12-06-transcript-hybrid-pointer-space.md` solely for the
+separately observed mixed-input qualification handoff;
 and generated `specs/index.json`
 and `proposals/index.json`. `.specify/feature.json` is ignored local selection,
 not a tracked change and excluded from publication. Private evidence under
@@ -209,6 +211,14 @@ AppViewport compact/comfortable densities: fine1440 retains24/24/26 and narrow
 or coarse remains44. DISC-no-detail renders AiToolCall with name and status success,
 with no input/result/children (its default pending status would itself create detail): header
 remains disabled/non-disclosing and aria-expanded absent.
+
+Keep the coarse transcript setup in its declared pointer modality: opening
+Steps and the assistant uses the same touch/native-pointer selection as the
+disclosure controls. Immediate Space/Enter and every geometry/state/focus
+assertion remain unchanged. The earlier unintended mouse-prelude plus touch
+sequence has a preserved Chromium native-click loss observation and a separate
+draft handoff; it is not claimed fixed by consistent coarse setup. A proposed
+inactive-CSS wait was rejected by independent EGM review and is not applied.
 
 ### Phase 2 — D-01 composition boundaries
 
