@@ -29,5 +29,5 @@ automatically once the file carries no more markers.
 
 - `NikolasP98/minion_hub@master src/routes/(app)/crm/[contactId]/PageBody.svelte:897` — additional custom fields lose their mailto link
   https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/crm/[contactId]/PageBody.svelte#L897
-- `NikolasP98/minion_hub@master src/routes/(app)/crm/[contactId]/PageBody.svelte:1028` — spec 2026-09-28 Bundle F asks for tags LAST inside
-  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/crm/[contactId]/PageBody.svelte#L1028
+- `NikolasP98/minion_hub@master src/routes/(app)/crm/[contactId]/PageBody.svelte:1030` — spec 2026-09-28 Bundle F asks for tags LAST inside
+  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/crm/[contactId]/PageBody.svelte#L1030

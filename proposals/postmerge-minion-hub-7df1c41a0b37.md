@@ -1,13 +1,14 @@
 ---
 id: postmerge-minion-hub-7df1c41a0b37
 title: "Post-merge finding — todo-handoff in src/lib/components/ai/AiSources.svelte (minion_hub)"
-status: draft
+status: closed
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
 duplicate_candidate: handoff-minion-hub-1425810643
+closed_reason: "marker is absent and proposal is still draft — closing"
 ---
 
 # Post-merge finding — todo-handoff in `src/lib/components/ai/AiSources.svelte`

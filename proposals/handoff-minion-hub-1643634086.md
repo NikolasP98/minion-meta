@@ -27,5 +27,7 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-06)
 
-- `NikolasP98/minion_hub@master src/lib/components/ui/foundations/Dialog.svelte:220` — reopened mid-exit — cancel the pending close. The CSS
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ui/foundations/Dialog.svelte#L220
+- `NikolasP98/minion_hub@master src/lib/components/ui/foundations/Dialog.svelte:153` — native close plus this queued focus overwrites a one-shot opener redirect; meta proposals/2026-12-06-dialog-opener-redirect.md.
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ui/foundations/Dialog.svelte#L153
+- `NikolasP98/minion_hub@master src/lib/components/ui/foundations/Dialog.svelte:221` — reopened mid-exit — cancel the pending close. The CSS
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ui/foundations/Dialog.svelte#L221
