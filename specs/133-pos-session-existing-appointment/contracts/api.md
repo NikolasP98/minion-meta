@@ -32,6 +32,7 @@ Body gains an optional `bookingId` (uuid). When present, the call links the line
 
 - `eventTypeId` and `start` become optional in this mode and are ignored.
 - Success: `200 { booking, created: false, linked: true }`. No appointment is created and no reservation is opened.
+- When the line's supplies left at the sale (research R6), the appointment is marked (`metadata.issuedAtSale`) and its open reservation is released; a completed one also gets `metadata.issuedTwice`.
 - Replaying the same `bookingId` on an already-linked line returns the same body (idempotent).
 
 Refusals (existing `PosError` → `handlePosError` mapping):
@@ -44,7 +45,15 @@ Refusals (existing `PosError` → `handlePosError` mapping):
 | `booking_already_charged` | 409 | Esta cita ya se cobró en {ticket}. Ábrela desde la agenda para revisar ese cobro. |
 | `line_already_scheduled` | 409 | (existing) |
 
-Without `bookingId`, the endpoint keeps today's behaviour, except one change: no reservation is opened for a redeemed or bundle line (research R6).
+Without `bookingId`, the endpoint keeps today's behaviour, except one change: when the line's supplies left at the sale, the new appointment is marked and no reservation is opened (research R6).
+
+## `GET /api/stock/accruals?source=booking&sourceId=:id`
+
+The response gains `issuedAtSale`: `{ "humanId": "POS-2026-00161" }` when the appointment carries a live mark, else `null`. The completion dialog reads it to show "Los insumos ya salieron con la venta POS-…" instead of the recipe rows.
+
+## Completion (`POST /api/scheduling/bookings/:id/complete`, `POST /api/pos/appointments/:id/complete`, status patch to `completed`, assistant `booking-complete`)
+
+Request unchanged. For a marked appointment, completion issues nothing even when `lines` are sent, releases any open reservation, and the response's `entryId` is `null`.
 
 ## `POST /api/pos/tickets` (submit)
 

@@ -22,6 +22,15 @@ No schema change. Existing tables and the rules this feature adds on top of them
 | `status` | `accepted`, `pending`, `completed` match; `cancelled`, `rejected`, `no_show` never match |
 | `start_time` | ±30 days window; the closest to now is offered first |
 
+**Metadata keys (new, jsonb, no migration)**:
+
+| Key | Written when | Shape |
+|---|---|---|
+| `issuedAtSale` | a line whose supplies left at the sale gets this appointment after the sale | `{ ticketId, humanId, lineId, at }` |
+| `issuedTwice` | as above, and the appointment was already completed with its own movement | `{ ticketId, humanId, lineId, at }` |
+
+A mark is **live** while its sale is not void and its line still points at the appointment. Voiding the sale removes both keys (research R8).
+
 ## Uncharged appointment (derived, `unchargedAppointmentsFor`)
 
 ```text
@@ -48,5 +57,5 @@ Transitions (pure helpers in `sell-appointments.ts`):
 | Line at submit | Issued at the sale | Issued at completion |
 |---|---|---|
 | service with `booking_id` | nothing | the appointment's recipe (already issued if it was completed before the sale) |
-| service, no booking, redeemed or bundle | the recipe | nothing; schedule-step booking no longer reserves it (R6) |
+| service, no booking, redeemed or bundle | the recipe | nothing: an appointment given later is marked, reserves nothing and issues nothing (R6) |
 | service, no booking, plain | nothing | the recipe of the appointment booked later |

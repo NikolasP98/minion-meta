@@ -25,7 +25,7 @@ UI demo: [pos-session-existing-appointment.figcraft](pos-session-existing-appoin
 
 **Primary Dependencies**: Drizzle ORM over postgres.js (`withOrgCore`), Paraglide i18n, hub UI kit (`Button`, `Badge`), lucide-svelte
 
-**Storage**: Supabase Postgres, existing tables only: `pos_tickets`, `pos_ticket_lines`, `sched_bookings`, `stk_accruals`. No migration.
+**Storage**: Supabase Postgres, existing tables only: `pos_tickets`, `pos_ticket_lines`, `sched_bookings` (two new `metadata` keys), `stk_accruals`. No migration.
 
 **Testing**: Vitest (bun), the hub's mocked-DB service tests (`pos.tickets.test.ts`, `scheduling-bookings-ticket-link.test.ts`), pure-helper unit tests, and the `*.mounted.test.ts` component tests
 
@@ -42,7 +42,9 @@ UI demo: [pos-session-existing-appointment.figcraft](pos-session-existing-appoin
 - Every user-facing string goes through `m.*()` (es, en).
 - Use design tokens only; `lint:design` and `lint:tokens` may not regress.
 
-**Scale/Scope**: FACES only: about 160 service sales per month; 97 lines were booked after their sale so far. 3 service files, 2 route files, 3 Svelte files, about 8 new i18n keys.
+**Scale/Scope**: FACES only: about 160 service sales per month; 97 lines were booked after their sale so far. 4 service files, 3 route files, 4 Svelte files, about 12 new i18n keys.
+
+**Re-checked 2026-12-06** against hub master `3ffa0557`; coordinator decisions C1, C2, G1, G2 in [spec.md](spec.md).
 
 ## Constitution Check
 
@@ -73,16 +75,21 @@ specs/133-pos-session-existing-appointment/
 ├── contracts/api.md
 ├── pos-session-existing-appointment.figcraft
 ├── checklists/requirements.md
-└── tasks.md                             # next: /speckit-tasks
+└── tasks.md
 ```
 
 ### Source Code (hub repository, `minion_hub`)
 
 ```text
 src/server/services/
-├── scheduling-bookings.service.ts      # unchargedAppointmentsFor(); bookAndLinkTicketLine: link-existing mode + no re-reservation
-├── pos.service.ts                      # submitTicket: validate line bookingId (lock + rules); getTicket: per-line candidates
+├── scheduling-bookings.service.ts      # unchargedAppointmentsFor(); bookAndLinkTicketLine: link-existing mode + mark (R6)
+├── pos.service.ts                      # submitTicket: validate line bookingId (lock + rules); getTicket: per-line candidates;
+│                                       # lineIssuedAtSaleInTx; resolveIssueLinesTx counts marked lines; voidTicket clears marks (R8)
+├── stock-accruals.service.ts           # realizeAccrualsInTx: marked booking issues nothing; reopen released rows (void)
 └── pos/accounts/detail.ts              # account detail gains `appointments`
+src/routes/api/stock/accruals/+server.ts              # GET gains `issuedAtSale` for a booking
+src/lib/components/scheduling/ConsumptionConfirmDialog.svelte   # one line for a marked member
+src/lib/stories/…                       # dialog marked state; cart and schedule-step states (proof)
 src/routes/api/pos/tickets/[id]/schedule/+server.ts   # body gains optional bookingId (link existing)
 src/lib/components/pos/
 ├── sell-session.svelte.ts              # SellAccount.appointments
@@ -98,6 +105,8 @@ Tests:
 - `src/server/services/pos.tickets.test.ts`
 - `src/server/services/scheduling-bookings-ticket-link.test.ts`
 - `src/server/services/scheduling-bookings-uncharged.test.ts` (new)
+- `src/server/services/stock-accruals` realize guard test, void and sale-swap cases (R8)
+- `ConsumptionConfirmDialog` mounted test for the marked state
 - `src/lib/components/pos/sell-session.mounted.test.ts`
 
 **Structure Decision**: the existing hub layout; one new pure module next to the cart helpers it serves.

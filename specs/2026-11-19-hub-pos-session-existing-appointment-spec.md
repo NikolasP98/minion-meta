@@ -5,7 +5,7 @@ stage: spec
 status: draft
 pass: 1
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-06
 repos: [minion_hub]
 verdict: pending
 type: fix
