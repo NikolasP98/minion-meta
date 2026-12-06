@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T01:35:50.874Z",
+	"generatedAt": "2026-12-06T01:44:37.364Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -3178,39 +3178,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T01:19:16.630Z"
-		},
-		{
-			"key": "proposal:handoff-minion-hub-3266885471",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Handoff marker — src/server/services/crm-guardians.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-3266885471.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "b0f575a2f0c7f5e43bbf7fbcc8d68563b15b337d27fa34c88f065c1b286574d9",
-			"score": 68,
-			"band": "medium",
-			"axes": {
-				"criticality": 7,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 6
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Merged postmerge diagnosis documents a DOB PII leak to masked-data callers (GDPR risk) and an unbounded ~2,366-row CRM query, both with concrete fix directions.",
-			"evidence": [
-				"'dob here still reaches PII-masked callers'",
-				"'unbounded (≈2,366 rows per call in production); add q search'",
-				"merged from postmerge findings referencing PR #787"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:25:33.204Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-1767155690",
@@ -6580,14 +6547,14 @@
 			"scoredAt": "2026-12-05T12:48:16.971Z"
 		},
 		{
-			"key": "pr:minion_hub#784",
+			"key": "pr:minion_hub#765",
 			"kind": "pr",
 			"stage": "development",
 			"repo": "minion_hub",
-			"title": "#784 perf(inbox): evaluator writes a rule's notifications in one transaction of chunked inserts",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/784",
-			"sourceUpdatedAt": "2026-12-05T02:40:35Z",
-			"sourceFingerprint": "5fc1a0156199d6d6fe0f4095617d6fd7f68f6aa0467a7b19b3e8cddf8c704966",
+			"title": "#765 fix(ui): correct five Hub interaction and touch defects",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/765",
+			"sourceUpdatedAt": "2026-12-06T01:39:06Z",
+			"sourceFingerprint": "dfee19c3bb5c314d56f4ae73006e7dbf540eb1342c3b6a6f9c4085c67aec639a",
 			"score": 61,
 			"band": "medium",
 			"axes": {
@@ -6597,19 +6564,22 @@
 			},
 			"readiness": {
 				"specification": 9,
-				"implementation": 9
+				"implementation": 8
 			},
-			"confidence": 9,
+			"confidence": 7,
 			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Batches per-rule notification writes into one chunked-insert transaction, removing ~312,000 per-draft transactions (39% of all begins in the window), with explicit compatibility reasoning against two sibling PRs.",
+			"relatedKeys": [
+				"pr:minion-meta#1144"
+			],
+			"rationale": "Companion implementation PR for approved spec 157, fixing five concrete Hub UI/interaction defects with extensive cross-browser and accessibility validation.",
 			"evidence": [
-				"311,963 insert attempts produced only 506 rows",
-				"~312k transactions = 39% of window's 804,244 begins"
+				"Qualified head passes 87/87 cross-browser pairs and 11,401-test unit suite",
+				"Independent review returned no findings",
+				"Remote CI still required before merge"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T02:48:09.875Z"
+			"scoredAt": "2026-12-06T01:44:37.153Z"
 		},
 		{
 			"key": "proposal:2026-09-12-360-continuation-review-followups",
@@ -7752,6 +7722,41 @@
 			"scoredAt": "2026-12-05T01:17:27.738Z"
 		},
 		{
+			"key": "pr:minion-meta#1144",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1144 spec(157): qualify five Hub interaction corrections and deeper followups",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1144",
+			"sourceUpdatedAt": "2026-12-06T01:37:12Z",
+			"sourceFingerprint": "b1c29950371ec3bea15b42049b389088edab47cdedd439d2cb7c4096621c2a81",
+			"score": 59,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 7,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"pr:minion_hub#765"
+			],
+			"rationale": "Meta-repo spec/record PR tracking the same qualified Hub fix set in #765, ready for coordinator merge pending real remote CI.",
+			"evidence": [
+				"Companion Hub head passes all fourteen local qualification gates",
+				"All ten local meta CI-equivalent checks pass",
+				"Actual remote CI still required before merge"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
+		},
+		{
 			"key": "pr:minion-meta#1169",
 			"kind": "pr",
 			"stage": "development",
@@ -8308,39 +8313,6 @@
 			"scoredAt": "2026-12-05T13:27:05.589Z"
 		},
 		{
-			"key": "pr:minion_hub#786",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#786 perf(crm): sentiment backlog looks back 90 days, in both halves of the query",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/786",
-			"sourceUpdatedAt": "2026-12-05T02:52:18Z",
-			"sourceFingerprint": "78efffb1833d4ab7bf6668623bfe1b8a91ed8387b2db8d0f1b1cf5a74b26db28",
-			"score": 58,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Owner-approved, well-evidenced perf fix with concrete production query cost data and passing regression tests.",
-			"evidence": [
-				"8 calls at 38.4s mean, 307s total over 53 days",
-				"owner approved 90-day window verbatim",
-				"failing test first, 5/5 pass after fix"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-05T03:06:33.162Z"
-		},
-		{
 			"key": "pr:minion-meta#1090",
 			"kind": "pr",
 			"stage": "development",
@@ -8868,6 +8840,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T01:23:58.499Z"
+		},
+		{
+			"key": "proposal:handoff-minion-hub-3266885471",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Handoff marker — src/server/services/crm-guardians.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-3266885471.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "5b7dbfbedcd1e555a51d1a66b92f5ab1b4f7378f0606d3b6233ec8df2381ac41",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "The underlying PII-masking and unbounded-query concerns are real but the marker text describing them is itself truncated, so the open end needs re-specification before it can be actioned.",
+			"evidence": [
+				"Marker text cuts off mid-sentence: '...reaches PII-masked callers (contact page data and'",
+				"Second marker flags an unbounded ~2,366-row query needing search support"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
 		},
 		{
 			"key": "proposal:handoff-minion-hub-3818988565",
@@ -10009,41 +10013,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T12:48:16.971Z"
-		},
-		{
-			"key": "pr:minion_hub#765",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#765 fix(ui): correct five Hub interaction and touch defects",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/765",
-			"sourceUpdatedAt": "2026-12-01T23:19:36Z",
-			"sourceFingerprint": "dcfead47a97d76c427496bcb6b6a7e6acb2b1c579d367be99835f40ab05d7539",
-			"score": 56,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 9
-			},
-			"confidence": 7,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion-meta#1144"
-			],
-			"rationale": "Well-specified, fully validated fix for five concrete Hub interaction defects, best tracked as one goal with its companion spec PR pending human review.",
-			"evidence": [
-				"Spec 157 defines corrections for five reproduced defects",
-				"87/87 combined browser matrix and 11,280-test unit suite passed",
-				"Companion spec PR #1144 explicitly pairs with this PR"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T02:18:25.858Z"
 		},
 		{
 			"key": "proposal:2026-09-16-hub-post-merge-review-findings",
@@ -15732,74 +15701,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T00:17:25.218Z"
-		},
-		{
-			"key": "pr:minion-meta#1134",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1134 spec(156): which apps an org has added — the record and the rule, nothing visible changes (Apps P1)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1134",
-			"sourceUpdatedAt": "2026-11-29T00:44:27Z",
-			"sourceFingerprint": "acc503de371e67e2163838a00d3886e49239c3481d92b390411762dc259385c9",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 4
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "A no-visible-change data-model slice with a stated owner-approval gate still pending, so it is spec-ready but not yet cleared to merge.",
-			"evidence": [
-				"Tagged data → owner approves this spec before code, and merges",
-				"EGM review in progress; plan and tasks follow",
-				"status: draft"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-29T01:16:56.041Z"
-		},
-		{
-			"key": "pr:minion-meta#1144",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1144 spec(157): qualify five Hub interaction corrections and deeper followups",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1144",
-			"sourceUpdatedAt": "2026-12-01T23:19:24Z",
-			"sourceFingerprint": "0932edfcee620b0d271bd9123d1b669d7a219e5e26b5481e0dbda22a752a8b79",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion_hub#765"
-			],
-			"rationale": "Companion spec-documentation PR for hub#765's fixes; best tracked as one combined goal with its paired implementation PR, which still needs human approval.",
-			"evidence": [
-				"Companion Hub PR #765 explicit master base",
-				"Full local meta CI equivalent rerun before push",
-				"Human approval still outstanding on companion PR"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-02T02:18:25.858Z"
 		},
 		{
 			"key": "pr:minion-meta#1166",
@@ -21592,6 +21493,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:11.873Z"
+		},
+		{
+			"key": "pr:minion-meta#1134",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1134 spec(156): which apps an org has added — the record and the rule, nothing visible changes (Apps P1)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1134",
+			"sourceUpdatedAt": "2026-11-29T00:44:27Z",
+			"sourceFingerprint": "acc503de371e67e2163838a00d3886e49239c3481d92b390411762dc259385c9",
+			"score": 44,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Foundational data-model spec for the approved Apps program is still mid-EGM-review with plan/tasks not yet produced, so it is not yet actionable for paid implementation.",
+			"evidence": [
+				"EGM review in progress; plan and tasks follow",
+				"Tagged data: owner must approve spec before code"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
 		},
 		{
 			"key": "pr:minion-meta#809",
@@ -28933,6 +28866,40 @@
 			"scoredAt": "2026-12-05T19:17:03.111Z"
 		},
 		{
+			"key": "proposal:handoff-minion-hub-2083867420",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Handoff marker — src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-2083867420.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "8d0c7c387b8a93f054d7ff0fee5d87ca81046a3a2448272848525f99ea2db455",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-33e5dd0c9877"
+			],
+			"rationale": "Shares the same incomplete TODO marker in visit-unpaid.ts flagged by the postmerge proposal and should be resolved as one goal.",
+			"evidence": [
+				"Marker at line 40 reads 'proven on real SQL ... (PGlite) and' and cuts off mid-sentence",
+				"Companion postmerge finding diagnoses this same incomplete marker"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
+		},
+		{
 			"key": "proposal:handoff-minion-hub-2650013771",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -28963,6 +28930,40 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T01:24:25.911Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-33e5dd0c9877",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-33e5dd0c9877.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "d0cfa308cfec2931add4eda78e41e945111d3bc979a06afe0866150d2a044ae6",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:handoff-minion-hub-2083867420"
+			],
+			"rationale": "Diagnoses the same incomplete TODO marker in visit-unpaid.ts as the existing handoff proposal and should be merged into one resolution goal.",
+			"evidence": [
+				"Status approved with a clear definition of done and fix direction",
+				"Diagnosis identifies the marker text cuts off mid-sentence, matching the handoff-minion-hub-2083867420 entry"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-99a49d38a1b0",
@@ -42087,38 +42088,6 @@
 			"scoredAt": "2026-11-30T16:28:42.615Z"
 		},
 		{
-			"key": "proposal:handoff-minion-hub-2083867420",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Handoff marker — src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-2083867420.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "b33e2214c0cbd15ec2c2d44b70b0228ccce8d388ec6cc3cc3dd75364cf75c1e8",
-			"score": 30,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 3,
-				"implementation": 2
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Logic is already unit-tested but a deep-link param remains unwired, a gap mirrored in a sibling rule file outside this batch.",
-			"evidence": [
-				"proven against the pure isStaleCompleted/isVisitFunded unit",
-				"same unwired deep-link param"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:23:58.499Z"
-		},
-		{
 			"key": "proposal:handoff-minion-hub-902041533",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -42954,6 +42923,74 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T00:48:10.183Z"
+		},
+		{
+			"key": "issue:minion-meta#1171",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1171 [monitor:unstick] rank run 882e8513: batch 13 bounded-provider failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1171",
+			"sourceUpdatedAt": "2026-12-06T01:17:30Z",
+			"sourceFingerprint": "0d0835352e88a5261a1d33554f5c22a34d4c05346722d17120964fdbbe185798",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1172"
+			],
+			"rationale": "Describes the same transient bounded-provider-exhaustion-near-last-batch pattern as #1172 and should become one classifier-improvement goal instead of two alerts.",
+			"evidence": [
+				"Batch 13 both bounded providers failed/invalid JSON, same-day pattern as run 7c228c43",
+				"Recommends adding a transient-provider-exhaustion-on-last-batch signature to the host classifier"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
+		},
+		{
+			"key": "issue:minion-meta#1172",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1172 [monitor:unstick] rank run 7c228c43: batch 12 bounded-provider failure",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1172",
+			"sourceUpdatedAt": "2026-12-06T01:17:31Z",
+			"sourceFingerprint": "a2aa8f7b8193cd3974a9d98c3c0deb372fb685bd79b02bbdaf0a2e6e3d0f7a48",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"issue:minion-meta#1171"
+			],
+			"rationale": "Same recurring transient bounded-provider failure pattern as #1171 on the same day; should be combined into one classifier-signature goal.",
+			"evidence": [
+				"Batch 12 both bounded providers failed with retries visible, same-day pattern as run 882e8513",
+				"Same succeeds-then-fails-near-end pattern recommended for a shared classifier signature"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
 		},
 		{
 			"key": "pr:minion (gateway)#315",
@@ -53018,37 +53055,6 @@
 			"scoredAt": "2026-11-30T16:30:59.673Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-33e5dd0c9877",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-33e5dd0c9877.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "52d2473463bf909496f6c8cc6e07bf793bd4246c823badff430a266ac7faa4ca",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "The handoff marker itself is cut off mid-sentence, so the proposal's own definition of done is broken and must be clarified before any fix can be scoped.",
-			"evidence": [
-				"marker text: 'proven on real SQL in visit-unpaid.pg.test.ts (PGlite) and' (incomplete)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:34:48.409Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-3df402a5806c",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -54879,6 +54885,70 @@
 			"scoredAt": "2026-12-02T07:18:22.173Z"
 		},
 		{
+			"key": "run:minion_hub#47594333238",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "storybook-deploy",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47594333238",
+			"sourceUpdatedAt": "2026-12-06T01:41:05Z",
+			"sourceFingerprint": "0433d599356f49c2abbc721ff7260c2de0c307addb70fc5a5770f0a0536ebd4b",
+			"score": 13,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "An in-progress routine CI deploy run with no reported defect is not an actionable goal.",
+			"evidence": [
+				"status in_progress",
+				"push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
+		},
+		{
+			"key": "run:minion_hub#47594333249",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47594333249",
+			"sourceUpdatedAt": "2026-12-06T01:41:35Z",
+			"sourceFingerprint": "a7f191aef2ad9103dd2f3d8706108e0615ffc21c83e69fa66cbf40b7a08cc50e",
+			"score": 13,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 2,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "An in-progress routine CI run with no reported defect is not an actionable goal.",
+			"evidence": [
+				"status in_progress",
+				"push on master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T01:44:37.153Z"
+		},
+		{
 			"key": "issue:minion-meta#1006",
 			"kind": "issue",
 			"stage": "proposal",
@@ -55736,70 +55806,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
-		},
-		{
-			"key": "run:minion_hub#47591866571",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47591866571",
-			"sourceUpdatedAt": "2026-12-06T01:12:37Z",
-			"sourceFingerprint": "7dd25e6b2c3834225d5a2a896cfc87b8e6f8fb535143513dc0e1c88b4ccc023a",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 2,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "A routine in-progress CI run triggered by a push to master, not a discrete work item to rank.",
-			"evidence": [
-				"status: in_progress",
-				"summary: push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:35:50.691Z"
-		},
-		{
-			"key": "run:minion_hub#47591866703",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47591866703",
-			"sourceUpdatedAt": "2026-12-06T01:12:54Z",
-			"sourceFingerprint": "9663b3b09dcbe68f159f402e1ee8b5e1abc495699b41385da6b0bc2b32be2cf2",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 2,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "A routine in-progress CI run triggered by a push to master, not a discrete work item to rank.",
-			"evidence": [
-				"status: in_progress",
-				"summary: push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:35:50.691Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
