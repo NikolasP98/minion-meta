@@ -27,6 +27,21 @@ open, so nothing below is lost. None of it blocks normal use.
 
 Production gains less than the 34k-row scratch palace (both before and after are lower with 306k rows competing), but the direction holds. Seven queries entered the top 5 (both example questions among them: "hidden envelope" none → rank 4, "stop two runs" none → rank 2). Four fell out: G3 `normalizeControlUiBasePath` (rank 1 → not in the top 50), S5 `convertEntryRates` (4 → 12), D3 (an exact sentence from a doc), V2 (a prose paraphrase). Three of the four are exact strings, which the 0.1 BM25 share weakens; top-1 and MRR dropped slightly.
 
+### Weight and candidate-strategy sweep (production, 2026-12-06 10:42–11:13)
+
+These are the same 38 queries through the same `search_memories` path on the live CodeRank palace. The weights were set only through `MEMPALACE_HYBRID_VECTOR_WEIGHT` / `MEMPALACE_HYBRID_BM25_WEIGHT`, and the `config.json` sha256 was the same before and after. Each setting was run twice: both runs agreed on every query's rank, and 0.9/0.1 reproduced the 10:34 baseline exactly. Agreement shows that search on one built index is repeatable. It says nothing about how much results move between two builds (item 7). A cell shows the query's rank in the top 50, and "—" means it was not in the top 50.
+
+| setting | hit@5 | top-1 | MRR | code | docs | held-out | median search | G3 | S5 | D3 | V2 | G4 | P1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| vector 0.9/0.1 (live) | 0.76 | 0.47 | 0.573 | 0.75 | 0.67 | 0.82 | 0.66 s | — | 12 | — | — | 4 | 2 |
+| vector 0.8/0.2 | 0.76 | 0.50 | 0.583 | 0.75 | 0.67 | 0.82 | 0.58 s | — | 9 | — | — | 3 | 8 |
+| vector 0.75/0.25 | 0.74 | 0.47 | 0.575 | 0.70 | 0.67 | 0.76 | 0.59 s | — | 9 | — | — | 7 | 13 |
+| vector 0.6/0.4 | 0.68 | 0.45 | 0.555 | 0.60 | 0.67 | 0.71 | 0.58 s | — | 9 | — | — | 24 | 50 |
+| union 0.9/0.1 | 0.76 | 0.50 | 0.586 | 0.75 | 0.67 | 0.82 | 5.28 s | — | 12 | — | — | 4 | 1 |
+| union 0.75/0.25 | **0.79** | 0.50 | **0.612** | 0.75 | 0.67 | **0.88** | 5.35 s | 8 | 9 | — | **1** | 3 | 7 |
+
+Weights alone do not bring back the exact-name losses: G3 and D3 stay out of the top 50 at every vector setting. Lowering the vector weight costs paraphrase hits (P1, G4). Only `union` at 0.75/0.25 brings V2 back to rank 1 and G3 back to rank 8, but each search is about 9× slower and P1 leaves the top 5 (2 → 7). `union` is a per-call option only: the MCP `candidate_strategy` parameter and the `STRATEGY union` query keyword. mempalace has no config default for it, so making it the default for the CLI and the hooks needs a patch or a wrapper.
+
 ## AS-IS
 
 0. **Exact identifiers and sentences rank worse than under MiniLM** (table above). Workaround in
