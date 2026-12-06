@@ -89,7 +89,7 @@ Blocked until the FigCraft demo (plan "FigCraft demo") is linked from the spec. 
 - [ ] T051 Test first: `sendReminderMessage` (`reminder-egress.ts`) is the only `channels.send` in the module. It reads the org's list and refuses an unlisted recipient. `processOrgReminders` and `sendAgentMessage` both call it
 - [ ] T052 Test first: `processOrgReminders` and `sendAgentMessage` check the list before claiming. Unlisted means no row, no budget, and eligible again once the list is cleared
 - [ ] T053 Config API and service: save the list as digits-only, deduped, at most 20 phones of 8 to 15 digits; reject anything else
-- [ ] T054 /scheduling/reminders: test-phones field (house components) and a banner while the list is non-empty; es/en strings; Storybook story checked with real keys
+- [ ] T054 /scheduling/reminders: test-phones field (`ReminderTestPhones`, hub #801) (house components) and a banner while the list is non-empty; es/en strings; Storybook story checked with real keys
 - [ ] T055 Owner go-live: put the test phone on the list, choose the number ending 738, turn reminders on, uncomment the cron line, book a test appointment
 
 ## Dependencies

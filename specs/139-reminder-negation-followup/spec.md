@@ -172,7 +172,7 @@ Every message to a client or staff member leaves the reminders module through on
 | §6: 24h text always says "para mañana" → today / tomorrow / date | `reminder-compose.test.ts` |
 | §6: a failed send or an unlinked account tells nobody → one inbox notice per org and cause | `reminders-failing.test.ts` |
 | §7: no test mode, every booking is a recipient → a non-empty test list limits every send to listed phones; unlisted rows are not written | `reminders-test-mode.pglite.test.ts`, `reminder-egress.test.ts` |
-| §7: no sign that sends are limited → settings field and banner | `TestPhonesField` story (real keys) |
+| §7: no sign that sends are limited → settings field and banner | `ReminderTestPhones` story (real keys and mouse) + `reminders-settings.mounted.test.ts` |
 
 ## User Scenarios & Testing *(mandatory)*
 
