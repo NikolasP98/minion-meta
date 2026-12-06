@@ -17,3 +17,15 @@
 - D-04 remains measured investigation; no virtualizer replacement is proposed.
 - Firefox touch emulation is unavailable. Native pointer/narrow-floor checks
   remain Firefox engine evidence, never a claim of physical/coarse Firefox input.
+
+## Quiet table profile disposition
+
+The refreshed DataTable source includes upstream9f74c76a width correction. An
+unchanged2,000-row fixture collected5 first and25 warm far jumps after native
+Control+Home→ArrowDown resets. Preflight CPU idle96.1%, available memory8.3GiB.
+Largest renderer main task: first24.554ms, warm18.901ms; median layout interval
+union4.097/4.377ms. Far-end mounted count40, recorded rather than forced to the
+historical42. The historical131ms loaded-host task did not reproduce. No proven
+pathological root cause warrants a virtualization product change. Input-to-frame
+protocol timings include trace/sampling overhead and are not INP or field impact.
+Private raw traces/CPU profiles retain the measurement and source identity.
