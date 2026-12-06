@@ -1,12 +1,12 @@
 ---
 id: 139-reminder-negation-followup
 title: When a client says "no" to a reminder — the agent confirms, asks how to proceed, and reports to staff (no automatic cancel)
-stage: spec
-status: draft
+stage: deploy
+status: merged
 verdict: approved
 pass: 1
 created: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-05
 repos: [minion_hub, minion]
 tags: [data, ui]
 related: [134-booking-closure]
@@ -14,11 +14,24 @@ related: [134-booking-closure]
 
 # Feature Specification: Reminder negation follow-up
 
+> **Merged and deployed 2026-11-25 (S1–S4), hub master `133c4154`. Not sending yet (as of 2026-12-05).**
+> - The slices: S1 #724, S2 #728, S3 #729, S4 #730. Three Opus audit rounds were run; round 3's Major was fixed before merge.
+> - The first launch on 2026-11-25 failed: the chosen WhatsApp account (ending 526) was never paired, all 25 sends failed, and the reminders cron line on netcup was commented out the same day.
+> - §6 makes a resume safe: a stage past its time is recorded `skipped` / `late` instead of sent, and staff get an inbox notice when sends fail or the chosen account is not linked. Code: hub #773 (`7bdaba8d`); spec amendment: meta #1162. Both merged 2026-12-04.
+> - The owner chose the WhatsApp account ending 833 as the sender (2026-12-04).
+> - Reminders stay off until these steps are done, in order:
+>   1. Redeploy the netcup cron worker from current hub master. It still runs `133c4154`, which does not have §6 and would send the late burst.
+>   2. The owner links the account ending 833 and selects it on `/scheduling/reminders`, with reminders off.
+>   3. Uncomment the reminders cron line.
+>   4. Turn reminders on and test from an internal phone.
+> - A failed send is still never retried; see the retry proposal in meta #1095.
+> - Open ends: `proposals/2026-11-25-specs-139-140-open-ends.md` (meta #1095).
+
 **Feature Branch**: `feat/139-reminder-negation-followup` (hub base `master`; gateway base `DEV` if a gateway change is needed)
 
 **Created**: 2026-11-20
 
-**Status**: Draft
+**Status**: Merged and deployed; not sending yet (see the note above)
 
 **Input**: Owner, 2026-11-20: "anything interpreted as a negation (jev eval) should initiate a process where the agent confirms the negation, asks the patient how they want to proceed and reports this to the staff."
 
