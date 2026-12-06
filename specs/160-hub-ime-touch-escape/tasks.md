@@ -15,17 +15,17 @@ parallel: heavy gates and reviewers run sequentially in this workspace.
 
 - [x] T006 Create `src/lib/hotkeys/composition.ts`; guard both attachment helpers in `src/lib/hotkeys/index.ts` before early engine handling.
 - [x] T007 Guard `ChatInput.svelte` menu/send and use guarded Mod capture; guard `AiPromptInput.svelte` before confirmation hooks.
-- [ ] T008 Qualify bare/Mod bindings and all caller paths with synthetic transport; prove ordinary keys, parent ownership, native forms, queue/request counterfactuals.
+- [x] T008 Qualify bare/Mod bindings and all caller paths with synthetic transport; prove ordinary keys, parent ownership, native forms, queue/request counterfactuals.
 
 ## US2 — Touch disclosures
 
 - [x] T009 Move only compact private min-height declarations into zero-specificity rules in AiSources/AiToolCall/AiSteps.
-- [ ] T010 Prove320/390 floors, exact fine baseline, real input/aria-expanded and consumer/replay behavior.
+- [x] T010 Prove320/390 floors, exact fine baseline, real input/aria-expanded and consumer/replay behavior.
 
 ## US3 — Focused modal Escape
 
 - [x] T011 Add optional root-aware Escape ownership to `floating-assistant-modal.ts` and supply it only from FloatingAssistant Escape.
-- [ ] T012 Prove native modal/sheet ownership, both lifecycle orders, authority immediate/settled behavior, Mod+J, fallback and native focus callbacks.
+- [x] T012 Prove native modal/sheet ownership, both lifecycle orders, authority immediate/settled behavior, Mod+J, fallback and native focus callbacks.
 
 ## Profile and qualify
 
