@@ -29,7 +29,7 @@ No schema change. Existing tables and the rules this feature adds on top of them
 | `issuedAtSale` | a line whose supplies left at the sale gets this appointment after the sale | `{ ticketId, humanId, lineId, at }` |
 | `issuedTwice` | as above, and the appointment was already completed with its own movement | `{ ticketId, humanId, lineId, at }` |
 
-A mark is **live** while its sale is not void and its line still points at the appointment. Voiding the sale removes both keys (research R8).
+A mark is **live** while its line still points at the appointment and the mark remains on the booking. A successful stock reversal during void removes both POS-owned keys (research R8). If reversing the movement fails, Hub keeps the mark so completion cannot issue the same supplies again. Calendar creates and edits cannot write the keys.
 
 ## Uncharged appointment (derived, `unchargedAppointmentsFor`)
 

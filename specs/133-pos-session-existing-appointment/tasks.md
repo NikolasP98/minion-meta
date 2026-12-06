@@ -15,16 +15,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Fresh clone of `minion_hub` `master`, `bun install --frozen-lockfile`, `bunx svelte-kit sync`, `bun run i18n:compile`; branch `fix/133-pos-session-existing-appointment`
+- [X] T001 Fresh clone of `minion_hub` `master`, `bun install --frozen-lockfile`, `bunx svelte-kit sync`, `bun run i18n:compile`; branch `fix/133-pos-session-existing-appointment`
 - [ ] T002 Baseline: run the scoped suites this feature touches on unmodified master (`src/server/services/pos.tickets.test.ts`, `src/server/services/scheduling-bookings-ticket-link.test.ts`, `src/lib/components/scheduling/*consumption*`) and record pass/fail, so later failures are attributable
 
 ---
 
 ## Phase 2: Foundational (shared rules)
 
-- [ ] T003 [P] Pure helpers in `src/lib/components/pos/sell-appointments.ts`: `billSessionOnCart(lines, sellable, redemption)` (convert the booked line for the same product, else prepend) and `appointmentChoicesFor(line, appointments, lines)` (same product, not used by another cart line, closest to now first); unit tests in `src/lib/components/pos/sell-appointments.test.ts`
-- [ ] T004 `unchargedAppointmentsFor(tx, ctx, { partyId, crmContactId, productIds? })` in `src/server/services/scheduling-bookings.service.ts`: same client (party, or no party and the client's CRM contact), status not `cancelled`/`rejected`/`no_show`, `start_time` within ±30 days, no `kind = 'service'` line of a `submitted` ticket points at it; at most 20, closest first; tests in `src/server/services/scheduling-bookings-uncharged.test.ts`
-- [ ] T005 `lineIssuedAtSaleInTx(tx, ctx, ticket, line)` in `src/server/services/pos.service.ts` (research R6: service line, redeemed or bundle, and the sale's live movement holds every stock item of its recipe); export `bundleProductIds` use stays internal
+- [X] T003 [P] Pure helpers in `src/lib/components/pos/sell-appointments.ts`: `billSessionOnCart(lines, sellable, redemption)` (convert the booked line for the same product, else prepend) and `appointmentChoicesFor(line, appointments, lines)` (same product, not used by another cart line, closest to now first); unit tests in `src/lib/components/pos/sell-appointments.test.ts`
+- [X] T004 `unchargedAppointmentsInTx` in `src/server/services/pos/sale-appointments.ts`: same client (party, or no party and the client's CRM contact), status not `cancelled`/`rejected`/`no_show`, `start_time` within ±30 days, no chargeable service line of a `submitted` ticket points at it. At most 20, closest first. SQL fixture in `src/server/services/pos/sale-appointments.pg.test.ts`.
+- [X] T005 `lineIssuedAtSaleInTx(tx, ctx, ticket, line)` in `src/server/services/pos.service.ts` (research R6: service line, redeemed or bundle, and the sale's live movement holds every stock item of its recipe); export `bundleProductIds` use stays internal
 
 ---
 
@@ -34,10 +34,10 @@
 
 **Independent test**: cart from an appointment → bill a session → submit: one service line with appointment and session; no stock line for it.
 
-- [ ] T006 [US1] Test first: `sell-appointments.test.ts` "billing a session on a booked line converts it, adds none" and "no booked line → prepends" (fails before T008)
-- [ ] T007 [US1] Test first: `pos.tickets.test.ts` redeemed service line with `bookingId` → no stock issue at the sale
-- [ ] T008 [US1] `billSession` in `src/routes/(app)/pos/sell/PageBody.svelte` uses `billSessionOnCart`
-- [ ] T009 [US1] `SellCart.svelte`: a booked line shows "Cita del dd/mm hh:mm" with the calendar-check icon (FigCraft frame 1 to-be); i18n es/en
+- [X] T006 [US1] Test first: `sell-appointments.test.ts` "billing a session on a booked line converts it, adds none" and "no booked line → prepends" (fails before T008)
+- [X] T007 [US1] Test first: `pos.tickets.test.ts` redeemed service line with `bookingId` → no stock issue at the sale
+- [X] T008 [US1] `billSession` in `src/routes/(app)/pos/sell/PageBody.svelte` uses `billSessionOnCart`
+- [X] T009 [US1] `SellCart.svelte`: a booked line shows "Cita del dd/mm hh:mm" with the calendar-check icon (FigCraft frame 1 to-be); i18n es/en
 
 ---
 
@@ -47,11 +47,11 @@
 
 **Independent test**: client with an uncharged appointment for S; add S; action shows; click; submit: line linked, no new appointment, no schedule step.
 
-- [ ] T010 [US2] Test first: `pos.tickets.test.ts` refusals: foreign org (`booking_not_found`), other client (`booking_other_client`), cancelled (`booking_dead`), already charged by a service line of a live sale (`booking_already_charged`, names the sale); money and stock unchanged; product line on a charged booking still passes
-- [ ] T011 [US2] `submitTicket` in `src/server/services/pos.service.ts`: lock each claimed booking `for update` inside the money transaction and apply R7; new `PosError` codes mapped in `src/routes/api/pos/_errors.ts`; es/en messages from contracts/api.md
-- [ ] T012 [US2] `getClientAccountDetail` (`src/server/services/pos/accounts/detail.ts`) returns `appointments` from `unchargedAppointmentsFor`; `SellAccount.appointments` in `src/lib/components/pos/sell-session.svelte.ts`
-- [ ] T013 [US2] `SellCart.svelte`: "Cobrar la cita del …" (accent-outline Button, calendar-check) on a service line without appointment when a choice exists; "Otra cita" lists the rest; after the click the line shows "Cita del …" with an X that unlinks (FigCraft frames 2 to-be); mounted test; i18n es/en
-- [ ] T014 [US2] Submit refusal surfaces the server message as today's sale errors do (FigCraft frame 4 copy)
+- [X] T010 [US2] Test first: `pos.tickets.test.ts` refusals: foreign org (`booking_not_found`), other client (`booking_other_client`), cancelled (`booking_dead`), already charged by a service line of a live sale (`booking_already_charged`, names the sale); money and stock unchanged; product line on a charged booking still passes
+- [X] T011 [US2] `submitTicket` in `src/server/services/pos.service.ts`: lock each claimed booking `for update` inside the money transaction and apply R7; new `PosError` codes mapped in `src/routes/api/pos/_errors.ts`; es/en messages from contracts/api.md
+- [X] T012 [US2] `GET /api/pos/accounts/:clientKey` adds `appointments` from `unchargedAppointments` without changing the existing single-statement account service. `SellAccount.appointments` in `src/lib/components/pos/sell-session.svelte.ts`.
+- [X] T013 [US2] `SellCart.svelte`: "Cobrar la cita del …" (accent-outline Button, calendar-check) on a service line without appointment when a choice exists; "Otra cita" lists the rest; after the click the line shows "Cita del …" with an X that unlinks (FigCraft frames 2 to-be); mounted test; i18n es/en
+- [X] T014 [US2] Submit refusal surfaces the server message as today's sale errors do (FigCraft frame 4 copy)
 
 ---
 
@@ -61,15 +61,15 @@
 
 **Independent test**: redeemed line charged without appointment → book from the schedule step → complete through the dialog: no second movement; dialog shows the single line.
 
-- [ ] T015 [US4] Test first: `scheduling-bookings-ticket-link.test.ts` new booking for a redeemed line → no accrual, `metadata.issuedAtSale` set; plain line → accrual as today, no mark
-- [ ] T016 [US4] Test first: realize guard: marked booking + dialog `lines` → no entry, open rows released, `issuedAtSale` returned; void sale → guard off
-- [ ] T017 [US4] `bookAndLinkTicketLine`: compute `lineIssuedAtSaleInTx`, write the mark in the line-claim transaction, skip `accrueForBooking` when marked
-- [ ] T018 [US4] `realizeAccrualsInTx` (`src/server/services/stock-accruals.service.ts`): live mark and no movement → release open rows, issue nothing; `reopenReleasedAccrualsInTx` for the void path
-- [ ] T019 [US4] `GET /api/stock/accruals` (`src/routes/api/stock/accruals/+server.ts`) returns `issuedAtSale` for a booking source
+- [X] T015 [US4] Test first: `scheduling-bookings-ticket-link.test.ts` new booking for a redeemed line → no accrual, `metadata.issuedAtSale` set; plain line → accrual as today, no mark
+- [X] T016 [US4] Test first: realize guard: marked booking + dialog `lines` → no entry, open rows released, `issuedAtSale` returned; void sale → guard off
+- [X] T017 [US4] `bookAndLinkTicketLine`: compute `lineIssuedAtSaleInTx`, write the mark in the line-claim transaction, skip `accrueForBooking` when marked
+- [X] T018 [US4] `realizeAccrualsInTx` (`src/server/services/stock-accruals.service.ts`): live mark and no movement → release open rows, issue nothing; `reopenReleasedAccrualsInTx` for the void path
+- [X] T019 [US4] `GET /api/stock/accruals` (`src/routes/api/stock/accruals/+server.ts`) returns `issuedAtSale` for a booking source
 - [ ] T020 [US4] `ConsumptionConfirmDialog.svelte`: a marked member shows "Los insumos ya salieron con la venta POS-…" instead of its rows; mounted test; Storybook story of that state; i18n es/en (coordinator C1, visible change not in the demo)
-- [ ] T021 [US4] Test + code: spec 124 swap on a sale with a marked line no longer refuses `stock_drift` (`resolveIssueLinesTx` counts the marked line as issued at the sale)
-- [ ] T022 [US4] Test + code: `voidTicket` clears marks naming the sale; live appointment → reservation reopened (or accrued); completed without own movement → realized once; completed with own movement (`issuedTwice`) → nothing
-- [ ] T023 [US4] Test: reschedule (`patchBooking` start/end) and service change (`updateBooking` event type) keep the mark; a reservation accrued later is released at completion
+- [X] T021 [US4] Test + code: spec 124 swap on a sale with a marked line no longer refuses `stock_drift` (`resolveIssueLinesTx` counts the marked line as issued at the sale)
+- [X] T022 [US4] Test + code: `voidTicket` clears marks naming the sale; live appointment → reservation reopened (or accrued); completed without own movement → realized once; completed with own movement (`issuedTwice`) → nothing
+- [X] T023 [US4] Test: reschedule (`patchBooking` start/end) and service change (`updateBooking` event type) keep the mark; a reservation accrued later is released at completion
 
 ---
 
@@ -77,11 +77,11 @@
 
 **Goal**: "Usar la cita del …" first; linking creates nothing; marked when the supplies left at the sale (C2 a).
 
-- [ ] T024 [US3] Test first: link-existing in `scheduling-bookings-ticket-link.test.ts`: stamps `booking_id`, inserts no booking; refusals as R7; idempotent replay; redeemed line + live booking → mark + release; redeemed line + completed booking with own movement → mark + `issuedTwice`, no movement
-- [ ] T025 [US3] `bookAndLinkTicketLine` link-existing mode (`bookingId` input, lock, R2/R7 checks, claim `booking_id is null`); `POST /api/pos/tickets/[id]/schedule` body accepts optional `bookingId`, `eventTypeId`/`start` optional in that mode; response `linked: true`
-- [ ] T026 [US3] `getTicket` adds `candidates` per pending service line
-- [ ] T027 [US3] `ScheduleStep.svelte`: "Usar la cita del …" (primary) above "Agendar nueva" (outline) for a line with candidates (FigCraft frame 3 to-be); mounted test of order and link; i18n es/en
-- [ ] T028 [US3] G1: `TODO(handoff)` in `src/routes/(app)/pos/appointments/PageBody.svelte` (`scheduleLine`) and `AppointmentCreatePanel.svelte` (sale-line mode): no "Usar la cita" there; server rules apply
+- [X] T024 [US3] Test first: link-existing in `scheduling-bookings-ticket-link.test.ts`: stamps `booking_id`, inserts no booking; refusals as R7; idempotent replay; redeemed line + live booking → mark + release; redeemed line + completed booking with own movement → mark + `issuedTwice`, no movement
+- [X] T025 [US3] `linkTicketLineToBooking` (`bookingId` input, row lock, R2/R7 checks, claim `booking_id is null`). `POST /api/pos/tickets/[id]/schedule` accepts `{lineId, bookingId}` for this mode and returns `linked: true`.
+- [X] T026 [US3] `GET /api/pos/tickets/:id?appointments` adds the ticket client's uncharged appointments. `ScheduleStep` filters those candidates by product for pending service lines.
+- [X] T027 [US3] `ScheduleStep.svelte`: "Usar la cita del …" (primary) above "Agendar nueva" (outline) for a line with candidates (FigCraft frame 3 to-be); mounted test of order and link; i18n es/en
+- [X] T028 [US3] G1: `TODO(handoff)` in `src/routes/(app)/pos/appointments/PageBody.svelte` (`scheduleLine`) and `AppointmentCreatePanel.svelte` (sale-line mode): no "Usar la cita" there; server rules apply
 
 ---
 
@@ -89,11 +89,15 @@
 
 - [ ] T029 Storybook stories for the changed screens (cart line states, schedule step with a candidate, completion dialog marked); `storybook build` from the PR commit; drive each with real mouse and keys (Playwright), screenshots
 - [ ] T030 Gates one at a time, foreground, capped (`systemd-run --user --scope -p MemoryMax=6G`): scoped vitest, `bun run lint`, `bun run lint:design`, `bun run lint:tokens`, prettier; full `svelte-check` left to CI (out of memory locally)
-- [ ] T031 Meta proposals: G1 (tray and create panel) and G2 (agenda booking after a counter sale: line stays "pendiente", a package picked in the agenda draws a second session) appended to an open proposal or a new one
+- [X] T031 Meta proposals: G1 (tray and create panel) and G2 (agenda booking after a counter sale: line stays "pendiente", a package picked in the agenda draws a second session) appended to an open proposal or a new one
 - [ ] T032 PR body: migration none; "Visible change not in the demo" (completion dialog line); how to list `issuedTwice` (research R6 query); what is proven and what is not
 - [ ] T033 Watch CI and reviews until green; report head commit and check state
 
 ---
+
+### Build evidence
+
+Hub [#810](https://github.com/NikolasP98/minion_hub/pull/810) carries the implementation. Focused tests exercise the POS and scheduling service seams, the schedule route and mounted cart. The PostgreSQL-logic fixtures use local PGlite, not a full real-database cashier journey. The stock-correction test proves the `resolveIssueLinesTx` derivation, not a complete swap. There is no retained unmodified-master baseline for T002, and the build did not contact production databases or SUNAT.
 
 ## Dependencies
 

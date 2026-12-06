@@ -55,7 +55,7 @@ Without `bookingId`, the endpoint keeps today's behaviour, except one change: wh
 
 ## `GET /api/stock/accruals?source=booking&sourceId=:id`
 
-The response gains `issuedAtSale`: the live stock mark (`ticketId`, `humanId`, `lineId`, `at`), or `null`. The completion dialog uses `humanId` to show "Los insumos ya salieron con la venta POS-…" instead of the recipe rows.
+The response gains `issuedAtSale`: `{ "humanId": "POS-2026-00161" }` for a live stock mark, or `null`. The completion dialog uses the sale number to show "Los insumos ya salieron con la venta POS-…" instead of the recipe rows.
 
 ## Completion (`POST /api/scheduling/bookings/:id/complete`, `POST /api/pos/appointments/:id/complete`, status patch to `completed`, assistant `booking-complete`)
 
