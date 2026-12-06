@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T10:13:24.476Z",
+	"generatedAt": "2026-12-06T10:17:27.707Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -4988,8 +4988,8 @@
 			"repo": "minion_hub",
 			"title": "#721 fix(stock): stock value always adds up — residuals booked, gaps shown, unit-vs-total warning",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/721",
-			"sourceUpdatedAt": "2026-12-06T09:18:20Z",
-			"sourceFingerprint": "672c69664137ce53104632ff63c7ae8839770ba5489eeafd26da82c4aa6efe61",
+			"sourceUpdatedAt": "2026-12-06T10:12:59Z",
+			"sourceFingerprint": "c225825d42999a1807f72ff95dcad7c190517b9f459c573bec00d8d1f544331c",
 			"score": 63,
 			"band": "medium",
 			"axes": {
@@ -4999,20 +4999,20 @@
 			},
 			"readiness": {
 				"specification": 8,
-				"implementation": 7
+				"implementation": 8
 			},
-			"confidence": 6,
+			"confidence": 7,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "Fixes a real stock-valuation drift bug with documented spec, tests, and no migration risk, ready to merge.",
+			"rationale": "Fixes silent stock-ledger value drift with no migration, documented FR mapping, and passing tests after rebase.",
 			"evidence": [
-				"engine has dropped residuals since 2026-11-21",
-				"no DB migration required",
-				"spec 144 referenced with FR items and tests"
+				"engine returns residual instead of dropping it (FR-001) and surfaces gaps on /stock (FR-002)",
+				"no schema change; residual rows booked in same transaction",
+				"rebase audit found only one real fallout, fixed in f122125e"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T09:48:20.378Z"
+			"scoredAt": "2026-12-06T10:17:27.488Z"
 		},
 		{
 			"key": "pr:minion-meta#1062",
@@ -21676,41 +21676,6 @@
 			"scoredAt": "2026-12-03T20:18:11.873Z"
 		},
 		{
-			"key": "pr:minion_hub#802",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#802 feat(design-lint): count hub Selects with no accessible name, ceiling 98 (AI-ready gap 5a)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/802",
-			"sourceUpdatedAt": "2026-12-06T05:31:00Z",
-			"sourceFingerprint": "a712164c397b65b12410ad72bd85bd11ef40629a71ae5ff76ae7ad3c9dc0471a",
-			"score": 44,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 9
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#803",
-				"pr:minion_hub#804"
-			],
-			"rationale": "Foundational lint rule for the Select accessible-name ratchet that gap 5b-5d depend on, independently verified against a static scan.",
-			"evidence": [
-				"unnamed-select ceiling set to 98",
-				"matches independent scan.py count"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T05:47:29.021Z"
-		},
-		{
 			"key": "pr:minion_hub#804",
 			"kind": "pr",
 			"stage": "development",
@@ -38162,6 +38127,39 @@
 			"scoredAt": "2026-12-06T01:26:56.027Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "1807dbc1cc490b09ee4215e9a4d0d5091c686db05487361d441646ef00fa390b",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 4,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "Bundles roughly 18 unrelated TODO(handoff) markers scattered across a generated rankings file into one proposal with no single resolvable scope.",
+			"evidence": [
+				"markers span unrelated areas: RLS transaction handling, audit trails, agenda closures, CRM/POS auth, SSR audit",
+				"auto-filed by handoff-sweep, not scoped as one problem/outcome",
+				"definition of done requires removing all markers, which is not one unit of work"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:17:27.488Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-2456427302",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -43651,6 +43649,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:11.873Z"
+		},
+		{
+			"key": "pr:minion_hub#802",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#802 feat(design-lint): count hub Selects with no accessible name, ceiling 98 (AI-ready gap 5a)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/802",
+			"sourceUpdatedAt": "2026-12-06T10:13:54Z",
+			"sourceFingerprint": "42585b0a55cb1c6e01927c5f22431fb46029ddf786638bf362bdace5b6ab58ad",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Small, fully tested, scoped ratchet-lint PR that is part of an already-planned accessibility follow-up with no production impact.",
+			"evidence": [
+				"new unnamed-select rule counts exactly 98, matched by independent static scan",
+				"design-lint.test.ts and ui-audit/registry suites pass (10/10, 59/59)",
+				"no UI change; ceiling can only decrease going forward"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T10:17:27.488Z"
 		},
 		{
 			"key": "pr:minion-meta#1048",
@@ -56384,39 +56415,6 @@
 			"scoredAt": "2026-12-06T01:29:09.266Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "8add24a0f5ab90b9a940e98225c1e2e08aab98390be268220b7e784692442d0d",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 7,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Markers point at line numbers inside rankings/index.json, this ranking system's own generated data artifact, not real source-code TODOs.",
-			"evidence": [
-				"file: rankings/index.json",
-				"markers quote fragments of other proposals' text, not genuine comments in that file",
-				"non-actionable generated artifact"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T09:49:33.273Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-3236367837",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -56841,37 +56839,6 @@
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47637010063",
 			"sourceUpdatedAt": "2026-12-06T10:10:30Z",
 			"sourceFingerprint": "1f0a6b456922e30616912e425f7f7bef806404ec7b78ca0050612e465184902a",
-			"score": 0,
-			"band": "low",
-			"axes": {
-				"criticality": 0,
-				"importance": 0,
-				"impact": 0
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 2,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "An automatically queued CI run status, not an actionable goal to rank or execute.",
-			"evidence": [
-				"status queued, triggered by push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T10:13:24.286Z"
-		},
-		{
-			"key": "run:minion_hub#47637010095",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "Release notes",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47637010095",
-			"sourceUpdatedAt": "2026-12-06T10:10:30Z",
-			"sourceFingerprint": "0d482cb24df1c8fb0f101a2f5aa9297eccb4ac8e402aed927b520b946fdd9f4d",
 			"score": 0,
 			"band": "low",
 			"axes": {
