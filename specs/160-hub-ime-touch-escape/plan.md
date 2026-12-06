@@ -62,6 +62,7 @@ token value, app.css floor, native form or broad global hotkey rewrite is allowe
 | Modify | `src/lib/components/layout/floating-assistant-modal.ts` | Optional root-aware Escape gate after fresh suspension check. |
 | Modify | `src/lib/components/layout/FloatingAssistant.svelte` | Supply root only at Escape binding. |
 | Modify (comment only) | `src/lib/components/ui/foundations/Dialog.svelte` | Exact-site handoff ledger for independently reproduced pre-existing opener redirect; no runtime change. |
+| Regenerate | `static/components.json` | Official `bun run components:manifest` projection of component source props and documentation; inspect the derived diff, with no test inventory or a11y baseline changes. |
 | Modify | `src/lib/components/layout/floating-assistant-modal.test.ts` | Preserve existing authority/options tests; add useful focus cases if its DOM seam supports them. Native modal proof stays browser-based. |
 | Create | `tests/fixtures/modern-web-deeper/App.svelte` | Actual composers/disclosures/native dialog+sheet/assistant fixture modes. |
 | Create | `tests/fixtures/modern-web-deeper/TransportHosts.svelte` | Actual helper consumers with synthetic host state/callbacks, where their rendered seam is needed. |
@@ -321,6 +322,7 @@ virtualization; no optimization is pre-authorized by this profiling procedure.
 
 Run focused D1/D2/D3 proofs after each family, then the entire new strict matrix
 and original87 matrix together on a clean committed candidate. Run i18n compile,
+regenerate the component manifest after public API documentation changes,
 unit, architecture, full svelte-check/build/client-boundary canary, design/tokens,
 static Storybook and a11y, format and all required meta gates sequentially.
 Full checks may use task-local memory/CPU limits; never modify global tools or
