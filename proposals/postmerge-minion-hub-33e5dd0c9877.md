@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-33e5dd0c9877
 title: "Post-merge finding — todo-handoff in src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
