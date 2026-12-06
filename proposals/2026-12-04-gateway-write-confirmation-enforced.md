@@ -1,6 +1,6 @@
 ---
 id: 2026-12-04-gateway-write-confirmation-enforced
-title: "Gateway: a hub write runs only after its preview and a later message from the person"
+title: "Gateway: confirm hub writes across turns or allow an exact unattended source"
 status: draft
 created: 2026-12-04
 updated: 2026-12-06
@@ -10,16 +10,17 @@ effort: M
 source: agent-journalclub-research-2026-12-04
 ---
 
-# Gateway: a hub write runs only after its preview and a later message from the person
+# Gateway: confirm hub writes across turns or allow an exact unattended source
 
 Today an agent writes to the hub as soon as it sets `confirm=true`. The model decides whether
 the person agreed, and nothing checks it. Text planted in a customer message or a note can
 therefore make an agent write in the same turn it read that text.
 
 This proposal moves the check into the gateway. When the model calls one of the 17 hub write
-tools with `confirm=true`, the call runs only if the same session showed the same write as a
-preview during a person's turn, and a message from that person arrived after the preview.
-Otherwise the gateway turns the call into a preview.
+tools with `confirm=true` in a person turn, the gateway requires a matching preview from an
+earlier turn in the same session. For unattended runs, it requires an operator's explicit grant
+for that exact source, agent and tool. If the applicable check fails, the gateway turns the
+call into a preview.
 
 The owner chose to write this proposal on 4 Dec 2026 ("Yes, all three"). It is the second of
 three; the research is the JournalClub improvements report (Improvement 1), reviewed in two EGM
@@ -144,6 +145,15 @@ Hook mappings with `action: "forward"` POST the payload to a URL and return with
 agent (`gateway/server-core/server-http.ts:514-545` at `798d2f7c`), so they cannot reach a hub
 tool.
 
+Unattended paths share runners. At `798d2f7c`, scheduled jobs and manual `cron.run` share cron
+execution (`src/platform/cron/service/timer.ts:446–538`,
+`src/platform/cron/service/ops.ts:219`). The hook dispatcher builds a synthetic cron job without
+preserving the explicit mapping id in the dispatch (`src/gateway/hooks-mapping.ts:240–283`,
+`src/gateway/server-core/server-http.ts:572–586`, `src/gateway/server/hooks.ts:40–93`).
+The heartbeat scheduler sends an interval wake through the shared wake queue
+(`src/infra/heartbeat-runner.ts:1390–1415`) and can see pending system events in preflight
+(`:587–611`). None of those shared paths alone proves the source of a run.
+
 ### What runs in production (6 Dec 2026)
 
 A read-only check by the server bot on both gateways, on 6 Dec 2026:
@@ -158,8 +168,11 @@ A read-only check by the server bot on both gateways, on 6 Dec 2026:
 - **Not checked:** published custom tools that receive the hub token. That needs a production
   database read.
 
-No job, hook or heartbeat running today writes through hub tools, so the initial allow-list is
-empty and nothing running today changes behavior.
+The snapshot found no enabled cron job with hub write tools, no agent run from either observed
+GitHub mapping, and no model run on the last observed heartbeat. It does not prove that other
+hook routes, earlier or later heartbeats, or API clients never write. Start with an empty allow-list.
+Before enabling an entry, review the named source and its inputs. Check caller impact in staging
+rather than inferring it from this snapshot.
 
 ## TO-BE
 
@@ -190,112 +203,133 @@ empty and nothing running today changes behavior.
 
 ### The rule
 
-A hub write tool call with `confirm === true`, made by the model in an embedded run, runs as a
-write only when all of these hold:
+For a hub write tool call with `confirm === true`, apply exactly one branch at the final tool
+execution boundary, after plugin rewrites:
 
-1. The call has a session key.
-2. The run is a person turn.
-3. The session holds an unused preview record with the same write key.
-4. That record is older than the start of the current person turn.
+1. **Person turn.** Require a session key and an unused preview for the same write key in that
+   session. The preview must be older than the turn start. Mark it used before dispatch.
+2. **Any other run.** Require a session key and a matching unattended grant, defined below. This
+   branch neither requires nor consumes a person preview and never records one.
+   `/tools/invoke` and the unwrapped adapter have no trusted run context, so neither can commit.
 
-Otherwise the gateway passes a copy of the params with `confirm: false`. The hub returns a
-preview and writes nothing. A rewritten commit whose key was already used in the current person
-turn is not recorded as a new preview; its note says the write was already sent and its outcome
-may be unknown, so the agent checks before retrying.
+If the applicable check fails, pass a copy of the params with `confirm: false`. In a person turn
+the note tells the agent to show the preview and wait for agreement in a new message. If that key
+was already used in the current turn, do not record a new preview and tell the agent to check
+the previous result before retrying. In an unattended run the note says the write was not
+executed and requires an operator to review the named source if a grant was expected. It does
+not tell an unattended agent to collect a reply or grant itself access.
 
-`/tools/invoke` applies the same function with no session, so every commit there becomes a
-preview.
-
-The one exception to rule 2 is an unattended run named on the allow-list, described next.
-
-A rewritten call returns the hub's preview with this text block prepended: "Not executed. This
-change needs the person's agreement in a new message. Show them this preview, wait for their
-reply, then call again with the same arguments and confirm=true." The gateway logs a warning and
-emits `tool.write_confirmation_rewritten` with `{ toolName, reason }`, where `reason` is one of
-`no_context`, `no_person_turn`, `no_preview`, `preview_not_older`, `already_used`. Params are
-never in the event.
+On a rewrite, emit `tool.write_confirmation_rewritten` with `{ toolName, reason }`. Use
+`no_context` for absent run context or session key, `no_preview`, `preview_not_older` or
+`already_used` in the person branch, and `not_allow_listed` or
+`allowlist_fingerprint_mismatch` in the unattended branch. Retain the existing requirement for
+a warning. Never log tool arguments or preview contents.
 
 ### Unattended runs and the allow-list
 
-Decided by the owner on 6 Dec 2026: "Allow, with a named allow-list".
-
-**Default.** A run with no person turn is denied hub writes: every `confirm=true` call becomes a
-preview, as in the rule above. This covers isolated cron jobs, webhook and Gmail hooks,
-heartbeats, inter-session and sub-agent runs, `/tools/invoke`, and the entry points that pass no
-provenance. A missing or empty allow-list means deny.
-
-**Where it lives.** `security.hubWriteAllowList` in the gateway config, next to the existing
-`security` settings (`config/types.minion.ts:140`, `config/types.security.ts`,
-`config/zod-schema.ts:900`, at `798d2f7c`). It is not stored in the cron store, the hub, or the
-session.
-
-**One entry** names exactly one source, one agent and the tools it may commit:
+On 6 Dec 2026 the owner chose "Allow, with a named allow-list". The list lives in
+`security.hubWriteAllowList` in the gateway config (`src/config/types.security.ts`,
+`src/config/types.minion.ts:140`, `src/config/zod-schema.ts:900`, at `798d2f7c`). An entry
+grants an exact tool to one configured source and one agent. It does not replace existing tool
+availability, capability checks or Hub authorization.
 
 ```json5
-security: {
-  hubWriteAllowList: [
-    {
-      source: "cron",          // "cron" | "hook" | "heartbeat"
-      id: "<cron job id>",     // cron: job id; hook: the mapping's explicit `id`; heartbeat: the agent id
-      agentId: "personal-<uuid>",
-      tools: ["task_create"],  // exact names from HUB_CONFIRM_WRITE_TOOLS
-      jobSha256: "<hex>",      // cron only: SHA-256 of the job's agentId, sessionTarget and payload
-    },
-  ],
+{
+  security: {
+    hubWriteAllowList: [
+      {
+        source: "cron",
+        id: "00000000-0000-4000-8000-000000000001",
+        agentId: "personal-00000000-0000-4000-8000-000000000002",
+        tools: ["task_create"],
+        // Illustrative only. Compute this from the existing saved job before use.
+        jobSha256: "0000000000000000000000000000000000000000000000000000000000000000",
+      },
+    ],
+  },
 }
 ```
 
-- **Sources.** Only `cron`, `hook` and `heartbeat` can be named. Inter-session and sub-agent runs,
-  `/tools/invoke` and the entry points without provenance have no stable id, so v1 accepts no
-  entries for them and they stay denied.
-- **Ids.** A cron job id is a random UUID the gateway assigns (`platform/cron/service/jobs.ts:316`
-  at `798d2f7c`). A hook entry must name a mapping with an explicit `id`. The positional fallback
-  `mapping-<n>` (`gateway/hooks-mapping.ts:245` at `798d2f7c`) changes when mappings are
-  reordered, so it never matches. Direct `/hooks/agent` requests have no mapping and never match.
-  A heartbeat entry's `id` must equal its `agentId`.
-- **Agent.** Compared after the gateway's own `normalizeAgentId` (`routing/session-key.ts:76-91`
-  at `798d2f7c`, which lowercases), against the agent the run actually uses.
-- **Tools.** Each name must be in `HUB_CONFIRM_WRITE_TOOLS`. `module_action` is refused because
-  one name covers many hub endpoints, including `pos-sale`.
-- **Cron fingerprint.** The `cron` tool can change any job's payload and agent: `cron.update` takes
-  any job id with no ownership check (`agents/tools/automation/cron-tool.ts:444-458`,
-  `gateway/server-methods/cron.ts:95-134`, at `798d2f7c`). The entry therefore pins the job's
-  content. If the job's agent, session target or payload changes, the fingerprint no longer
-  matches and the run is denied until an operator updates the entry.
+| Source | Entry id | Qualifying run |
+|---|---|---|
+| `cron` | Gateway-assigned job UUID | Regular timer dispatch of an isolated `agentTurn` for the saved job. Manual `cron.run` in either mode, startup catch-up and main-session cron wakes have no grant. |
+| `hook` | Unique, explicit id from `hooks.mappings` | The authenticated request that actually resolved to that configured agent mapping. Direct `/hooks/agent`, preset-only mappings, unnamed or ambiguous ids, and `wake` or `forward` actions have no grant. |
+| `heartbeat` | The same canonical id as `agentId` | The scheduled interval for that agent, without pending system events included in the run. Targeted, explicit or event-driven wakes and web heartbeat runs have no grant. |
 
-**Fail closed.**
-- An entry with an unknown `source`, an empty or missing field, a wildcard (`*`) anywhere, a tool
-  outside `HUB_CONFIRM_WRITE_TOOLS`, `module_action`, or a cron entry without `jobSha256` is
-  invalid. The gateway ignores it and logs a warning at config load.
-- A call matches only when source, id, agent and tool are all equal, and, for cron, the
-  fingerprint too. Anything less is a denial.
-- An invalid entry never prevents the gateway from starting.
+Only the trusted dispatcher can attach the source for the run it starts. Keep it in process
+through retries of that run, carry it to the final write check and never copy it to a spawned or
+inter-session run, an ordinary collected message, or a persisted session. Do not infer a source
+from caller input, a session key, a queue lane, a wake reason string or the synthetic cron job
+that carries a hook run. A person turn cannot use the unattended branch.
 
-**What an allow-listed run may do.** A matching `confirm=true` call runs as a write without a
-preview. Every other hub write tool call in that run follows the default.
+The hook identity is separate from the action a transform returns. Mark the id only after the
+gateway's existing request authentication and mapping resolution. For a mapping whose admission
+relies on GitHub signing, require that the request actually passed signature verification.
+Setting `hooks.github.secret` alone does not authenticate every matching request
+(`src/gateway/server-core/server-http.ts:388–405`). As part of enrollment, verify which requests
+can reach the mapping and what content it sends to the model.
 
-**Logging.** Each write allowed by an entry logs a warning and emits
-`tool.write_allowlist_used` with `{ toolName, source, sourceId, agentId }`. A denial in an
-unattended run emits `tool.write_confirmation_rewritten` with reason `not_allow_listed` or
-`allowlist_fingerprint_mismatch`. Params are never in either event.
+#### Entry validation and matching
 
-**Who can edit it.** Only an operator, by editing the gateway config file or by running the CLI
-on the gateway host. The agent cannot:
+- Require a non-empty array of tool names in `HUB_CONFIRM_WRITE_TOOLS`. Reject `module_action`
+  because it names multiple Hub operations, including `pos-sale`. Match canonical tool names
+  exactly. Do not accept aliases or selectors.
+- Require non-blank source/agent ids and reject wildcards, unknown fields or sources, and
+  positional `mapping-<n>` ids. An operator-supplied agent id must be valid before lowercasing
+  with `normalizeAgentId`; never accept an invalid id via its fallback normalization. Match
+  against the actual resolved agent. Require a canonical cron UUID and 64 lowercase hex
+  characters in `jobSha256` for cron. Reject `jobSha256` on other sources.
+- A missing or empty list denies all unattended commits. A malformed list denies all and logs a
+  warning. In an array, drop each malformed entry with a warning and keep valid entries. Do not
+  put invalid entries into the active policy or fail gateway startup solely for this field.
+- At tool execution, one entry must match source, id, actual agent and tool together. A cron
+  entry must also match the fingerprint. Use `allowlist_fingerprint_mismatch` only when the
+  other fields match but no such entry matches the fingerprint. Otherwise use
+  `not_allow_listed` on a denied candidate with run context.
+- Read the currently active policy before every unattended commit. Once a gateway activates a
+  removal, no later tool call in a queued, running or retried run can use that grant. Do not
+  cancel a write already dispatched. Log `tool.write_allowlist_used` as admission, not success,
+  with `{ toolName, source, sourceId, agentId }` and no tool arguments.
 
-- The `gateway` tool can write config through `config.apply` and `config.patch`
-  (`agents/tools/automation/gateway-tool.ts:37-38,187-205` at `798d2f7c`). It is not owner-only
-  (`tool-governance/tool-policy.ts:56` lists only `whatsapp_login`). Today nothing stops an agent
-  that has this tool from editing any config key. This proposal makes the tool refuse a
-  `config.patch` whose patch touches `security.hubWriteAllowList`, and a `config.apply` whose
-  resulting allow-list differs from the current one. The operator CLI does not go through the
-  tool and is unaffected.
-- `/tools/invoke` already denies the `gateway` tool by default (`security/dangerous-tools.ts:9-18`).
-  Sub-agents never get it (`pi-tools/pi-tools.policy.ts:51-65`).
-- The `cron` tool cannot write config. It can edit a job, which breaks that job's fingerprint and
-  denies the job, so an edit cannot widen access.
-- **Not prevented:** an agent that can run shell commands or write files on the gateway host can
-  edit the config file directly, as it can edit any other setting. That is outside this
-  proposal's guarantee.
+#### Cron job fingerprint
+
+Pin the saved job definition, including schedule and delivery, not just the prompt. Hash the
+UTF-8 stable JSON representation of the saved job with only `state`, `createdAtMs` and
+`updatedAtMs` omitted. Omit absent object properties as JSON does, sort object keys recursively,
+retain array order, and write SHA-256 as lowercase hex. The operator digest and the run digest
+use the same code and post-validation saved job shape. Runtime progress updates leave the
+fingerprint unchanged. An edit to the approved definition, such as a changed schedule, payload,
+session binding or delivery, requires a new digest for dispatches of that definition. To stop
+further writes from a run that already started with the prior definition, revoke the grant. A
+manual invocation never gets the timer's grant even if the definition still matches.
+
+#### Editing and revoking grants
+
+Only an operator may change the list, using the gateway config file or operator CLI. The agent's
+built-in `gateway` tool currently calls the `config.patch` and `config.apply` RPCs. Before a
+tool-originated write persists, compare the current and resulting configs using the existing
+JSON5, merge, redaction restoration, validation and base-hash semantics on the same snapshot.
+Refuse any change to the configured list, including parent deletion or full-config omission.
+While a hook entry is active, also refuse changes to `hooks`. While a heartbeat entry is active,
+refuse changes to the approved agent's effective heartbeat definition, including its defaults,
+override, workspace, and session selection. If the comparison cannot be made against the same
+base, refuse the mutation. Unrelated config changes still work. The normal operator config
+path is unchanged.
+
+For example, an operator can inspect a saved task-reminder job, compute its digest with the
+documented gateway operation, and grant `task_create` to the exact job and personal agent. A
+matching scheduled run may create a task. An explicit run or a job with a changed schedule gets
+a preview instead. To revoke the grant, remove the entry and wait for the config activation or
+restart. Verify that a subsequent attempt is denied. This is not a receipt for any write
+admitted before the removal. Remove an existing grant before reusing its hook or heartbeat
+id for a different source definition. Re-enroll only after reviewing the new definition.
+
+An entry grants all calls to the named tool that its existing Hub permissions allow. It does not
+constrain arguments, records, frequency, or repeats. Enroll only sources whose input, workspace
+instructions and credentials the operator is willing to trust to that extent. Do not enroll a
+heartbeat whose instruction workspace can be edited by an untrusted agent or integration.
+Direct host config writes, privileged config clients, custom scripts with the Hub token, and
+changes to what external sources send are outside this control.
 
 ### Worked example
 
@@ -315,12 +349,11 @@ same run.
 
 For the 17 hub write tools called by the model in an embedded run, and for `/tools/invoke`:
 
-- **Guaranteed:** no write runs in the same person turn that produced its preview, including
-  across model fallback and retries; none runs without a preview made in a person turn of the
-  same session; none runs from a cron job, hook, heartbeat, other session, collected drain or
-  `/tools/invoke` unless an allow-list entry names that exact job, hook mapping or heartbeat,
-  agent and tool; each preview authorizes at most one write; the agent cannot add an entry
-  through its own tools.
+- **Person turns:** an earlier preview in the same session can authorize at most one write.
+  Model fallback and retries for the same message do not make it a later turn.
+- **Unattended runs:** only a qualifying source with an exact active grant can commit. Other
+  unattended runs and `/tools/invoke` cannot use person previews or unattended grants. The
+  built-in config tool cannot add a grant or change a protected source definition.
 - **Not guaranteed:**
   - That the person's next message was a "yes", or that the agent showed the preview. A two-run
     attack (planted text makes the agent preview in a person turn; the person sends any later
@@ -381,12 +414,12 @@ separate proposal.
 | D3 | Tool history and preview records are keyed by session key alone; the agent-id fallback is gone from the hook | T9 |
 | D4 | The check runs after every return path of the hook, before the params are stored for plugins, in the adapter path, and in `/tools/invoke` | T12, T16 |
 | D5 | Each preview authorizes at most one commit; a used key is not re-recorded in the same turn | T5, T10, T17 |
-| D6 | Runs without a person turn cannot commit and record no previews | T6, T13, T18 |
+| D6 | Runs without a person turn never record or consume person previews. Unqualified runs cannot commit | T6, T13, T18, T28 |
 | D7 | Fallback and retry calls for one message share one person-turn start; a queued message older than the preview does not confirm it | T15 |
 | D8 | Version tokens do not break the match | T8, T19 |
 | D9 | The `CONFIRM_FIELD` description is the text given below | T14 |
-| D10 | An unattended run commits a hub write only when one valid allow-list entry matches its source, id, agent, tool and, for cron, the job fingerprint; a missing, empty or invalid list denies | T20–T25 |
-| D11 | The agent's own tools cannot change the allow-list | T26, T27 |
+| D10 | Unattended commits require a qualifying dispatcher and an exact current grant. Malformed list data denies by default, and activation of a removal stops later calls | T20–T25, T28, T29 |
+| D11 | Tool-originated config writes cannot change the list or protected hook/heartbeat definitions. Mutable cron definitions must still match the saved digest | T22, T26, T27 |
 
 ## Out of scope
 
@@ -404,22 +437,25 @@ separate proposal.
 
 - **Hooks accept any agent id.** In production `hooks.allowedAgentIds` is unset (6 Dec 2026), so
   a hook request may route to any agent (`gateway/hooks.ts:359-372`). The allow-list still denies
-  hub writes from such runs, but the hook can run any agent. Setting `allowedAgentIds` is
-  operator config work.
+  hub writes unless the specific authenticated mapping and resolved agent qualify. Setting
+  `allowedAgentIds` remains operator config work.
 - **One personal agent is listed twice.** Its two ids in `agents.list` differ only by letter case.
   `normalizeAgentId` lowercases ids (`routing/session-key.ts:76-91` at `798d2f7c`), so both entries
   resolve to one agent. Which entry's settings apply was not traced.
 - **Cron jobs have no owner check on edit.** `cron.update`, `cron.remove` and `cron.run` take any
   job id from any agent with the `cron` tool (`agents/tools/automation/cron-tool.ts:444-474`,
   `gateway/server-methods/cron.ts:95-170`, at `798d2f7c`). Only `cron.list` is scoped to the
-  caller. The fingerprint keeps this from widening hub writes, but an agent can still change or
-  remove another agent's job.
+  caller. The fingerprint denies an edited definition, and a manual run lacks timer authority.
+  An agent can still change or remove another agent's job.
 
 ## Definition of done
 
 - D1 to D11 hold, each proven by the tests named in the Detailed Implementation Plan.
-- The gateway config reference documents `security.hubWriteAllowList`: the entry fields, the
-  deny default, the fingerprint and how to compute it, and that only operators edit it.
+- The gateway operator reference documents the qualifying triggers, named entry fields,
+  default denial, digest operation, protected config, activation/revocation and rollback.
+- Before enabling any real grant, run the three qualifying sources and their denied neighbors
+  against a staging fixture that records tool inputs without writing live data. Prove that
+  owner-config removal takes effect on the next tool call after activation.
 - `pnpm format`, then `pnpm check` exits 0 (it runs `oxfmt --check`, `tsgo` and `oxlint`).
 - The named test files pass, then `pnpm vitest run test/ci/`. The full `pnpm test` suite is not
   run on a workstation (memory note `gw-no-full-test-suite`).
@@ -466,22 +502,24 @@ separate proposal.
    their reply. Only after they agree in a new message, call again with the same arguments and
    confirm=true; you may add expectedUpdatedAt or paymentPolicyRevision if the preview or the last
    read gave one. A confirm=true call made in the same turn as its preview is turned back into a
-   preview."
-7. **Allow-list.** Add `hubWriteAllowList` to `SecurityAutonomyConfig` and to the `security` zod
-   schema. Validate entries at load, keeping only valid ones, and warn for each one dropped. Add
-   `unattendedSource?: { kind: "cron" | "hook" | "heartbeat"; id: string; jobSha256?: string }` to
-   `RunEmbeddedPiAgentParams` and thread it to `HookContext` with `principalTurnStartedAt`. Three
-   callers set it:
-   - the cron timer path, with the job id and the job's fingerprint;
-   - the hook dispatcher (`gateway/server/hooks.ts`), with the resolved mapping's explicit `id`
-     (`hooks-mapping.ts:262-275` returns it);
-   - the heartbeat runner, with the agent id.
-
-   `enforceWriteConfirmation` checks the list only when the run has no person turn and the source
-   is set.
-8. **Gateway tool guard.** In `gateway-tool.ts`, before calling `config.patch` or `config.apply`,
-   refuse a request that changes `security.hubWriteAllowList`. The message says only an operator
-   can change it.
+   preview. An unattended source may write only when the gateway grants this tool to that
+   exact run source. A denied run cannot confirm its own preview."
+7. **Unattended identity.** Define an internal, run-local source value and carry it through
+   the same embedded attempt and tool context as the person-turn start. Mark regular timer
+   dispatch in `src/platform/cron/service/timer.ts` before the shared isolated runner, carrying
+   the fingerprint of the job snapshot dispatched. Carry the separately tracked explicit
+   mapping id from `src/gateway/hooks-mapping.ts` through authenticated dispatch in
+   `src/gateway/server-core/server-http.ts` and `src/gateway/server/hooks.ts`. At the heartbeat
+   scheduler, distinguish real due intervals from other wakes; carry that origin through
+   preflight and auto-reply only when no pending system event is selected into the run.
+8. **Config and enforcement.** Normalize and validate the operator list without letting a
+   malformed list field abort an otherwise valid startup. Use one validation and matching
+   implementation, and reuse `src/agents/runtime-utils/stable-stringify.ts` on a JSON-clean
+   cron projection. Look up the active policy at the existing final tool check. Share the
+   existing config candidate evaluation when enforcing the protected config rule for
+   `gateway` tool requests. Do not trust a caller-set RPC field, display name or session key
+   to distinguish an agent tool from an operator. The spec must pin the trusted config-write
+   seam, invalid-list schema integration and the operator digest command before implementation.
 
 ## Alternatives
 
@@ -524,9 +562,9 @@ separate proposal.
 | A hub write fails or its outcome is unknown after the preview was used | The retry is not re-recorded in the same turn and the note says to check first; in a later turn the person confirms a fresh preview |
 | A person's unrelated message lets a planted preview commit (two-run attack) | Stated as not guaranteed; previews are made only in person turns, so the person was present when it appeared |
 | Previews echo ids, so the person cannot judge the effect | Stated as not guaranteed; richer previews are hub work outside this proposal |
-| Scheduled jobs or API clients that write stop writing | None in production on 6 Dec 2026 (see "What runs in production"); an operator adds an entry if one is needed |
-| An allow-listed hook carries text from outside, so a webhook sender can steer the allowed writes | The entry names exact tools; the spec recommends allow-listing hooks only for signed sources, such as GitHub with `hooks.github.secret` |
-| An operator edits an allow-listed cron job and it stops writing | Intended: the fingerprint must be recomputed; the denial event names `allowlist_fingerprint_mismatch` |
+| Existing unattended clients that write stop committing | Start empty, check caller impact in staging, and enroll only qualifying sources. Direct APIs and manual runs cannot be enrolled |
+| External inputs can steer an approved tool within its existing permissions | Review the authenticated mapping and its inputs before granting. For GitHub-signature admission require actual verification. Do not grant a source whose inputs or instruction workspace you do not trust |
+| The saved cron definition changes and writes stop | Review the changed job and compute a fresh digest. The denial event reports `allowlist_fingerprint_mismatch` when other grant fields match |
 | An agent with shell or file access on the gateway host edits the config file | Not prevented; stated in "Who can edit it" |
 | An invalid entry is silently ignored | A warning is logged at config load for each dropped entry, and the gateway still starts |
 | Previews survive `/new` (same session key) | Accepted; a preview still needs a later person message and expires with the state |
@@ -534,7 +572,7 @@ separate proposal.
 
 ## Evidence
 
-**Code.** All anchors above, at gateway `3ff1e1d8` and hub `251b88da`.
+**Code.** Original proposal at gateway `3ff1e1d8` and Hub `251b88da`. The allow-list amendment references gateway `798d2f7c`.
 
 **Book advice, not an experiment.** Shrivastava et al., *Generative AI for Software Developers*
 (2025), ch. 7 (`EPUB/text/ch007.xhtml`), citation
@@ -579,8 +617,12 @@ come from a simulation and do not transfer.
   chat is unverified), and the custom-tool bypass is an owner question. One reviewer claim was
   contested: "Le et al." is printed in the paper's own page header. This round was the last; the
   folded-in text was not re-reviewed.
-- 6 Dec 2026 amendment: owner question 1 answered ("Allow, with a named allow-list"), the
-  allow-list designed, and production facts added. Not reviewed by EGM.
+- 6 Dec 2026 amendment, using EGM 0.1.1 reviewer prompts sequentially with one reviewer.
+  Round 1 on `24f1fc4343` was not ready. It found four blocker groups: untrusted trigger
+  identity, editable grant sources, contradictory confirmation rules and implementation gaps.
+  The revision makes origin, matching, ownership and activation explicit.
+  Round 2 retained the implementation-readiness gate below. No native EGM swarm or
+  independent fresh-context review was run. The proposal stays `draft`.
 
 ## Overlapping work
 
@@ -609,7 +651,11 @@ Read in full on 4 Dec 2026.
 - Published custom tools that receive the hub token were not listed in production; that needs a
   production database read.
 - The three findings under "Findings recorded here".
-- The allow-list amendment (6 Dec 2026) was not reviewed by EGM.
+- **Implementation readiness remains open.** Before coding, the spec must pin the authenticated
+  config mutation seam (including explicit gateway URL/token targets), tolerant config loading
+  and active config generation, and the operator digest command. It must name the exact
+  heartbeat hand-off and prove a later or coalesced event cannot gain timer authority. The
+  proposal defines the observable outcomes, not proof that those paths are wired today.
 
 ## Detailed Implementation Plan
 
@@ -637,11 +683,14 @@ gateway root.
 | Modify | `src/agents/pi-embedded-runner/run.overflow-compaction.test.ts` | T13 (this file already mocks `runEmbeddedAttempt`) |
 | Modify | `src/auto-reply/reply/agent-runner-execution` test file (the spec stage names it) | T15 |
 | Modify | `src/gateway/tools-invoke-http` test file (the spec stage names it) | T16 |
-| Modify | `src/config/types.security.ts`, `src/config/zod-schema.ts` (`:900`) | `hubWriteAllowList` type and schema |
-| Create | `src/agents/pi-tools/write-allowlist.ts` | Entry validation, matching and the cron fingerprint |
-| Create | `src/agents/pi-tools/write-allowlist.test.ts` | T20–T25 |
-| Modify | `src/platform/cron/isolated-agent/run.ts`, `src/gateway/server/hooks.ts`, `src/infra/heartbeat-runner.ts` | Pass `unattendedSource` |
-| Modify | `src/agents/tools/automation/gateway-tool.ts` | Refuse allow-list changes; T26, T27 in its test file |
+| Modify | `src/config/types.security.ts`, `src/config/zod-schema.ts` | Declare `hubWriteAllowList`. Spec names the tolerant load seam and current policy access |
+| Create | `src/agents/pi-tools/write-allowlist.ts`, `src/agents/pi-tools/write-allowlist.test.ts` | Entry parsing, exact matching, cron digest and final-decision tests |
+| Modify | `src/platform/cron/service/timer.ts`, `src/gateway/server-core/server-cron.ts`, `src/platform/cron/isolated-agent/run.ts` | Thread scheduled-only cron identity and the approved job definition; do not mint it on shared or manual paths |
+| Modify | `src/gateway/hooks-mapping.ts`, `src/gateway/server-core/server-http.ts`, `src/gateway/server/hooks.ts` | Carry the configured explicit mapping id from authenticated dispatch |
+| Modify | `src/infra/heartbeat-runner.ts`, `src/infra/heartbeat-wake.ts`, `src/auto-reply/reply/get-reply-run.ts` | Carry scheduled origin without treating a wake reason as authority. Spec pins the event selection and followup/retry seams |
+| Modify | `src/agents/tools/automation/gateway-tool.ts`, `src/gateway/server-methods/config.ts` | Reuse the config mutation path for D11. Spec pins how tool origin is trusted, including remote targets |
+| Modify | `src/gateway/server-core/server-cron.test.ts`, `src/gateway/server.hooks.e2e.test.ts`, `src/infra/heartbeat-runner.scheduler.test.ts`, `src/agents/tools/minion-gateway-tool.e2e.test.ts` | Exercise the real callers with synthetic inputs and capture the effective tool arguments or write decision |
+| Create | Gateway operator reference, path chosen in the spec | Document digest, enrollment, activation and revocation |
 
 `compact.ts:460` and `gateway/server-methods/prompt.ts:95` build tools without running them; no
 change. `get-reply-inline-actions.ts:194-213` calls `execute` with fixed arguments that have no
@@ -649,7 +698,8 @@ change. `get-reply-inline-actions.ts:194-213` calls `execute` with fixed argumen
 
 ### Tests
 
-In-process, with a fake hub write tool, `vi.setSystemTime`, and no network.
+Use a fake Hub write tool and `vi.setSystemTime`. Gateway hook integration may use a loopback
+listener with synthetic requests. No test reaches a live Hub, provider or production data.
 
 | Id | Case | Expected |
 |---|---|---|
@@ -658,7 +708,7 @@ In-process, with a fake hub write tool, `vi.setSystemTime`, and no network.
 | T3 | Commit rewritten in person turn N, same commit in a later person turn | Runs |
 | T4 | Preview for booking A, commit for booking B | Rewritten, `no_preview` |
 | T5 | Second identical commit in a later turn after a passing one | Rewritten |
-| T6 | No context, no session key, or no person turn | Rewritten (`no_context`, `no_person_turn`) |
+| T6 | No context, no session key, or no person turn and no grant | Rewritten (`no_context` or `not_allow_listed`) |
 | T7 | Tool not in `HUB_CONFIRM_WRITE_TOOLS`, including one with its own `confirm` field | Params untouched, nothing recorded |
 | T8 | Commit adds `expectedUpdatedAt` or `paymentPolicyRevision` the preview lacked | Runs |
 | T9 | Preview in session A, commit in session B of the same agent | Rewritten |
@@ -672,14 +722,16 @@ In-process, with a fake hub write tool, `vi.setSystemTime`, and no network.
 | T17 | Commit passes, the hub returns an error or `outcome: "unknown"`, the agent retries in the same turn | Retry rewritten with `already_used`; not recorded as a preview |
 | T18 | Preview made in a heartbeat or hook run, commit in a later person turn | Rewritten (no record exists) |
 | T19 | `module_action` to `pos-sale`: preview, then commit adding `payload.paymentPolicyRevision` | Runs |
-| T20 | Unattended cron run, list missing or empty | Commit rewritten, `not_allow_listed` |
-| T21 | Cron run whose job id, agent, tool and fingerprint all match one entry | Runs as `confirm=true`; `tool.write_allowlist_used` emitted without params |
-| T22 | Same entry, one field differs: job id, agent, tool, or the job's payload after a `cron.update` | Rewritten; the payload case gives `allowlist_fingerprint_mismatch` |
-| T23 | Invalid entries: `*` in any field, unknown source, `module_action`, a tool outside the set, cron without `jobSha256`, a hook entry naming `mapping-2` | Each dropped with a load warning; the gateway starts; matching calls are rewritten |
-| T24 | Hook run from a mapping with explicit `id` and a matching entry; the same mapping reached through a direct `/hooks/agent` request | First runs; second rewritten |
-| T25 | Heartbeat entry with `id` ≠ `agentId`; an entry whose agent id differs only by case | First invalid and dropped; second matches after `normalizeAgentId` |
-| T26 | `gateway` tool `config.patch` touching `security.hubWriteAllowList`, and one touching another key | First refused before the RPC; second unchanged |
-| T27 | `gateway` tool `config.apply` with a full config whose allow-list differs, and one whose allow-list is equal | First refused; second unchanged |
+| T20 | Scheduled cron, list missing, empty, or not an array | No commit. Bad shape warns but does not stop load |
+| T21 | Scheduled cron with exact grant and an independently computed digest; change only runtime state and timestamps | Both runs retain `confirm=true`; admission event has no args and does not claim hub success |
+| T22 | Change one of job id, resolved agent, tool, schedule, session key, payload or delivery | No commit. Changed definition with otherwise matching grant reports `allowlist_fingerprint_mismatch` |
+| T23 | Load a valid entry beside invalid entries (blank ids, wildcards, unknown keys/source/tool, `module_action`, unsupported positional id, missing or malformed digest, digest on a non-cron entry) | Invalid entries warn and are dropped; valid entry still works; invalid candidates deny; gateway starts |
+| T24 | Authenticated agent mapping with one unique explicit id versus direct, preset, duplicate, unnamed, wake/forward and unverified requests | Only the explicitly configured and authenticated agent mapping gets the hook identity and can commit |
+| T25 | Clean scheduled heartbeat versus manual, targeted, web or event-bearing heartbeat; invalid or case-variant agent ids | Only the scheduled clean heartbeat for the exact canonical agent can commit. Invalid agent ids cannot normalize into a match |
+| T26 | Tool `config.patch` changes the list, deletes its parent, changes an enrolled source definition, or modifies an unrelated setting | First three denied before persistence. The unrelated setting still works. A stale base or unprovable effect never mutates config |
+| T27 | Tool `config.apply` removes the list by omission, rebinds a protected source, or preserves both and changes an unrelated setting; operator applies the same valid edits separately | First two tool requests denied. Unrelated tool edit and authorized operator edits succeed |
+| T28 | Identical approved job via timer versus either `cron.run` mode or startup catch-up; fake/handoff/subagent contexts and a cron-triggered heartbeat | Only the regular timer path can commit. No unattended path records or consumes person previews |
+| T29 | Begin a qualifying run, revoke and activate the grant before a second tool call, then retry the attempt | Earlier admission stands; later calls on original and retried attempts become previews |
 
 Pruning: preview at minute 0, commit at minute 29 passes; with no activity, a commit at minute 31
 is rewritten.
@@ -691,10 +743,16 @@ is rewritten.
 3. Change the two hook lookups to session-only; wire the wrapper, the adapter and
    `/tools/invoke`; add T9, T10, T12, T16.
 4. Export `HUB_CONFIRM_WRITE_TOOLS`, replace `CONFIRM_FIELD`'s description; add T14.
-5. Run `pnpm format`, `pnpm check`, the named test files, then `pnpm vitest run test/ci/`.
-6. Open the PR against `DEV` with tags `security` and `permissions`. The owner approves and
-   merges.
-7. After deploy to the DEV gateway, run the staging check in the Definition of done with the
-   owner's approval and record the counts in the PR.
+5. At spec review, resolve the open config-origin, activation and heartbeat seams. Add the
+   allow-list matcher and real config-load cases T20–T23. Keep the initial policy empty.
+6. Add dispatcher and guard wiring, T24–T29, and the operator reference. Verify denials and the
+   synthetic allowed cases through the tool boundary.
+7. Run `pnpm format`, `pnpm check`, the named test files, then `pnpm vitest run test/ci/`.
+8. Open the PR against `DEV` with tags `security` and `permissions`. Keep the human approval and
+   merge gates. With owner approval, run the Definition of done staging checks and record the
+   counts in the implementation PR.
 
-Rollback: revert the PR. The preview store is in memory only.
+For incident containment on the new version, activate an empty list. Before reverting to a
+version without this control, remove the new config key and stop or isolate unattended sources
+that must fail closed. A code revert removes this confirmation and grant check. The person
+preview store is in memory only.
