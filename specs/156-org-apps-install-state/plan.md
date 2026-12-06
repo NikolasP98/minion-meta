@@ -20,7 +20,7 @@ One new table (`org_apps`), filled for every org and kept filled by a database t
 | II. AS-IS → TO-BE → DELTA with evidence | ✅ spec §AS-IS anchored; proposal P1 row |
 | III. Slice-scoped delivery | ✅ one hub PR from an isolated worktree; gates in the foreground |
 | IV. Required build steps | ✅ no UI, no strings, no new route/API/nav; RBAC unchanged; route contract unchanged. New DB reader ⇒ `rls-bypass-inventory.json` entry; new table ⇒ migration + QA seed pairing check (`check-migration-seed-pairing`) |
-| V. Security/data human gates | ⚠ **data-tagged**: owner approves the spec before code and merges the PR. Pre-flight per `hub-db-migration-pipeline`: dry-run the migration against production inside `begin … rollback` with the owner's OK before the PR is marked ready |
+| V. Security/data human gates | **Data-tagged.** The owner approved implementation on 2026-12-06 and merges the PR. The production pre-flight (T016) was not approved for this delivery. Report it as not covered. |
 
 ## Project Structure
 

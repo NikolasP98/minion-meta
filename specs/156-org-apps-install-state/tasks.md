@@ -6,7 +6,7 @@ description: "Tasks — spec 156: which apps an org has added (Apps program P1)"
 
 **Input**: `specs/156-org-apps-install-state/` (spec.md pass 2, plan.md, research.md, data-model.md, contracts/apps.md, quickstart.md)
 **Repo**: minion_hub, worktree `~/.cache/claude-tmp/hub-156` on `feat/156-org-apps` from `origin/master`; one PR to `master`.
-**Gate before T001**: the owner has approved this spec (data-tagged). **Gate before the PR is marked ready**: production dry-run of the migration (T016) with the owner's OK.
+**Gate before T001**: the owner approved this spec on 2026-12-06 (data-tagged). For this delivery, do not run the production dry-run (T016). It was not approved. State that limitation in the PR and leave the merge to the owner.
 **Tests**: required (SC-001…SC-006); each task ships its tests and leaves `bun run check` green. Paths relative to the hub root.
 
 ## Phase 1: Setup
