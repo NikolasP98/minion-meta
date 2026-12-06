@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T02:18:02.225Z",
+	"generatedAt": "2026-12-06T02:24:34.550Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -3917,6 +3917,41 @@
 			"scoredAt": "2026-12-02T06:18:27.982Z"
 		},
 		{
+			"key": "spec:2026-08-18-factory-workitem-handoff-schema-spec",
+			"kind": "spec",
+			"stage": "spec",
+			"repo": "minion-factory",
+			"title": "Typed WorkItem fields + commit-pinned, structured handoffs across the factory pipeline",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-08-18-factory-workitem-handoff-schema-spec.md",
+			"sourceUpdatedAt": "2026-10-17",
+			"sourceFingerprint": "8a40a6f8aa3eedccba228a19dcb84bf282acc7f6167a7246374133b7aaa58401",
+			"score": 66,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 8,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 6
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [
+				"proposal:2026-08-17-factory-workitem-handoff-schema"
+			],
+			"rationale": "A detailed, review-stage spec closes concrete integrity gaps in the factory's core dispatch pipeline (mutable spec fetch, unstructured review verdicts, multi-repo misrouting) with an ordered task plan already defined.",
+			"evidence": [
+				"dev runs fetch approved specs by mutable id + branch",
+				"naively fanning Slice 1 to every repo is also wrong: slice numbers are not repository routing metadata",
+				"implementation plan and ordered tasks"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
+		},
+		{
 			"key": "spec:2026-10-03-gw022a-linux-filesystem-atomicity",
 			"kind": "spec",
 			"stage": "spec",
@@ -5636,41 +5671,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:38:22.699Z"
-		},
-		{
-			"key": "spec:2026-08-18-factory-workitem-handoff-schema-spec",
-			"kind": "spec",
-			"stage": "spec",
-			"repo": "minion-factory",
-			"title": "Typed WorkItem fields + commit-pinned, structured handoffs across the factory pipeline",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/specs/2026-08-18-factory-workitem-handoff-schema-spec.md",
-			"sourceUpdatedAt": "2026-10-17",
-			"sourceFingerprint": "8a40a6f8aa3eedccba228a19dcb84bf282acc7f6167a7246374133b7aaa58401",
-			"score": 63,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 5
-			},
-			"confidence": 5,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"proposal:2026-08-17-factory-workitem-handoff-schema"
-			],
-			"rationale": "Detailed defect list and linked Spec Kit plan/tasks make the remaining WorkItem trust and monitor-intake typing work actionable, gated by required human security/merge approval.",
-			"evidence": [
-				"Enumerates 8 concrete defects with file/function pointers",
-				"Links Spec Kit feature 104 plan.md and tasks.md",
-				"Status is review, sequencing explicit: deploy gate before schema backfill"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-29T02:17:35.921Z"
 		},
 		{
 			"key": "spec:2026-10-03-hub-calendar-temporal-readiness-spec",
@@ -7687,39 +7687,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T05:18:11.349Z"
-		},
-		{
-			"key": "pr:minion_hub#778",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#778 feat(scheduling): orgs get their default event kinds at creation; the calendar GET only reads",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/778",
-			"sourceUpdatedAt": "2026-12-06T00:25:07Z",
-			"sourceFingerprint": "16464d222581f8fce5f1f1090e7c2adc9e1d0dd4fe5bc67b0278eef3713c9a8b",
-			"score": 59,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A data-tagged migration with idempotency proof and tests is ready and only needs the owner merge gate.",
-			"evidence": [
-				"migration is idempotent and tested twice",
-				"unblocks calendar GET from writing inside shared transaction",
-				"data-tagged: owner merges per policy"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:16:02.381Z"
 		},
 		{
 			"key": "pr:minion-meta#1056",
@@ -12904,40 +12871,6 @@
 			"scoredAt": "2026-12-02T07:19:17.531Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-d0ab2ee5f998",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/my-agent/ChatInput.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d0ab2ee5f998.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "a07ad6e84a3f47dffef272aac95fb01543f5a767f43d6d2dc40c3c6005493741",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-241291f7535c",
-				"proposal:postmerge-minion-hub-f217c814ff78"
-			],
-			"rationale": "ChatInput's missing composition guard before suggestion/send is the same D-01 cluster as AiPromptInput and hotkeys/index.ts.",
-			"evidence": [
-				"TODO(handoff): guard composition before suggestion choice and send; meta proposals/2026-12-01-hub-modern-web-deeper.md D-01"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T02:18:02.003Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-e29218b380bb",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -15469,6 +15402,42 @@
 			"scoredAt": "2026-12-05T03:47:29.481Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-d0ab2ee5f998",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/my-agent/ChatInput.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-d0ab2ee5f998.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "5cf4f4b456391497b728605eae6f903778da5ef7e617c35e6d47209140f517ef",
+			"score": 50,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-e1e75ea1cb9e",
+				"proposal:2026-12-01-hub-modern-web-deeper"
+			],
+			"rationale": "A concrete merged-code TODO identifies a missing composition guard letting users send malformed messages during IME composition, best combined with the sibling D-03 fix from the same PR into one slice.",
+			"evidence": [
+				"users could pick or send suggestions while composition is in an invalid or incomplete state",
+				"Add a composition-state guard... before enabling suggestion selection and send button",
+				"merged PR #765"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-dec76f04d805",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -15499,6 +15468,42 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:38:21.249Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-e1e75ea1cb9e",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/layout/FloatingAssistant.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-e1e75ea1cb9e.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "aee1b70ad9ee611bdbe5e6faccb7d8a7dd319d3d33cb8bd54a4d5d0d97a69461",
+			"score": 50,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 7,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-d0ab2ee5f998",
+				"proposal:2026-12-01-hub-modern-web-deeper"
+			],
+			"rationale": "A concrete merged-code TODO shows FloatingAssistant globally capturing Escape and blocking higher modals, best combined with the sibling D-01 fix from the same PR into one slice.",
+			"evidence": [
+				"FloatingAssistant is capturing the Escape key globally, which prevents modals stacked above it from closing",
+				"scope the Escape listener to only fire when FloatingAssistant has focus/is active",
+				"merged PR #765"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
 		},
 		{
 			"key": "spec:2026-10-03-readiness-scheduling-link-mutations-spec",
@@ -15803,41 +15808,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T02:25:47.180Z"
-		},
-		{
-			"key": "proposal:2026-08-17-factory-workitem-handoff-schema",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-factory",
-			"title": "Typed WorkItem + signed handoff bundle across factory stages",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-17-factory-workitem-handoff-schema.md",
-			"sourceUpdatedAt": "2026-10-17",
-			"sourceFingerprint": "ac4ce6783c711b0685ccbf85e84af253e6ed3b47b25ebc8861e02fc008005bbe",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "prune",
-			"relatedKeys": [
-				"spec:2026-08-18-factory-workitem-handoff-schema-spec"
-			],
-			"rationale": "The proposal's own reassessment shows core integrity gaps already shipped in production and remaining work now lives in the linked spec, which states it is the single board goal.",
-			"evidence": [
-				"Reassessment: production has commit-pinned handoffs, structured review artifacts, multi-repo refusal",
-				"Spec text: 'This parent remains the single board goal'",
-				"Remaining items point to Spec Kit feature 104, not this proposal"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-29T02:17:35.921Z"
 		},
 		{
 			"key": "proposal:2026-08-20-hub-finance-provider-source-refs",
@@ -20265,6 +20235,41 @@
 			"scoredAt": "2026-11-30T16:21:47.040Z"
 		},
 		{
+			"key": "proposal:2026-08-17-factory-workitem-handoff-schema",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-factory",
+			"title": "Typed WorkItem + signed handoff bundle across factory stages",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-17-factory-workitem-handoff-schema.md",
+			"sourceUpdatedAt": "2026-10-17",
+			"sourceFingerprint": "ac4ce6783c711b0685ccbf85e84af253e6ed3b47b25ebc8861e02fc008005bbe",
+			"score": 46,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 6,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"spec:2026-08-18-factory-workitem-handoff-schema-spec"
+			],
+			"rationale": "Reassessment shows regression boundaries already shipped and the remaining scope is fully captured by the newer in-review spec, making this earlier-stage artifact superseded.",
+			"evidence": [
+				"Factory production ... has commit-pinned spec handoffs, structured review artifacts and multi-repo dispatch refusal",
+				"status: in-spec",
+				"parent spec and Spec Kit feature specs/104-workitem-consumer-first/ retain exact tasks"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
+		},
+		{
 			"key": "proposal:2026-08-17-pkg-gateway-client-onevent-errors",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -21493,38 +21498,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:37:27.563Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-e1e75ea1cb9e",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/layout/FloatingAssistant.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-e1e75ea1cb9e.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "0ff05f34a06a5614a2eb2208c07eb77a76ad185eab515447804abb2ef3f1f6d9",
-			"score": 45,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "FloatingAssistant's global Escape capture breaking stacked-modal close behavior is a distinct D-03 issue with a clear, bounded fix direction.",
-			"evidence": [
-				"TODO(handoff): qualify Escape owned by an ordinary modal outside this panel",
-				"capturing the Escape key globally"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T02:18:02.003Z"
 		},
 		{
 			"key": "spec:2026-08-18-sdlc-transformation-roadmap",
@@ -34252,6 +34225,42 @@
 			"scoredAt": "2026-12-03T08:18:13.760Z"
 		},
 		{
+			"key": "proposal:2026-12-01-hub-modern-web-deeper",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Research follow-up — composition ownership, assistant Escape and touch disclosures",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-12-01-hub-modern-web-deeper.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "86335e16696d504772858e8f771ce5d9e8761022055c82f4f955eb2946375c55",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-d0ab2ee5f998",
+				"proposal:postmerge-minion-hub-e1e75ea1cb9e"
+			],
+			"rationale": "This research document explicitly excludes implementation and its most actionable findings (D-01, D-03) have already spun off into separate handoff items, leaving only the weaker D-02/D-04 threads unaddressed.",
+			"evidence": [
+				"authorizes research and recommendations, not these broader product changes",
+				"No implementation of these broader changes",
+				"D-04: Investigate the first virtual-table jump only after a quieter repeat/profile"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
+		},
+		{
 			"key": "proposal:handoff-minion-ai-1778568796",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -46604,41 +46613,6 @@
 			"scoredAt": "2026-12-05T13:34:12.741Z"
 		},
 		{
-			"key": "proposal:2026-12-01-hub-modern-web-deeper",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Research follow-up — composition ownership, assistant Escape and touch disclosures",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-12-01-hub-modern-web-deeper.md",
-			"sourceUpdatedAt": "2026-12-01",
-			"sourceFingerprint": "8a5f926c6cd6c1f67c5239fca1cfe109a3245e07d7580ea6975c0953fbddf100",
-			"score": 26,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 1
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:2026-12-01-hub-modern-web-five"
-			],
-			"rationale": "Explicitly research-only follow-up with no implementation authorized, so it cannot produce paid execution yet despite documenting real defects.",
-			"evidence": [
-				"'It authorizes research and recommendations, not these broader product changes'",
-				"'No implementation of these broader changes...'",
-				"D-04 explicitly says not to tune anything from one sample"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:57:31.729Z"
-		},
-		{
 			"key": "proposal:handoff-minion-ai-975979439",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -51427,6 +51401,39 @@
 			"scoredAt": "2026-12-03T02:47:10.738Z"
 		},
 		{
+			"key": "issue:minion-meta#1173",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1173 [monitor:unstick] rank run 1c50b6a0: claude JSON parse error on batch 1, codex fallback also failed",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1173",
+			"sourceUpdatedAt": "2026-12-06T02:17:31Z",
+			"sourceFingerprint": "bb21967deff7e7637eea2a4fddf31d99331664432ffe72e37b2e9dc9116e3f6d",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 2
+			},
+			"confidence": 6,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "Transient provider JSON-parse failure already diagnosed as safe-to-retry infra noise affecting a small 17-goal batch, not an actionable goal.",
+			"evidence": [
+				"parse error: Invalid numeric literal at line 1, column 2",
+				"only 17 goals were pending",
+				"Recommendation: safe to retry as-is"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
+		},
+		{
 			"key": "issue:minion-meta#322",
 			"kind": "issue",
 			"stage": "proposal",
@@ -53898,39 +53905,6 @@
 			"scoredAt": "2026-12-03T20:18:32.470Z"
 		},
 		{
-			"key": "run:minion_hub#47596340777",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47596340777",
-			"sourceUpdatedAt": "2026-12-06T02:05:23Z",
-			"sourceFingerprint": "f05b5a2f9484747fa337101818bccd3451a46a943965bf29e7f73785bf7cedfd",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 4,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is an in-progress CI status check on a master push, not an actionable goal in itself.",
-			"evidence": [
-				"CI",
-				"push on master",
-				"in_progress"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T02:18:02.003Z"
-		},
-		{
 			"key": "run:minion_site#31686953033",
 			"kind": "run",
 			"stage": "testing",
@@ -56051,6 +56025,72 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
+		},
+		{
+			"key": "run:minion_hub#47597764264",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47597764264",
+			"sourceUpdatedAt": "2026-12-06T02:21:45Z",
+			"sourceFingerprint": "bb10c084706fc6ca928ea8d3833f2371a910efc33dd0003743aef82beb65e0e4",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 8,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is a transient in-progress CI run status, not a work item to rank.",
+			"evidence": [
+				"CI",
+				"push on master",
+				"in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
+		},
+		{
+			"key": "run:minion_hub#47597764300",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "storybook-deploy",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47597764300",
+			"sourceUpdatedAt": "2026-12-06T02:21:06Z",
+			"sourceFingerprint": "04f073b636d7ab0ddbafdc6b94c9c71687ad89b9619d496d9f3d12283d3eb82e",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 1,
+				"implementation": 1
+			},
+			"confidence": 8,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is a transient in-progress CI run status, not a work item to rank.",
+			"evidence": [
+				"storybook-deploy",
+				"push on master",
+				"in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T02:24:34.356Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
