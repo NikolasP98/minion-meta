@@ -72,10 +72,11 @@ Weights alone do not bring back the exact-name losses: G3 and D3 stay out of the
    from the same vectors returned a different top-5 on 2 of 10 queries (one candidate in or out):
    Chroma builds its HNSW graph non-deterministically. Not a defect of the switch; it matters only
    when comparing two builds result by result.
-8. **Build artefacts to delete on 2026-12-19** (after two weeks of use): the MiniLM palace and
-   snapshots listed in `ROLLBACK-coderank.md`, the vector cache `~/.mempalace/coderank-vectors.db`
-   (about 1 GB), the partial palace `palace.coderank-partial-20261205`, and the 12 GB evaluation data
-   in `~/.cache/claude-tmp/emb-eval` (owner: keep until the switch is done).
+8. **Build and evaluation artefacts await the owner's cleanup decision.** Retain the MiniLM rollback
+   palace and snapshots listed in `ROLLBACK-coderank.md`, the vector cache
+   `~/.mempalace/coderank-vectors.db` (about 1 GB), the partial palace
+   `palace.coderank-partial-20261205`, and the 12 GB evaluation data in `~/.cache/claude-tmp/emb-eval`.
+   The 2026-12-19 rollback review date does not authorize deletion.
 
 ## TO-BE
 
@@ -92,7 +93,8 @@ Weights alone do not bring back the exact-name losses: G3 and D3 stay out of the
    each adopted only if the 38-query proof improves.
 5. If Spanish code questions matter, re-test bge-m3 or a translate-then-search step.
 6. A paused PreCompact keeps its staged transcript and mines it after resume.
-8. The listed artefacts are deleted by hand on or after 2026-12-19 if no rollback was needed.
+8. Keep all listed artefacts until Kip relays the owner's cleanup decision. If the owner authorizes
+   cleanup, delete only the paths covered by that decision.
 
 Invariants: production stays on one model per palace; any rebuild happens on a copy and is
 swapped in only when verified (the `mempalace-coderank-build` pattern).
@@ -106,7 +108,7 @@ swapped in only when verified (the `mempalace-coderank-build` pattern).
 | 2 | upstream issue/PR to mempalace | a changed `embedding_api_model` is refused on open |
 | 3–4 | wrapper experiment | 38-query score on production before/after |
 | 6 | PreCompact: keep the stage copy while paused | compact during a pause, see it mined after resume |
-| 8 | delete by hand on 2026-12-19 | `du` before/after, rollback file updated |
+| 8 | manually remove only the owner-approved paths | Kip's relayed decision, `du` before/after, rollback file updated |
 
 ## Out of scope
 

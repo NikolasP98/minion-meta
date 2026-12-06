@@ -86,7 +86,7 @@ mempalace status          # per-wing/room drawer counts
 mempalace repair-status   # vector index vs sqlite
 ```
 
-A few hundred rows "pending replay" (divergence below the 2,000 threshold, `status: OK`) is normal flush lag, not damage. Only a `diverged` status needs a rebuild. A rebuild (`mempalace repair --mode from-sqlite`) re-embeds every row through the server, which takes hours, so build it on a copy (`--source <palace> --palace <new dir>`), verify, and swap, with the hooks paused.
+A few hundred rows "pending replay" (divergence below the 2,000 threshold, `status: OK`) is normal flush lag, not damage. If `repair-status` reports `diverged`, follow the [resumable CodeRankEmbed rebuild guidance](#embedding-model-coderankembed-through-a-local-server). Build on a copy and verify it before swapping. Don't run `mempalace repair --mode from-sqlite` for a CodeRankEmbed rebuild because interrupted runs restart from scratch.
 
 ## Saving session context
 
