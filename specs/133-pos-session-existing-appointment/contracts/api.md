@@ -16,14 +16,19 @@ The response gains one field; everything else is unchanged.
 ```
 
 - Items are uncharged appointments (data-model.md), at most 20, closest to now first.
-- `[]` when the key is not a party or the client has none.
+- `[]` when the account has no matching appointments. Contact-only accounts can match party-less appointments.
 
 ## `GET /api/pos/tickets/:id`
 
-Each line gains `candidates`. The list is filled only for a pending service line (`kind = 'service'`, no `booking_id`, no `plan_id`) of a non-void ticket that has a client; otherwise it is `[]`.
+The original response is unchanged unless the caller adds `?appointments`. That opt-in adds the ticket client's uncharged appointments at the top level, in the same shape as the account route. The schedule step matches by product and offers them only for a pending service line (`kind = 'service'`, no `booking_id`, no `plan_id`) on a non-void ticket.
 
 ```jsonc
-{ "lines": [ { /* …existing */ "candidates": [ { "bookingId": "uuid", "startTime": "…", "status": "accepted" } ] } ] }
+{
+  // …existing ticket and lines
+  "appointments": [
+    { "bookingId": "uuid", "productId": "uuid", "startTime": "…", "status": "accepted" }
+  ]
+}
 ```
 
 ## `POST /api/pos/tickets/:id/schedule`
@@ -32,7 +37,8 @@ Body gains an optional `bookingId` (uuid). When present, the call links the line
 
 - `eventTypeId` and `start` become optional in this mode and are ignored.
 - Success: `200 { booking, created: false, linked: true }`. No appointment is created and no reservation is opened.
-- When the line's supplies left at the sale (research R6), the appointment is marked (`metadata.issuedAtSale`) and its open reservation is released; a completed one also gets `metadata.issuedTwice`.
+- The appointment must still match the line's client and service when linked.
+- When the line's supplies left at the sale (research R6), the appointment is marked (`metadata.issuedAtSale`) and its open reservation is released. A completed appointment gets `metadata.issuedTwice` only if it has its own submitted stock movement.
 - Replaying the same `bookingId` on an already-linked line returns the same body (idempotent).
 
 Refusals (existing `PosError` → `handlePosError` mapping):
@@ -49,7 +55,7 @@ Without `bookingId`, the endpoint keeps today's behaviour, except one change: wh
 
 ## `GET /api/stock/accruals?source=booking&sourceId=:id`
 
-The response gains `issuedAtSale`: `{ "humanId": "POS-2026-00161" }` when the appointment carries a live mark, else `null`. The completion dialog reads it to show "Los insumos ya salieron con la venta POS-…" instead of the recipe rows.
+The response gains `issuedAtSale`: the live stock mark (`ticketId`, `humanId`, `lineId`, `at`), or `null`. The completion dialog uses `humanId` to show "Los insumos ya salieron con la venta POS-…" instead of the recipe rows.
 
 ## Completion (`POST /api/scheduling/bookings/:id/complete`, `POST /api/pos/appointments/:id/complete`, status patch to `completed`, assistant `booking-complete`)
 
