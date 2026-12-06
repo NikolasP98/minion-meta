@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T17:17:05.098Z",
+	"generatedAt": "2026-12-06T17:47:11.019Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -23870,8 +23870,8 @@
 			"repo": "minion_hub",
 			"title": "#820 fix(flows): read-only editor for people who can only view",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/820",
-			"sourceUpdatedAt": "2026-12-06T17:13:06Z",
-			"sourceFingerprint": "943ea54acc51fa8a1d48923cfda491d6c9d188ee7a0d92612b0922a4a34900c4",
+			"sourceUpdatedAt": "2026-12-06T17:17:54Z",
+			"sourceFingerprint": "0f9203eec91c1ad59a6a023b9727c86c6e64f81b7af540bc0eb673f69dfa737e",
 			"score": 43,
 			"band": "low",
 			"axes": {
@@ -23880,21 +23880,21 @@
 				"impact": 4
 			},
 			"readiness": {
-				"specification": 7,
-				"implementation": 7
+				"specification": 8,
+				"implementation": 8
 			},
 			"confidence": 6,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "A scoped permissions follow-up fixing a view-only UX gap with concrete test and visual evidence, bounded and low risk.",
+			"rationale": "A scoped, tested permissions UI fix for view-only flow editing with clear before/after proof and no server-side changes.",
 			"evidence": [
-				"156 focused tests passed across permission bridge and editor actions",
-				"follows existing Spec 138 proposal and #717 rather than opening a new spec",
-				"draft PR with no server/permission grant changes"
+				"156 focused tests passed across permission bridge, flow list, editor actions",
+				"axe contrast check reports no violations",
+				"server permission decisions and organization scoping are unchanged"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T17:17:04.874Z"
+			"scoredAt": "2026-12-06T17:47:10.781Z"
 		},
 		{
 			"key": "pr:minion-meta#1055",
@@ -28204,39 +28204,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T01:25:33.204Z"
-		},
-		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "0af620bdfcd6f2f44f521781b7a68cec50c58e39a58bfb6cb653f129fa2190d8",
-			"score": 40,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "reframe",
-			"relatedKeys": [],
-			"rationale": "This single ledger bundles 17 unrelated TODO markers spanning payments, audit, RLS, and messaging, so it needs to be split into separate scoped specs before any can be executed.",
-			"evidence": [
-				"17 distinct TODO(handoff) markers across unrelated subsystems",
-				"Items range from a missing audit trace on unlock to an SSR branding audit",
-				"No single verifiable outcome ties the markers together"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T13:17:50.854Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3082127154",
@@ -42807,6 +42774,38 @@
 			"scoredAt": "2026-11-30T16:28:42.615Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "8afe6f810c0f0601142d4c001a5f08cb1b755661fb7108dc692f22430f2e3199",
+			"score": 30,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 3,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "This is a handoff marker aggregating ~18 unrelated TODO comments scattered across a huge generated rankings/index.json file, which is not a coherent, actionable single goal as filed.",
+			"evidence": [
+				"markers span at least 18 distinct line numbers across unrelated domains (billing, CRM/POS, gateway, audit)",
+				"file in question is rankings/index.json, a generated artifact, not clearly hand-authored source"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T17:47:10.781Z"
+		},
+		{
 			"key": "proposal:merge-scan-minion-ai-5ff1c51",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -52036,6 +52035,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T02:24:34.356Z"
+		},
+		{
+			"key": "issue:minion-meta#1186",
+			"kind": "issue",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "#1186 [monitor:unstick] rank run dfe727bb failed: both ranking providers rejected batch 1",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/issues/1186",
+			"sourceUpdatedAt": "2026-12-06T17:17:23Z",
+			"sourceFingerprint": "a971d78199e2c25caafe067125948bc0f5eee2457af8a51712acbe4c00cf1934",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "prune",
+			"relatedKeys": [],
+			"rationale": "This is an automated monitor alert describing a transient LLM-provider failure during a prior ranking run, with the log's own analysis recommending a simple retry rather than any code fix.",
+			"evidence": [
+				"log shows transient LLM-provider availability/formatting fault, not a task-specific or repo-content error",
+				"recommendation in the alert itself: retry the run as-is"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T17:47:10.781Z"
 		},
 		{
 			"key": "issue:minion-meta#322",
