@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-2140929873
 title: Handoff marker — src/lib/components/scheduling/AppointmentCreatePanel.svelte (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-795e94fac1f7
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
