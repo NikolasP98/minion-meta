@@ -1,7 +1,8 @@
 ---
 id: postmerge-minion-hub-6413d73e84b6
 title: "Post-merge finding — scan-gap in docs/verification/components-gap-provision-checkbox/before.png (minion_hub)"
-status: draft
+status: review
+duplicate_candidate: 2026-09-08-platform-qc-remediation
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]

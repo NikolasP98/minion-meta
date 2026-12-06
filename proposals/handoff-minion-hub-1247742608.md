@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-1247742608
 title: Handoff marker — tests/fixtures/modern-web-deeper/verify.mjs (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-ff5ae41005a5
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
