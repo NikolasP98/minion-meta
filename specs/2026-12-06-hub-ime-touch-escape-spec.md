@@ -2,7 +2,7 @@
 id: 2026-12-06-hub-ime-touch-escape-spec
 title: Fix Hub composition, touch disclosures and focused Escape
 stage: spec
-status: draft
+status: review
 pass: 1
 created: 2026-12-06
 updated: 2026-12-06
@@ -10,7 +10,7 @@ repos: [minion_hub]
 tags: [ui, test]
 type: fix
 proposal: 2026-12-01-hub-modern-web-deeper
-verdict: pending
+verdict: changes_requested
 ---
 
 # Hub IME, touch and focused Escape

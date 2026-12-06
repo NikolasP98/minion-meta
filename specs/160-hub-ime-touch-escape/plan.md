@@ -130,11 +130,73 @@ Fixed case families (each required in every engine):
   the assistant, page Escape, Mod+J, nested ordinary overlays, authority immediate
   and settled suspension, popover/selector fallback and native focus redirects.
 
-Register the exact case names in qualification.mjs when writing the runner;
-their Cartesian product with3 engines is the only qualifying set. Policy tests
+The exact38 case names are fixed in [contracts/required-scenarios.json](contracts/required-scenarios.json);
+copy that list into the standalone Hub qualifier, with a source-contract comment.
+Their Cartesian product with3 engines is the required114-pair set. Policy tests
 and live negative CLI runs prove that subsets/missing engines cannot pass.
 Preserve the failing pre-fix receipt and source patch; this red run must execute
 the TO-BE assertions rather than simply label old observations a passing test.
+
+Fixture construction is fixed as follows. All seven real helper binding sites
+must demonstrate their positive ordinary input effect; an inert/unready caller
+cannot pass. Use isolated page loads for each case/order, and reset only fixture
+request/callback counters after mount readiness, never real component state to
+hide a confirmation effect.
+
+| Real consumer / case | Seed and input | Positive effect after ordinary key |
+| --- | --- | --- |
+| DryRunPanel / IME-caller-dry-run | Seed skillEditorState with one non-condition ChapterEntry: id fixture-chapter, name Synthetic chapter, empty description/guide/context/outputDef, positionX/Y0; chapterEdges=[] and chapterToolMap={}. Keep skill description empty so its onMount suggestion request exits normally. Fill actual #dry-run-prompt. | One intercepted `/api/builder/ai/dry-run` POST returning `{output:'Synthetic output',durationMs:1,usage:{promptTokens:1,completionTokens:1}}`, followed by one `/api/builder/ai/analyze-run` POST returning `{dimensions:[],summary:'Synthetic analysis'}`; running/analyzing finish. Both confirmations produce neither request nor dryRun state. |
+| CrmHygiene / IME-caller-hygiene | Render fixes=[], groups=[], blanks=[{id:'fixture-contact',name:null,messages:0}]. Native-click its only .sec-toggle to expand blanks; fill .brow input. | One intercepted `/api/crm/cleanup/standardize` POST, synthetic200 JSON{}, then .brow.done. Confirmation leaves the unfinished row and sends0 requests. |
+| PinboardOverlay / IME-caller-pinboard-add | Assign typed workshopState.elements directly with one pinboard: instanceId fixture-board, type pinboard, position{x:0,y:0}, label Synthetic board, pinboardItems=[]. Set hostsState.activeHostId='fixture-host'; no real host/gateway connection. Pass elementId/onClose and fill its add input by localized placeholder. | Exactly one actual pin with typed text and cleared draft. Call existing flushDbSave() to flush the real local autosave; `workshop:autosave:fixture-host:elements` contains that one pin. Confirmation keeps elements/draft unchanged and no local-save/request effect. No active DB workspace is opened; the positive proof here is actual mutation+local autosave, not an invented PUT. |
+| PinboardOverlay / IME-caller-pinboard-comment | Same typed board with one pin `{id:'fixture-pin',content:'Synthetic pin',pinnedBy:'user',pinnedAt:1,upvotes:[],downvotes:[],comments:[]}`. Native-click Add comment, fill its comment input. | Exactly one comment and cleared comment draft; flushDbSave persists that state locally. Confirmation preserves0 comments/no local autosave. Record all intercepted requests separately. |
+| TaskPromptDialog / IME-caller-task-prompt | mode assign, agentName Synthetic agent, value bound to fixture state, onValueChange updates it; onSubmit increments a typed task-submit callback; onCancel closes fixture. Fill real textarea, then Ctrl+Enter. | Exactly one actual onSubmit invocation. The real Dialog keeps its existing dirty guard; this case does not use Escape to clean up, but closes its owned browser context. |
+| PipelineSidebar / IME-caller-pipeline | groupMode none, sortMode order, viewContext simulate, hasSections false, selectedSectionId null, layerMeta/stepStatus{}, sections/classicSteps[], activeStep0, testing/loading false, disabledIds empty Set,totalCount0; bind testPrompt; non-run callbacks are inert fixture functions. Fill actual simulate textarea. | Ctrl+Enter invokes actual onRunTest exactly once. Both confirmation variants invoke it0 times with all readiness prerequisites satisfied. |
+| ContactChat / IME-contact | Actual component rows=[], contactId fixture-contact, channel whatsapp; fill its real textarea. | Ordinary Enter creates one optimistic message and one intercepted contact message POST returning synthetic400 JSON `{error:'Synthetic fixture rejection'}`. Confirmations leave queue/draft unchanged and attempt0 POSTs. |
+
+For generic helper cases, both synthetic confirmation orderings must leave the
+parent bubble observer reachable and defaultPrevented false. Ordinary matching
+Enter invokes one callback, forwards original event/context, prevents default
+and stops propagation as before. Bare helper Shift/Ctrl/Meta/Alt variants do not
+submit; Mod helper bare Enter remains a native textarea newline. Mac Mod uses
+an explicitly emulated navigator.platform before module load; it is not Apple
+hardware proof. Unattached native form: real Enter submits exactly once to a
+fixture onsubmit handler that prevents navigation; no hotkey is attached there.
+
+ChatInput's menu case seeds `gw.agents=[{id:'fixture-agent',name:'Synthetic agent'}]`
+with userState.allowedAgentIds=null, while the synthetic page has no mapped org
+list and conn.connected=false. Type `@Syn`, wait for its real suggestion list,
+then confirm that both IME variants preserve draft/menu/reference count; real
+Enter chooses the suggestion once. Plain ChatInput Enter submits once; guarded
+Ctrl+Enter calls capture once, Shift+Enter remains newline, and current Alt+Enter
+semantics remain unchanged. AiPromptInput parent case supplies an ordinary Enter
+handler that records then preventDefaults, so its own submit stays0; composing
+Enter must not invoke that parent submit hook. Streaming confirmation must not
+call stop; ordinary Enter does once.
+
+D3's ordinary Dialog/Sheet fixtures explicitly use guardDismiss=false and blank
+fields. The separate dirty-guard compatibility case types text, observes the
+discard prompt, chooses Keep editing and then closes its owned fixture context;
+it never assumes dirty Escape closes the form. Authority dialogs use the actual
+authority-change class. Each lifecycle case records modal count, active focus,
+assistant panel/pill ownership and body overflow. Native focus-redirection uses
+the real opener focus handler; no synthetic animationend or native close event
+is dispatched. D2 fixture hosts use actual AppViewport, AiConversation/ChatBlocks
+and the FloatingAssistant transcript, with synthetic messages and no real send.
+
+For DISC-transcript, seed `ensureAgentChat('fixture-agent').messages` with an
+assistant turn containing Anthropic thinking, tool_use id fixture-web/name
+web_search/input{query:'synthetic'}, and text Synthetic answer. Add a user-role
+tool_result block with tool_use_id fixture-web and content JSON containing
+`[{url:'https://example.test/evidence',title:'Synthetic source'}]`. Keep conn
+disconnected, no liveTools/stream/loading/sending. Render that same turn/results
+through actual ChatBlocks inside AiConversation, then through the actual
+FloatingAssistant (personal-agent fixture id matches). Native-open the AiSteps
+header to reach its nested tool disclosure; require all three actual headers
+to exist, toggle, retain aria-expanded, and honor the floor. No source URL is
+followed and no chat callback is invoked. DISC-density-host switches actual
+AppViewport compact/comfortable densities: fine1440 retains24/24/26 and narrow
+or coarse remains44. DISC-no-detail renders AiToolCall with name only: header
+remains disabled/non-disclosing and aria-expanded absent.
 
 ### Phase 2 — D-01 composition boundaries
 
@@ -206,13 +268,42 @@ popover fallback, reparenting and focus-session code remain otherwise unchanged.
 
 ### Phase 5 — D-04 quiet profile
 
-Use a synthetic2,000-row actual DataTable in its own owned fixture, after heavy
-local gates/reviewers finish. Record machine load, mounted row count, layout
-events/main-task CPU attribution and first versus repeated far jumps. Use real
-keyboard input, not production data. Keep raw traces and separate cold/warm
-samples; do not call protocol/frame latency INP. If no reproducible root cause
-is established, document no warranted product optimization. Any proven fix needs
-the smallest explicit proposal/spec delta before editing virtualization.
+Reuse unchanged `tests/fixtures/modern-web-five/App.svelte?mode=table`, rebuilt
+from the candidate through its existing build.mjs into private output. It already
+uses actual DataTable:2,000 rows id0–1999, name Synthetic record N, amount2000-N,
+name/amount columns, stable row IDs, interactionMode grid, searchable, a650px
+host and AppViewport density compact. Preserve the default full variant and
+virtualization; do not substitute plain, fit height or a different overscan.
+
+Create only the private driver
+`.local/audits/2026-12-06-modern-web-deeper-build/profile-table.mjs` in the meta
+workspace. Run it after heavy local gates/reviewers finish, using one owned
+headless Chromium at1440x1000,dpr1,no-preference motion and the same pinned
+executable used for qualification. Deny external transport. Record available
+memory, CPU idle/load, source manifest and actual mounted [data-row-index] count;
+do not force the historical42 count by changing layout.
+
+Use5 fresh isolated browser contexts for cold samples. In each, navigate once
+to ?mode=table, wait for fonts and first grid cell, native-click that cell and
+assert logical row0. The first measured far jump is real Control+End, not bare
+End (which changes the column only). Completion requires row1999 rendered and
+the element named by the grid's aria-activedescendant having a closest
+[data-row-index="1999"] row, followed by2 frames.
+Then collect5 warm Control+Home→Control+End cycles in the same context; await
+row0 plus2 frames before each measured End, with no reload. Close the context
+before the next cold sample. This gives5 cold and25 warm samples.
+
+Around each measured jump collect Chromium CDP Tracing devtools.timeline,
+v8 and blink.user_timing plus Profiler CPU sampling. Add performance marks
+before the key and after the completion signal; save raw trace/CPU data and
+separate input-to-frame elapsed time, largest RunTask/EventDispatch and Layout/
+UpdateLayoutTree attribution within that span without double-counting nested
+durations. Do not label protocol/frame latency INP or extrapolate field impact.
+If CPU idle is below80% or available memory below4GiB, retain the load evidence
+and defer a quiet claim rather than optimize a loaded-host sample. If no
+reproducible root cause is established, document no warranted product change.
+Any proven fix needs the smallest explicit proposal/spec delta before editing
+virtualization; no optimization is pre-authorized by this profiling procedure.
 
 ### Phase 6 — Converge and qualify final heads
 

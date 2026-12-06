@@ -68,7 +68,8 @@ authority dialogs, native callback focus routing and top-layer fallback.
 ### Edge Cases
 
 - Safari may report compositionend before Enter with isComposing false and keyCode229.
-- Capture-phase Mod+Enter can act before a bubbling textarea guard.
+- A separate element-level Mod+Enter attachment can act before the delegated
+  textarea handler; this is listener ordering, not a capture-phase registration.
 - Parent keydown ownership, repeated keys, modifiers, suggestion selection and
   active-reply stop callbacks must not produce premature or duplicate effects.
 - The assistant may be reparented into a modal while focus is outside its panel.
