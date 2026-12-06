@@ -2,7 +2,7 @@
 status: draft
 verdict: pending
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-06
 repos: [minion_hub]
 source_proposal: 2026-11-19-hub-opinionated-erp-standards
 source_item: slices 0-2
@@ -16,15 +16,17 @@ source_item: slices 0-2
 use EGM for this."). This spec is an EGM design document; it replaces the Spec Kit package for
 this work at the owner's direction. Review reports live under `egm/` beside this file.
 
-**Evidence**: hub `origin/master` `3677e35a` (2026-11-20), and read-only production queries on
-2026-11-19 and 2026-11-20. File references are to the hub repository unless they start with
-`proposals/` or `specs/`.
+**Evidence**: AS-IS observations use Hub `3677e35a` and historical read-only production queries
+from 2026-11-19 and 2026-11-20. The December review uses drafts rebased on Hub master
+`8064731e2da501a9c89f818ad42a80ddeb446783` and synthetic fixtures. No production data was
+accessed during that review. File references are to Hub unless they start with `proposals/`
+or `specs/`.
 
 ## Terms
 
 | Term | Meaning here |
 |---|---|
-| App role | The Postgres role `app_ledger`. Every request runs its transaction as this role (`src/server/db/with-org-core.ts:96-99`). |
+| App role | The Postgres role `app_ledger`. Tenant-scoped ledger transactions use this role (`src/server/db/with-org-core.ts:96-99`). |
 | Owner role | The Postgres role that owns the tables: `postgres` in production and in local QA; the bootstrap user `minion_qc` in the CI native-Postgres lane. Migrations, seed scripts, repair scripts and integration-test setup connect as it. |
 | Stock ledger | The table `stk_ledger`: one append-only row per stock movement line. |
 | Document tables | `pos_tickets`, `pos_ticket_lines`, `pos_payments`. |
@@ -58,16 +60,17 @@ mechanical gate have held (proposal, "What already works"). Three gaps cost the 
 
 ## Goals
 
-- G1. A counted convention violation cannot increase without CI failing and naming the rule.
-- G2. One live stock entry per `(organization, source, sourceId)` is a database fact, whoever writes.
-- G3. Only the owner role can delete a row in the document tables, and only the owner role can
-  update or delete a stock ledger row.
-- G4. Every stock ledger row written after this change records its write time. Older rows carry
-  the earliest time they can have been written.
-- G5. Every write endpoint is either provably permission-gated or listed with the guard found in
-  it, a class, and a reason.
-- G6. Every error body produced by a shared mapper has the same fields, and a disabled module
-  answers the same status on every API route.
+- G1. A rise in a tracked source pattern fails CI and names the rule and file.
+- G2. The partial unique index prevents a second live stock entry with the same organization
+  and the same non-empty extracted `source` and `sourceId`.
+- G3. Named application and API roles lack destructive grants on the POS documents and ledger.
+  CI guards against new foreign-key cascades that would delete the protected children.
+- G4. New ledger rows that omit `created_at` receive the inserting transaction's start time,
+  separate from the posting date. Older rows can get an estimate in a separate backfill.
+- G5. Inventory named write methods not recognized by the central prefix table or a leading
+  local capability guard. Record uncertainty instead of treating it as authorization.
+- G6. Standardize responses from the listed mappers and hooks, preserving compatibility where
+  named. Standardize the module-disabled refusals listed under H7.
 
 ## Non-goals
 
@@ -126,30 +129,33 @@ Counters in H1:
 
 | Rule id | Counts | Matcher | Today |
 |---|---|---|---|
-| `native-confirm` | calls to the browser `confirm` | after stripping comments: `(^\|[^.\w$])confirm\(` or `(window\|globalThis)\.confirm\(`, not `function confirm(`; `.svelte` and `.ts` under `src` | 21 in 20 files |
-| `deprecated-modal` | files importing the deprecated `Modal` | import declarations, read with the TypeScript parser, naming `Modal.svelte` or `Modal` from `$lib/components/ui` | 22 files |
-| `raw-write-fetch` | `.svelte` files that send a write with raw `fetch` | `method: 'POST'\|'PUT'\|'PATCH'\|'DELETE'` within 300 characters after `fetch(` | set by the first run; about 130 |
+| `native-confirm` | direct calls spelled `confirm`, `window.confirm` or `globalThis.confirm` | TypeScript and Svelte syntax, including template expressions | 21 calls in 20 files |
+| `deprecated-modal` | files importing the deprecated `Modal` | TypeScript import declarations naming `Modal.svelte` or `Modal` from `$lib/components/ui` | 22 files |
+| `raw-write-fetch` | Svelte files with at least one direct raw write fetch | the call's own literal init with `POST`, `PUT`, `PATCH` or `DELETE` | 134 files |
+
+These are syntactic counts. They do not resolve aliases or dynamic fetch options, and the fetch rule
+tracks affected files, not the number of calls.
 
 One structural test ships in H1:
 
 - **Tick routes are listed.** Every directory `src/routes/api/**/tick/` with a `+server.ts` has a
   row in `SYSTEM_AUTOMATIONS` whose path, ignoring any query string, equals the route path.
   `/api/pulse/tick` gets its row: `{ path: '/api/pulse/tick', key: 'pulse', cadence: 'minute',
-  wiring: 'unscheduled' }` (owner decision 2). The autonomous-agents page renders a
-  title for every row from a hand-written map (`src/routes/(app)/agents/autonomous/+page.svelte:81-125,199`),
-  so the same change adds a `pulse` entry to that map and the message keys
-  `automation_pulse_title` and `automation_pulse_desc` in `messages/en.json` and `messages/es.json`.
-  The page then lists one more automation. Scheduled routes that do not end in `/tick` are
-  already listed by hand and are not checked.
+  wiring: 'unscheduled' }` (owner decision 2). This is a manifest entry, not a UI or runtime
+  enablement. Storybook **Qualification/House Rules Automations → Before and After** fails on
+  both base and draft: the existing page lacks title entries for `brain_vector_health` and
+  `marketplace_sync` and cadence labels for `five_minutes` and `weekly`. H1 does not fix that
+  rendering bug or claim a visible row. Routes that do not end in `/tick` are outside this check.
 
 H1b is one more structural test, separate so that it can be dropped without touching the harness:
 
-- **New tables carry the organization.** The test imports every schema module and reads each
-  table with `getTableConfig`. A table whose name is not on the frozen list of today's 158 names
-  must have `org_id` as non-null text and an index or primary key whose first column is `org_id`.
-  A platform-wide table is declared in an exceptions list with a reason. A frozen name that no
-  longer exists fails the test. Timestamps and status checks are not part of this test: recent,
-  reasonable tables differ on both.
+- **New enumerated tables carry the organization.** The test reads exported `PgTable` values
+  from `src/server/db/pg-*-schema.ts` and `src/server/db/pg-schema/*.ts`. A name outside the
+  167-table frozen list must have non-null SQL `text` `org_id`, not a UUID mapped to a TypeScript
+  string, and an index, primary key, or unique constraint beginning with `org_id`. A platform-wide
+  exception names an enumerated table and gives a reason. Missing frozen names fail the test.
+  SQL-only tables, tables outside the enumerated exports, status checks, and tenant behavior are
+  outside this source gate.
 
 ### S1 — data safety (H2, H3, H4)
 
@@ -157,10 +163,11 @@ Each item is its own migration and pull request, so each can be merged or held a
 
 **H2. One live entry per source.**
 - A partial unique index on `stk_entries (org_id, metadata->>'source', metadata->>'sourceId')`
-  for live entries where both keys are non-empty strings.
+  for `draft` or `submitted` entries where both JSON keys extract to non-empty text. This is
+  not a validation of the original JSON types.
 - Purpose: writers that skip the stock gate. Application requests already cannot create a
-  duplicate, so application code is not changed and no error mapping is added. A violation can
-  only come from a script or repair, and it surfaces as a database error there.
+  duplicate on the normal stock-gated paths reviewed. Application code and error mapping
+  are unchanged. A writer that bypasses that logic gets a unique violation on a duplicate.
 - The migration locks the table, raises listing any duplicate group, then creates the index
   (pattern: `20260909090200_stock_invoice_issue_identity.sql`, without its `BEGIN`/`COMMIT`: the
   runner already wraps each file in a transaction, `scripts/db-migrate-core.ts:17-23`).
@@ -171,34 +178,41 @@ Each item is its own migration and pull request, so each can be merged or held a
   `proposals/2026-11-14-hub-till-corrections-followups.md` stays open with a note that the index
   exists and the void race remains.
 
-**H3. Document rows are not deleted; stock ledger rows are final.**
-- `REVOKE DELETE` on the three document tables from `PUBLIC`, `anon`, `authenticated`,
-  `service_role` and `app_ledger`. UPDATE stays: void and in-place payment correction need it.
-- `REVOKE UPDATE, DELETE` on `stk_ledger` from `PUBLIC`, `anon`, `authenticated` and
-  `service_role`.
-- The grants are asserted by one new `it` in
-  `src/server/services/stock-corrections.sql.integration.test.ts` (model: `:284-300`). Its child
-  database replays every migration after the baseline. Lane `qa-native`, config
-  `vitest.qa-native-postgres.config.ts`. The file's entry in
-  `scripts/qc/native-postgres-manifest.ts:1177-1194` pins the assertion count, so the same change
-  sets `minimumAssertions: 14` and appends the new test's full name to `requiredBehaviors`.
-- A separate test file, `scripts/house-rules/no-new-cascade.test.ts`, rejects any migration newer
-  than this one that adds `on delete cascade` onto `pos_tickets`, `fin_invoices`, `stk_entries`,
-  `fin_purchases` or `stk_ledger`. Existing cascades are untouched. Because it is its own file,
-  H3 does not depend on H1.
-- Exception, written in the migration comment and in `rules.mjs` once H1 is merged: an
-  owner-requested sweep of test data runs as the owner role, snapshot first, in one transaction,
-  with stock balances rebuilt. The revoke does not block it.
+**H3. Document and stock-ledger grants.**
+
+- Revoke DELETE and TRUNCATE on `pos_tickets`, `pos_ticket_lines` and `pos_payments` from
+  `PUBLIC`, `anon`, `authenticated`, `service_role` and `app_ledger`. The app ledger role
+  keeps UPDATE for voids and payment corrections.
+- Revoke UPDATE, DELETE and TRUNCATE on `stk_ledger` from the same principals, including direct
+  UPDATE column grants. The app role keeps SELECT and INSERT. The migration aborts if a named
+  application or API role retains the forbidden privileges directly or through membership.
+  The QA-native test asserts effective privileges. Its manifest remains at 18 checks on the
+  reviewed draft, versus 17 on master.
+- `no-new-cascade.test.ts` scans later migrations for a protected referencing (child) table
+  with an ON DELETE CASCADE constraint. `document-cascades.sql` checks the replayed catalog,
+  including edges not spelled out as literal migration text. Protected children are tickets,
+  ticket lines, payments, invoices, stock entries, purchases, and stock ledger rows. The two
+  existing POS cascades from ticket to lines and payments remain unchanged.
+- This does not remove owner, unrelated privileged, or security-definer paths. An
+  owner-requested test-data sweep remains a separate exception with a snapshot and stock
+  balance rebuild.
 
 **H4. `stk_ledger.created_at`.**
-- Add the column nullable, fill existing rows, then set `NOT NULL DEFAULT now()`, with an
-  assertion in the migration that no row is null. The Drizzle model gains `createdAt`.
-- Fill value: the later of `posted_at` and the entry's `created_at` (owner decision 1). It is a lower bound for old rows, not the true
-  write time: a ledger row is written when its entry is submitted or cancelled, which is at or
-  after the entry's creation.
-- `job-stock-concurrency.sql.integration.test.ts:85` gains the column in its copied definition.
-  `stock.sourced-issue.test.ts:100` keeps the old definition and runs the H4 migration on top of
-  it, which is also how D10 is proven.
+
+- **Expansion at merge.** In a short metadata-only transaction, add nullable `timestamptz`
+  without a default, then set `DEFAULT now()`. No historical scan or rewrite runs under the
+  exclusive lock. The production build runs the migration before deploying the new code.
+  For inserts that omit the column, `now()` means the inserting transaction start, not the
+  wall-clock insertion or commit time. The Drizzle model and consumers accept null.
+- **Separate backfill after release.** An authorized operator uses the bounded script documented
+  in `docs/runbooks/stock-ledger-created-at-backfill.md`. Each invocation commits at most one
+  page. For rows with null `created_at`, use the later of `posted_at` and the same-org entry's
+  `created_at`. A missing entry can use a non-null `posted_at`. A wrong-org entry or no usable
+  timestamp blocks that page without a partial write. Historical values are estimates, not
+  proof of write time, especially for future-dated postings.
+- **Later contract.** Do not add NOT NULL in this release. Open a separate contract draft only
+  after the expansion is released. Before contract, verify both Hub runtimes, every writer,
+  backfill completion, zero remaining nulls, and an owner-reviewed rollout plan.
 
 ### S2 — write inventory and one error envelope (H5, H6, H7)
 
@@ -206,15 +220,15 @@ Each item is its own migration and pull request, so each can be merged or held a
 - `scripts/house-rules/write-inventory.ts` (TypeScript, loaded only by the test, so the `$server`
   alias resolves) walks `src/routes/api/**/+server.ts`, finds exported write methods, builds the
   URL from the directory with `[param]` replaced by `x`, and calls the real `apiWriteCapability`.
-- A **method** is covered when `apiWriteCapability` returns a capability for it, or when the text
-  of its exported handler contains `requireOrgCapability`. When the handler body cannot be
-  isolated, the file-level text is used and the entry is marked `fileLevel: true`. All 428
-  handlers are `export const`; 422 are inline functions and 6, in three files, name a function
-  declared in the same file, which the scan resolves. The fallback should therefore be unused.
-- `scripts/house-rules/write-inventory.json` has the shape
-  `{ "todoCeiling": n, "entries": [{ "file", "methods", "guard", "class", "reason", "fileLevel"? }] }`.
-  `guard` is the strongest helper found in the file, recorded as a fact: `requireAdmin`,
-  `requireAuth`, `ctx-only`, `assistant-principal`, `requireFeature`, `server-token`, `none`.
+- A **method** is recognized by the scanner when `apiWriteCapability` returns a capability, or
+  its local handler starts with a direct awaited call to the imported `requireOrgCapability`.
+  Imports, uncalled or conditional references, and another handler's checks do not satisfy that
+  pattern. Named external re-exports and unresolved local aliases are enumerated and listed as
+  unresolved when the prefix table does not cover them.
+- `scripts/house-rules/write-inventory.json` stores `todoCeiling` and entries with `file`,
+  `methods`, `guard`, `class`, `reason`, and optional `unresolvedMethods`. `guard` is a source
+  hint from the listed local handlers, not an assertion that a call is executed. The reviewed
+  count is 186 files/207 methods, 46 classified files, and 140 unclassified files.
 - Classes:
 
   | Class | Decision rule |
@@ -247,8 +261,8 @@ Each item is its own migration and pull request, so each can be merged or held a
 
   | Rule id | Matcher | Today |
   |---|---|---|
-  | `raw-request-json` | a `+server.ts` under `src/routes/api` exporting a write method, containing `request.json()` and not `parseBody(` | 142 files |
-  | `hand-401` | `if \(!\w+\) throw error\(401` | 347 |
+  | `raw-request-json` | local exported write handlers with direct `request.json()` calls | 150 methods in 144 files |
+  | `hand-401` | direct `throw error(401)` under a negated identifier, including braced forms | 353 guards in 247 files |
 
 **H6. One error envelope.**
 - `src/server/http/error-body.ts`: `errorBody(message, code, extra?)` returns
@@ -257,10 +271,12 @@ Each item is its own migration and pull request, so each can be merged or held a
 - The seven mappers build their bodies with `errorBody`. Each keeps its own status table, its own
   code vocabulary and its own way of returning (`json(...)` or `throw error(status, body)`).
   - POS, attachments, purchases, stock: `message` and `error` are the sentence, `code` the code.
-  - Scheduling: today the body is `{ message: <code> }`. After: `message` and `error` are the
-    error's sentence (`e.message`) and `code` is the old value. No client compares the old
-    `message` to a code.
-  - Sandbox: gains `message` and `code` (`'sandbox_invalid'`); `field` stays.
+  - Booking, series, and the POS appointments twin share the Scheduling mapper. On exhausted
+    package 409s, keep `message: 'package_exhausted'`, add the same token in `code`, and provide
+    the sentence in `error`. Other Scheduling mapper errors expose the sentence and the code.
+  - The Sandbox connection write, `PATCH /api/sandbox/elements/[id]` with `listens`, keeps its
+    old HTTP 400, `error: 'element not found'` and `field: 'id'`. It adds `message` and
+    `code: 'sandbox_invalid'`. This additive wire change remains subject to owner review.
   - Doors (`src/server/doors/http.ts`, serving the public endpoints read by external sites and
     the authenticated `/api/crm/doors` routes): `error` stays equal to the **code**, by passing
     `{ error: code }` as `extra`; `issues` stays, also in `extra`; `message` and `code` are added.
@@ -279,8 +295,10 @@ Each item is its own migration and pull request, so each can be merged or held a
 
   | Rule id | Matcher | Today |
   |---|---|---|
-  | `handbuilt-error-body` | under `src/routes`: `json\(\s*\{\s*error\b` in a file that does not import `errorBody` | set by the first run |
-  | `kit-in-services` | files under `src/server/services` with an import declaration from `@sveltejs/kit` | 41 files |
+  | `handbuilt-error-body` | Direct route `json` calls with an error field or literal coded refusal | 233 calls in 108 files in H6 |
+  | `kit-in-services` | Files under `src/server/services` importing `@sveltejs/kit` | 42 files |
+
+  The error-body counter does not prove every response uses the envelope.
 
 **H7. Module disabled answers 404.**
 - `requireModuleEnabled(ctx, moduleId)` in a new file `src/server/http/require-module.ts`. It
@@ -289,32 +307,28 @@ Each item is its own migration and pull request, so each can be merged or held a
   (`specs/003-agent-bridge-rbac-parity` chose 404). It is not placed in `modules.service.ts`:
   that would add a `@sveltejs/kit` import to a service (tripping `kit-in-services`), and about
   20 route tests mock that module with `isModuleEnabled` only.
-- The 43 call sites that answer 403 call it. The 78 that already answer 404 are not touched.
+- Convert the inline module-off 403s tracked on current master. The newer Scheduling writes
+  are `POST /api/scheduling/closures`, `POST /api/scheduling/closures/[id]/reopen`, and
+  `POST /api/scheduling/reconfirmations/[id]/close`. Each changes from 403 to
+  `404 module_disabled`. The common booking drawer and both Scheduling and POS calendars
+  distinguish module-off from a missing appointment and a genuine permission 403.
+- Stock correction preview and apply change `422 module_disabled` to `404 module_disabled`,
+  retaining the existing error/code/outcome body. Other 422 business refusals are unchanged.
+- The `inline-module-403` source count is zero in H7, down from 46 calls in 34 files on master.
+  Existing legacy 404s not converted by H7 can omit the structured code. The gate is not an
+  exhaustive check of every disabled-module response or a change to any permission decision.
 
-  | Shape | Call sites | Replacement |
-  |---|---|---|
-  | Single check | 28 | One call |
-  | Two consecutive checks (`pos/appointments/*`, 5 files) | 12 | Two calls |
-  | `pos/tickets/[id]/schedule:55-56` (a 404 line, then a 403 line) | 1 | One call for the 403 line |
-  | `scheduling/bookings/[id]/accrual:21` (`a \|\| b`) | 1 | Two calls |
-  | Shared helpers `scheduling/hr/_shared.ts:11`, `src/server/auth/scheduling-read.ts:11` | 2 | One call each |
+### Compatibility boundaries
 
-- Visible effect: on the affected routes `fetchJson` reports kind `unexpected` where it reported
-  `forbidden`. The page guard already keeps users out of a disabled module's pages.
-- Counter `inline-module-403`, baseline zero, scanning `src/routes` and `src/server`:
-  `error\(403,\s*['"][^'"]*module disabled`.
-
-### Invariants that must not change
-
-- No stored row is rewritten, except `stk_ledger.created_at` being filled once.
-- Every status code stays the same, except module-disabled 403 becoming 404 at the 43 call
-  sites, which through two shared helpers covers about 50 route files, read handlers included.
-- Every existing reader of `error` or `message` on an error body still finds a string there, and
-  the public doors endpoints still return the code in `error`.
-- What a user sees changes in two places only: scheduling errors that reached the user as a bare
-  code now show the sentence, and the autonomous-agents page lists the pulse automation.
-- Application stock posting behaves exactly as today.
-- Integration tests and seed scripts that delete document rows as the owner role keep working.
+- No migration rewrites stored rows at merge. The separate H4 backfill can update null
+  `stk_ledger.created_at` values only.
+- H6 preserves statuses at the listed mappers. H7 changes the named module-disabled refusals
+  to 404. Genuine permission failures, missing resources, and unrelated business refusals
+  keep their own status and meaning.
+- Public Doors still returns the legacy token in `error`. The exhausted-package token stays
+  in `message`. The Sandbox connection error keeps `error` and `field` intact.
+- H4 does not change the posting date, stock ordering, or valuation. H3 does not change the
+  owner-operated test-data sweep path. H1 records Pulse as unscheduled and makes no UI claim.
 
 ## DELTA
 
@@ -324,16 +338,16 @@ Each item is its own migration and pull request, so each can be merged or held a
 | D2 | A count falls and the baseline is not lowered → `stale` | Unit test on `diff` |
 | D3 | Committed tree equals committed baseline | Test over the real `src` |
 | D4 | A `/tick` route without a manifest row → fails | Test over the route tree; `/api/pulse/tick` listed |
-| D5 | A new table without `org_id` → fails | Unit test with a synthetic table; frozen list equals today's names |
+| D5 | Enumerated new table must use indexed non-null SQL text `org_id` | Synthetic missing column, UUID, wrong index order, org-leading unique and primary-key cases |
 | D6 | Second live entry for one source, written without the stock gate → database refuses | In `src/server/services/stock.sourced-issue.test.ts` (in-memory Postgres, ordinary unit lane): the test runs the new migration after the existing one, then a direct duplicate insert fails with a unique violation and a cancelled twin is allowed |
-| D7 | App role, `anon`, `authenticated`, `service_role` delete a document row → no privilege | `has_table_privilege` assertions in `stock-corrections.sql.integration.test.ts`, lane `qa-native` |
-| D8 | `anon`, `authenticated`, `service_role` update or delete a stock ledger row → no privilege | Same test |
-| D9 | A later migration adds a cascade onto a listed table → fails | Unit test with a synthetic migration text |
-| D10 | New stock ledger row → `created_at` set by default; no existing row null | In `stock.sourced-issue.test.ts`: seed a ledger row, run the H4 migration, assert the fill and the default; plus the assertion in the migration |
-| D11 | A new uncovered write endpoint → `new` | Unit test: inventory over a temporary route tree |
+| D7 | Named API/app roles cannot DELETE or TRUNCATE protected POS documents | Effective ACL assertions in QA-native; updates needed for voids remain |
+| D8 | Named API/app roles cannot UPDATE (including columns), DELETE or TRUNCATE the ledger | QA-native assertions plus PGlite direct and inherited grants |
+| D9 | A new foreign key would cascade-delete a protected child → fails | Direction fixtures and the replayed Postgres catalog assertion |
+| D10 | Historical rows remain nullable after expansion; new inserts default to transaction start; backfill handles inputs by page | PGlite SQL fixtures and real nullable ledger reader tests |
+| D11 | A new named method without recognized coverage is listed | Temporary route tree; external alias and method isolation regression fixtures |
 | D12 | `todo` count above the ceiling → fails | Unit test |
 | D13 | Each of the seven mappers and the hook → body has `message`, `error`, `code`; doors has `error === code` | Unit test per mapper; hook test |
-| D14 | Disabled module on an affected route → 404 `module_disabled` | Route test for one endpoint per module; counter at zero |
+| D14 | Listed disabled-module refusals become 404 `module_disabled` | Route and caller tests distinguish role and missing-row refusals; inline counter at zero |
 
 ## Proposed architecture
 
@@ -353,19 +367,15 @@ src/server/http/require-module.ts                   H7
 supabase/migrations/        three migrations: H2, H3, H4
 ```
 
-- **Matchers.** Text counters strip comments first. `walk`, `strip` and the diff logic are
-  copied from `scripts/dataset-read-baseline.mjs:53-67,136-152`, which does not export them; the
-  copy does not delete import statements. Import rules use the TypeScript parser, as
-  `src/server/services/pos-service-boundaries.test.ts:54` does, because six `Modal` imports span
-  lines. For a `.svelte` file the script block is extracted first.
+- **Matchers.** Browser-call and route-handler counters parse syntax instead of searching
+  arbitrary text. The Svelte parser distinguishes markup from executable expressions. The
+  raw module-off counter and migration DDL text scan remain bounded source checks.
 - **Fixtures.** Tests that need a violating file build it in a temporary directory and pass that
   directory as `root`. Nothing is written into `src`, because other gates walk `src` in parallel.
-- **Write inventory.** It imports the real `apiWriteCapability`, which already loads under vitest
-  (`rbac.service.test.ts`), so the test and the hook cannot disagree. Known blind spots, each
-  noted in the inventory file: handlers that re-export another route's handler, local wrappers
-  such as `hrCtx`, and catch-all routes scored as one URL.
-- **Why the database for S1.** A grant or an index holds whichever code path, script or future
-  agent reaches the table.
+- **Write inventory.** It uses the real prefix function and local handler syntax. It does not
+  execute handlers, expand wildcard exports or catch-all URLs, or resolve opaque wrapper code.
+- **Database enforcement.** The index and ACLs affect old and new runtimes once applied.
+  Review the exact predicate, effective privileges and any privileged bypasses before merge.
 
 ## Alternatives considered
 
@@ -415,12 +425,14 @@ Eight hub pull requests, each a draft until the owner merges.
 | H1b | New-table test | — | No |
 | H2 | Live-entry unique index | — | Yes: one index |
 | H3 | Revokes, grants test, no-new-cascade test | — | Yes: grants |
-| H4 | `stk_ledger.created_at` | — | Yes: one column, one fill |
+| H4 | Nullable `stk_ledger.created_at` and its default | — | Yes: schema only; separate operator backfill |
 | H5 | Write inventory, counters `raw-request-json` and `hand-401` | H1 | No |
 | H6 | Error envelope, counters `handbuilt-error-body` and `kit-in-services` | H5 | No |
 | H7 | Module disabled → 404, counter `inline-module-403` | H6 | No |
 
-Human approval at spec and at merge applies to H2, H3 and H4 (stock and sales data).
+Human approval at spec and at merge applies to H2, H3 and H4 (stock and sales data). The H4
+backfill and eventual NOT NULL contract are explicit later steps. This nested `spec.md` is
+linked from the proposal and PR. The root-only spec-index enumerator does not discover it.
 
 ## Out of scope
 
@@ -434,7 +446,7 @@ Human approval at spec and at merge applies to H2, H3 and H4 (stock and sales da
 
 1. **Fill value for `stk_ledger.created_at`** (2026-11-20: "sure, whatever makes more sense here"):
    the later of `posted_at` and the entry's `created_at`. In production 1,647 of 2,076 rows have a
-   posting date more than a day before their entry was created, so plain `posted_at` would be
+   posting date more than a day before their entry was created in the November evidence, so plain `posted_at` would be
    known to be too early for most rows. Neither value is the true write time.
 2. **`/api/pulse/tick` wiring** (2026-11-20: "unscheduled for now. Lets disable this
    personal-org-only feature until we begin working on it again."): the manifest row is
@@ -490,33 +502,26 @@ Human approval at spec and at merge applies to H2, H3 and H4 (stock and sales da
 
 ### H3 — revokes
 
-1. Migration `<ts>_pos_documents_no_delete.sql` with the two `REVOKE` statements and a comment
-   naming the owner-sweep exception.
-2. D7 and D8 as one `it` in `stock-corrections.sql.integration.test.ts`, with the manifest entry
-   updated as described under H3.
-3. `no-new-cascade.test.ts` (D9), copying the "no later migration contains X" pattern of
-   `brain-ann-storage-migration.test.ts:31-45`: for migration files with a version greater than this
-   migration's, no statement both references one of the five tables and contains
-   `on delete cascade`.
+1. Apply the named revokes and assert effective permissions, including column grants and
+   inherited memberships. Preserve the owner-sweep exception.
+2. Add QA-native D7 and D8 coverage and retain every existing assertion in the manifest.
+3. Test the protected referencing table and the delete action in migration text and in the
+   replayed catalog. Keep only the two existing POS edges grandfathered.
 
 ### H4 — stock ledger `created_at`
 
-1. Migration `<ts>_stk_ledger_created_at.sql`: `add column created_at timestamptz`; fill rows that
-   have an entry with `greatest(l.posted_at, e.created_at)`; fill rows with no entry with
-   `posted_at`; assert no null; `alter column created_at set default now()`, `set not null`.
-2. Drizzle model: `createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()`.
-3. Copied definitions as described under H4. Model and migration ship together: the schema
-   drift check (`ci.yml:713`) fails on a model column the database lacks.
-4. D10.
+1. Expand nullable, then set `DEFAULT now()` without a historical row update in the migration.
+2. Declare `createdAt: timestamp('created_at', { withTimezone: true }).defaultNow()` and keep
+   copied definitions and readers nullable.
+3. After expansion, run the separate bounded backfill only under operator authorization.
+4. Review D10 evidence and plan the later contract only after the release and backfill checks.
 
 ### H5 — write inventory
 
-1. `write-inventory.ts`: enumerate, detect methods with a copy of the export pattern at
-   `scripts/dataset-read-baseline.mjs:99-100` parameterised per method (it is not exported), isolate each exported handler's text with the TypeScript parser,
-   compute coverage per method, detect `guard`.
-2. Generate `write-inventory.json`; apply the classes above; set `todoCeiling` to the count.
-3. `write-inventory.test.ts`: D11, D12, and the real tree against the committed file.
-4. Add `raw-request-json` and `hand-401` to `rules.mjs` and the baseline.
+1. Enumerate named handlers with `route-write-ast.mjs`. Use the real prefix function and
+   recognize an awaited leading capability call in the local handler. Record unresolved methods.
+2. Rebuild `write-inventory.json`, retaining reviewed classifications, and run D11 and D12.
+3. Recount `raw-request-json` and `hand-401` by the corrected matcher.
 
 ### H6 — envelope
 
@@ -529,5 +534,5 @@ Human approval at spec and at merge applies to H2, H3 and H4 (stock and sales da
 ### H7 — module 404
 
 1. `src/server/http/require-module.ts` with a unit test.
-2. Replace the 43 call sites per the shape table; update route tests that asserted 403; D14.
+2. Replace tracked inline 403s, map typed Stock correction refusals, and cover affected callers and route tests; D14.
 3. Add `inline-module-403` at zero.

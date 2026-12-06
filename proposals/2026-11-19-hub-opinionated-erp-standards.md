@@ -203,7 +203,7 @@ only where neither fits. A source count is easy to dodge by renaming, so it is t
     | Stock on hand is not negative unless the organization allows it | Guard in `stock.service.ts` only | Check on `stk_bins`, or a trigger that reads the policy |
     | Payments on a ticket equal its total | Application code only. Production: all 154 tickets match (19 are zero-total with no payment row); no negative, zero or orphan payment. | A reconciliation test, not a constraint: split and wallet payments make a row-level check brittle |
     | Ledger child rows outlive their parent | Five cascade deletes (rule 2) | `RESTRICT`, one table at a time |
-    | A ledger row says when it was written, apart from the date it is posted to | Tickets, payments and ledger rows carry `submitted_at`, `paid_at`, `posted_at`. The stock ledger's `posted_at` can be set to a past date (`stock.service.ts:1145`), so the write time is lost there. | Add `stk_ledger.created_at`: nullable column, fill existing rows from `posted_at` (owner decision 2026-11-19), then `NOT NULL DEFAULT now()`. For rows already backdated the filled value is the posting date, not the true write time; the migration says so. The app role cannot update the ledger, so the fill runs in the migration. |
+    | A ledger row says when it was written, apart from the date it is posted to | Tickets, payments and ledger rows carry `submitted_at`, `paid_at`, `posted_at`. The stock ledger's `posted_at` can be set to a past date (`stock.service.ts:1145`), so the write time is lost there. | Spec 138 expands with nullable `stk_ledger.created_at` and a transaction-start `DEFAULT now()`. Backfill after release in bounded batches using the later of `posted_at` and the same-org entry's creation marker, with a non-null posting-date fallback for missing entries. These are historical estimates. NOT NULL is a later contract. |
     | Money columns are bounded and carry a currency | 64 unbounded `numeric` columns; 8 of 16 money tables have a currency | Per the money spec (rule 4) |
     | The Drizzle model states the constraints the database has | Foreign keys declared on 42 of 300 `*_id` columns; 45 tables have no model. Production holds 16 backup copies (see "Production check" below) | Declare them; backup copies follow the retirement steps below |
 
@@ -315,7 +315,7 @@ Test: adding a `confirm(` call in a route fails the test and names the counter.
 - Rule 2, gates only: the migration check against new cascades on ledger tables; revoke DELETE on
   tickets and payments after a scan confirms no caller.
 - Rule 9: the new-table test with every current table grandfathered.
-- Rule 10, one item: `stk_ledger.created_at`, filled from `posted_at`.
+- Rule 10: nullable `stk_ledger.created_at` expansion with a transaction-start default, followed by a separately operated historical backfill. The later NOT NULL contract is outside this release.
 - A test that every tick route has a row in the automations manifest (`/api/pulse/tick` is missing).
 - The three page counters, and the POS void moved to `ConfirmDialog`.
 
