@@ -1,11 +1,11 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
+  import type { FieldName } from './FormField.svelte';
 
   export type InputSize = 'sm' | 'md' | 'lg' | 'touch';
-  export interface InputProps {
+  export type InputProps = FieldName & {
     value?: string;
     type?: 'text' | 'email' | 'password' | 'number' | 'search' | 'url' | 'tel';
-    label?: string;
     placeholder?: string;
     helper?: string;
     error?: string;
@@ -19,7 +19,7 @@
     trailing?: Snippet;
     oninput?: (event: Event) => void;
     [key: string]: unknown;
-  }
+  };
 
   const SIZE: Record<InputSize, string> = {
     sm: 'h-[var(--control-height-sm)] px-2.5 text-[length:var(--font-size-label)]',
@@ -36,6 +36,8 @@
     value = $bindable(''),
     type = 'text',
     label = '',
+    labelledBy,
+    ariaLabel,
     placeholder,
     helper,
     error,
@@ -61,6 +63,8 @@
         </span>
       {/if}
       <input
+        aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
         {...rest}
         {type}
         {placeholder}

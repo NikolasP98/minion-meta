@@ -1,13 +1,13 @@
 ---
 id: 2026-11-20-hub-stock-exchange-spec
 title: Trade products with a supplier (canje) — one movement, products out and in, value carried over
-stage: spec
-status: draft
+stage: done
+status: shipped
 pass: 1
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-05
 repos: [minion_hub]
-verdict: pending
+verdict: approved
 type: feature
 tags: [ui, data]
 ---
@@ -25,7 +25,13 @@ scenarios. FigCraft demo: [stock-exchange.figcraft](142-stock-exchange/stock-exc
 
 ## Verification
 
-Per the DELTA table in the Spec Kit spec. Plan and tasks follow owner approval of the demo.
+Per the DELTA table in the Spec Kit spec. Shipped in hub #705 (`b4d2e383`, merged 2026-11-23). [tasks.md](142-stock-exchange/tasks.md) T001–T011 are done; T012 waits on a staff recount.
+
+## Out of scope
+
+- Cash paid or received on top of a trade. Record it as a separate payment or purchase.
+- Carrying value by each item's reference price instead of by quantity (possible follow-up).
+- Editing a canje draft, which depends on spec 141.
 
 ## Human gates
 

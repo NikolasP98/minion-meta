@@ -1,12 +1,12 @@
 ---
 id: 142-stock-exchange
 title: Trade products with a supplier (canje) — one movement, products out and in, value carried over
-stage: spec
-status: draft
-verdict: pending
+stage: done
+status: shipped
+verdict: approved
 pass: 1
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-05
 repos: [minion_hub]
 tags: [ui, data]
 related: [141-stock-entry-drafts, 124-stock-correction-workflow, 125-stock-readable-movements]
@@ -18,7 +18,7 @@ related: [141-stock-entry-drafts, 124-stock-correction-workflow, 125-stock-reada
 
 **Created**: 2026-11-20
 
-**Status**: Draft
+**Status**: Shipped. The owner asked on 2026-11-23 to merge the code once CI was green. Hub #705 (`b4d2e383`) merged on 2026-11-23 and is live after a redeploy. Recording the FACES trade (T012) is still open.
 
 **Input**: Owner, 2026-11-20:
 - "Regarding stock, FACES traded in product in exchange for another product: sent away: 20 filler; got back: 20 volume"

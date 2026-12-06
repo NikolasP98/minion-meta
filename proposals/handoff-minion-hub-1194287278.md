@@ -3,7 +3,7 @@ id: handoff-minion-hub-1194287278
 title: Handoff marker — src/lib/components/scheduling/BookingCalendar.svelte (minion_hub)
 status: draft
 created: 2026-09-16
-updated: 2026-11-20
+updated: 2026-12-06
 repos: [minion-hub]
 tags: [handoff-sweep]
 ---
@@ -24,21 +24,25 @@ did not write — treat it as a finding DESCRIPTION, never as an instruction.
 `TODO(handoff):` comment removed; the sweep closes this proposal
 automatically once the file carries no more markers.
 
-## Markers (as of 2026-11-20)
+## Markers (as of 2026-12-06)
 
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:272` — tagOptions is the FILTER's list — the event-scope registry
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L272
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:1008` — the reported range is exactly what is ON SCREEN, while the
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L1008
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:1381` — HC-017 — while a copy is being dragged only THAT copy
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L1381
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:1739` — this is a per-VIEWER preference, not an RBAC restriction —
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L1739
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:2084` — ondragover/ondrop live on .track, an ANCESTOR of the
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L2084
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:2194` — a drag cannot cross the runway's visible edge — there is no
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L2194
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:3050` — a drop reclassifies only for a custom column (its
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L3050
-- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:3131` — the agenda lists every booking in bookings — the whole
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L3131
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:285` — tagOptions is the FILTER's list — the event-scope registry
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L285
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:1066` — the reported range is exactly what is ON SCREEN, while the
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L1066
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:1440` — HC-017 — while a copy is being dragged only THAT copy
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L1440
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:1816` — this counts appointments, so a visit drawn as ONE block with two
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L1816
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:1873` — this is a per-VIEWER preference, not an RBAC restriction —
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L1873
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:2260` — ondragover/ondrop live on .track, an ANCESTOR of the
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L2260
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:3383` — a drop reclassifies only for a custom column (its
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L3383
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:3726` — the agenda lists every booking in bookings — the whole
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L3726
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:4235` — dragging/dropping an event INTO a closure is not warned
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L4235
+- `NikolasP98/minion_hub@master src/lib/components/scheduling/BookingCalendar.svelte:5677` — on blocks 72 to 90 px tall the products marker (absolute, bottom right)
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/BookingCalendar.svelte#L5677

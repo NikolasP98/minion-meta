@@ -44,3 +44,4 @@ One hub PR, branch `feat/142-stock-exchange`, base `master`. Run the gates in th
 ## After deploy (owner-gated)
 
 - [ ] T012 Record the FACES trade (20 HA Saypha Filler → 20 HA Saypha Volume, supplier per the owner) as a canje, only after the owner confirms how it relates to the 18/11 count.
+  - Waits on a staff recount of Filler and Volume; first check that the 02/12 stock count did not already absorb the trade.

@@ -1,12 +1,13 @@
 ---
 id: postmerge-minion-hub-bd7700d5dd6a
 title: "Post-merge finding — todo-handoff in src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)"
-status: approved
+status: closed
 created: 2026-10-11
-updated: 2026-10-11
+updated: 2026-12-06
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+closed_reason: "marker is absent and proposal is still approved — closing"
 ---
 
 # Post-merge finding — todo-handoff in `src/server/services/inbox/rules/visit-unpaid.ts`
