@@ -30,9 +30,9 @@ parallel: heavy gates and reviewers run sequentially in this workspace.
 ## Profile and qualify
 
 - [x] T013 Profile D-04 quietly in a synthetic2,000-row DataTable; keep first/warm/CPU/layout evidence and avoid speculative optimization.
-- [ ] T014 Run full new matrix plus unchanged original87 matrix on the same final candidate; execute missing/filter negative controls.
+- [x] T014 Run full new matrix plus unchanged original87 matrix on the same final candidate; execute missing/filter negative controls.
 - [ ] T015 Run full unit/type/build/architecture/governance/Storybook/a11y/format and all10 meta gates sequentially.
-- [ ] T016 Finish separate Standards/Spec review, validation-only no-mistakes and official custody recovery; preserve/requalify final returned head.
+- [x] T016 Finish separate Standards/Spec review, validation-only no-mistakes and official custody recovery; preserve/requalify final returned head.
 - [ ] T017 Publish validated meta/Hub PRs to dev/master, handle conflicts/review/real CI until ready for owner review; do not merge.
 - [ ] T018 Converge spec/task state and open-items ledger; deliver private before/after reports, exact heads/PRs, release QA and deeper outcomes separately.
 
