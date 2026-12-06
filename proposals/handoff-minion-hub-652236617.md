@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-652236617
 title: Handoff marker — src/lib/components/ai/AiSteps.svelte (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-5cccbb733080
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]

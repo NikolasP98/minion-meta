@@ -7,6 +7,7 @@ updated: 2026-12-06
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+duplicate_candidate: handoff-minion-hub-72257088
 ---
 
 # Post-merge finding — todo-handoff in `src/lib/components/ai/AiPromptInput.svelte`
@@ -40,3 +41,9 @@ The `TODO(handoff)` marker at `src/lib/components/ai/AiPromptInput.svelte` is re
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/765
 - file: `src/lib/components/ai/AiPromptInput.svelte`
 - checked: 2026-12-06
+
+## Merged from handoff-sweep duplicate
+
+handoff-minion-hub-72257088 (handoff-ledger sweep) filed the same marker;
+its only unique content was a direct line-anchored source link:
+https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ai/AiPromptInput.svelte#L109

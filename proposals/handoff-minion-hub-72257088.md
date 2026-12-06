@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-72257088
 title: Handoff marker — src/lib/components/ai/AiPromptInput.svelte (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-241291f7535c
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]

@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-3738054680
 title: Handoff marker — src/lib/hotkeys/index.ts (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-f217c814ff78
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]

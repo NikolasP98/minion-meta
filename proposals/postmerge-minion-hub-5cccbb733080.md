@@ -7,6 +7,7 @@ updated: 2026-12-06
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+duplicate_candidate: handoff-minion-hub-652236617
 ---
 
 # Post-merge finding — todo-handoff in `src/lib/components/ai/AiSteps.svelte`
@@ -49,3 +50,9 @@ I'll check the proposal to understand what "coarse-pointer floor" means in conte
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/765
 - file: `src/lib/components/ai/AiSteps.svelte`
 - checked: 2026-12-06
+
+## Merged from handoff-sweep duplicate
+
+handoff-minion-hub-652236617 (handoff-ledger sweep) filed the same marker;
+its only unique content was a direct line-anchored source link:
+https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ai/AiSteps.svelte#L142

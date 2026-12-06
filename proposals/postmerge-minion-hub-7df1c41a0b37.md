@@ -7,6 +7,7 @@ updated: 2026-12-06
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+duplicate_candidate: handoff-minion-hub-1425810643
 ---
 
 # Post-merge finding — todo-handoff in `src/lib/components/ai/AiSources.svelte`
@@ -49,3 +50,9 @@ The handoff flag identifies a pointer-event accessibility gap in the AiSources c
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/765
 - file: `src/lib/components/ai/AiSources.svelte`
 - checked: 2026-12-06
+
+## Merged from handoff-sweep duplicate
+
+handoff-minion-hub-1425810643 (handoff-ledger sweep) filed the same marker;
+its only unique content was a direct line-anchored source link:
+https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/ai/AiSources.svelte#L71
