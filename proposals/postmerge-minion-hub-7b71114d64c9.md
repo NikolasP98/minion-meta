@@ -1,12 +1,14 @@
 ---
 id: postmerge-minion-hub-7b71114d64c9
 title: "Post-merge finding — todo-handoff in src/server/services/crm-guardians.service.ts (minion_hub)"
-status: draft
+status: merged
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+duplicate_candidate: handoff-minion-hub-3266885471
+merged_into: handoff-minion-hub-3266885471
 ---
 
 # Post-merge finding — todo-handoff in `src/server/services/crm-guardians.service.ts`
