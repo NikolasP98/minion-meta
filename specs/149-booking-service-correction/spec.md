@@ -86,9 +86,9 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 
 **Adopt an appointment that staff already made (27/11 precedent):**
 
-1. From the original appointment, staff choose **Usar una cita existente**, then pick the replacement from eligible appointments in the same visit. This action never creates an appointment.
+1. From the original appointment drawer’s **…** menu, staff choose **Usar una cita existente**, then pick the replacement from eligible appointments in the same visit. Do not add a second adoption button to the drawer body. This action never creates an appointment.
 2. The preview names both appointments and shows that the replacement stays active and the original is retired. It identifies the line that stays on, or is re-linked to, the replacement, and shows which stock moves will be reversed, issued or kept. The replacement's service comes from the appointment staff selected.
-3. Staff confirm once. The replacement is completed if needed. The original stops appearing as an active visit member or an appointment pending payment. Its ID and before-state remain auditable through the receipt, which links both IDs.
+3. Staff confirm once. The replacement is completed if needed. The original leaves the active visit and pending-payment lists. Keep it as one collapsed **Cita retirada** line under **Servicios de la visita**, with no appointment actions. Expand it to see its former service and the correction receipt, which links both IDs.
 
 **At checkout (prevent the mistake):**
 
@@ -97,7 +97,7 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 
 ### Rules
 
-- **Money never moves.** A correction changes the appointment, its reservation or issued stock, and its link to a sale line. It never changes prices, totals, payments, payment dates or fiscal documents. If the charged line is a different service at a different price, the sheet says so and points to the sale correction (spec 124/120). It does not re-price anything.
+- **Money never moves.** A correction changes the appointment, its reservation or issued stock, and its link to a sale line. It never changes prices, totals, payments, payment dates or fiscal documents. If correcting the charged line would change the agreed amount, refuse without writes and show the linked sale as the next step (spec 124/120). A catalogue-price difference alone is not a reason to charge again when the correct service was already sold and only the appointment or link is wrong. The same-price guard still applies if the charged line itself needs substitution. The [price-difference decision brief](price-difference.md) evaluates a future commercial workflow. It does not change this rule or approve a price adjustment.
 - **In-place correction keeps the original appointment ID.** Update title, event type and product together. The server chooses the stock case:
   1. *Appointment not completed*: change the service and **re-accrue** the open reservation to the new service's recipe. This also fixes AS-IS item 2 for every edit of the service, not only corrections.
   2. *Completed, stock issued*: in **one transaction**, cancel the issued movement (append reversal rows, never delete ledger history), release the old accruals and issue the correct recipe under the same appointment. Its new realized accruals point to the new entry. Change the service, reconcile the sale line and write the correction receipt in that transaction.
@@ -137,7 +137,7 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 | D8 | Spec 126 visit stock and sold facets agree after a correction (old rows `released`, new rows realized) | facet regression test on the incident fixture |
 | D9 | `cancelEntryInTx` releases `realized` reservations whose `realized_entry_id` is the cancelled movement (booking-sourced only); the appointment can then be deleted | SQL integration: complete → cancel movement → reservation `released`, `deleteBooking` succeeds |
 | D10 | Hint rule = completed + unlinked appointment AND same-client same-day live service line with no appointment; never a name comparison | unit test with the incident fixture (fires) and an "Afinamiento completo on individual" fixture (silent) |
-| D11 | "Usar una cita existente": one transaction retires the original, reconciles the sale line and completes or retains the replacement with one correct realized stock issue | SQL integration on the 27/11 state plus already-issued replacement and refusal fixtures. One active visit member, one link and no duplicate issue |
+| D11 | "Usar una cita existente": one transaction retires the original, reconciles the sale line and completes or retains the replacement with one correct realized stock issue | SQL integration on the 27/11 state plus already-issued replacement and refusal fixtures. One active visit member, one link and no duplicate issue. Mounted test: enter adoption from **…** and check the retired original renders as one collapsed, non-actionable history line with a receipt link |
 | D12 | A visit member created with a start time in the past is flagged in the drawer ("Esta cita ya pasó: ¿completar?") instead of sitting as `accepted` | mounted test; coordinate with spec 134/135 |
 | D13 | Correct an already-linked, wrong service at the same price without altering totals, payments or fiscal records. Refuse a price-changing substitution | SQL integration on a synthetic POS-2026-00184 fixture plus a different-price refusal fixture |
 
@@ -165,7 +165,10 @@ Show the owner a self-contained Spanish desktop and phone demo of both drawer pa
 2. Deleting a booked line at the till keeps the appointment pending ("it can be paid later or separately"). No dialog.
 3. Service choice uses the house Picker primitive ("a primitive picker element that should pop out"), not an inline list.
 
-## Owner decision (2026-12-06, item 78)
+## Owner decisions (2026-12-06, item 78 and demo follow-up)
 
 4. How should a service correction work? **"Change it on the same appointment, plus a way to adopt a replacement staff already made"**. This is a narrow exception to spec 116's replacement convention. Neither mode reopens a closed appointment.
 5. Approve spec 149 for build with that answer (design demo first)? **"Yes"**. This is build approval after the demo gate, not merge approval.
+6. Where should staff start adoption? **"in the ... menu"**. Put **Usar una cita existente** in the original appointment drawer’s **…** menu.
+7. How should the original appear after adoption? **"collapsed line"**. Keep the retired appointment visible as one collapsed history line in the visit, outside its active services.
+8. What if the price changes? **"hmmm we need to consider the logistics and business logic for this in detail."** No repricing policy was approved. See the [price-difference decision brief](price-difference.md).

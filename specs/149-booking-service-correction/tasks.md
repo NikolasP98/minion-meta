@@ -18,9 +18,9 @@ The owner approved [spec.md](spec.md) on 2026-12-06: correct on the same appoint
 - [ ] T015 Idempotency and concurrency test (D5).
 - [ ] T016 Routes `…/service-correction/preview` and `…/service-correction` with typed refusals and Spanish messages.
 - [ ] T017 Detail read adds a `serviceCorrectionHint` (completed, unlinked appointment and exactly one eligible unlinked service line on a same-client, same-day live sale). Add tests for the incident and intentional name mismatch (D10).
-- [ ] T019 `BookingServiceCorrectionSheet.svelte` + drawer hint + kebab item (D6). Use the house Picker for in-place service choice and show an explicit existing-appointment selection for adoption. Mounted test, Storybook story, i18n es/en.
+- [ ] T019 `BookingServiceCorrectionSheet.svelte` + drawer hint + kebab item (D6). Use the house Picker for in-place service choice and open the existing-appointment selector from **… → Usar una cita existente**. Mounted test, Storybook story, i18n es/en.
 - [ ] T020 Spec 126 facet regression on the fixture (D8).
-- [ ] T021 Browser check on the local QA stack at 390 px and 1280 px: drawer → Picker or replacement selector → preview → confirm → receipt. Verify the surviving appointment, retired original (adoption only), sale link and stock views agree.
+- [ ] T021 Browser check on the local QA stack at 390 px and 1280 px: drawer → Picker or replacement selector → preview → confirm → receipt. Verify the surviving appointment, sale link and stock views agree. For adoption, start from **…**, confirm the original is a single collapsed, non-actionable history line and expand it to reach the receipt.
 - [ ] T052 Adoption (D11): the POS-2026-00180 fixture keeps the already-linked sale line and realizes exactly one correct issue. Also test re-linking a valid line, keeping an already-issued entry, rejecting an ineligible replacement or ambiguous stock/links, and rolling back an injected failure. Include a race with an in-place correction.
 - [ ] T054 Same-price service substitution (D13): synthetic POS-2026-00184 fixture updates the linked service without changing monetary/fiscal fields. Different-price substitution refuses without writes.
 

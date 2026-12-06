@@ -36,7 +36,7 @@
 
 ### UI
 
-- `BookingDetailDrawer.svelte`: precise unlinked-sale hint plus "Corregir servicio…" in the kebab menu. For in place, use the house `Picker` (single, `serviceColumns()`). Offer "Usar una cita existente" when the original is completed and an eligible replacement exists. Let staff select and identify the replacement before confirmation.
+- `BookingDetailDrawer.svelte`: precise unlinked-sale hint plus "Corregir servicio…" in the kebab menu. For in place, use the house `Picker` (single, `serviceColumns()`). Offer "Usar una cita existente" in the same **…** menu when the original is completed and an eligible replacement exists. Let staff select and identify the replacement before confirmation. After adoption, show the original under the visit as one collapsed **Cita retirada** history line with a receipt link on expansion.
 - Window setting: `pos_settings.service_correction_window_hours` (additive column, default 24). `pos_settings` has `pos_settings_lock_*` statement triggers, so check that the update trigger admits the new column. Add a field in POS settings (owner/admin) and set FACES to 168 in a one-row data step at deploy (owner-approved 2026-11-26).
 - New `BookingServiceCorrectionSheet.svelte` (house `Modal`/drawer, reason chips, preview table). Reuse `CorrectionFlow.svelte` patterns for preview → confirm → receipt. Show the surviving appointment, what happens to the old one, any sale link change, and whether each stock entry is reversed, issued or kept. Deliver a static desktop and phone demo of both paths before Hub implementation.
 - S2: `SellCart.svelte`, with a booking badge + swap button opening `Picker` on lines that have `bookingId`; trash keeps the appointment pending (toast only); `submitTicket` carries `bookingServiceChanges[]`, applied through case 1 inside the ticket transaction.
@@ -55,5 +55,5 @@
 
 - **Spec 126 facets read accruals.** Flipping old rows to `released` must keep its "posted" view right. Test D8 covers it.
 - **Draft entries from failed realizes (case 3)** must not leave two active source entries. Re-plan inside the transaction and refuse `manual_review` when two exist.
-- **Retirement touches booking consumers.** Verify calendar, client history, visit membership, unpaid scheduling queues, spec 126 stock facets and spec 133 sale links. The retired appointment is not actionable, and the correction receipt provides its history.
+- **Retirement touches booking consumers.** Verify calendar, client history, visit membership, unpaid scheduling queues, spec 126 stock facets and spec 133 sale links. The retired appointment is not actionable or counted as active or pending payment. In the visit, its collapsed history line expands to the previous service and correction receipt.
 - **Detached issues and fiscal descriptions.** Refuse uncertain stock attribution and do not rewrite a fiscal document even when the internal line description changes. Prove that the preview says this before confirmation.
