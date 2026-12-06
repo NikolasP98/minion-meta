@@ -31,11 +31,21 @@ parallel: heavy gates and reviewers run sequentially in this workspace.
 
 - [x] T013 Profile D-04 quietly in a synthetic2,000-row DataTable; keep first/warm/CPU/layout evidence and avoid speculative optimization.
 - [x] T014 Run full new matrix plus unchanged original87 matrix on the same final candidate; execute missing/filter negative controls.
-- [ ] T015 Run full unit/type/build/architecture/governance/Storybook/a11y/format and all10 meta gates sequentially.
+- [x] T015 Run full unit/type/build/architecture/governance/Storybook/a11y/format and all10 meta gates sequentially.
 - [x] T016 Finish separate Standards/Spec review, validation-only no-mistakes and official custody recovery; preserve/requalify final returned head.
-- [ ] T017 Publish validated meta/Hub PRs to dev/master, handle conflicts/review/real CI until ready for owner review; do not merge.
-- [ ] T018 Converge spec/task state and open-items ledger; deliver private before/after reports, exact heads/PRs, release QA and deeper outcomes separately.
+- [x] T017 Publish validated meta/Hub PRs to dev/master, handle conflicts/review/real CI until ready for owner review; do not merge.
+- [x] T018 Converge spec/task state and open-items ledger; deliver private before/after reports, exact heads/PRs, release QA and deeper outcomes separately.
 
 Dependency order: T001–T004 → T005 → T006–T008 → T009–T010 → T011–T012 →
 T013 → T014–T018. Each story keeps its own executable proof; the delivery slice
 combines shared-boundary regression qualification into one Hub PR and one meta PR.
+
+
+Convergence assessed the current implementation against this spec, plan and
+constitution after implementation and qualification. No remaining build task was
+found; no Convergence section or duplicate task was appended. Separate Dialog
+redirect and deliberate hybrid-input observations retain their exact-site TODOs
+and draft proposals. Broader QA and automated-review infrastructure limits are
+reported without treating them as passed checks or expanding this runtime slice.
+The task checkbox and delivery-state bookkeeping above were updated after that
+append-only assessment; final metadata checks still run on the resulting head.
