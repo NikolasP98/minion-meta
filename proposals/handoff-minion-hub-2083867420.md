@@ -27,7 +27,7 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-06)
 
-- `NikolasP98/minion_hub@master src/server/services/inbox/rules/visit-unpaid.ts:86` — proven against the pure isStaleCompleted/isVisitFunded unit
-  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/inbox/rules/visit-unpaid.ts#L86
-- `NikolasP98/minion_hub@master src/server/services/inbox/rules/visit-unpaid.ts:126` — see appointment-overdue.ts — same unwired deep-link param.
-  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/inbox/rules/visit-unpaid.ts#L126
+- `NikolasP98/minion_hub@master src/server/services/inbox/rules/visit-unpaid.ts:40` — proven on real SQL in visit-unpaid.pg.test.ts (PGlite) and
+  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/inbox/rules/visit-unpaid.ts#L40
+- `NikolasP98/minion_hub@master src/server/services/inbox/rules/visit-unpaid.ts:73` — see appointment-overdue.ts — same unwired deep-link param.
+  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/inbox/rules/visit-unpaid.ts#L73
