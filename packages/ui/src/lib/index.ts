@@ -32,7 +32,7 @@ export type {
   SemanticValue,
 } from './Badge.svelte';
 export type { CardElevation, CardPadding } from './Card.svelte';
-export type { FormFieldProps, FormFieldControl } from './FormField.svelte';
+export type { FormFieldProps, FormFieldControl, FieldName } from './FormField.svelte';
 export type { InputProps, InputSize } from './Input.svelte';
 export type { TextareaProps, TextareaSize } from './Textarea.svelte';
 export type { SelectProps, SelectOption, SelectSize } from './Select.svelte';

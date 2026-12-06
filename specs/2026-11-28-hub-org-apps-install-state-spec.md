@@ -2,12 +2,12 @@
 id: 2026-11-28-hub-org-apps-install-state-spec
 title: Which apps an org has added — the record and the rule, with no visible change (Apps program P1)
 stage: spec
-status: draft
-verdict: pending
+status: approved
+verdict: approved
 type: feature
 pass: 2
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-06
 repos: [minion_hub, minion-meta]
 tags: [data, logic]
 proposal: 2026-11-26-hub-apps-clinic-package
@@ -18,6 +18,8 @@ proposal: 2026-11-26-hub-apps-clinic-package
 ## 0. Product
 
 Owner (2026-11-28): "All orgs inherently have all modules, just unlocked via what UI they decide to pull." P1 records which apps each org has added (Clinic, plus an unlisted Extras for today's other modules) and makes a module's pages depend on it. Every existing and new org gets both, so nothing visible changes.
+
+Owner approval (2026-12-06): "Yes, approve and build". This approval covers implementation, not the production dry-run or merge.
 
 Board stub for the Spec Kit feature **[`specs/156-org-apps-install-state/`](156-org-apps-install-state/spec.md)**.
 

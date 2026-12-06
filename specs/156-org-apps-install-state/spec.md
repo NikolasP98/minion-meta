@@ -1,8 +1,8 @@
 ---
-status: draft
-verdict: pending
+status: approved
+verdict: approved
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-06
 repos: [minion_hub]
 tags: [data, logic]
 source_proposal: 2026-11-26-hub-apps-clinic-package
@@ -15,7 +15,7 @@ source_item: P1
 
 **Created**: 2026-11-28
 
-**Status**: Draft, pass 2 (after EGM design review, report in meta `.local/egm/2026-11-28-org-apps-p1/`). Program approved by the owner on 2026-11-28 (proposal `2026-11-26-hub-apps-clinic-package`). Tagged **data** (a new record and a backfill for every org): the owner approves this spec before code and merges the PR.
+**Status**: Approved, pass 2 (after EGM design review, report in meta `.local/egm/2026-11-28-org-apps-p1/`). The owner approved the program on 2026-11-28 (proposal `2026-11-26-hub-apps-clinic-package`) and this slice on 2026-12-06 ("Yes, approve and build"). Tagged **data** because it adds a record and backfills every org. The owner merges the PR. The production dry-run was not approved.
 
 **Input**: Owner (verbatim, 2026-11-26/28): "a new org essentially has 1 page (agent chat page) and the user would go to the marketplace (rebrand to "apps" …) the user installs the "Clinic" package" · "Start with Finances, Inventory, POS/Sales, Scheduling, Team, Marketing/CRM" · "All orgs inherently have all modules, just unlocked via what UI they decide to pull." · "No uninstall, just remove the UI."
 

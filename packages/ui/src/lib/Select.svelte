@@ -1,5 +1,6 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
+  import type { FieldName } from './FormField.svelte';
 
   export type SelectSize = 'sm' | 'md' | 'lg' | 'touch';
   export interface SelectOption {
@@ -7,9 +8,8 @@
     label: string;
     disabled?: boolean;
   }
-  export interface SelectProps {
+  export type SelectProps = FieldName & {
     value?: string;
-    label?: string;
     helper?: string;
     error?: string;
     placeholder?: string;
@@ -23,7 +23,7 @@
     children?: Snippet;
     onchange?: (event: Event) => void;
     [key: string]: unknown;
-  }
+  };
 
   const SIZE: Record<SelectSize, string> = {
     sm: 'h-[var(--control-height-sm)] px-2.5 text-[length:var(--font-size-label)]',
@@ -40,6 +40,8 @@
   let {
     value = $bindable(''),
     label = '',
+    labelledBy,
+    ariaLabel,
     helper,
     error,
     placeholder,
@@ -58,6 +60,8 @@
 
 {#snippet fieldControl(field: FormFieldControl)}
     <select
+      aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
       {...rest}
       id={field.id}
       disabled={field.disabled}

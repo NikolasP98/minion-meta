@@ -1,11 +1,11 @@
 ---
 id: 2026-11-20-hub-reminder-negation-followup-spec
 title: Reminder negation follow-up — agent confirms, asks how to proceed, reports to staff
-stage: spec
-status: draft
+stage: deploy
+status: merged
 pass: 1
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-05
 repos: [minion_hub]
 verdict: approved
 type: feature
@@ -22,7 +22,8 @@ The canonical [Spec Kit specification](139-reminder-negation-followup/spec.md) c
 
 ## Verification
 
-- Plan: next (`/speckit-plan`) after owner approval.
+- Slices 1–4 merged and deployed 2026-11-25 (hub #724, #728, #729, #730). §6 (skip late reminders, failure alert) merged 2026-12-04 in hub #773.
+- Not sending yet: the go-live steps are listed at the top of the [Spec Kit specification](139-reminder-negation-followup/spec.md).
 
 ## Out of scope
 
