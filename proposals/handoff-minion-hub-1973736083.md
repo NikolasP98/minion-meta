@@ -28,5 +28,5 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-06)
 
-- `NikolasP98/minion_hub@master src/server/services/pos-emission-mapping.ts:111` — accountant to confirm whether a 100%-discounted PRODUCT must be
-  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/pos-emission-mapping.ts#L111
+- `NikolasP98/minion_hub@master src/server/services/pos-emission-mapping.ts:117` — accountant to confirm whether a 100%-discounted PRODUCT must be
+  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/pos-emission-mapping.ts#L117
