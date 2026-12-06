@@ -99,25 +99,25 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29581
 - `NikolasP98/minion-meta@dev rankings/index.json:29678` — Client ID Metadata Documents (CIMD) are not supported",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29678
-- `NikolasP98/minion-meta@dev rankings/index.json:35153` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35153
-- `NikolasP98/minion-meta@dev rankings/index.json:35219` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35219
-- `NikolasP98/minion-meta@dev rankings/index.json:35251` — qualify provider sign-in and file drops in installed OS webviews",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35251
-- `NikolasP98/minion-meta@dev rankings/index.json:35941` — the plan button is gated on pos:create, but server-side",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35941
-- `NikolasP98/minion-meta@dev rankings/index.json:38444` — ${owner} not implemented in audit.sql.integration.test.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38444
-- `NikolasP98/minion-meta@dev rankings/index.json:38832` — assistant opens this party form via ?new=1, but POST",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38832
-- `NikolasP98/minion-meta@dev rankings/index.json:38998` — resourceId is only ever set from the calendar's",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38998
-- `NikolasP98/minion-meta@dev rankings/index.json:39233` — ties at identical microsecond timestamps could skip a row'",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L39233
-- `NikolasP98/minion-meta@dev rankings/index.json:43445` — a'",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43445
-- `NikolasP98/minion-meta@dev rankings/index.json:48309` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L48309
-- `NikolasP98/minion-meta@dev rankings/index.json:51352` — qualify deliberate mixed mouse/touch to Space",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L51352
+- `NikolasP98/minion-meta@dev rankings/index.json:35120` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35120
+- `NikolasP98/minion-meta@dev rankings/index.json:35186` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35186
+- `NikolasP98/minion-meta@dev rankings/index.json:35218` — qualify provider sign-in and file drops in installed OS webviews",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35218
+- `NikolasP98/minion-meta@dev rankings/index.json:35908` — the plan button is gated on pos:create, but server-side",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35908
+- `NikolasP98/minion-meta@dev rankings/index.json:38411` — ${owner} not implemented in audit.sql.integration.test.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38411
+- `NikolasP98/minion-meta@dev rankings/index.json:38799` — assistant opens this party form via ?new=1, but POST",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38799
+- `NikolasP98/minion-meta@dev rankings/index.json:38965` — resourceId is only ever set from the calendar's",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38965
+- `NikolasP98/minion-meta@dev rankings/index.json:39200` — ties at identical microsecond timestamps could skip a row'",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L39200
+- `NikolasP98/minion-meta@dev rankings/index.json:43412` — a'",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43412
+- `NikolasP98/minion-meta@dev rankings/index.json:48276` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L48276
+- `NikolasP98/minion-meta@dev rankings/index.json:51319` — qualify deliberate mixed mouse/touch to Space",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L51319
