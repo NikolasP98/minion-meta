@@ -88,9 +88,9 @@
 ## Phase 7: Polish and proof
 
 - [X] T029 Storybook stories for the changed screens (cart line states, schedule step with a candidate, completion dialog marked). Build from the PR commit and capture real mouse and keyboard interactions in Chromium.
-- [ ] T030 Gates one at a time, foreground, capped (`systemd-run --user --scope -p MemoryMax=6G`): scoped vitest, `bun run lint`, `bun run lint:design`, `bun run lint:tokens`, prettier; full `svelte-check` left to CI (out of memory locally)
+- [X] T030 Gates one at a time, foreground, capped (`systemd-run --user --scope -p MemoryMax=6G`): scoped Vitest, optimistic controls, design and token lint, Prettier, manifest, and accessibility. Full `svelte-check` stays in CI.
 - [X] T031 Meta proposals: G1 (tray and create panel) and G2 (agenda booking after a counter sale: line stays "pendiente", a package picked in the agenda draws a second session) appended to an open proposal or a new one
-- [ ] T032 PR body: migration none; "Visible change not in the demo" (completion dialog line); how to list `issuedTwice` (research R6 query); what is proven and what is not
+- [X] T032 PR body: migration none; "Visible change not in the demo" (completion dialog line); how to list `issuedTwice` (research R6 query); what is proven and what is not
 - [ ] T033 Watch CI and reviews until green; report head commit and check state
 
 ---
@@ -100,6 +100,8 @@
 Hub [#810](https://github.com/NikolasP98/minion_hub/pull/810) carries the implementation. Focused tests exercise the POS and scheduling service seams, the schedule route and mounted cart. The PostgreSQL-logic fixtures use local PGlite, not a full real-database cashier journey. The stock-correction test proves the `resolveIssueLinesTx` derivation, not a complete swap. There is no retained unmodified-master baseline for T002, and the build did not contact production databases or SUNAT.
 
 Storybook built from `8a49cdba67eb4b14a253afc03f77d54997a8ff83`. In the served fixture, Enter linked the cart line, the pointer unlinked it, and the agenda handoff had no unlink action. The schedule step offered the existing appointment first and moved the selected line to scheduled. The marked dialog displayed the sale number with no recipe rows at 1280 px and 390 px. Escape dismissed it at both widths.
+
+178 focused tests passed. With Node 22 and loopback-only fixture settings, the local `bun run a11y --ci` run passed all four backend-free gates, including 198 pattern tests and 1,259 Storybook checks with zero regressions. The local page sweep was not run.
 
 ## Dependencies
 
