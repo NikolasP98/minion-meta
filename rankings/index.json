@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T19:52:47.050Z",
+	"generatedAt": "2026-12-06T20:17:46.509Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -501,6 +501,39 @@
 			"scoredAt": "2026-08-31T08:01:35.926Z"
 		},
 		{
+			"key": "pr:minion_hub#813",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#813 fix(crm): AI features work again after the default model was retired, and outages show an error",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/813",
+			"sourceUpdatedAt": "2026-12-06T19:54:00Z",
+			"sourceFingerprint": "e15f5f664b977935d3256e29ac4c8b464a60dc10d6a9347cbc7ba2bf44041601",
+			"score": 85,
+			"band": "critical",
+			"axes": {
+				"criticality": 9,
+				"importance": 8,
+				"impact": 8
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 8,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Nine CRM/doors/reminder AI features are currently broken in production because the default model was retired, and this PR is a scoped, spec-backed, thoroughly proven hotfix.",
+			"evidence": [
+				"OpenRouter stopped serving google/gemini-2.5-flash, breaking nine default-model AI paths in production",
+				"Hotfix spec minion-meta specs/161-retired-model-defaults/spec.md names skipped Spec Kit stages",
+				"Per-feature probe table shows 0 cut-offs and correct parsing across all nine features after the fix"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:17:46.309Z"
+		},
+		{
 			"key": "pr:minion-meta#931",
 			"kind": "pr",
 			"stage": "development",
@@ -803,39 +836,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-17T06:47:14.143Z"
-		},
-		{
-			"key": "pr:minion_hub#813",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#813 fix(crm): AI features work again after the default model was retired, and outages show an error",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/813",
-			"sourceUpdatedAt": "2026-12-06T19:50:38Z",
-			"sourceFingerprint": "b18f665b30c8f570466502aba2517edbf872afe4519893de4971d4ae0277d90d",
-			"score": 82,
-			"band": "high",
-			"axes": {
-				"criticality": 9,
-				"importance": 8,
-				"impact": 7
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 8,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Production outage fix for a retired default AI model breaking nine CRM/doors/reminder features, backed by per-feature probe evidence.",
-			"evidence": [
-				"OpenRouter retired google/gemini-2.5-flash, breaking nine AI-dependent features",
-				"Per-feature probe table documents parse rates before and after the fix",
-				"References hotfix spec specs/161-retired-model-defaults naming bypassed stages"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T19:52:46.851Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-807f018d50fd",
@@ -9802,6 +9802,76 @@
 			"scoredAt": "2026-12-05T13:40:45.986Z"
 		},
 		{
+			"key": "pr:minion_hub#796",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#796 fix(scheduling): drawer service cards on phones: name and price first, price never over the duration",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/796",
+			"sourceUpdatedAt": "2026-12-06T19:56:44Z",
+			"sourceFingerprint": "5973dab0874c8a912e83670b0bdc9968e250468860fd39d8170a5d45eb5f9eaa",
+			"score": 57,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 5,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"pr:minion_hub#821"
+			],
+			"rationale": "This is one of two explicit alternative fixes for the same production drawer bug and is pending a single owner A/B decision, so it should be evaluated jointly with #821 rather than as an independent goal.",
+			"evidence": [
+				"Production bug: service names measure 0 px at 390 px, price overlaps duration, Remove button is cut off",
+				"PR text states 'Option B (#821) is a separate draft on the same master... The two PRs are alternatives for the owner decision'",
+				"Story-based proof and accessibility checks pass on the rebased head"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:17:46.309Z"
+		},
+		{
+			"key": "pr:minion_hub#821",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#821 fix(scheduling): compact appointment service actions into one menu (option B)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/821",
+			"sourceUpdatedAt": "2026-12-06T19:56:54Z",
+			"sourceFingerprint": "9e2590c9d25c85448db2fdb67617e42b4598ce2c80e2216b69fa1aca14b3dd9b",
+			"score": 57,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 5,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"pr:minion_hub#796"
+			],
+			"rationale": "Explicitly a standalone alternative to #796 for the same drawer bug, awaiting the same owner decision, so it belongs in one combined evaluation rather than being ranked separately.",
+			"evidence": [
+				"PR states 'Option B is a standalone alternative to #796' and 'Do not merge it alongside #796'",
+				"Proof covers keyboard paths, accessibility gates, and 71/71 focused/mounted tests",
+				"Marked as draft, explicitly for an A/B decision, not a final merge candidate"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:17:46.309Z"
+		},
+		{
 			"key": "pr:minion-meta#1105",
 			"kind": "pr",
 			"stage": "development",
@@ -14946,6 +15016,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:11.873Z"
+		},
+		{
+			"key": "pr:minion_hub#825",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#825 fix(channels): show reply controls on Hub-linked WhatsApp accounts",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/825",
+			"sourceUpdatedAt": "2026-12-06T20:12:27Z",
+			"sourceFingerprint": "b940d7e259512e9d78925771a23b92f12a08a01e0481341885db3b5cd11e9ac4",
+			"score": 50,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Fixes a real UI/config bug for Hub-linked WhatsApp accounts with solid test proof, though its real-world effect is currently limited by an unrelated gateway config flag.",
+			"evidence": [
+				"Hub-linked WhatsApp cards hid Receive-only, Allowlist, and Open controls; Edit wrote a legacy field with no runtime effect",
+				"43 focused tests pass after the fix, with design/token/optimistic-control gates passing locally",
+				"'Not covered' notes that without CHANNEL_CONFIG_SOURCE set, a Hub save does not override the gateway's JSON DM policy"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:17:46.309Z"
 		},
 		{
 			"key": "proposal:2026-08-17-hub-funnel-atomic-write",
@@ -20265,76 +20368,6 @@
 			"scoredAt": "2026-12-05T13:28:16.923Z"
 		},
 		{
-			"key": "pr:minion_hub#796",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#796 fix(scheduling): drawer service cards on phones: name and price first, price never over the duration",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/796",
-			"sourceUpdatedAt": "2026-12-06T19:15:46Z",
-			"sourceFingerprint": "a2ca8410db795c8531fd5936248380289d7713d4616039b90a36ca2c4940c744",
-			"score": 46,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion_hub#821"
-			],
-			"rationale": "Alternative A for the same broken mobile drawer layout as #821; the pending owner decision makes these one goal.",
-			"evidence": [
-				"option A, with actions visible on the card",
-				"Option B (#821) is a separate draft on the same master",
-				"alternatives for the owner decision"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T19:18:09.178Z"
-		},
-		{
-			"key": "pr:minion_hub#821",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#821 fix(scheduling): compact appointment service actions into one menu (option B)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/821",
-			"sourceUpdatedAt": "2026-12-06T19:15:52Z",
-			"sourceFingerprint": "b2e491639a7b8b429739119998fec5f83f7c62b06118625faa84792cabb6781f",
-			"score": 46,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion_hub#796"
-			],
-			"rationale": "Alternative B for the same mobile drawer layout problem as #796; forms one goal pending the owner's A/B decision.",
-			"evidence": [
-				"standalone alternative to #796",
-				"Do not merge it alongside #796",
-				"20 px shorter than A in the same fixture"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T19:18:09.178Z"
-		},
-		{
 			"key": "proposal:2026-08-13-crm-customers-server-pagination",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -24406,6 +24439,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T01:25:33.204Z"
+		},
+		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "1e4eeae5a76f3defc1c5a56a95e186e182089da6f71928d9fdfee360a41c5174",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "This single proposal bundles at least 17 unrelated TODO markers spanning disparate domains (RLS transactions, audit trails, scheduling closures, SSR branding, gateway binding, retry logic), making it unspecified and non-actionable as one goal.",
+			"evidence": [
+				"Markers cover at least 17 distinct lines across unrelated concerns: RLS transaction client, audit-less unlocks, agenda closures, F1 mapping cutover, message bot flags, instalment cancellation",
+				"Each marker is quoted as a finding description, not a scoped task, with no single verifiable outcome tying them together"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:17:46.309Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3443913000",
@@ -35943,37 +36008,6 @@
 			"scoredAt": "2026-12-06T01:19:16.630Z"
 		},
 		{
-			"key": "proposal:handoff-minion-hub-1973736083",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Handoff marker — src/server/services/pos-emission-mapping.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-1973736083.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "c807926146b6ed4e1df7e749b03445f6754242c3fc2a1e4aa7af877e8789da51",
-			"score": 35,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 3,
-				"impact": 3
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 1
-			},
-			"confidence": 4,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Single marker asks an accountant to resolve a fiscal-discount edge case before any code change can even be scoped.",
-			"evidence": [
-				"accountant to confirm whether a 100%-discounted PRODUCT must be"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:23:58.499Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-d4a019b21d9a",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -45495,6 +45529,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T01:21:27.505Z"
+		},
+		{
+			"key": "proposal:handoff-minion-hub-1973736083",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Handoff marker — src/server/services/pos-emission-mapping.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-1973736083.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "5146d70370eb49ed198b3bed853e4936d4892f2331933cba3b7aa9d1fe3b33fd",
+			"score": 28,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 3,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "The open end requires an accountant's business decision on a discount edge case before any code change can be specified, so the current code-fix framing cannot proceed as-is.",
+			"evidence": [
+				"Marker text: 'accountant to confirm whether a 100%-discounted PRODUCT must be...'",
+				"Single narrow marker in pos-emission-mapping.ts with no resolution path until the business question is answered"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:17:46.309Z"
 		},
 		{
 			"key": "proposal:handoff-minion-hub-2083655976",
@@ -56615,38 +56681,6 @@
 			"scoredAt": "2026-12-06T01:29:09.266Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "b701646b6876559aaf517307939e2ec3292209844d12ed326cc78073fa3e4baa",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 0
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is an automated sweep misreading quoted strings inside a generated data file (rankings/index.json) as real TODO(handoff) markers, not an actionable engineering task.",
-			"evidence": [
-				"Markers are fragments like 'an unlock deletes the row and leaves no audit trace' quoted from rankings/index.json, a generated ranking data file, not source code",
-				"Definition of done is just removal of markers from a data file the sweep itself produced"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T19:19:47.868Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-3236367837",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -56965,70 +56999,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
-		},
-		{
-			"key": "run:minion_hub#47693783372",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47693783372",
-			"sourceUpdatedAt": "2026-12-06T19:49:29Z",
-			"sourceFingerprint": "31f8ccdab4fdfd7a07950c1a9c74adf306852cb00a967f8a0427d0d5d1ecaf32",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 2,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Routine CI pipeline status for a push to master, not an independent actionable goal.",
-			"evidence": [
-				"kind=run, stage=testing, title storybook-deploy",
-				"in_progress status triggered by a push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T19:52:46.851Z"
-		},
-		{
-			"key": "run:minion_hub#47693783474",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47693783474",
-			"sourceUpdatedAt": "2026-12-06T19:49:58Z",
-			"sourceFingerprint": "c6bf43115a179deefbef012cbdf4be73da8fbc38cb45a1f9ca317f29b4899c1d",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 0,
-				"implementation": 0
-			},
-			"confidence": 2,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "Routine CI run tracking a push to master, not a standalone goal to prioritize.",
-			"evidence": [
-				"kind=run, stage=testing, title CI",
-				"in_progress status triggered by a push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T19:52:46.851Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
