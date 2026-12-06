@@ -1,11 +1,11 @@
 ---
 id: 2026-11-20-hub-record-lock-policy-spec
 title: Record lock policy — after X days, month close, SUNAT, or webhook
-stage: spec
-status: draft
+stage: deploy
+status: shipped
 pass: 1
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-05
 repos: [minion_hub]
 verdict: approved
 type: feature
@@ -22,7 +22,7 @@ The canonical [Spec Kit specification](140-record-lock-policy/spec.md) contains 
 
 ## Verification
 
-- Plan: next (`/speckit-plan`) after owner approval.
+- Slices 1–4 shipped 2026-11-25 (hub #723, #731, #732, #733). Slices 5 and 6 are not built; each needs owner confirmation.
 
 ## Out of scope
 
