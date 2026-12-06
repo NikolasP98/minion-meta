@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-d1381674803d
 title: "Post-merge finding — todo-handoff in src/lib/components/ui/foundations/Dialog.svelte (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
