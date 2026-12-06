@@ -81,46 +81,46 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L13400
 - `NikolasP98/minion-meta@dev rankings/index.json:14018` — prove the virtual env modules stay empty against the canary",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L14018
-- `NikolasP98/minion-meta@dev rankings/index.json:15466` — per-booking check, not the groupId-merged visit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15466
-- `NikolasP98/minion-meta@dev rankings/index.json:15498` — provider filter — only 'susii' invoices count; tax-ledger (sunat-sire)",
+- `NikolasP98/minion-meta@dev rankings/index.json:15433` — per-booking check, not the groupId-merged visit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15433
+- `NikolasP98/minion-meta@dev rankings/index.json:15465` — provider filter — only 'susii' invoices count; tax-ledger (sunat-sire)",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15465
+- `NikolasP98/minion-meta@dev rankings/index.json:15498` — /api/pos/shifts/auto-close ... missing from this list",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15498
-- `NikolasP98/minion-meta@dev rankings/index.json:15531` — /api/pos/shifts/auto-close ... missing from this list",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L15531
-- `NikolasP98/minion-meta@dev rankings/index.json:18475` — these rows, the shift dialog opened from them and the unscheduled sheet have",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18475
-- `NikolasP98/minion-meta@dev rankings/index.json:18708` — Retain tombstones until provider write-quiescence",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18708
-- `NikolasP98/minion-meta@dev rankings/index.json:24469` — spec 039 marker in dataset-ctx.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24469
-- `NikolasP98/minion-meta@dev rankings/index.json:24504` — honor the shared coarse-pointer floor; meta proposals/2026-12-01-hub-modern-web-deeper.md D-02",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24504
-- `NikolasP98/minion-meta@dev rankings/index.json:24601` — apps that still have a connection are never pruned; add an unused-for-90-days",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24601
-- `NikolasP98/minion-meta@dev rankings/index.json:24636` — honor the shared coarse-pointer floor; meta proposals/2026-12-01-hub-modern-web-deeper.md D-02",
+- `NikolasP98/minion-meta@dev rankings/index.json:18442` — these rows, the shift dialog opened from them and the unscheduled sheet have",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18442
+- `NikolasP98/minion-meta@dev rankings/index.json:18675` — Retain tombstones until provider write-quiescence",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18675
+- `NikolasP98/minion-meta@dev rankings/index.json:24436` — spec 039 marker in dataset-ctx.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24436
+- `NikolasP98/minion-meta@dev rankings/index.json:24471` — honor the shared coarse-pointer floor; meta proposals/2026-12-01-hub-modern-web-deeper.md D-02",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24471
+- `NikolasP98/minion-meta@dev rankings/index.json:24568` — apps that still have a connection are never pruned; add an unused-for-90-days",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24568
+- `NikolasP98/minion-meta@dev rankings/index.json:24603` — honor the shared coarse-pointer floor; meta proposals/2026-12-01-hub-modern-web-deeper.md D-02",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24603
+- `NikolasP98/minion-meta@dev rankings/index.json:24636` — the confirmed root cause (QA-stack app logs) was' is incomplete in src/routes/api/pos/settings/+server.ts"
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24636
-- `NikolasP98/minion-meta@dev rankings/index.json:24669` — the confirmed root cause (QA-stack app logs) was' is incomplete in src/routes/api/pos/settings/+server.ts"
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24669
-- `NikolasP98/minion-meta@dev rankings/index.json:24800` — honor the shared coarse-pointer floor; meta proposals/2026-12-01-hub-modern-web-deeper.md D-02",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24800
-- `NikolasP98/minion-meta@dev rankings/index.json:28490` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28490
-- `NikolasP98/minion-meta@dev rankings/index.json:28522` — dialog names the VISIT's service titles, not every...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28522
-- `NikolasP98/minion-meta@dev rankings/index.json:28623` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28623
-- `NikolasP98/minion-meta@dev rankings/index.json:29375` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29375
-- `NikolasP98/minion-meta@dev rankings/index.json:29472` — Client ID Metadata Documents (CIMD) are not supported",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29472
-- `NikolasP98/minion-meta@dev rankings/index.json:34913` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L34913
-- `NikolasP98/minion-meta@dev rankings/index.json:34979` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L34979
-- `NikolasP98/minion-meta@dev rankings/index.json:35011` — qualify provider sign-in and file drops in installed OS webviews",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35011
-- `NikolasP98/minion-meta@dev rankings/index.json:35733` — the plan button is gated on pos:create, but server-side",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35733
+- `NikolasP98/minion-meta@dev rankings/index.json:24767` — honor the shared coarse-pointer floor; meta proposals/2026-12-01-hub-modern-web-deeper.md D-02",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24767
+- `NikolasP98/minion-meta@dev rankings/index.json:28457` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28457
+- `NikolasP98/minion-meta@dev rankings/index.json:28489` — dialog names the VISIT's service titles, not every...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28489
+- `NikolasP98/minion-meta@dev rankings/index.json:28590` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28590
+- `NikolasP98/minion-meta@dev rankings/index.json:29342` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29342
+- `NikolasP98/minion-meta@dev rankings/index.json:29439` — Client ID Metadata Documents (CIMD) are not supported",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29439
+- `NikolasP98/minion-meta@dev rankings/index.json:34880` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L34880
+- `NikolasP98/minion-meta@dev rankings/index.json:34946` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L34946
+- `NikolasP98/minion-meta@dev rankings/index.json:34978` — qualify provider sign-in and file drops in installed OS webviews",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L34978
+- `NikolasP98/minion-meta@dev rankings/index.json:35700` — the plan button is gated on pos:create, but server-side",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35700
 - `NikolasP98/minion-meta@dev rankings/index.json:38204` — ${owner} not implemented in audit.sql.integration.test.ts",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38204
 - `NikolasP98/minion-meta@dev rankings/index.json:38333` — no org business-hours/timezone table exists yet",
@@ -129,11 +129,11 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38625
 - `NikolasP98/minion-meta@dev rankings/index.json:38791` — resourceId is only ever set from the calendar's",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38791
-- `NikolasP98/minion-meta@dev rankings/index.json:43237` — a'",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43237
-- `NikolasP98/minion-meta@dev rankings/index.json:47560` — plain limit, newest-first — no server pagination. Fine at...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47560
-- `NikolasP98/minion-meta@dev rankings/index.json:47936` — duplicates the b.qty <= i.reorder_level predicate",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47936
-- `NikolasP98/minion-meta@dev rankings/index.json:48098` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L48098
+- `NikolasP98/minion-meta@dev rankings/index.json:43205` — a'",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43205
+- `NikolasP98/minion-meta@dev rankings/index.json:47593` — plain limit, newest-first — no server pagination. Fine at...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47593
+- `NikolasP98/minion-meta@dev rankings/index.json:47969` — duplicates the b.qty <= i.reorder_level predicate",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47969
+- `NikolasP98/minion-meta@dev rankings/index.json:48131` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L48131
