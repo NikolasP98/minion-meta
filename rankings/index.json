@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T14:17:08.014Z",
+	"generatedAt": "2026-12-06T14:47:06.604Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -4880,39 +4880,6 @@
 			"scoredAt": "2026-11-30T05:18:34.345Z"
 		},
 		{
-			"key": "pr:minion_hub#695",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#695 feat(stock): one live stock movement per sale or booking is enforced by the database",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/695",
-			"sourceUpdatedAt": "2026-11-20T22:38:02Z",
-			"sourceFingerprint": "68560716055cecdb7d8f20ce3fa187db62f775c7dd951a41df9a2ba1bec97a62",
-			"score": 63,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A production migration closing a real duplicate-stock-entry risk, backed by an audited pre-merge check and passing tests.",
-			"evidence": [
-				"Production dedup check returned 0 rows on 2026-11-20",
-				"29 of 29 tests pass including new duplicate-rejection cases",
-				"Every writer of metadata.source was audited for the race"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-04T23:47:32.993Z"
-		},
-		{
 			"key": "pr:minion_hub#696",
 			"kind": "pr",
 			"stage": "development",
@@ -6117,6 +6084,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T05:18:34.345Z"
+		},
+		{
+			"key": "pr:minion_hub#695",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#695 feat(stock): one live stock movement per sale or booking is enforced by the database",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/695",
+			"sourceUpdatedAt": "2026-12-06T14:31:52Z",
+			"sourceFingerprint": "1be5ef3747f4f5c1764378f2e39633e38a77f7a1b00e2a9c7ca1d4f83c4d0c05",
+			"score": 62,
+			"band": "medium",
+			"axes": {
+				"criticality": 7,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 7
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Database-level uniqueness constraint closes a data-integrity gap left by an incomplete application guard, with tests passing and a clear owner preflight gate before merge.",
+			"evidence": [
+				"adds partial unique index stk_entries_org_live_source_uniq per spec 138 H2",
+				"141 focused tests passed across six files",
+				"owner must independently rerun duplicate preflight query before merge"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T14:47:06.354Z"
 		},
 		{
 			"key": "proposal:2026-08-17-pkg-infisical-cache-plaintext",
