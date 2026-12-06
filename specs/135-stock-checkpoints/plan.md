@@ -4,6 +4,8 @@
 
 **Input**: Feature specification from `specs/135-stock-checkpoints/spec.md` (approved 2026-11-20, meta #1057)
 
+The [Dec 6 S1 delivery contract](slice-1.md) supersedes this plan where slice order, release activation, correction pairing or the historical backfill conflict. See the [pre-code audit](slice-1-audit.md) for the current Hub evidence.
+
 ## Summary
 
 Staff count a warehouse shelf. An owner or admin locks the count. Locking posts one adjustment and records one checkpoint per counted item. From then on, a movement whose **physical time** is at or before an item's latest checkpoint does not move that item's quantity. The movement still happens for the other items and records the skip.
