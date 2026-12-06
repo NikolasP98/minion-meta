@@ -87,45 +87,45 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18765
 - `NikolasP98/minion-meta@dev rankings/index.json:18998` — Retain tombstones until provider write-quiescence",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L18998
-- `NikolasP98/minion-meta@dev rankings/index.json:21058` — proven against the pure isStaleCompleted/isVisitFunded unit",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L21058
+- `NikolasP98/minion-meta@dev rankings/index.json:21025` — proven against the pure isStaleCompleted/isVisitFunded unit",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L21025
 - `NikolasP98/minion-meta@dev rankings/index.json:24662` — spec 039 marker in dataset-ctx.ts",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24662
 - `NikolasP98/minion-meta@dev rankings/index.json:24759` — apps that still have a connection are never pruned; add an unused-for-90-days",
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24759
 - `NikolasP98/minion-meta@dev rankings/index.json:24792` — the confirmed root cause (QA-stack app logs) was' is incomplete in src/routes/api/pos/settings/+server.ts"
   https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L24792
-- `NikolasP98/minion-meta@dev rankings/index.json:28611` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28611
-- `NikolasP98/minion-meta@dev rankings/index.json:28643` — dialog names the VISIT's service titles, not every...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28643
-- `NikolasP98/minion-meta@dev rankings/index.json:28744` — qualify historical stock denomination before currency formatting",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28744
-- `NikolasP98/minion-meta@dev rankings/index.json:29460` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29460
-- `NikolasP98/minion-meta@dev rankings/index.json:29557` — Client ID Metadata Documents (CIMD) are not supported",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29557
-- `NikolasP98/minion-meta@dev rankings/index.json:35094` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35094
-- `NikolasP98/minion-meta@dev rankings/index.json:35160` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35160
-- `NikolasP98/minion-meta@dev rankings/index.json:35192` — qualify provider sign-in and file drops in installed OS webviews",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35192
-- `NikolasP98/minion-meta@dev rankings/index.json:35914` — the plan button is gated on pos:create, but server-side",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35914
-- `NikolasP98/minion-meta@dev rankings/index.json:38512` — ${owner} not implemented in audit.sql.integration.test.ts",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38512
-- `NikolasP98/minion-meta@dev rankings/index.json:38641` — no org business-hours/timezone table exists yet",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38641
-- `NikolasP98/minion-meta@dev rankings/index.json:38965` — assistant opens this party form via ?new=1, but POST",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38965
-- `NikolasP98/minion-meta@dev rankings/index.json:39097` — resourceId is only ever set from the calendar's",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L39097
-- `NikolasP98/minion-meta@dev rankings/index.json:43352` — a'",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43352
-- `NikolasP98/minion-meta@dev rankings/index.json:47383` — plain limit, newest-first — no server pagination. Fine at...",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47383
-- `NikolasP98/minion-meta@dev rankings/index.json:47791` — duplicates the b.qty <= i.reorder_level predicate",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47791
-- `NikolasP98/minion-meta@dev rankings/index.json:47953` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
-  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47953
+- `NikolasP98/minion-meta@dev rankings/index.json:28575` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28575
+- `NikolasP98/minion-meta@dev rankings/index.json:28607` — dialog names the VISIT's service titles, not every...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28607
+- `NikolasP98/minion-meta@dev rankings/index.json:28708` — qualify historical stock denomination before currency formatting",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L28708
+- `NikolasP98/minion-meta@dev rankings/index.json:29424` — no two-backend native test of poster-vs-void (job-stock fixture has no POS tables)",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29424
+- `NikolasP98/minion-meta@dev rankings/index.json:29521` — Client ID Metadata Documents (CIMD) are not supported",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L29521
+- `NikolasP98/minion-meta@dev rankings/index.json:35058` — Chromium only; the configs' Firefox and WebKit projects are not in CI yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35058
+- `NikolasP98/minion-meta@dev rankings/index.json:35124` — Chromium only; the workshop config's Firefox and WebKit projects are not in",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35124
+- `NikolasP98/minion-meta@dev rankings/index.json:35156` — qualify provider sign-in and file drops in installed OS webviews",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35156
+- `NikolasP98/minion-meta@dev rankings/index.json:35878` — the plan button is gated on pos:create, but server-side",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L35878
+- `NikolasP98/minion-meta@dev rankings/index.json:38476` — ${owner} not implemented in audit.sql.integration.test.ts",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38476
+- `NikolasP98/minion-meta@dev rankings/index.json:38605` — no org business-hours/timezone table exists yet",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38605
+- `NikolasP98/minion-meta@dev rankings/index.json:38929` — assistant opens this party form via ?new=1, but POST",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L38929
+- `NikolasP98/minion-meta@dev rankings/index.json:39061` — resourceId is only ever set from the calendar's",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L39061
+- `NikolasP98/minion-meta@dev rankings/index.json:43316` — a'",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L43316
+- `NikolasP98/minion-meta@dev rankings/index.json:47347` — plain limit, newest-first — no server pagination. Fine at...",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47347
+- `NikolasP98/minion-meta@dev rankings/index.json:47755` — duplicates the b.qty <= i.reorder_level predicate",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47755
+- `NikolasP98/minion-meta@dev rankings/index.json:47917` — a \"send me updates\" list (newsletter or WhatsApp broadcast",
+  https://github.com/NikolasP98/minion-meta/blob/dev/rankings/index.json#L47917
