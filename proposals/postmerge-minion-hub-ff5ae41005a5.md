@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-ff5ae41005a5
 title: "Post-merge finding — todo-handoff in tests/fixtures/modern-web-deeper/verify.mjs (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion-hub]
