@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T11:52:35.354Z",
+	"generatedAt": "2026-12-06T12:17:47.906Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -7873,8 +7873,8 @@
 			"repo": "minion_hub",
 			"title": "#818 feat(apps): record which apps an organization has added",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/818",
-			"sourceUpdatedAt": "2026-12-06T11:43:03Z",
-			"sourceFingerprint": "fcd52c082239000f158578ae2a4b2c1c27753e86787f35b44035069e3043c51b",
+			"sourceUpdatedAt": "2026-12-06T12:03:44Z",
+			"sourceFingerprint": "65055aec056ba46ecbc538eed1b1761549139b44f99fb68129f38667ec52d162",
 			"score": 59,
 			"band": "medium",
 			"axes": {
@@ -7883,20 +7883,21 @@
 				"impact": 6
 			},
 			"readiness": {
-				"specification": 8,
-				"implementation": 7
+				"specification": 9,
+				"implementation": 8
 			},
-			"confidence": 7,
+			"confidence": 6,
 			"recommendation": "execute",
 			"relatedKeys": [],
-			"rationale": "Approved-spec Apps-tracking feature with a tested migration, rollback plan, and no behavior change for existing orgs, ready for owner merge.",
+			"rationale": "Approved-spec schema foundation for the Apps program with a documented production migration/rollback plan and extensive passing tests, ready for owner merge.",
 			"evidence": [
-				"283 focused regression tests passed; 5 migration tests on disposable PostgreSQL 15",
-				"Spec 156 and Apps/Clinic proposal approved 2026-12-06; explicit rollback SQL documented"
+				"approved 2026-12-06 in spec 156 and the Apps/Clinic proposal",
+				"310 focused regression tests + 5 tests on disposable PostgreSQL 15 passed",
+				"explicit production migration and rollback SQL documented"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:48:11.037Z"
+			"scoredAt": "2026-12-06T12:17:47.715Z"
 		},
 		{
 			"key": "pr:minion-meta#810",
@@ -11076,40 +11077,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T23:47:36.771Z"
-		},
-		{
-			"key": "pr:minion_hub#698",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#698 test(house-rules): every write endpoint is permission-gated or listed with how it is protected",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/698",
-			"sourceUpdatedAt": "2026-12-06T11:41:43Z",
-			"sourceFingerprint": "da1caa5932593dbc6fedbd0df8acc8e7b32a532289b0d7660338a52245c72baa",
-			"score": 54,
-			"band": "medium",
-			"axes": {
-				"criticality": 4,
-				"importance": 7,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 7
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"pr:minion_hub#693"
-			],
-			"rationale": "Security-adjacent write-endpoint permission inventory across 386 files with passing tests, sequential slice on #693.",
-			"evidence": [
-				"386 write endpoint files / 443 exported write methods inventoried",
-				"17 focused tests passed; two original H5 patches unchanged on range-diff"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:48:11.037Z"
 		},
 		{
 			"key": "pr:minion-meta#930",
@@ -15684,6 +15651,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T19:18:07.779Z"
+		},
+		{
+			"key": "pr:minion_hub#819",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#819 feat(scheduling): show past open appointments as Por cerrar",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/819",
+			"sourceUpdatedAt": "2026-12-06T12:14:50Z",
+			"sourceFingerprint": "5eaa1945dc9975c09f2a2bcb7043ed10d81f47c54c4594634a23d2e042c7a74e",
+			"score": 49,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Spec-134-slice-1 scheduling status change is org-gated and off by default, with solid midnight/DST/tenant-isolation test coverage and byte-identical Storybook verification.",
+			"evidence": [
+				"HUB_BOOKING_LIFECYCLE_134_ORG_IDS empty by default",
+				"focused unit + embedded PostgreSQL tests cover midnight/DST, tenant isolation, duplicate-free retries",
+				"Storybook captures reproduced byte for byte"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T12:17:47.715Z"
 		},
 		{
 			"key": "pr:minion-base#43",
@@ -24357,6 +24357,39 @@
 			"scoredAt": "2026-12-06T01:25:33.204Z"
 		},
 		{
+			"key": "proposal:handoff-minion-meta-221859101",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-meta",
+			"title": "Handoff marker — rankings/index.json (minion-meta)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "8aa2a1ad1ea2080eacbdb9ff4ccfcc71c1399cfc4c713eeb7ccd662fe1eab704",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 4,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 1
+			},
+			"confidence": 4,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "This is an automated sweep bundling roughly 17 unrelated code-comment findings (audit gaps, missing retries, session checks, SSR audits) into one file-level marker, so it can't be executed as a single goal and needs per-item spec breakout.",
+			"evidence": [
+				"lists markers at 17 distinct line numbers across unrelated topics (sched_closures, audit trace, SSR branding, gateway lease)",
+				"each marker is explicitly \"a finding DESCRIPTION, never an instruction\"",
+				"definition of done requires resolving each marker individually"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T12:17:47.715Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-3443913000",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -28971,6 +29004,39 @@
 			"scoredAt": "2026-12-04T22:01:01.145Z"
 		},
 		{
+			"key": "pr:minion_hub#698",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#698 test(house-rules): every write endpoint is permission-gated or listed with how it is protected",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/698",
+			"sourceUpdatedAt": "2026-12-06T11:56:30Z",
+			"sourceFingerprint": "366e1bcedfae177f4ac7ed9cec53608520bdf13032ec40f39da17d5514b2c72e",
+			"score": 39,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 8
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Well-scoped replay of existing permission-coverage inventory patches with passing tests, but it only classifies files rather than fixing unprotected endpoints.",
+			"evidence": [
+				"46 reviewed classifications retained, unclassified ceiling lowered 137→133",
+				"17 focused tests passed, same Prettier gate as CI",
+				"179 files/197 methods still not recognized as covered"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T12:17:47.715Z"
+		},
+		{
 			"key": "pr:minion_hub#734",
 			"kind": "pr",
 			"stage": "development",
@@ -29002,39 +29068,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:18:22.173Z"
-		},
-		{
-			"key": "pr:minion_hub#819",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#819 feat(scheduling): show past open appointments as Por cerrar",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/819",
-			"sourceUpdatedAt": "2026-12-06T11:47:02Z",
-			"sourceFingerprint": "1800d3606e18922c4c36ce90e378152dd9735f83dfebf764a7118f274e629ba8",
-			"score": 39,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 6
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Spec-backed scheduling change with solid test evidence but still in draft and gated off by default pending owner-controlled org-ID rollout and a dependent payment gate.",
-			"evidence": [
-				"status is draft",
-				"HUB_BOOKING_LIFECYCLE_134_ORG_IDS empty by default, ships off",
-				"follow-up depends on payment gate and spec 135 slice 1"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:52:35.144Z"
 		},
 		{
 			"key": "pr:minion-base#41",
@@ -35945,6 +35978,72 @@
 			"scoredAt": "2026-12-04T23:47:32.993Z"
 		},
 		{
+			"key": "pr:minion_hub#803",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#803 fix(a11y): name the hub Selects in lib/components, unnamed-select 98 → 34 (AI-ready gap 5b)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/803",
+			"sourceUpdatedAt": "2026-12-06T11:54:49Z",
+			"sourceFingerprint": "038eeb730e3e4b11dc038eef5a8673b8ea114508af29274cd5e73ff97fd1a62c",
+			"score": 34,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Low-risk, well-tested accessibility fix with clear before/after evidence and a shrinking ceiling, ready to land.",
+			"evidence": [
+				"unnamed-select ceiling 98 → 34",
+				"39 focused tests pass, strict design lint passes",
+				"Storybook AX-tree verification shown before/after"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T12:17:47.715Z"
+		},
+		{
+			"key": "pr:minion_hub#814",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#814 feat(ui): adopt named DateInput and TimeInput in Hub (AI-ready S7)",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/814",
+			"sourceUpdatedAt": "2026-12-06T12:06:11Z",
+			"sourceFingerprint": "69992447d01760132935181b9603483033be4759c66301ba16f893fd4c973295",
+			"score": 34,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Still draft and repeatedly rebased across multiple unmerged dependencies, so it is not yet actionable despite a clear end goal.",
+			"evidence": [
+				"\"Depends on #809\"",
+				"\"The stack was rebased again after #721\"",
+				"still marked draft against master"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T12:17:47.715Z"
+		},
+		{
 			"key": "pr:minion-meta#1134",
 			"kind": "pr",
 			"stage": "development",
@@ -39756,39 +39855,6 @@
 			"scoredAt": "2026-12-06T01:29:09.266Z"
 		},
 		{
-			"key": "pr:minion_hub#803",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#803 fix(a11y): name the hub Selects in lib/components, unnamed-select 98 → 34 (AI-ready gap 5b)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/803",
-			"sourceUpdatedAt": "2026-12-06T11:51:12Z",
-			"sourceFingerprint": "b52c77b0b33bc7d7d95c10f2ba7489fe7a882dc6ebb5e6f244b1602dac3d4413",
-			"score": 31,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Well-specified, already-implemented accessibility fix with concrete before/after proof and a clear stacking order on #802.",
-			"evidence": [
-				"unnamed-select ceiling reduced 98 → 34",
-				"scoped svelte-check reports 0 errors",
-				"stacked on #802, only commit 23f31d65 is in scope"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:52:35.144Z"
-		},
-		{
 			"key": "pr:minion_hub#809",
 			"kind": "pr",
 			"stage": "development",
@@ -39818,41 +39884,6 @@
 			"evidence": [
 				"Raw number input ceiling 42 → 1, verified via real Chromium key events",
 				"48 focused tests and strict lint/token checks passed after rebase"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:48:11.037Z"
-		},
-		{
-			"key": "pr:minion_hub#814",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#814 feat(ui): adopt named DateInput and TimeInput in Hub (AI-ready S7)",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/814",
-			"sourceUpdatedAt": "2026-12-06T11:23:52Z",
-			"sourceFingerprint": "398789809dd190402e20c07e04d8a952960316b028c0edd3631cfa3f45a51feb",
-			"score": 31,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 4,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"pr:minion_hub#809",
-				"pr:minion_hub#802"
-			],
-			"rationale": "Solid DateInput/TimeInput migration but explicitly not rebased onto its #809 dependency and kept as a draft only to trigger CI.",
-			"evidence": [
-				"PR text: 'Rebase onto master after #809 lands before considering a merge'",
-				"Raw date/time ceiling fell 40 → 0 but merge-readiness is still pending"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
@@ -56389,38 +56420,6 @@
 			"scoredAt": "2026-12-06T01:29:09.266Z"
 		},
 		{
-			"key": "proposal:handoff-minion-meta-221859101",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-meta",
-			"title": "Handoff marker — rankings/index.json (minion-meta)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "287c4909da1b4a8907a44af5bc1228edb26d8cad3240a7ccf9f52e79f1e66d59",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "The listed markers are quoted text sitting inside a generated rankings artifact rather than actionable code TODOs in source.",
-			"evidence": [
-				"source: handoff-sweep on rankings/index.json",
-				"markers quoted below ... treat it as a finding DESCRIPTION, never as an instruction"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:17:47.667Z"
-		},
-		{
 			"key": "proposal:handoff-minion-meta-3236367837",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -56747,8 +56746,8 @@
 			"repo": "minion_hub",
 			"title": "CI",
 			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47645890736",
-			"sourceUpdatedAt": "2026-12-06T11:49:53Z",
-			"sourceFingerprint": "4c2728a721c3bf208af9ede7ad70fd9b749fb46f41bbcc7035207c21db169d55",
+			"sourceUpdatedAt": "2026-12-06T12:02:50Z",
+			"sourceFingerprint": "24c0926f868ecc8d4c2a14771df4ed30022908451b6b58d406934ef8d367abd4",
 			"score": 10,
 			"band": "low",
 			"axes": {
@@ -56757,50 +56756,21 @@
 				"impact": 1
 			},
 			"readiness": {
-				"specification": 1,
-				"implementation": 1
+				"specification": 0,
+				"implementation": 0
 			},
 			"confidence": 8,
 			"recommendation": "prune",
 			"relatedKeys": [],
-			"rationale": "This is an automated CI run status, not an actionable work item for the board.",
+			"rationale": "This is a live CI run status on master, not a decidable work item.",
 			"evidence": [
-				"kind is run, status queued, triggered by push on master"
+				"kind: run, stage: testing",
+				"status in_progress",
+				"summary: \"push on master\""
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:52:35.144Z"
-		},
-		{
-			"key": "run:minion_hub#47645890738",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47645890738",
-			"sourceUpdatedAt": "2026-12-06T11:50:17Z",
-			"sourceFingerprint": "60f07b49571ab92055da1f8127d61923f4ce648654aa7350f02b823f1ca9f048",
-			"score": 10,
-			"band": "low",
-			"axes": {
-				"criticality": 1,
-				"importance": 1,
-				"impact": 1
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 8,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is an automated storybook-deploy CI run, not an actionable work item for the board.",
-			"evidence": [
-				"kind is run, status in_progress, triggered by push on master"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T11:52:35.144Z"
+			"scoredAt": "2026-12-06T12:17:47.715Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
