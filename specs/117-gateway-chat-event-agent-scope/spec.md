@@ -2,19 +2,19 @@
 
 **Feature Branch**: `spec/116-pos-booking-state-hardening` (meta, shared with spec 116); hub code on its own branches (PR base `master`), gateway code on its own branches (PR base `DEV`)
 
-**Created**: 2026-11-12 · **Pass 3**: 2026-11-15 (pass 2 redesign with the 2026-11-15 reviews folded in; see "History")
+**Created**: 2026-11-12 · **Pass 4**: 2026-12-06 (organization-admin read decision)
 
-**Status**: Draft, pass 3, ready to implement; owner approval pending
+**Status**: Draft, pass 4. Admin read policy decided. The four pass-3 code drafts do not implement that policy yet. Security approval and merge are still owner gates.
 
 **Input**: Found during the implicit-state-machine audit the owner requested on 2026-11-11. Owner 2026-11-14, on the isolation model: "right, each person has their own chats, not shared." Owner 2026-11-14: "begin implementation using egm + speckit (opus 5.5 for writing code)".
 
 **Repos**: `minion` (gateway), `minion_hub`. **Tags**: `security`, `permissions`, `test`. The owner approves this spec before code is merged and merges every PR.
 
-## Read this first: it changes nothing in production until spec 045 launches
+## Release dependency: spec 045
 
-Production gateways (faces and default, config read 2026-11-15) run `auth.mode: token` with no `multiTenant.oidcIssuers`, and the hub still hands every linked member the shared gateway token. Every hub browser therefore connects as a gateway admin. No gateway rule can separate people while that is true.
+When a browser uses the shared gateway token, it connects as a gateway admin, not as the signed-in member. Gateway privacy cannot be enforced on that path. The 2026-11-15 config read found no `multiTenant.oidcIssuers`. A 2026-11-20 handover recheck found issuers configured on both gateways but did not establish whether browsers could still use the shared token. The 2026-12-06 audit did not check production.
 
-Spec 045 (per-gateway user tokens) has its code merged; its launch steps T050–T051 are open owner tasks. This spec builds the isolation those user tokens need. **All four slices must be merged and deployed before spec 045 step T051** (hub flag off). Until then the code here is inert for token-holding browsers.
+Spec 045 supplies per-gateway user tokens. **Deploy all four slices and pass the dev-gateway checks before spec 045 step T051** (hub shared-token flag off). The hub's stored-row checks take effect at hub deploy independently of gateway token cutover. Do not claim end-to-end privacy until the browser no longer uses the shared token.
 
 ## Why this exists
 
@@ -27,51 +27,52 @@ Once browsers connect with their own token, the gateway still does not know whic
 
 ## The rule
 
-**A person owns the sessions of their own personal assistant, and nothing else.**
+**A member sees only their own chats. An organization admin can read any member's chat in that organization.** The owner decided on 2026-12-06: “actually, any admin can read. No logging for reads required.” This supersedes the earlier answer. Do not add chat-read audit logging.
 
-- A **person** is a gateway client whose validated token role is `user` or `org_admin`. Gateway admins, service accounts, shared-token clients and node clients are not persons and keep today's behaviour.
-- A session is **owned** by a person when its canonical key is `agent:<agentId>:…`, `<agentId>` is a personal-assistant id (`isPersonalAgentId`), and `<agentId>` is in the person's token agent list.
-- The hub puts the caller's personal-assistant id in that list. It reads the stored id, because 2 of 14 production assistants have an id that is not `personal-<their user id>`.
+- A **member** here is a signed-in organization member without the admin read exception. At the gateway this must be a validated human JWT. Existing platform/gateway administrator and machine credentials keep their current access. Do not grant those credentials or scopes to organization admins.
+- An **organization admin** is a signed-in human with a current built-in admin or owner membership in the target organization. Platform role, cached UI state and a client-supplied organization ID do not establish that membership.
+- An **owned session** in this slice belongs to the caller's stored personal assistant and current organization. Resolve and normalize the canonical key `agent:<agentId>:…` before checking it. Explicit assignment to an agent does not by itself make the assignee the owner.
+- The hub must use the stored assistant id when issuing tokens. The November audit found legacy ids that cannot be derived as `personal-<user id>`.
 
-Ownership is computed from the key and the token. Nothing is stored on the session, so there is no migration.
+For members, ownership gates reading, live delivery, and mutation. For org admins, the exception covers history, previews, session listing and live chat/session events for member chats whose organization is established by a trusted server-side binding. It does not grant sending, aborting, editing, deleting, cancelling, other members' agents, unrelated events or administrative capabilities. Unknown ownership or organization is not eligible for the exception. Do not treat an unscoped agent, shared audience or gateway association alone as proof that a chat belongs to the admin's organization.
 
-A person may read, write and receive only sessions they own. This includes their assistant's channel sessions. Everything else is refused or withheld: other people's assistants, agents shared by the organisation, channel conversations with customers, cron and sub-agent sessions of other agents.
+The present drafts carry no session owner field. Confirm that trusted assistant and organization bindings can establish these rules before choosing whether a new ownership field is necessary. Untagged legacy shared-agent conversations are not reclassified as member chats here.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Nobody else can read or write my chats (Priority: P1)
+### User Story 1 - Members cannot read or write one another's chats (Priority: P1)
 
-**Independent Test**: with a person client for user A, call each session-taking method with a key of user B's assistant; every call is refused and nothing is read or written.
-
-**Acceptance Scenarios**:
-
-1. **Given** person A, **When** A calls a method naming a session A does not own, **Then** it is refused with `FORBIDDEN` before the handler runs.
-2. **Given** person A, **When** A names a session A owns, **Then** the method behaves as today.
-3. **Given** person A, **When** A calls `sessions.list`, **Then** only A's sessions are returned and no other transcript is read.
-4. **Given** person A, **When** A calls `agent` without a session key, or a method that acts on an agent's main session without naming it, **Then** it is refused.
-5. **Given** a non-person client, **When** it calls any of these, **Then** it behaves as today.
-
-### User Story 2 - Nobody else receives my chats (Priority: P1)
-
-**Independent Test**: broadcast `chat` (delta, final, error, aborted) and `agent` events for a session of B's assistant to person A, person B and an admin. A receives nothing; B and the admin receive every frame.
+**Independent Test**: use two members, a same-organization admin and an admin of another organization. Only the chat owner and the same-organization admin can read the chat. Only the owner can mutate it among these human organization roles.
 
 **Acceptance Scenarios**:
 
-1. **Given** persons A and B, **When** an event carrying B's session key is sent, **Then** A receives no frame and B receives it.
-2. **Given** a person, **When** an event that can carry conversation content has no session key, or a key the person does not own, **Then** the person receives no frame.
-3. **Given** a person, **When** an event on the no-content list (tick, presence, health and the like) is sent, **Then** delivery is unchanged.
-4. **Given** a targeted delivery (tool events to a run's recipients), **When** a recipient is a person who does not own the session, **Then** that recipient receives nothing.
-5. **Given** a new event name that nobody has classified, **When** it is broadcast, **Then** persons do not receive it and a test fails until it is classified.
+1. A member's request for someone else's session is refused with `FORBIDDEN` before the handler runs. Requests for their own chats work as before.
+2. A member's `sessions.list` returns only their own sessions. The handler filters before opening transcripts.
+3. An org admin can list, read history and preview member chats in their organization, without creating a chat-read audit record. A foreign-org admin cannot list or read those chats. Neither admin can act on another member's chat.
+4. A human org client calling `agent` without an owned key, or a method that implicitly acts on a foreign session, is refused.
+5. An existing platform/gateway administrator or machine credential behaves as before.
+
+### User Story 2 - Live events follow the same read rule (Priority: P1)
+
+**Independent Test**: broadcast `chat` (delta, final, error, aborted) and `agent` events for B's session. B and a same-org admin are eligible to receive them. An unrelated member and a foreign-org admin receive nothing. The read exception never expands the recipient set of a targeted event.
+
+**Acceptance Scenarios**:
+
+1. When a session event can be attributed to a member chat, only human clients with read access under the rule are eligible for delivery.
+2. If a content-bearing event has no session key or no provable session scope, withhold it from human organization clients. `health` and `heartbeat` are not safe events.
+3. Delivery for events on the reviewed no-content list is unchanged.
+4. Targeted events go only to the intended recipients who also pass the read rule.
+5. Unknown event names are withheld from human organization clients. The inventory test fails until the event is classified.
 
 ### User Story 3 - The hub's stored chat rows follow the same rule (Priority: P1)
 
-**Independent Test**: as a non-admin member, request the stored messages of a colleague's session from each hub route; each returns 403.
+**Independent Test**: exercise sessions, stored messages, chat history and workshop group run reads with the owner, another member, a same-org admin and a foreign-org admin.
 
 **Acceptance Scenarios**:
 
-1. **Given** a non-admin member, **When** they read or write stored messages for a session that is not their assistant's, **Then** the hub answers 403 with a message that says their role cannot do this.
-2. **Given** a non-admin member, **When** they list stored sessions, **Then** only their assistant's sessions are returned.
-3. **Given** a platform admin, **When** they use the same routes, **Then** behaviour is unchanged.
+1. A foreign session read or write by a member is refused with the hub's permission error. The member's list includes only their own sessions.
+2. An org admin can read member chats and group runs created by members in their organization. Preserve the tenant predicates on every data read. A foreign-org admin receives no rows or transcript.
+3. The admin exception does not authorize writing someone else's stored rows or cancelling their run. Existing platform-admin access stays unchanged.
 
 ### User Story 4 - My token names my assistant (Priority: P1)
 
@@ -83,28 +84,33 @@ A person may read, write and receive only sessions they own. This includes their
 ### Edge Cases
 
 - Keys are canonicalised the way request handling does it and compared in lower case.
-- A present but non-string `sessionKey`, `key` or `keys[]` element is refused for a person.
-- An admin impersonating a user keeps the admin role, so impersonation is not isolated; unchanged.
-- `session.scope: global` collapses every main session into one key; a person would be refused their own assistant. Unsupported with this rule; production uses `per-sender`.
-- A person who opens an agent that is not their assistant is refused; the hub shows a clear message.
+- A present but non-string `sessionKey`, `key` or `keys[]` element is refused for a human organization client.
+- Platform-admin impersonation retains its existing semantics. An org admin role must be checked for the effective organization and is never promoted to platform admin.
+- `session.scope: global` collapses main sessions into one key and is unsupported for member isolation.
+- A member who opens an agent that is not their assistant is refused. The hub shows a clear message.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The gateway MUST decide ownership from the canonical session key and the client's token agent list, as defined in "The rule".
-- **FR-002**: For a person, any request whose parameters carry `sessionKey` MUST be refused unless the person owns that session, whatever the method.
-- **FR-003**: For a person, methods that name sessions by another parameter MUST get the same check: `sessions.preview` (`keys[]`), `sessions.patch` (`key`), and every `pi-agent.*` method that takes `key`.
-- **FR-004**: For a person, `agent` MUST carry an owned `sessionKey`; `mesh.run`, `mesh.plan.auto`, `pi-agent.spawn`, `pi-agent.orchestrate` MUST be refused, and `pi-agent.subagents.list` MUST be refused unless it names an owned session.
-- **FR-005**: For a person, `sessions.list` MUST return only owned sessions, filtered before any transcript text is read.
-- **FR-006**: For a person, an event MUST be delivered only if (a) its payload carries a session key the person owns, or (b) its name is on a reviewed list of events that carry no conversation content. The rule MUST live in the broadcaster and cover targeted delivery.
+- **FR-001**: The gateway MUST authorize from the canonical session key and trusted owner and organization bindings. It MUST distinguish an own-session mutation from an authorized read.
+- **FR-002**: For a human organization client, a request carrying `sessionKey` MUST be authorized before its handler runs. Only classified chat reads may use the org-admin exception.
+- **FR-003**: Apply the same check to `sessions.preview` (`keys[]`, all keys), `sessions.patch` (`key`) and every `pi-agent.*` method that takes `key`. Do not turn an unknown method into an admin read implicitly.
+- **FR-004**: For human organization clients, `agent`, `send` and implicit-session operations still require own-session authorization. Keep `mesh.run`, `mesh.plan.auto`, `mesh.retry`, `pi-agent.spawn`, `pi-agent.orchestrate` and `wake` refused as in the draft. Authorize `pi-agent.subagents.list` against the session it actually reads.
+- **FR-005**: For human organization clients, `sessions.list` MUST filter to readable sessions before opening any transcripts.
+- **FR-006**: For human organization clients, the broadcaster MUST restrict session events by the read rule and permit other events only on the reviewed no-content list. Targeted delivery MUST enforce both target and read scope.
 - **FR-007**: A test MUST fail when an event name is broadcast that is on neither list, and when a READ or WRITE method that takes a session parameter is not covered by FR-002 to FR-004.
-- **FR-008**: Non-person clients MUST be unaffected by FR-002 to FR-006. The existing scope guards and agent-assignment check keep running.
+- **FR-008**: Existing platform/gateway administrator and machine credentials MUST be unaffected by FR-002 to FR-006. The existing scope guards and agent-assignment checks for other operations remain in force.
 - **FR-009**: The hub MUST add the caller's stored personal-assistant id to the token agent list, and to any assignment update it pushes to the gateway.
-- **FR-010**: Hub routes that return or accept stored chat rows MUST refuse a non-admin for a session that is not their assistant's, with a 403 whose message names the permission.
+- **FR-010**: Hub stored-chat and group-run routes MUST enforce owner-only mutations for human organization clients and same-organization admin reads, without relaxing tenant checks. Use the existing permission error on denial.
 - **FR-011**: The hub MUST show a clear message when the gateway refuses a chat request with `FORBIDDEN`.
+- **FR-012**: The hub MUST derive the org-admin read authority from canonical membership in the requested organization. The gateway MUST bind it to that organization, the intended audience and a proven session organization. It MUST NOT map to `operator.admin` or add chat-read logging.
 
-## AS-IS (gateway `origin/DEV` at `4d13f613`, hub `origin/master` at `644aa215`; static read plus production reads on 2026-11-14/15)
+## AS-IS
+
+The December 6 static audit used hub `master` at `2b9e555297e5eaa0ab4639fb198749367d77d79f` and gateway `DEV` at `798d2f7c95f9d9af7ee769940253c01959c1e0e4`. Hub `issueGatewayJwt` returns `user` for organization owners/admins and reserves `admin` for the platform role (spec 045 I4). The gateway accepts an `org_admin` claim, but its combined session list has no organization filter. The existing roster's `agentVisibleToOrg` allows unscoped/global agents, so it is not, by itself, a transcript check. Hub #679 checks the platform role for its exemption. Gateway #380/#381 group a validated `org_admin` with ordinary members in `isPersonClient`. These gaps need more than dropping a role from that predicate.
+
+Historical baseline below: gateway `4d13f613`, hub `644aa215` and production observations from 2026-11-14/15. The production rows are dated evidence, not current assertions.
 
 | # | Behaviour today | Anchor |
 |---|---|---|
@@ -122,38 +128,39 @@ A person may read, write and receive only sessions they own. This includes their
 
 ## TO-BE (invariants)
 
-- **I1**: a person never receives a frame carrying a session they do not own, nor a content-bearing frame with no session.
-- **I2**: a person can never read, list or write a session they do not own, through the gateway or the hub's stored rows.
+- **I1**: A member receives only their own chat frames. An org admin is eligible for the organization's verified member chat frames, never other organizations' frames.
+- **I2**: Members cannot list, read or mutate foreign sessions. Org admins may list and read same-org member chats through hub and gateway, with no chat-read log and no expanded write authority.
 - **I3**: a new content-bearing event, or a new session-taking method, cannot ship unclassified (FR-007).
-- **Unchanged**: payload shapes, the protocol and `@minion-stack/shared`, every non-person client, node delivery, the broadcast sequence counter.
+- **Unchanged**: existing platform/gateway administrator and machine access, node delivery, the broadcast sequence counter. Reuse existing wire fields if they can safely represent the policy.
 
 ## DELTA
 
 | # | Transition | Proving test |
 |---|---|---|
-| D1 | Ownership from key and token list | `session-owner.test.ts`: own assistant, another person's assistant, a non-personal agent in the list, case, bare `main`, `cron:`/`subagent:` keys, non-string key, each client kind |
-| D2 | Person's request refused before the handler | `server-methods.test.ts`: `sessionKey` on listed and unlisted methods; `keys[]`, `key`; `agent` without a key; the refused methods of FR-004 |
-| D3 | `sessions.list` filtered for a person | handler test with own, foreign and ownerless keys |
-| D4 | Events reach only the owner among persons | `server-broadcast.test.ts`: `chat` in four states, `agent`, `pi-agent.*` with `key`, missing key, targeted delivery, `heartbeat` |
+| D1 | Ownership and readable organization use trusted bindings | `session-owner.test.ts`: own, explicitly assigned but not owned, same-org member, cross-org member, unknown org, non-personal and malformed keys |
+| D2 | Reads and writes are authorized before the handler | `server-methods.test.ts`: `chat.history`, `sessions.preview` with mixed keys, rejected writes by a same-org admin, methods without a key, and all FR-004 cases |
+| D3 | `sessions.list` opens transcripts only for readable keys | Handler tests for member and admin lists carrying same-org, foreign and unknown-scope sessions |
+| D4 | Events use the same read policy | `server-broadcast.test.ts`: chat states, agent and PI frames, same-/cross-org admin, missing key, safe/unsafe events and targeted delivery |
 | D5 | Inventories | tests that list every broadcast event name and every READ/WRITE session-taking method and fail on an unclassified one |
-| D6 | Non-person clients unchanged | same files; existing tests stay green |
+| D6 | Existing platform/gateway administrator and machine access unchanged | Existing tests for those client kinds stay green |
 | D7 | Token carries the assistant id | `gateway-jwt.service.test.ts`: matching id, legacy id, no assistant, with an explicit assignment |
-| D8 | Hub routes refuse a non-admin for a foreign session | route tests for the four routes, admin and non-admin |
+| D8 | Hub route reads and mutations enforce owner and org boundaries | Route tests by persona, including same-org admin read, foreign-org denial, and no added read-log write |
+| D9 | Gateway authority is tenant- and audience-bound | JWT issue, connect and refresh tests for the canonical target-org role, stale/removed membership, wrong audience and unchanged scopes |
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In tests, a person receives zero frames and zero transcript bytes for a session they do not own.
-- **SC-002**: Existing gateway and hub tests for admin and legacy clients pass unchanged.
-- **SC-003**: On a gateway configured for user tokens, two non-admin users chat with their assistants at the same time; each sees only their own frames and is refused the other's `chat.history`. Includes "new chat" and chat history.
+- **SC-001**: A member and a foreign-org admin receive zero frames and zero transcript bytes for another member's chat. A same-org admin can list and read that chat without a chat-read audit record, but cannot mutate it.
+- **SC-002**: Existing gateway and hub tests for platform admins and legacy machine clients pass unchanged.
+- **SC-003**: In a local/dev user-token gateway, two members chat simultaneously. Verify new chat and history, both stores, same-org admin reads, cross-org admin denial, foreign-write refusal and targeted delivery.
 - **SC-004**: Spec 045's `scripts/qa/gateway-jwt-probe.ts` matrix still passes.
 
 ## Consequences the owner accepts by approving
 
 1. **Staff chat only with their own assistant.** A non-admin can no longer chat with an agent shared by the organisation; they get a clear refusal. Production shows one such chat in 30 days. Per-person chats on shared agents are a follow-up (a hub-wide session-key change at about 20 call sites).
 2. **Staff lose the gateway's view of everything that is not theirs**: channel conversations with customers, cron runs, other agents' sessions, heartbeats. The hub's Sessions page and pickers show a non-admin only their assistant's sessions.
-3. **Workshop conversations on shared agents are admin-only** on the gateway for the same reason.
-4. **Gateway admins still see everything**, including while impersonating.
-5. **Nothing changes in production until spec 045 launches** (see the top of this spec).
+3. **Shared-agent workshop sessions remain outside this ownership model.** Preserve existing privileged access while separately enforcing creator/tenant scope for stored group runs.
+4. **Existing gateway admins retain their access.** An organization admin's exception is read-only and confined to verified member chats in their organization.
+5. **Gateway privacy depends on spec 045 cutover.** Hub stored-row enforcement does not depend on browser gateway credentials.
 
 ## Out of scope (each recorded in the ledger)
 
@@ -165,11 +172,12 @@ A person may read, write and receive only sessions they own. This includes their
 
 ## Assumptions
 
-- A person cannot obtain a token carrying another person's user id or agent list; token minting is otherwise unchanged.
-- A personal-assistant id is never assigned to a second person through `user_agents`. The hub does not do this today (the table is empty and has no writer UI).
+- Human claims come from trusted, non-simulated organization membership. Role changes and expiry must follow spec 045's revocation/refresh contract.
+- An explicit assignment to another person's personal assistant must not be accepted as ownership. Verify the ownership binding and backfill or fail closed for ambiguous data.
 
 ## History
 
 - Pass 1 (2026-11-12): filter `chat` events by agent assignment. Rejected by the 2026-11-14 critique (`egm/critic_report.md`).
 - Pass 2 (2026-11-15): owner from the session key, including a `user:<id>` key shape for shared agents and a hub key helper.
 - Pass 3 (2026-11-15): reviews in `egm/pass2_reviews.md`. Changes: production has no user-token clients yet; person defined by token role; assistant id comes from the token list (legacy ids); shared-agent chats and the hub key helper dropped; events allowed by a reviewed list instead of passed by default; hub stored-row routes added; `agent.wait` and `exec.approval.request` dropped from the gate.
+- Pass 4 (2026-12-06): the owner confirmed the same-organization admin read exception and no read logging. The original review evidence is historical. The admin authorization path and requalification remain open in [the plan](./plan.md).

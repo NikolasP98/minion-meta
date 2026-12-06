@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Gateway chat events respect agent assignment
+# Specification Quality Checklist: Each person's chats are their own
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-11-12
@@ -31,4 +31,5 @@
 
 ## Notes
 
-- Confirmed by code reading only; not tested on a live gateway.
+- Pass 4 preserves the existing security approval gate. The policy decision is final, but the
+  role, audience and transcript-organization binding still need code and local/dev verification.

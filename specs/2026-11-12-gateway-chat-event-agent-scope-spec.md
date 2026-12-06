@@ -4,15 +4,15 @@ title: Each person's chats are their own
 stage: spec
 status: review
 verdict: pending
-pass: 3
+pass: 4
 created: 2026-11-12
-updated: 2026-11-15
+updated: 2026-12-06
 repos: [minion, minion_hub]
 type: fix
 tags: [security, permissions, test]
 ---
 
-# Gateway chat events respect agent assignment
+# Each person's chats are their own
 
 Board stub. The Spec Kit artifacts are the source of truth:
 [`specs/117-gateway-chat-event-agent-scope/`](117-gateway-chat-event-agent-scope/spec.md).
@@ -22,21 +22,33 @@ before merge and merges.
 
 ## 0. Product
 
-A staff member's conversations with their assistant are theirs alone: no other member can
-receive, read or write them, through the gateway or the hub's stored rows. Staff chat only
-with their own assistant; organisation-shared agents stay admin-only for chat.
+A member sees only their own chats. Any organization admin, including the owner, may read
+member chats in that organization through the hub and gateway. The exception does not permit
+mutating someone else's chats or reading another organization's chats. Do not add chat-read logging.
 
 ## 0.1 Review outcome
 
-Pass 3 (2026-11-15) folds two EGM reviews of the pass-2 redesign
-(`117-gateway-chat-event-agent-scope/egm/pass2_reviews.md`). Production gateways do not yet
-validate per-user tokens, so nothing here takes effect until spec 045 launches; all four
-slices must be deployed before that launch. Owner approval pending.
+On 2026-12-06 the owner decided “actually, any admin can read. No logging for reads required.”
+This supersedes the earlier answer. The four pass-3 code drafts do not yet implement the
+admin exception. Pass 4 requires an organization-scoped authorization path, not a gateway
+admin bypass. Keep the security approval and merge gates with the owner.
 
-## 1. AS-IS, TO-BE, DELTA
+## AS-IS
 
-In [`spec.md`](117-gateway-chat-event-agent-scope/spec.md): AS-IS rows A1–A9 with anchors and
-production reads, invariants I1–I3, DELTA rows D1–D8 with their proving tests.
+The hub emits the gateway `user` role for organization admins and reserves `admin` for
+platform admins. The gateway does not scope transcript listing to the caller's organization.
+See the December audit and historical baseline in [spec.md](117-gateway-chat-event-agent-scope/spec.md).
+
+## TO-BE
+
+Enforce the owner and organization rules on stored rows, gateway requests and live chat
+events. Retain current machine and platform privileges without extending them to org admins.
+
+## DELTA
+
+The [plan](117-gateway-chat-event-agent-scope/plan.md) specifies the trusted org claim,
+separate read and mutation decisions, list filtering before transcript reads, and the
+same event rule for general and targeted broadcasts.
 
 ## 2. Slices
 
@@ -52,5 +64,6 @@ delivery; shared agent memory; the other gateway audit findings.
 
 ## 4. Verification
 
-Named vitest files and repo gates per slice. End to end (two non-admin users on a gateway
-configured for user tokens) is an open dev-gateway step, recorded in the PR bodies.
+Run the named tests and repo gates per slice. End-to-end verification with member, same-org
+admin and foreign-org admin personas is open on a local/dev gateway. All slices must be
+deployed and verified before spec 045 step T051.

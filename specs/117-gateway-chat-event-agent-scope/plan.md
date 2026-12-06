@@ -1,119 +1,62 @@
 # Implementation Plan: Each person's chats are their own
 
-**Spec**: [spec.md](./spec.md) (pass 3) | **Date**: 2026-11-15 | **Repos**: `minion_hub` (PR base `master`), `minion` (PR base `DEV`)
+**Spec**: [spec.md](./spec.md) (pass 4) | **Date**: 2026-12-06 | **Repos**: `minion_hub` (PR base `master`), `minion` (PR base `DEV`)
 
 ## Summary
 
-Four slices, one draft PR each. The owner approves the spec and merges every PR (`security`). All four must be deployed before spec 045 step T051.
+Keep the four draft PRs in dependency order. Pass 3 implemented the member slices against November bases. Pass 4 adds a same-organization read exception for all organization admins, with no chat-read logging and no expanded mutation or platform permissions. The owner approves this security spec and merges every PR. Deploy all slices and verify on a local/dev user-token gateway before spec 045 step T051.
 
-| Slice | Repo | What | Order |
-|---|---|---|---|
-| S1 | hub | The token's agent list contains the caller's stored personal-assistant id | first; harmless alone |
-| S2 | hub | Stored chat-row routes refuse a non-admin for a foreign session; clear message on a gateway `FORBIDDEN` | independent of S1 code, shares its lookup helper, so branch from S1 |
-| S3 | gateway | Ownership, request gate, `sessions.list` filter | needs S1 deployed before spec 045 launch |
-| S4 | gateway | Delivery filter and event inventory | stacked on S3 |
+| Slice | Draft | Pass-4 work |
+|---|---|---|
+| S1 Hub token | Hub #678 | Preserve the stored assistant-id claim. Add narrowly scoped admin read authority from canonical membership. |
+| S2 Hub stored chat | Hub #679, stacked on #678 | Authorize same-org admin reads under tenant-scoped queries. Preserve own-session mutations for human organization clients. |
+| S3 Gateway requests | Gateway #380 | Bind claim to target organization and session. Distinguish read versus mutation, and filter lists before transcripts. |
+| S4 Gateway delivery | Gateway #381, stacked on #380 | Use the same organization-aware read predicate for session events. Preserve targeted delivery and the event inventory. |
 
-## Technical context
+## Rebase and design gate
 
-- **Gateway**: pnpm monorepo, Node 22, vitest. Never run `pnpm test`. Gates: `pnpm vitest run <named files>`, `pnpm vitest run test/ci/`, `pnpm tsgo` (fresh clone: `pnpm baml:generate` first), `pnpm check`. No planned file is hash-pinned by `.github/scripts/agent-fixture-audit.mjs` or line-pinned by `.secrets.baseline`.
-- **Hub**: Bun, SvelteKit 2, Svelte 5. Never run the full suite. Gates: prettier on changed files (`--plugin=prettier-plugin-svelte`), named vitest files, `bun run check` (one at a time), `bun run lint:design`, `bun run lint:tokens`, `bun run i18n:compile` when messages change. Route tests follow the mock-db pattern (`resolveSequence` is positional). A new export on a frozen inventory is registered in the same commit.
-- Clones: hub `~/.cache/claude-tmp/hub-117` (branch `fix/117-s1-…` from `master` `644aa215`), gateway `~/.cache/claude-tmp/gw-117` (from `DEV` `4d13f613`).
+Use the existing drafts and rebase each stack in order. Resolve conflicts in Hub #679's locale catalogs by adding the draft's translated key to current catalogs. Keep all drafts open and separate. Do not merge while spec 045 I4, claim semantics or provenance of session organization are incompatible with the planned exception. The current drafts do not prove those boundaries.
 
-## Constitution check
+Before changing the authorization code, confirm canonical membership and session provenance end to end. Walk audience selection and the legacy shared-audience overlap in spec 045. Walk connect, refresh, role changes, and each handler's actual session resolver. Determine whether a trusted, existing mapping proves a chat belongs to a member of the token's organization. The roster helper alone does not: it treats unscoped agents as global. If no authoritative binding exists for a legacy chat, withhold it from the exception. If active in-scope chats lack a binding, plan the migration/backfill before calling the spec ready to ship.
 
-I spec first: this directory. II anchors and production reads in spec AS-IS. III one slice, one PR. IV the only UI change is one error message (no layout change, no `.figcraft` proposal). V `security`: owner approves and merges.
+## Technical plan
 
-## Technical Plan
+### S1 Hub: token ownership and admin read claims
 
-### S1 hub: the token names the assistant
+Preserve the caller's stored personal-assistant ID in `issueGatewayJwt` rather than deriving it from the profile ID. Normalize and deduplicate IDs. Treat an unavailable assistant lookup as no own-assistant binding and leave unrelated token issuance functional. Scope the binding to the token's tenant and target gateway. Test legacy IDs, no assistant, unrelated explicit assignments and wrong gateway.
 
-In `issueGatewayJwt` (`src/server/services/gateway-jwt.service.ts:186-192`): after reading `user_agents`, read the caller's stored personal-assistant id and add it to `agentIds` (deduplicated, lower-cased the way the gateway normalises agent ids). Use the existing personal-agent service reader (`src/server/services/personal-agent.service.ts`); do not derive the id from the user id. Only an assistant whose gateway matches the token's tenant/gateway counts.
+Read the target-org role from canonical current membership, not `profiles.role` or UI state. Evaluate the supported `org_admin` role (with normal operator scopes) versus a dedicated scoped claim. In either case it must not create `operator.admin`, confer foreign agent use or work on a legacy shared audience. Align spec 045 I4 and test renewal, downgrade, loss of membership and wrong audience. The original draft found no sender for `hub.assignment.changed`; verify that before attempting to update any push path.
 
-A missing assistant, or a failing lookup, leaves the list as today and logs; token issuance must not fail because of it.
+### S2 Hub: stored reads and writes
 
-`hub.assignment.changed`: find the hub sender of the gateway method behind `src/gateway/server-methods/hub-events.ts:58-71`. If the hub sends it, its list gets the same addition through the same helper. If nothing in the hub sends it, say so in the PR and change nothing.
+Separate read and mutation policy at `src/server/auth/authorize.ts` and apply it to the actual tenant-scoped reads. Existing platform and service privileges are not used to identify an org admin. Preserve `requireCoreCtx` and underlying tenant/gateway filters.
 
-### S2 hub: stored rows per person
+- `GET /api/chat-history?agentId=` and `GET /api/servers/[id]/sessions/[sessionKey]/messages`: own assistant or authorized same-org member chat.
+- `GET /api/servers/[id]/sessions`: filter server-side by readable session. Use the same canonical ownership basis for list and detail.
+- Sessions and messages `POST`: own session and matching agent, including for org admins as human organization clients.
+- `GET /api/workshop/groupchat/[id]`: creator or same-org admin for a member-created run. Cancel remains creator-scoped for human organization clients. Unknown creator or organization is not eligible for the exception.
+- Preserve the existing translated gateway `FORBIDDEN` error surface. Do not create a read-audit event or persistence write.
 
-One server helper, next to the routes' shared auth code: `assertCanAccessStoredSession(locals, sessionKey | agentId)`. Platform admins pass. A non-admin passes only when the key's agent id (or the given agent id) equals their stored personal-assistant id. Otherwise throw the project's 403 with the permission message (existing forbidden pattern; the message says the role cannot do this).
+### S3 Gateway: request and list policy
 
-Apply it to:
+Split `src/gateway/sessions/session-owner.ts` into distinct own-session and readable-session decisions, or equivalent typed predicates. Use the same canonical resolver as each downstream handler. Bind a foreign chat read to proven member ownership in the JWT organization, never just `org_admin` status or an unscoped agent. Do not exempt `org_admin` from `isPersonClient` as a shortcut.
 
-- `GET` and `POST` `/api/servers/[id]/sessions/[sessionKey]/messages`
-- `GET /api/chat-history?agentId=`
-- `GET /api/servers/[id]/sessions`: filter rows to the caller's assistant for a non-admin
-- `GET /api/workshop/groupchat/[id]`: read the table first. If rows record their creator, a non-admin may read only their own; if they do not, make it admin-only and record that in the ledger.
+In `authorizeGatewayMethod`, classify the supported chat reads and check them before the handler runs. Do not weaken assignment or scope checks for non-chat methods. Check every key for `sessions.preview`, handle alternate key names, and keep mutations and implicit-session methods on their existing own-session/deny branch. Keep denials as `FORBIDDEN` without echoing a key. In `sessions.list`, apply the same read policy before `listSessionsFromStore` can open transcript content. Retain the method inventory and verify new or unclassified methods do not inherit the admin exception.
 
-Client: where chat RPC errors surface (`src/lib/services/gateway/chat-rpc.ts`), map a gateway `FORBIDDEN` with the session message to one translated string, `en` and `es`, saying this conversation belongs to someone else or the agent is not theirs to chat with. Reuse the existing error surface; no new component.
+### S4 Gateway: live delivery
 
-### S3 gateway: ownership and the request gate
+Keep `PERSON_SAFE_EVENTS` and `SESSION_EVENTS` exhaustively classified. For session-bearing events, reuse the S3 read policy in `hasUserEventScope`, for both broadcasts and targeted delivery. Do not expand targeted recipient sets or expose missing-key, unknown-scope or unrelated operational events to org admins. Keep the connect snapshot and other known content routes in the [launch-blocker ledger](../../proposals/2026-11-15-chat-privacy-followups.md).
 
-New module `src/gateway/sessions/session-owner.ts`:
+## Alternatives rejected
 
-```ts
-/** JWT-validated role user/org_admin; never admin, service account, shared token or node. */
-export function isPersonClient(client): boolean
-/** Persons own only sessions of a personal assistant in their token list. Non-persons: true. */
-export function canAccessSession(client, rawKey: unknown, cfg): boolean
-```
+- Giving organization admins the platform/gateway admin credential would bypass assignment and expose non-chat actions.
+- Letting `org_admin` bypass the member predicate would also bypass protections on writes, unscoped sessions and live events.
+- Reusing the roster visibility rule by itself would admit global agents without establishing chat ownership.
+- Deriving the assistant id from the profile id breaks legacy IDs.
+- Per-person private chats on shared agents require separate keying work. Keep the historical shared-agent scope cut visible for owner approval.
 
-`canAccessSession` returns false for a non-string key, canonicalises with `resolveSessionStoreKey` (`src/gateway/sessions/session-utils.ts:449-481`), parses with `parseAgentSessionKey`, and requires `isPersonalAgentId(agentId)` (`src/agents/personal-agent-id.ts:15-17`) and `normalizeAgentId` membership in `client.assignedAgentIds`.
+## Verification and rollout
 
-`isPersonClient`: `client.userRole === "user" || client.userRole === "org_admin"`, with a user id, and not a service account (`userId` starting `svc:`). Check how `ws-jwt-auth.ts` sets `userRole` on each path and make sure a shared-token client can never satisfy it.
+Run named Vitest suites and repository gates serially on the shared laptop under `systemd-run --user --scope -p MemoryMax=6G`. Do not run a full local Svelte check. Run focused Hub route and JWT tests, design/token lint and i18n compilation where applicable, and focused Gateway auth, request, list, broadcaster and inventory tests. Record fresh CI against full heads.
 
-Request gate in `authorizeGatewayMethod` (`src/gateway/server-core/server-methods.ts`), placed after the agent-assignment block and before the READ/WRITE early returns and the label-patch return (between `:347` and `:349`), for persons only:
-
-1. `params.sessionKey` present → must pass (any method).
-2. Table of other session parameters: `sessions.preview` → every element of `keys`; `sessions.patch` → `key`; any `pi-agent.*` method → `key` when present.
-3. Session required: `agent` and `pi-agent.subagents.list` must carry an owned key.
-4. Refused outright: `mesh.run`, `mesh.plan.auto`, `pi-agent.spawn`, `pi-agent.orchestrate`.
-
-Failure: `errorShape(ErrorCodes.FORBIDDEN, "access denied to session")`. The key is not echoed.
-
-`sessions.list` (`src/gateway/server-methods/sessions.ts:114`): take `client`; for a person, filter the store to owned keys after it is loaded (`:120`) and before `listSessionsFromStore`, so no foreign transcript is opened.
-
-Inventory test (FR-007): enumerate READ_METHODS and WRITE_METHODS and compare with a checked-in classification (`session-param` / `no-session`); a method missing from the classification fails the test.
-
-### S4 gateway: delivery
-
-In `src/gateway/server-core/server-broadcast.ts`:
-
-- Once per broadcast, before the client loop (`:161`): read the payload's session key (`sessionKey`, or `key` for `pi-agent.*` events) and classify the event name.
-- New constant `PERSON_SAFE_EVENTS`: event names that carry no conversation content. Build it from a grep of every `broadcast(`, `broadcastToConnIds(` and dynamic event name (`server.impl.ts:945-949`), reading each payload. `heartbeat` is not on it.
-- In `hasUserEventScope`, for a person client, before the `!client.assignedAgentIds` return (`:101`): if the payload has a session key, deliver only when `canAccessSession`; otherwise deliver only when the event is in `PERSON_SAFE_EVENTS`.
-- Targeted delivery (`broadcastToConnIds`, `:191-196`) already runs this filter. Events sent to the caller only (`auth.token.refreshed`, `flows.run.event`, `auth.assignment.changed`) go on the safe list after their payloads are read.
-
-Inventory test: collect event names from the source (a static grep in the test, the way the repo's other inventory tests do it) and fail on a name that is neither in `PERSON_SAFE_EVENTS` nor in a checked-in `SESSION_EVENTS` list.
-
-## Alternatives considered
-
-- **`user:<userId>` key shape so staff can chat privately with shared agents.** Dropped from this spec: about 20 hub call sites, a second ownership rule with precedence, and agent memory would still be shared. Production shows one such chat in 30 days. Recorded as a follow-up.
-- **Derive the assistant from `personal-<userId>`.** Rejected: two production assistants have legacy ids.
-- **Store an owner on the session entry.** Rejected: schema field, cache, and deploy-window rules, for the same guarantee.
-- **Pass events without a session key by default.** Rejected after review: `heartbeat` and some `agent` frames carry text with no key.
-- **Per-session subscriptions for web clients.** A new protocol method and a hub change on every chat surface; not needed for this guarantee.
-
-## Risks & Mitigations
-
-| Risk | Mitigation |
-|---|---|
-| The safe-event list omits an event the hub needs for non-admins | Built from a full inventory with payloads read; SC-003 on a user-token gateway before spec 045 launch; an omission mutes a feature, it does not leak |
-| A person's own event carries a non-canonical or missing key and is withheld | Canonicalise as request handling does; `chat.send` runs register the canonical key (`auto-reply/reply/agent-runner-execution.ts:91`); SC-003 |
-| An assignment push overwrites the token list without the assistant | S1 covers the hub sender; S3 PR states what it found |
-| A method names a session by a parameter the gate does not know | Inventory test over READ and WRITE methods |
-| S3/S4 deployed without S1 at spec 045 launch: every person locked out of their own assistant | Launch order in the spec and in each PR body; S1 merges first |
-| Hub route change hides rows a non-admin screen depends on | Route tests for admin and non-admin; named in "Consequences" |
-
-## Verification
-
-Per slice: named vitest files and the repo gates. End to end (SC-003, SC-004) needs a gateway with `multiTenant.oidcIssuers`; that is a dev-gateway step recorded as open in the PR bodies and in the tasks. Nothing here is verified on production.
-
-## Detailed Implementation Plan
-
-S1: failing tests D7; lookup + merge in `issueGatewayJwt`; assignment sender check; gates; draft PR `fix(gateway-auth): a member's token names their own assistant`.
-
-S2 (branch from S1): failing route tests D8; helper; four routes; `FORBIDDEN` message in `en` and `es`; gates; draft PR `fix(chat): stored conversations are only readable by their owner`.
-
-S3: failing tests D1–D3, D5 (methods), D6; `session-owner.ts`; gate; `sessions.list`; gates; draft PR `fix(gateway): a person can only open their own conversations`.
-
-S4 (branch from S3): event inventory; failing tests D4, D5 (events), D6; filter; gates; draft PR `fix(gateway): chat is delivered only to its owner`, body naming S3 as its base.
+Use a local/dev gateway and seeded two-organization personas for SC-003 and SC-004. Prove same-org admin reads, cross-org denials, no foreign writes, unchanged machine credentials and no new read-audit writes. Verify the real Hub browser path and token audience via the test matrix before rollout. Do not connect to production data from a worker. Keep the release / shared-token change behind its existing owner gate.

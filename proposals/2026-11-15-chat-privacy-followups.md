@@ -3,7 +3,7 @@ id: 2026-11-15-chat-privacy-followups
 title: Chat privacy follow-ups after spec 117
 status: draft
 created: 2026-11-15
-updated: 2026-11-15
+updated: 2026-12-06
 repos: [minion, minion_hub]
 tags: [security, permissions]
 effort: M
@@ -13,8 +13,8 @@ effort: M
 
 Open ends left by spec 117 (`specs/117-gateway-chat-event-agent-scope/`), which makes each
 person's assistant conversations their own. PRs: hub #678, #679; gateway `minion-ai` #380, #381.
-All of it is inert in production until spec 045 launches (owner steps T050–T055), because
-production browsers still connect with the shared gateway token.
+Gateway privacy depends on browsers no longer using the shared gateway token (spec 045,
+owner steps T050–T055). Hub stored-chat checks take effect separately at hub deploy.
 
 ## AS-IS
 
@@ -61,7 +61,12 @@ Found while implementing or reviewing; none is fixed.
 15. Staff cannot chat with an agent shared by the organisation. Private per-person chats on shared
     agents need a `user:<userId>` session-key shape, about 20 hub call sites, and a second
     ownership rule on the gateway.
-16. A non-admin's earlier chats on shared agents under the old keys are admin-only.
+16. Earlier chats on shared agents under the old keys lack a member ownership binding.
+    They are not covered by the org-admin read exception.
+17. The four pass-3 drafts do not implement the 2026-12-06 org-admin read decision. Hub
+    `issueGatewayJwt` issues `user` for org admins and Hub #679's exemption is platform-only.
+    Gateway #380/#381 treat `org_admin` as a member and have no trusted same-org chat read
+    path. Do not remove `org_admin` from that gate to implement the exception.
 
 ## TO-BE
 
@@ -70,6 +75,8 @@ Found while implementing or reviewing; none is fixed.
 - 3 to 9: each closed or accepted in writing, before spec 045 step T051 for 3 to 6.
 - 10 to 14: scoped, or accepted.
 - 15, 16: an owner decision.
+- 17: implement the read-only exception using canonical membership and a trustworthy chat
+  organization binding, without read logging. See pass 4 in the spec and tasks T602–T607.
 
 ## DELTA
 
