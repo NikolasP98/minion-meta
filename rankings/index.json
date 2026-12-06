@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T20:17:46.509Z",
+	"generatedAt": "2026-12-06T20:47:20.660Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -10137,6 +10137,38 @@
 			"scoredAt": "2026-12-06T18:18:06.413Z"
 		},
 		{
+			"key": "proposal:2026-08-20-hub-finance-provider-source-refs",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion_hub",
+			"title": "Replace the temporary SUNAT-SUSII overlay with provider-neutral invoice source references",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-20-hub-finance-provider-source-refs.md",
+			"sourceUpdatedAt": "2026-10-04",
+			"sourceFingerprint": "75dd4f5c8ded872a1d84d1fd42c692a1bf5582d7d52890f4d334ca673513837f",
+			"score": 56,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 8,
+				"implementation": 3
+			},
+			"confidence": 6,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "A well-documented proposal to replace a temporary invoice-source overlay with a proper schema addresses real data-integrity risk but still needs a spec/plan pass before it is actionable dev work.",
+			"evidence": [
+				"3,996 SUSII invoices with 909 matched SIRE documents currently bridged via untyped metadata overlay",
+				"proposal defines schema, unique constraints, and definition of done but is still in draft/proposal stage"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:47:20.448Z"
+		},
+		{
 			"key": "proposal:2026-09-16-hub-post-merge-review-findings",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -15018,39 +15050,6 @@
 			"scoredAt": "2026-12-03T20:18:11.873Z"
 		},
 		{
-			"key": "pr:minion_hub#825",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#825 fix(channels): show reply controls on Hub-linked WhatsApp accounts",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/825",
-			"sourceUpdatedAt": "2026-12-06T20:12:27Z",
-			"sourceFingerprint": "b940d7e259512e9d78925771a23b92f12a08a01e0481341885db3b5cd11e9ac4",
-			"score": 50,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 7
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Fixes a real UI/config bug for Hub-linked WhatsApp accounts with solid test proof, though its real-world effect is currently limited by an unrelated gateway config flag.",
-			"evidence": [
-				"Hub-linked WhatsApp cards hid Receive-only, Allowlist, and Open controls; Edit wrote a legacy field with no runtime effect",
-				"43 focused tests pass after the fix, with design/token/optimistic-control gates passing locally",
-				"'Not covered' notes that without CHANNEL_CONFIG_SOURCE set, a Hub save does not override the gateway's JSON DM policy"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T20:17:46.309Z"
-		},
-		{
 			"key": "proposal:2026-08-17-hub-funnel-atomic-write",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -16108,39 +16107,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T02:25:47.180Z"
-		},
-		{
-			"key": "proposal:2026-08-20-hub-finance-provider-source-refs",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion_hub",
-			"title": "Replace the temporary SUNAT-SUSII overlay with provider-neutral invoice source references",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/2026-08-20-hub-finance-provider-source-refs.md",
-			"sourceUpdatedAt": "2026-10-04",
-			"sourceFingerprint": "75dd4f5c8ded872a1d84d1fd42c692a1bf5582d7d52890f4d334ca673513837f",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 6
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "A well-specified schema migration with clear DoD removes a temporary overlay that risks mislabeling canonical invoice provenance as SUSII is retired.",
-			"evidence": [
-				"temporary bridge keeps canonical row labelled provider='susii' after retirement",
-				"909 of 924 SIRE documents matched SUSII document_id",
-				"DoD specifies unique constraints, backfill, and test coverage for sync scenarios"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-29T20:46:57.505Z"
 		},
 		{
 			"key": "proposal:2026-08-24-minion-ai-npm-trusted-publishing",
@@ -34458,6 +34424,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:29:56.953Z"
+		},
+		{
+			"key": "pr:minion_hub#825",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#825 fix(channels): show reply controls on Hub-linked WhatsApp accounts",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/825",
+			"sourceUpdatedAt": "2026-12-06T20:37:54Z",
+			"sourceFingerprint": "20b20e30e0ea86da135a2af3c3dcb61547a3ff513b0eab219f64f69f3435ae02",
+			"score": 36,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 9
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "A tested, CI-passing bug fix restoring reply controls for Hub-linked WhatsApp accounts is ready to merge with narrow, non-critical scope.",
+			"evidence": [
+				"43 focused tests passed after fix, CI run passed typecheck/build/unit/accessibility/QA",
+				"fix scoped to Hub-linked WhatsApp cards only, no gateway or production changes"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-06T20:47:20.448Z"
 		},
 		{
 			"key": "pr:minion-base#45",
