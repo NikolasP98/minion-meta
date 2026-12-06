@@ -1,7 +1,7 @@
 ---
 id: 2026-12-06-hub-ai-bring-your-own-provider
 title: Bring your own AI provider to Minion Hub
-status: draft
+status: in-spec
 created: 2026-12-06
 updated: 2026-12-06
 repos: [minion_hub, minion]
