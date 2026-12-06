@@ -27,5 +27,5 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-06)
 
-- `NikolasP98/minion_hub@master src/server/services/reminder-compose.ts:210` — that the endpoint accepts several choice questions in one request is unverified
-  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/reminder-compose.ts#L210
+- `NikolasP98/minion_hub@master src/server/services/reminder-compose.ts:211` — that the endpoint accepts several choice questions in one request is unverified
+  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/reminder-compose.ts#L211
