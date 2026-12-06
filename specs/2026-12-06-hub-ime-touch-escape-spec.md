@@ -26,7 +26,7 @@ Spec Kit: [160-hub-ime-touch-escape/spec.md](160-hub-ime-touch-escape/spec.md).
 This is the owner-authorized build continuation of three researched families
 after the original five-fix release. D-04 remains quiet profiling only.
 
-AS-IS: current Enter boundaries, private disclosure minima and assistant Escape
+AS-IS at baseline `e5cef83c`: Enter boundaries, private disclosure minima and assistant Escape
 retain the researched seams; fresh three-engine component baseline and sequential EGM reviews confirm them.
 
 TO-BE: confirmation does not submit, coarse disclosures honor the shared floor,
