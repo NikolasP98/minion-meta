@@ -18,7 +18,7 @@ owner steps T050–T055). Hub stored-chat checks take effect separately at hub d
 
 ## AS-IS
 
-Found while implementing or reviewing; none is fixed.
+Baseline findings from the original drafts. Pass-5 changes are noted where implemented.
 
 **Must be decided before spec 045 step T051 (they break a member's feature once members are "persons"):**
 
@@ -32,9 +32,8 @@ Found while implementing or reviewing; none is fixed.
 
 **Leaks to a person that spec 117 does not close:**
 
-3. The snapshot sent on connect carries `health` and `presence` to every socket, outside the
-   broadcaster.
-4. `last-heartbeat` (a READ method) returns the heartbeat's message preview.
+3. The connect snapshot used to carry `health` and `presence` to every socket. Pass 5 withholds detailed health from organization users at connect and in the health RPC. Presence still follows its existing policy.
+4. `last-heartbeat` returned the heartbeat message preview. Pass 5 refuses it for organization users.
 5. `pi-agent.orchestrations.get/list`, `cron.list`, `cron.runs`, `memory.snapshot` and `events.*`
    fall back to the default agent when no `agentId` is given, so the agent-assignment check never runs.
 6. `send` with an owned session key can still deliver to any recipient through any channel account.
@@ -71,6 +70,11 @@ Found while implementing or reviewing; none is fixed.
     Gateway #380/#381 treat `org_admin` as a member and have no trusted same-org chat read
     path. Do not remove `org_admin` from that gate to implement the exception.
 
+18. The browser still needs an ordinary Gateway link to get a per-gateway credential.
+    Hub's stored-chat audit does not require that link, but an org admin without
+    a link cannot yet audit the Gateway transcript copy. Add a purpose-limited
+    audit path, not an exception that hands out an ordinary read+write credential.
+
 ## TO-BE
 
 - 1: the QR and pairing result go only to the socket that asked for them.
@@ -82,6 +86,7 @@ Found while implementing or reviewing; none is fixed.
   uncovered cases. Keep an unknown individual owner empty.
 - 17: implement the read-only exception using canonical membership and a trustworthy chat
   organization binding, without read logging. See pass 5 in the spec and tasks T602–T608.
+- 18: qualify read-only audit access for unlinked canonical org admins without granting ordinary Gateway access.
 
 ## DELTA
 
