@@ -15,7 +15,7 @@ related: [124-stock-correction-workflow, 133-pos-session-existing-appointment, 1
 
 # Feature Specification: Fix the wrong service on an appointment in one step
 
-**Feature Branch**: `feat/149-booking-service-correction` (Hub, base `master`), [Hub #828](https://github.com/NikolasP98/minion_hub/pull/828). D9 is independently reviewable in [Hub #827](https://github.com/NikolasP98/minion_hub/pull/827).
+**Hub drafts**: [#827](https://github.com/NikolasP98/minion_hub/pull/827) is the independently reviewable D9 prerequisite. [#828](https://github.com/NikolasP98/minion_hub/pull/828) carries the transaction and drawer. [#830](https://github.com/NikolasP98/minion_hub/pull/830) is checkout prevention, stacked on #828.
 
 **Created**: 2026-11-25
 
@@ -87,7 +87,7 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 **Adopt an appointment that staff already made (27/11 precedent):**
 
 1. From the original appointment drawer’s **…** menu, staff choose **Usar una cita existente**, then pick the replacement from eligible appointments in the same visit. Do not add a second adoption button to the drawer body. This action never creates an appointment.
-2. The preview names both appointments and shows that the replacement stays active and the original is retired. It identifies the line that stays on, or is re-linked to, the replacement, and shows which stock moves will be reversed, issued or kept. The replacement's service comes from the appointment staff selected.
+2. The preview names both appointments and shows that the replacement stays active and the original is retired. It identifies the line that stays on, or is re-linked to, the replacement, and shows which stock moves will be reversed, issued or kept. The replacement's service comes from the appointment staff selected. If the only verified charge is an unlinked sale line, staff must choose that line before confirmation. An unresolved choice refuses.
 3. Staff confirm once. The replacement is completed if needed. The original leaves the active visit and pending-payment lists. Keep it as one collapsed **Cita retirada** line under **Servicios de la visita**, with no appointment actions. Expand it to see its former service and the correction receipt, which links both IDs.
 
 **At checkout (prevent the mistake):**
@@ -138,7 +138,7 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 | D9 | `cancelEntryInTx` releases `realized` reservations whose `realized_entry_id` is the cancelled movement (booking-sourced only); the appointment can then be deleted | SQL integration: complete → cancel movement → reservation `released`, `deleteBooking` succeeds |
 | D10 | Hint rule = completed + unlinked appointment AND same-client same-day live service line with no appointment; never a name comparison | unit test with the incident fixture (fires) and an "Afinamiento completo on individual" fixture (silent) |
 | D11 | "Usar una cita existente": one transaction retires the original, reconciles the sale line and completes or retains the replacement with one correct realized stock issue | SQL integration on the 27/11 state plus already-issued replacement and refusal fixtures. One active visit member, one link and no duplicate issue. Mounted test: enter adoption from **…** and check the retired original renders as one collapsed, non-actionable history line with a receipt link |
-| D12 | A visit member created with a start time in the past is flagged in the drawer ("Esta cita ya pasó: ¿completar?") instead of sitting as `accepted` | mounted test; coordinate with spec 134/135 |
+| D12 | With the existing appointment-lifecycle rollout enabled, the drawer flags an accepted member whose local date is past as needing completion review. This does not change the member's persisted status or enable the rollout | fixture at prior local date with rollout on and off |
 | D13 | Correct an already-linked, wrong service at the same price without altering totals, payments or fiscal records. Refuse a price-changing substitution | SQL integration on a synthetic POS-2026-00184 fixture plus a different-price refusal fixture |
 
 ## Slices
