@@ -21,7 +21,7 @@ related: [2026-11-25-hub-synced-pages-spec, 2026-11-28-hub-org-apps-install-stat
 
 Item 96 replaces the visible Sandbox canvas with pages a user creates blank and asks their agent to fill and wire. It builds on the dataset-backed blocks and filter behavior in synced pages (150). It leaves shipped Apps P1 (156) untouched.
 
-See [spec](164-hub-custom-pages/spec.md), [contract](164-hub-custom-pages/contracts/page-runtime.md), [plan](164-hub-custom-pages/plan.md) and [source map](164-hub-custom-pages/research.md). Security/data approval and independent review remain pending.
+See [spec](164-hub-custom-pages/spec.md), [contract](164-hub-custom-pages/contracts/page-runtime.md), [plan](164-hub-custom-pages/plan.md) and [retirement options](164-hub-custom-pages/retirement.md). Home reviewed and authorized the additive P1 draft. The legacy browser cutover and production schema activation are separate decisions.
 
 ## Out of scope
 

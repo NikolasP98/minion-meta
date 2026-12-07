@@ -2,7 +2,7 @@
 
 - **Feature branch** feat/item-96-custom-pages (Hub)
 - **Created** 2026-12-07
-- **Status** Draft for independent review and owner approval.
+- **Status** Home reviewed and authorized additive P1 in a no-production draft on 2026-12-07. Legacy cutover and production storage changes are pending.
 - **Input** Item 96, replacing the visible Sandbox with editable empty pages and bounded client/server behavior.
 
 ## AS-IS
@@ -19,9 +19,9 @@ As a user with the existing Sandbox capability settings:manage, I open Organizat
 
 On the saved page, choose a category. The named Select's value filters the Table from the currently loaded rows, so clearing it restores those rows without a network call. Activate Refresh by keyboard. The visible loading state resolves to refreshed rows in the same Table, still filtered, or a retryable error retaining the last good data. The action reads live data through the current viewer's data permissions. A page author cannot grant a viewer broader access, post business data, supply a provider URL, or run code with server credentials.
 
-### US3 — Find a legacy page without reviving the old canvas (P1)
+### US3 — Find a legacy page without reviving the old canvas (cutover, not P1)
 
-Existing /sandbox page URLs redirect to /home/pages. Legacy default and arbitrary named groups are readable through the replacement with their typed elements, original UUIDs, layout, and recorded connections. Archived custom elements retain exact source bytes under the existing admin permission, but the replacement never instantiates their frames or sends their source to preview/render. Preserve the separate private/published library rules. Legacy HTTP and MCP clients continue to read and write their existing namespace. No rebasing legacy writes on the new page document and no copy/drop operation.
+At cutover, /sandbox page URLs redirect to /home/pages. P1 leaves the existing browser route and HTTP/MCP contracts intact. Test both namespaces. For cutover, prefer native conversion of supported content and an access-controlled, non-executable archive for anything unconverted. Do not equate code-byte preservation with working visual compatibility. Review a separate transition plan before stopping old widgets. [Comparison and synthetic examples](retirement.md).
 
 ## DELTA and requirements
 
@@ -31,16 +31,16 @@ Existing /sandbox page URLs redirect to /home/pages. Legacy default and arbitrar
 | FR-02 | Stage a strict, component-addressed page definition via ordinary page-scoped assistant tools. Drafts are tab-memory only. Page and revision come from the active page lease, and a late tool result cannot stage into a different page or turn. Commit increments one version through compare-and-swap, with no draft provider access. | Real accepted tool dispatch with synthetic tool result, no write until Apply, discard, stale version 409, renamed component retains ID. |
 | FR-03 | Select changes write local value. The Table reads it through a validated filterEq binding. There is no auto-run action from a selection. A Button exposes press, and its binding calls a committed dataset.read action. Table renders the returned rows. | No request on selection, a deliberate button click reaches actual action dispatch, and changed fixture rows render under the existing filter. |
 | FR-04 | Publish no new authority. Page loads, creation, validation, commit and execution require current org context and settings:manage. The action resolves the committed definition and the current viewer. The existing provider enforces module view, owner scope, masking, tenant RLS and bounded query grammar. | Route/service contract tests and denied/no-provider assertions. Allowed and denied executions against synthetic local/CI data. |
-| FR-05 | Retire only the human route and remove old assistant discovery. Keep legacy APIs, MCP eligibility, keys, library visibility and ordering. Archive non-library groups by read-through and expose source in a separate authorized download response. | Synthetic typed/raw rows preserve original IDs/spec and code bytes. Library stays private or shared as before. Redirect never returns old renderer. Route/nav/gateway map tests. |
+| FR-05 | P1 adds a separate document namespace and does not switch legacy traffic. At approved cutover retire only the human route and remove only its chat discovery. Keep legacy APIs, MCP eligibility, keys, library visibility and ordering. | P1 compatibility tests assert the browser route and old APIs/MCP remain. Cutover requires fixture conversion plus separate redirect, alias, archive and retention tests. |
 | FR-06 | Use existing Hub controls, translated chrome and visible keyboard focus. Announce status, keep selection and last good rows on a failed refresh, and ignore stale/aborted results on page, version or tenant change. | Named/keyboard pattern test, native browser interaction, stale response test, 390px evidence and design/a11y gates. |
 
 ## Invariants and assumptions
 
-- Retain the capability already used to author/read Sandbox. Retain all existing role grants. Apps being available to all orgs does not grant data access. The separate manager-and-up rule applies to future app-template copies, not these freeform pages.
+- Preserve the existing capability in P1, not as final audience policy. Future page-view and author grants must separate page privileges from the viewer’s data permissions without widening existing role grants. The separate manager-and-up rule applies to app-template copies.
 - Account/organization changes reset client page values and drafts. Page UUIDs and page-local immutable component IDs are addresses, not credentials. Revision is a commit sequence, not archived version history.
-- Strict JSON describes components and closed-set typed expressions. No custom JS/HTML/CSS, SQL, arbitrary URLs, fetch, navigation, or credential binding in the new definition. Rich legacy code remains exportable, not live.
+- Strict JSON describes components and closed-set typed expressions in P1. This is an extension seam, not the full client business logic or backend contract. Arbitrary script, SQL, network destinations and credentials are not added in P1. A registered mutation adapter in a future slice must apply its own domain permission, validated input and confirmation as appropriate.
 - Local filtering only covers the bounded displayed result. Show the result cap when known. Do not claim it filters the entire dataset when truncated.
-- User-visible author and service failures use existing response/error conventions without rendering provider internals. AGENTS.md requires owner approval before implementation of this data/security slice and at merge.
+- User-visible author and service failures use existing response/error conventions without rendering provider internals. Home has relayed authority for the additive draft only. Owner approval remains required at merge and for production changes.
 
 ## Out of scope
 
@@ -51,4 +51,4 @@ Durable collaborative drafts, history/rollback, page deletion, page sharing and 
 1. Synthetic browser user creates blank → supplies fake assistant tool turn through real dispatch → previews → applies → reloads. Verify component IDs and version. Repeat with discard and stale commit, including a route switch mid-turn.
 2. Keyboard opens Select, chooses a category and confirms Table changes with no request. Keyboard invokes Refresh. Verify provider result replaces rows, selection stays intact and loading completes. Repeat on refusal and retry, while checking no focus loss.
 3. Exercise current-user, wrong-org, no page capability, no dataset capability, masked fields and stale-version boundaries. Use fixture-only local/CI evidence. Avoid any live model calls or messages.
-4. Compare synthetic legacy snapshots before/after by page key, ID, source byte content, positions, settings and library visibility. Check legacy API/MCP probes. Ensure /sandbox does not return the old app even with aliases/locale variants. See [compatibility inventory](research.md).
+4. Run P1 legacy API/MCP probes and check the original route remains intact. Use synthetic legacy snapshots for the proposed conversion options. Before cutover, prove source and functional preservation and check /sandbox redirect, aliases and localized URLs. See the [compatibility inventory](research.md).
