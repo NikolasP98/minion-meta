@@ -1,7 +1,8 @@
 ---
 id: postmerge-minion-hub-b63629de5f46
 title: "Post-merge finding — scan-gap in docs/verification/spec-134-slice-1/despues.png (minion_hub)"
-status: draft
+status: review
+duplicate_candidate: 2026-09-08-platform-qc-remediation
 created: 2026-12-07
 updated: 2026-12-07
 repos: [minion-hub]
