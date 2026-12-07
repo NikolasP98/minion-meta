@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-06T23:58:10.580Z",
+	"generatedAt": "2026-12-07T00:18:06.327Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -7135,6 +7135,38 @@
 			"scoredAt": "2026-12-06T23:58:10.367Z"
 		},
 		{
+			"key": "pr:minion_hub#820",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#820 fix(flows): read-only editor for people who can only view",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/820",
+			"sourceUpdatedAt": "2026-12-07T00:00:36Z",
+			"sourceFingerprint": "0256d46f380dc645dfabe535e0f68594aebe10ac3c22ca1ace06819b81c5ddf3",
+			"score": 60,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 6
+			},
+			"readiness": {
+				"specification": 7,
+				"implementation": 6
+			},
+			"confidence": 6,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Independent review surfaced a real cross-org mutable-target write bug already present on master, which is a data-integrity risk worth prioritizing despite draft status.",
+			"evidence": [
+				"A changed organization rejects the original HTTP write... the two mutable-target bugs already existed on master",
+				"156 focused tests passed across the permission bridge, flow list, editor actions"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:18:06.106Z"
+		},
+		{
 			"key": "proposal:2026-10-12-hub-pos-package-semantics",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -7236,41 +7268,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T11:18:44.463Z"
-		},
-		{
-			"key": "proposal:handoff-minion-hub-207753540",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Handoff marker — src/routes/(app)/pos/sell/PageBody.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-207753540.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "962113a33c3a39f787323da6d0803ce5523fe53f2777a32212842d0301e600b3",
-			"score": 60,
-			"band": "medium",
-			"axes": {
-				"criticality": 6,
-				"importance": 6,
-				"impact": 6
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "reevaluate",
-			"relatedKeys": [
-				"proposal:handoff-minion-hub-2222130690",
-				"proposal:handoff-minion-hub-2303234027"
-			],
-			"rationale": "Three markers on the core POS sell page point to a till-draw timing bug and a synthetic line posting null finProductId, both data-integrity risks in live sales.",
-			"evidence": [
-				"till-side draw happens on CLICK, not on submit",
-				"this synthetic line posts finProductId: null"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:23:58.499Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-825707600",
@@ -8749,6 +8746,39 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:28:42.615Z"
+		},
+		{
+			"key": "proposal:handoff-minion-hub-207753540",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Handoff marker — src/routes/(app)/pos/sell/PageBody.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-207753540.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "045785f7021095eb00ef1c8301d07233cb4809106fa91dd5e0d19162c7d04938",
+			"score": 58,
+			"band": "medium",
+			"axes": {
+				"criticality": 6,
+				"importance": 6,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 4,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Multiple markers point to real POS sell-flow risks (till-draw timing, null product id, a cataloged readiness issue) but need to be turned into a proper spec before execution.",
+			"evidence": [
+				"till-side draw happens on CLICK, not on submit",
+				"this synthetic line posts finProductId: null",
+				"HS-011 in minion-meta/proposals/2026-10-02-hub-gateway-production-readiness-recon.md"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:18:06.106Z"
 		},
 		{
 			"key": "proposal:handoff-minion-hub-2303234027",
@@ -16003,40 +16033,6 @@
 			"scoredAt": "2026-11-30T21:47:27.453Z"
 		},
 		{
-			"key": "pr:minion-meta#1062",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion-meta",
-			"title": "#1062 spec(138): hub house rules — enforced standards for documents and server paths (proposal + slices 0 to 2)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1062",
-			"sourceUpdatedAt": "2026-12-06T23:42:15Z",
-			"sourceFingerprint": "e59df921a776508c67bf3722007d930e52557b19d93768d9d77c87a6c32a328a",
-			"score": 49,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 6,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "group",
-			"relatedKeys": [
-				"pr:minion_hub#701"
-			],
-			"rationale": "This spec 138 proposal tracks and corrects claims underlying the H-series implementation PRs including #701.",
-			"evidence": [
-				"The spec records the three new Scheduling writes",
-				"No approval, merge or backfill is implied"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T23:47:36.082Z"
-		},
-		{
 			"key": "pr:minion-meta#1166",
 			"kind": "pr",
 			"stage": "development",
@@ -17957,39 +17953,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:29:56.953Z"
-		},
-		{
-			"key": "pr:minion_hub#820",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#820 fix(flows): read-only editor for people who can only view",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/820",
-			"sourceUpdatedAt": "2026-12-06T23:47:37Z",
-			"sourceFingerprint": "0cdd292911c239bfd63d40b8187ec0bc37ab538f098e5bcace0342e10c32e610",
-			"score": 48,
-			"band": "low",
-			"axes": {
-				"criticality": 5,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Owner-decided read-only editor fix closes a real permission/UX gap and includes a follow-up fix for a mutable-target autosave regression, backed by 156 passing tests.",
-			"evidence": [
-				"156 focused tests passed",
-				"owner selected read-only per Spec 138 follow-up proposal",
-				"fixed two mutable-target autosave/activation bugs"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T23:58:10.367Z"
 		},
 		{
 			"key": "pr:minion_hub#823",
@@ -23983,6 +23946,38 @@
 			"scoredAt": "2026-11-30T16:18:14.630Z"
 		},
 		{
+			"key": "pr:minion_hub#819",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion_hub",
+			"title": "#819 feat(scheduling): show past open appointments as Por cerrar",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/819",
+			"sourceUpdatedAt": "2026-12-07T00:01:18Z",
+			"sourceFingerprint": "5381606fa9ebf259fa3ac08952b658c389d705003fe24a7b326312897fdf212e",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 9,
+				"implementation": 8
+			},
+			"confidence": 7,
+			"recommendation": "execute",
+			"relatedKeys": [],
+			"rationale": "Spec 134 slice 1 is well-scoped, flag-gated off by default, and backed by extensive midnight/DST/tenant-isolation tests and byte-identical Storybook evidence.",
+			"evidence": [
+				"HUB_BOOKING_LIFECYCLE_134_ORG_IDS empty by default, ships off",
+				"Focused unit and embedded PostgreSQL tests cover midnight/DST, opt-in only, tenant isolation"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:18:06.106Z"
+		},
+		{
 			"key": "pr:minion-meta#833",
 			"kind": "pr",
 			"stage": "development",
@@ -29016,39 +29011,6 @@
 				"41 standalone number inputs migrated to NumberInput",
 				"raw number input ceiling reduced 42→1",
 				"Still draft with multiple rebase cycles (#800, #721, #803)"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T13:48:41.317Z"
-		},
-		{
-			"key": "pr:minion_hub#819",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#819 feat(scheduling): show past open appointments as Por cerrar",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/819",
-			"sourceUpdatedAt": "2026-12-06T13:19:26Z",
-			"sourceFingerprint": "289d0272efdf316bb63140001f7adfc132529094c424d997746ac8c14aff4cd8",
-			"score": 39,
-			"band": "low",
-			"axes": {
-				"criticality": 3,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 8,
-				"implementation": 8
-			},
-			"confidence": 6,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "Well-specified, well-tested scheduling lifecycle slice that ships disabled by default with no immediate activation plan.",
-			"evidence": [
-				"HUB_BOOKING_LIFECYCLE_134_ORG_IDS empty by default",
-				"Depends on a separate payment gate and spec 135 slice 1",
-				"Focused unit and embedded PostgreSQL tests passed locally"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
@@ -42969,14 +42931,14 @@
 			"scoredAt": "2026-11-30T16:28:42.615Z"
 		},
 		{
-			"key": "proposal:handoff-minion-hub-902041533",
+			"key": "proposal:handoff-minion-hub-168406530",
 			"kind": "proposal",
 			"stage": "proposal",
 			"repo": "minion-hub",
-			"title": "Handoff marker — src/lib/components/pos/SellCart.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-902041533.md",
+			"title": "Handoff marker — src/lib/components/scheduling/ConsumptionConfirmDialog.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-168406530.md",
 			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "9218d02330f163f25a756e84ad06543733addecc691954f58891feff6cc429c0",
+			"sourceFingerprint": "9b09353e24bf1431043ec72615cac5d0bf10bdf1ca826d38fb67f9969535bcd1",
 			"score": 30,
 			"band": "low",
 			"axes": {
@@ -42985,19 +42947,19 @@
 				"impact": 3
 			},
 			"readiness": {
-				"specification": 3,
+				"specification": 2,
 				"implementation": 2
 			},
-			"confidence": 5,
+			"confidence": 3,
 			"recommendation": "reevaluate",
 			"relatedKeys": [],
-			"rationale": "A one-way discount affordance in the POS sell cart is a real UX bug with moderate business impact but unclear full scope.",
+			"rationale": "The single marker gives only a line pointer with no stated scope or verifiable outcome, so it needs proper spec framing before it is actionable.",
 			"evidence": [
-				"the affordance is one-way — once opened, a line's discount"
+				"single marker: 'the defaults read posts stk_consumption item ids'"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:27:57.195Z"
+			"scoredAt": "2026-12-07T00:18:06.106Z"
 		},
 		{
 			"key": "proposal:handoff-minion-hub-902723699",
@@ -44006,6 +43968,38 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:18:22.173Z"
+		},
+		{
+			"key": "pr:minion-meta#1062",
+			"kind": "pr",
+			"stage": "development",
+			"repo": "minion-meta",
+			"title": "#1062 spec(138): hub house rules — enforced standards for documents and server paths (proposal + slices 0 to 2)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/pull/1062",
+			"sourceUpdatedAt": "2026-12-07T00:04:21Z",
+			"sourceFingerprint": "db8187d70d3b087a89bc2eb0ee2325c99f6a82a4c105f68994d3783b1e7dafa9",
+			"score": 29,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 6,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "This is a documentation/spec-accuracy correction with explicitly no production access, merge, or backfill implied, so it carries low urgency.",
+			"evidence": [
+				"No production access or merge. This draft does not authorize the H4 operator backfill",
+				"Eight evidence checks fail on the independently reviewed text and pass on the revised text"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:18:06.106Z"
 		},
 		{
 			"key": "pr:minion-meta#815",
@@ -50607,37 +50601,6 @@
 			"scoredAt": "2026-12-06T01:21:27.505Z"
 		},
 		{
-			"key": "proposal:handoff-minion-hub-168406530",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Handoff marker — src/lib/components/scheduling/ConsumptionConfirmDialog.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-168406530.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "50f1df6f8cb96365486debf1a3bd65b483db2d380ae4bc7e4b7c89dbdd1ce5c6",
-			"score": 23,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 3,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 2
-			},
-			"confidence": 2,
-			"recommendation": "reevaluate",
-			"relatedKeys": [],
-			"rationale": "ConsumptionConfirmDialog defaults reading stk_consumption item ids is described too fragmentarily to judge scope or severity.",
-			"evidence": [
-				"ConsumptionConfirmDialog.svelte:100 the defaults read posts stk_consumption item ids"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T01:22:32.679Z"
-		},
-		{
 			"key": "proposal:handoff-minion-hub-2746481724",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -53597,6 +53560,37 @@
 			"scoredAt": "2026-11-30T16:28:42.615Z"
 		},
 		{
+			"key": "proposal:handoff-minion-hub-902041533",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Handoff marker — src/lib/components/pos/SellCart.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-hub-902041533.md",
+			"sourceUpdatedAt": "2026-12-06",
+			"sourceFingerprint": "1a3edbfc4df940024abff476f447522c7bf29a528fd29093d2408bb65cd9df6c",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 2
+			},
+			"confidence": 4,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "This is a minor one-way UI affordance quirk in the discount control, low severity but legitimately actionable.",
+			"evidence": [
+				"the affordance is one-way — once opened, a line's discount"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:18:06.106Z"
+		},
+		{
 			"key": "proposal:handoff-minion-meta-1254928260",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -54737,37 +54731,6 @@
 			"rationale": "This is an in-progress automated CI run, not an actionable goal, unless it later fails.",
 			"evidence": [
 				"push-triggered CI run on master, status in_progress"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T23:58:10.367Z"
-		},
-		{
-			"key": "run:minion_hub#47718987478",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "storybook-deploy",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47718987478",
-			"sourceUpdatedAt": "2026-12-06T23:54:37Z",
-			"sourceFingerprint": "1729d4287a7304b898866c6304da84ee0518f8dc7a9bea00db80dcdee1491f7f",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is an in-progress automated Storybook deploy run, not an actionable work item.",
-			"evidence": [
-				"push-triggered storybook-deploy run on master, status in_progress"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
@@ -56813,7 +56776,7 @@
 			"title": "Handoff marker — rankings/index.json (minion-meta)",
 			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/handoff-minion-meta-221859101.md",
 			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "8c1a00091da068b83bcf044237fb7c04cec4f6cb3017fdccee37fe82095bf822",
+			"sourceFingerprint": "eef749c48116189f1ced8fc29bba4df583780fc2fea6e568a0e3d29e0c35ecf4",
 			"score": 10,
 			"band": "low",
 			"axes": {
@@ -56825,17 +56788,17 @@
 				"specification": 1,
 				"implementation": 1
 			},
-			"confidence": 7,
+			"confidence": 3,
 			"recommendation": "prune",
 			"relatedKeys": [],
-			"rationale": "The flagged file is rankings/index.json, a generated data artifact whose 'markers' are quoted strings from other candidates' summaries rather than real source TODO(handoff) comments, so there is no actionable code-level open end to resolve.",
+			"rationale": "The cited markers are quoted evidence strings stored inside the ranking index data file itself, not live TODO(handoff) comments in source code needing a fix.",
 			"evidence": [
-				"source: handoff-sweep targets rankings/index.json, a generated ranking index, not application source",
-				"the quoted 'markers' are fragments of other proposals' text (e.g. RLS client notes, audit trail notes) embedded as JSON data, not TODO comments in code"
+				"file flagged is rankings/index.json, a data index, not application source",
+				"quoted lines read like historical evidence text (e.g. 'Replace this bounded best-effort f...') rather than code comments"
 			],
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T21:47:11.856Z"
+			"scoredAt": "2026-12-07T00:18:06.106Z"
 		},
 		{
 			"key": "proposal:handoff-minion-meta-3236367837",
