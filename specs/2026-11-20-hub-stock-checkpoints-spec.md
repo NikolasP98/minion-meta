@@ -5,7 +5,7 @@ stage: spec
 status: draft
 pass: 1
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-06
 repos: [minion_hub]
 verdict: approved
 type: feature
@@ -28,7 +28,7 @@ The canonical [Spec Kit specification](135-stock-checkpoints/spec.md) contains t
 
 ## Verification
 
-- Plan, research and FigCraft as-is/to-be demo: next (`/speckit-plan`), planned together with spec 134.
+- [Slice 1 delivery contract](135-stock-checkpoints/slice-1.md) and [current-master audit](135-stock-checkpoints/slice-1-audit.md). Slice 1 ships switched off after spec 134's first slice. Registering and activating the FACES count require separate release steps.
 
 ## Out of scope
 
