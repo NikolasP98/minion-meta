@@ -1,33 +1,25 @@
-# Implementation plan: Appointment service price review
+# Implementation plan draft: Appointment service price correction in POS
 
-**Status:** design draft, no implementation or merge approval. Source: [spec](spec.md) and [research](research.md).
+**Status:** design only. No implementation, deployment or merge approval. See the [spec](spec.md) and [source comparison](research.md).
 
 ## Summary
 
-Show booking, sale, stock and document facts before a human chooses a commercial correction. Keep one no-money path in item 78. Use a separately reviewed POS handoff for any real agreed-price change. The local prototype renders only synthetic records and has no application network client.
+Keep item 78 as the no-money repair. Stop a real amount-changing write in Agenda and hand off without mutation. Show a complete proposed POS flow with review, manager/customer agreement, separate settlement, recoverable pending state and receipt. The local simulation never calls Hub or a payment or fiscal system.
 
-## Technical context
+## Technical context and delivery boundaries
 
-Hub uses the existing booking drawer, shared Picker, `/pos/sell` and `/pos/tickets/[id]`. Scheduling and POS do not share write permissions implicitly. Use the current organization and shared authorization paths for every read. Do not pass price or approval as authoritative state in a URL. Refuse ambiguous identity, multiple live lines, quote, allocation, supply source, document or reconciliation state. The read model and contract are [here](data-model.md) and [here](contracts/review-handoff.md).
+1. **Read-only handoff.** Reuse the booking drawer, shared Picker, `/pos/tickets/[id]` and `/pos/sell` with org- and capability-scoped reads. Resolve the exact line, booking and tender allocation. No write on preview/access/refresh. Review individual exceptions rather than accepting price or approval from a link.
+2. **Approved future write pilot only.** Limit to one fully paid, direct-pay PEN service with one verified tender and allocation, one retained appointment, open shift/period, unambiguous stock and verified no-issued-CPE with Finance sign-off. Require customer agreement and scoped POS manager approval. Permit separate linked collection or verified original-tender refund only after a dedicated write review. No automatic credit or invoice action. Preserve original payment and records.
+3. **Audit and recovery.** Use one durable correction identity, versioned approved facts and a separate provider operation reference. After a verified settlement, reconcile only its linked booking/stock leg exactly once. If result is unknown, query the same reference and withhold a final receipt. If settlement is verified but local finalization fails, resume only the local leg. Do not define an external provider action or treat retrying as permission here.
+4. **Exceptions.** Staff-error decision honors the old price, does not collect or refund and must satisfy existing item 78 requirements before any repair. Keep issued/pending/unknown CPE, closed shift/period, split/deferred/partial payment, discount, package and ambiguous stock outside the pilot. Named reviewers decide paths in separate scope.
 
 ## Constitution check
 
-- Spec precedes product work. Proposal and draft were prepared together for this design request. The formal two-pass review is pending.
-- Source-backed AS-IS and acceptance evidence are separate from hypothetical outcomes.
-- The actual development and PR bases must come from the fleet registry. No Hub code ships from this branch.
-- Later UI follows the Hub component manifest, semantic tokens, route contract and Paraglide es/en. Validate `bun run lint:design`, `bun run lint:tokens`, route/auth coverage, and `i18n:compile` in the Hub PR. Register every new route/nav entry and API with RBAC if separately approved.
-- Data-tagged approval and merge stay with the owner. Finance and stock decisions are unresolved on purpose and block any executable money spec, not this decision brief.
+- Source-backed AS-IS and simulated future UX have distinct evidence. The two-pass review remains pending.
+- Actual branches must follow the fleet registry. This PR changes docs only. Any production implementation requires explicit authorization and owner merge.
+- Later UI follows Hub primitives, semantic tokens, route contract and Paraglide es/en, with `bun run lint:design`, `bun run lint:tokens`, route/auth checks and `i18n:compile`. No new route/action may bypass RBAC.
+- Finance/Stock policy and integration criteria gate future write work, not the design demonstration. [Decision list](research.md#money-and-tax-decisions).
 
-## Project structure
+## Project structure and verification
 
-`research.md` pins the evidence and decisions. `data-model.md` defines input/output facts, `contracts/review-handoff.md` the no-write handoff, and `quickstart.md` the local verification. The standalone demo is a local companion. This plan creates no endpoint, database record, or external provider contract.
-
-## Delivery boundaries
-
-1. Review the demo and the difference between an agreed-price change and a verified link-only repair. Keep price-changing commits blocked in item 78. Product and Finance review the decisions.
-2. If authorized, implement a read-only, capability-gated handoff with explicit state and navigation. Prove that preview, refresh, back and repeat cause zero writes. Reuse Ticket POS for settled rows and Vender for verified uncharged rows.
-3. After a separate commercial flow is approved, qualify a narrow cohort: one direct-pay PEN line, open shift and period, no issued/pending CPE, known payment attribution, unambiguous stock, clear actor and customer agreement. Specify append-only settlement + reconciliation and every provider's unknown-outcome behavior before implementing any operation. Ship issued-CPE, packages, post-close and unresolved stock only after separately approved rules and tests.
-
-## Complexity tracking
-
-No new persisted entity is needed for the current proposal. A future durable case, payment and fiscal operation IDs, and a recovery owner are justified only by a separately approved write scope. The proof matrix and fixture guardrails live in [quickstart](quickstart.md).
+[Read model](data-model.md), [flow contract](contracts/review-handoff.md), [quickstart](quickstart.md). Avoid a single cross-system transaction assumption. A future persisted case and recovery records require a distinct approved storage/provider spec. No new schema, live endpoint or provider contract is defined here.

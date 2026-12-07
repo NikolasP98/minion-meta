@@ -1,6 +1,6 @@
 # Spec Kit requirements checklist
 
-- [x] User scenarios cover equal, higher and lower prices and explicit adoption.
+- [x] User scenarios cover equal prices, explicit adoption, both linked settlement directions, staff error and the unresolved-outcome path.
 - [x] Current source, historical context and proposed behavior are labeled separately.
 - [x] Every transition has expected observations and an owner for blocked paths.
 - [x] Paid-state arithmetic, permission, count, stale state and fiscal unknowns have acceptance criteria.

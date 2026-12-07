@@ -1,63 +1,43 @@
-# Feature Specification: Review appointment service price differences in POS
+# Feature specification: Appointment service price correction in POS
 
-**Status:** Draft for product, Finance and stock review. Item 95. The two-pass review and owner authorization to build are pending. Item 78 / spec 149 is approved for same-price build only and still requires its design demo shown first.
+**Status:** Draft for owner, Finance and Stock review, item 95. The demo shows a hypothetical money flow. It does not approve or implement it. Item 78 / spec 149 remains approved only for its existing no-money build and still has the gate to show its design demo before starting Hub work.
 
 ## 0. Product
 
-A service error can affect the calendar, the sale and the stock record. Fix the appointment without making a second appointment or a second charge. If the corrected service changes the agreed value, show the amount at stake in POS, before any money or tax step.
+Fix the booked service without destroying the visit or overwriting the payment. If the amount agreed with the customer changes, keep the Agenda write blocked. In the separate proposed POS flow, verify the links, document the customer's agreement and manager approval, then show a separate settlement and correction receipt.
 
 ## AS-IS
 
-[Read the current path and evidence](research.md#as-is-current-hub-path). **Vender** can charge an existing matching appointment. Removing and re-adding a different service does not rewire the appointment or its stock. Neither the current drawer menu nor the product-only Ticket POS swap performs a service-price correction. This is source evidence, not a production replay.
+[Current source-backed path](research.md#as-is-current-hub-path). **Vender** can charge an existing matching appointment. Removing a booked cart line does not cancel that appointment, and adding another service does not rewire its links. Agenda and the product-only Ticket POS swap do not correct a booked service's price and stock together.
 
-## User scenarios & testing
+## User scenarios and tests
 
-### P1 — Preserve an existing visit when the price is unchanged
-
-Given synthetic appointment CTA-DEMO-104 and sale POS-DEMO-028 L1, both priced S/ 350, choose a different service at the same price. Item 78 should keep the same appointment ID and sale line, change its service, reconcile the reservation or movement and show a receipt. Received money and original fiscal evidence remain untouched. If staff already made an eligible replacement, select it through **Servicios → … → Usar una cita existente**. Keep that ID, retire the original as collapsed history and prevent a second issue.
-
-### P1 — Show the difference when the corrected service costs more
-
-Given S/ 350 → S/ 450, show **+S/ 100 difference**. With no payment, show a proposed S/ 450 amount due if accepted, not a separate S/ 100 charge. With S/ 200 verified, show prospective S/ 250 remaining. With S/ 350 verified, show prospective S/ 100 remaining. In all three, Agenda cannot confirm the correction. Open the authorized POS review context without charging or editing anything.
-
-### P1 — Show the decision when the corrected service costs less
-
-Given S/ 450 → S/ 350, show **−S/ 100 difference**. With no payment, there is no refund and the proposed amount due is S/ 350. With S/ 200 verified, S/ 150 remains. With S/ 400 verified, display S/ 50 potential excess. With S/ 450 verified, display S/ 100 potential excess. No wallet credit or refund is implied by the estimate.
-
-### Edge cases
-
-- An existing sale already correctly charges the target service and only the appointment or link is wrong. Verify explicit identities, amount and relationship. Do not reprice against today's catalogue. A same-name or different-name match is not evidence.
-- Missing/ambiguous quote, currency, allocation, active link, tender outcome, recipe, stock issue or document state → manual review, no writes. Other sale lines must not be treated as payment for this service.
-- Staff-created replacement, in-progress or completed appointment, posted or counted stock, issued or pending fiscal document, closed shift, locked accounting period, package, discount or split tender retain separate status and next action. An issued document that requires correction stays on the Finance exception path. An unknown/delayed external attempt is not “not issued.”
+1. **Same price, item 78.** Keep appointment CTA-DEMO-104, original sale POS-DEMO-028 L1 and payment. Independently reconcile the reservation or movement. If staff already created CTA-DEMO-207 and it is eligible, explicitly adopt it and keep CTA-DEMO-104 collapsed as history. No new money flows.
+2. **Upgrade, item 95 proposal.** Original agreed S/ 350, one verified S/ 350 card payment, correct service catalog S/ 450 and separately accepted agreed amount S/ 450. Agenda refuses the write. In Ticket POS, verify appointment/sale/stock, record agreement and manager approval, confirm a separate linked S/ 100 settlement. Preserve the original S/ 350 payment and show the correction and payment references in the simulated receipt.
+3. **Lower price, item 95 proposal.** Original agreed S/ 450, one verified S/ 450 card payment, catalog and separately accepted agreed amount S/ 350. Stage S/ 100 back to the verified original tender. The receipt keeps the S/ 450 payment and shows the separate linked refund. Account credit is an unapproved alternative only. It has no selectable action.
+4. **Staff error.** Correct service catalogs at S/ 450, original agreement/payment S/ 350. Keep the S/ 350 agreement and record no debt or settlement. The simulated decision does not mutate the booking, sale or stock. Refer the actual correction to the existing no-money guard, without expanding item 78 acceptance.
+5. **Review only.** Show unpaid S/ 450 due (not S/ 100) and partial examples with attributed paid amounts. Keep unpaid and partial cases out of the initial settled-sale payment cohort. Show issued/pending/unknown CPE, discounted or package service, split/unallocated tender, closed shift/period, stale snapshots, stock uncertainty, audit permissions and locked records as distinct referrals. When allocation is unknown, do not project an amount from total ticket receipts.
 
 ## TO-BE requirements
 
-- **FR-01.** Compare original agreed line value and proposed corrected value in the same currency and money precision. Separately show verified paid-to-date, estimated remaining and possible excess. No expected charge or refund when outside clean, attributable fixtures.
-- **FR-02.** Real price changes return the spec 149 money refusal in Agenda. A clear **Revisar en POS** handoff opens the exact authorized Ticket POS, or uncharged appointment context in **Vender**. If there are no appropriate permissions, links or verified facts, show who owns the next review without disclosing restricted records.
-- **FR-03.** No price-changing action changes appointment, flags, sale, tender, fiscal record, recipe or stock. Preview and navigation alone never settle anything. The proposed operational choices are [pending](research.md#money-and-tax-decisions).
-- **FR-04.** Retain prior IDs, journal and fiscal snapshots as historical evidence. A future approved write must independently authorize and idempotently reconcile each leg. No cross-tenant or cross-customer inference, duplicate issue or silent retry of externally unknown outcomes.
-- **FR-05.** Product owner validates both item boundaries, and Finance/stock approve the corresponding exceptions and reconciliation before a write spec is executable.
+- **FR-01.** Show original agreed amount, catalog amount of the target, and separately agreed proposed amount. The user must see verified paid allocation, settlement difference and balance as different facts. Compare minor units in the same currency. Refuse unknown allocation, identity or price.
+- **FR-02.** Agenda never writes for a price-changing substitution. **Revisar en POS** navigates without charging or editing. Use the exact authorized Ticket POS for an existing identified sale, or Vender as review context before the first sale. No route authority comes from URL parameters.
+- **FR-03.** In the proposed POS pilot: one fully paid, ordinary direct-pay PEN service with one verified tender/line allocation, a single existing appointment, unambiguous stock, an open shift/period and verified not-issued CPE. The responsible POS manager must approve, and the customer must accept the corrected service, agreed price and method. Catalog data never constitutes acceptance.
+- **FR-04.** Record a linked incremental collection or an original-tender refund, never alter the original ticket, payment, cash close, journal or CPE. A no-money path must never create debt. An unsupported refund method, divided tender, discount, package or fiscal unknown cannot be silently substituted.
+- **FR-05.** Hold the booking/stock finalization if the tender outcome is uncertain. Look up the same payment reference. Once settlement is verified, reconcile appointment link, sale reference, reservation or movement and receipt exactly once. For a known one-unit completed issue: one reversal of the wrong item and one issue of the correct item under the same appointment. For open reservation: release wrong reservation and reserve the correct item, without early issue. If reconciliation fails after settlement, show that it is pending and never touch tender again on that retry.
+- **FR-06.** A durable future correction identity binds actor, customer agreement, authority, reason, before/after service, appointment, line, original tender, approved amount, currency, shift/period snapshot, stock IDs, status and payment reference. Same operation/payload replays the prior result. Changed payload, stale facts and competing operations fail closed. A correction pending financial or stock confirmation is not a final receipt.
 
-## Key entities
+## DELTA and success criteria
 
-See the [read model and evidence boundaries](data-model.md). The current draft proposes no new stored state.
-
-## DELTA
-
-| Transition | Verified by |
+| Transition | Proof to require |
 | --- | --- |
-| D1. Equal approved amount → item 78 | Synthetic before/after proves the same IDs and unchanged money, or explicit adoption and collapsed history. |
-| D2. Higher or lower approved amount → blocked Agenda preview | Six paid-state/direction cases, plus partial overpayment, stale, unknown and RBAC cases. |
-| D3. Authorized POS handoff → correct existing context | Route/read-only capture and tenant/capability tests. No submit, booking edit, refund, emission, or stock action. |
-| D4. Issued/pending CPE, count, lock or ambiguous stock → named exception | Synthetic decision table and denial fixtures. Verify no writes, including on repeat. |
+| Equal agreed value → item 78 | Same IDs and unchanged money, or explicit adoption + one retired history row. |
+| Higher or lower proposed amount → blocked Agenda | Seven unpaid/partial/paid arithmetic cases plus permission and stale checks. Never show a write receipt from Agenda. |
+| Eligible settled case → review, agreement, confirmation, receipt | Both S/ 100 directions through POS. The original tender stays immutable, approvals are independent, receipt shares the correction reference, and each stock action is shown once. |
+| Staff error → no new debt | S/ 450 catalog beside S/ 350 still agreed and already paid. No money operation and no item 78 bypass. |
+| Unknown outcome → consultation, not resubmit | Same correction and payment IDs in pending and reconciled views. Stock waits for verified settlement. |
+| Outside cohort → named queue | Verify no draft settlement, including issued/unknown CPE, split tender, discount, package, unallocated payment, closed shift/period and unsupported or ambiguous stock. |
 
-## Success criteria
+## Scope and verification
 
-- All seven unequal-price arithmetic vectors show amount difference separately from settlement exposure, and all stay blocked.
-- Launch the two same-price paths at phone and desktop widths. The in-place example keeps the booking and payment links, and adoption leaves exactly one active appointment.
-- Every known exception has a user-visible owner and next step. The draft assigns no refund, charge, fiscal or stock write to the handoff.
-- Product and technical reviewers can trace each AS-IS behavior to the pinned Hub source outside production.
-
-## Assumptions and scope
-
-The examples use one synthetic direct-pay PEN service, no discounts or multi-line attribution, and exact minor units. That assumption is not a production inference rule. **Out of scope:** money, settlement data model, charge/refund/credit, tax, migrations, real customer data, production checks, new deployment, and any alteration to spec 149's branch. See [verification](quickstart.md).
+[Verification guide](quickstart.md), [design contract](contracts/review-handoff.md) and [pending policy decisions](research.md#money-and-tax-decisions). No real collection, refunds, credits, stock changes, CPE actions, migrations, provider/Hub behavior or production interfaces are authorized by this draft.
