@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"rubricVersion": "board-goal-v2",
-	"generatedAt": "2026-12-07T00:18:06.327Z",
+	"generatedAt": "2026-12-07T00:35:07.242Z",
 	"rankings": [
 		{
 			"key": "proposal:2026-08-17-factory-worker-containment",
@@ -12755,42 +12755,6 @@
 			"scoredAt": "2026-11-30T16:30:59.673Z"
 		},
 		{
-			"key": "proposal:postmerge-minion-hub-57b523beabcd",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/scheduling-bookings.service.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-57b523beabcd.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "fbd946eeb5574ec34a66646a4e32576ced1b50d772fc1c27508e8c85860c8c27",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 5,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-26b6510bc52c",
-				"proposal:postmerge-minion-hub-795e94fac1f7",
-				"proposal:postmerge-minion-hub-823992033bc2"
-			],
-			"rationale": "Spec 133 G2 edge case for rebooking an already-drawn session overlaps with the other session/booking duplication findings from the same merged PR.",
-			"evidence": [
-				"TODO(handoff) spec 133 G2 unhandled edge case",
-				"risk of booking state inconsistency or duplicate entries"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T23:58:10.367Z"
-		},
-		{
 			"key": "proposal:postmerge-minion-hub-68c035f5b627",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -12822,42 +12786,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:32:04.398Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-823992033bc2",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/routes/(app)/pos/appointments/PageBody.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-823992033bc2.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "e76786a24ca86f72ee04a9da2628efcdff1d29e23951e8ea8732eb560f7cd9b5",
-			"score": 53,
-			"band": "medium",
-			"axes": {
-				"criticality": 5,
-				"importance": 6,
-				"impact": 5
-			},
-			"readiness": {
-				"specification": 4,
-				"implementation": 3
-			},
-			"confidence": 5,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-795e94fac1f7",
-				"proposal:postmerge-minion-hub-57b523beabcd",
-				"proposal:postmerge-minion-hub-26b6510bc52c"
-			],
-			"rationale": "The appointments tray creating a new booking for an already-sold item is another spec-133 G1 duplication risk that belongs with the other session/booking findings from PR #810.",
-			"evidence": [
-				"TODO(handoff) spec 133 G1 — tray books NEW appointment for a sold item",
-				"risk of duplicate bookings and data confusion"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T23:58:10.367Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-84df7f343668",
@@ -15525,6 +15453,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T13:37:27.563Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-823992033bc2",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/routes/(app)/pos/appointments/PageBody.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-823992033bc2.md",
+			"sourceUpdatedAt": "2026-12-07",
+			"sourceFingerprint": "8a27d884ebe07884148750132764152cb9a51d61dd963f340c7419f105783c19",
+			"score": 50,
+			"band": "medium",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 5
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 5
+			},
+			"confidence": 6,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-57b523beabcd",
+				"proposal:postmerge-minion-hub-795e94fac1f7"
+			],
+			"rationale": "Describes a concrete POS duplicate-booking risk from the same PR #810 / spec 133 G1 as two sibling findings, so one combined fix for the sold-item booking flow is more effective than separate goals.",
+			"evidence": [
+				"Marker: 'TODO(handoff): spec 133 G1 — the tray books a NEW appointment for a sold'",
+				"Diagnosis: 'risking duplicate bookings and data confusion in the POS system'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-9068ad039a31",
@@ -18829,6 +18792,38 @@
 			"scoredAt": "2026-12-05T13:37:27.563Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-b7c6636e8a68",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/pos-emission-mapping.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b7c6636e8a68.md",
+			"sourceUpdatedAt": "2026-11-29",
+			"sourceFingerprint": "f5aea4cc637678f50fc4f5e544fcbf467fd9af85596daaf65ebc3d51d0bee3cf",
+			"score": 48,
+			"band": "low",
+			"axes": {
+				"criticality": 5,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 2
+			},
+			"confidence": 5,
+			"recommendation": "reevaluate",
+			"relatedKeys": [],
+			"rationale": "Financial-reporting correctness is at stake, but the next step requires an accountant's policy decision before any code validation can be written, so engineering work isn't actionable yet.",
+			"evidence": [
+				"Marker: 'TODO(handoff): accountant to confirm whether a 100%-discounted PRODUCT must be'",
+				"Diagnosis: 'Contact the accountant to confirm... Then add explicit validation'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-c4ef8f310a4a",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -20887,40 +20882,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-06T11:48:11.037Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-b7c6636e8a68",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/server/services/pos-emission-mapping.ts (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b7c6636e8a68.md",
-			"sourceUpdatedAt": "2026-11-29",
-			"sourceFingerprint": "f5aea4cc637678f50fc4f5e544fcbf467fd9af85596daaf65ebc3d51d0bee3cf",
-			"score": 46,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 6,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 7,
-				"implementation": 5
-			},
-			"confidence": 6,
-			"recommendation": "execute",
-			"relatedKeys": [
-				"proposal:handoff-minion-hub-1973736083"
-			],
-			"rationale": "Approved finding with clear diagnosis and fix direction addresses a real revenue-recognition/audit-trail gap in POS discount handling.",
-			"evidence": [
-				"status approved",
-				"diagnosis cites revenue-recognition and audit-trail risk from 100%-discounted products"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-11-30T00:17:25.218Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-cdf2e33a24b0",
@@ -23946,38 +23907,6 @@
 			"scoredAt": "2026-11-30T16:18:14.630Z"
 		},
 		{
-			"key": "pr:minion_hub#819",
-			"kind": "pr",
-			"stage": "development",
-			"repo": "minion_hub",
-			"title": "#819 feat(scheduling): show past open appointments as Por cerrar",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/pull/819",
-			"sourceUpdatedAt": "2026-12-07T00:01:18Z",
-			"sourceFingerprint": "5381606fa9ebf259fa3ac08952b658c389d705003fe24a7b326312897fdf212e",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 9,
-				"implementation": 8
-			},
-			"confidence": 7,
-			"recommendation": "execute",
-			"relatedKeys": [],
-			"rationale": "Spec 134 slice 1 is well-scoped, flag-gated off by default, and backed by extensive midnight/DST/tenant-isolation tests and byte-identical Storybook evidence.",
-			"evidence": [
-				"HUB_BOOKING_LIFECYCLE_134_ORG_IDS empty by default, ships off",
-				"Focused unit and embedded PostgreSQL tests cover midnight/DST, opt-in only, tenant isolation"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-07T00:18:06.106Z"
-		},
-		{
 			"key": "pr:minion-meta#833",
 			"kind": "pr",
 			"stage": "development",
@@ -24460,6 +24389,38 @@
 			"scoredAt": "2026-12-02T09:48:27.135Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-1a9f49600280",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/scheduling-bookings.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-1a9f49600280.md",
+			"sourceUpdatedAt": "2026-12-07",
+			"sourceFingerprint": "6874a585d3f41d48b8243d076de3b45b9e3a99709bccb189f2d6b8c1f827a3c8",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "reframe",
+			"relatedKeys": [],
+			"rationale": "The TODO marker text is truncated mid-sentence and its own diagnosis admits the referent ('moved') must first be clarified, so it can't be executed as written.",
+			"evidence": [
+				"Marker: 'TODO(handoff): before activating spec 134 for an org, route a moved'",
+				"Diagnosis: 'Clarify what \"moved\" refers — likely bookings migrated between orgs or resources relocated.'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-2d7b4a1718f3",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -24522,6 +24483,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:30:59.673Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-57b523beabcd",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/server/services/scheduling-bookings.service.ts (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-57b523beabcd.md",
+			"sourceUpdatedAt": "2026-12-07",
+			"sourceFingerprint": "acd21eb9dc70449a75c956ec3269a1e1b402bb5b86d1028919193d18e75211ea",
+			"score": 43,
+			"band": "low",
+			"axes": {
+				"criticality": 4,
+				"importance": 5,
+				"impact": 4
+			},
+			"readiness": {
+				"specification": 5,
+				"implementation": 5
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-795e94fac1f7",
+				"proposal:postmerge-minion-hub-823992033bc2"
+			],
+			"rationale": "Same PR #810 and spec 133 as two sibling findings on sold/booked-session edge cases, so combining into one booking-flow fix is more effective than three isolated edits.",
+			"evidence": [
+				"Marker: 'TODO(handoff): spec 133 G2 — an agenda booking for a session already drawn'",
+				"repo NikolasP98/minion_hub@a7c1cdf merged PR #810, same PR as the other two spec-133 findings"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-676808e46687",
@@ -24619,42 +24615,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-05T04:47:16.384Z"
-		},
-		{
-			"key": "proposal:postmerge-minion-hub-795e94fac1f7",
-			"kind": "proposal",
-			"stage": "proposal",
-			"repo": "minion-hub",
-			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/AppointmentCreatePanel.svelte (minion_hub)",
-			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-795e94fac1f7.md",
-			"sourceUpdatedAt": "2026-12-06",
-			"sourceFingerprint": "675018a4bb16fc3d298426a7d65950391242a33dfc3e5befb8a84a9281c99ec3",
-			"score": 43,
-			"band": "low",
-			"axes": {
-				"criticality": 4,
-				"importance": 5,
-				"impact": 4
-			},
-			"readiness": {
-				"specification": 2,
-				"implementation": 2
-			},
-			"confidence": 3,
-			"recommendation": "group",
-			"relatedKeys": [
-				"proposal:postmerge-minion-hub-823992033bc2",
-				"proposal:postmerge-minion-hub-57b523beabcd",
-				"proposal:postmerge-minion-hub-26b6510bc52c"
-			],
-			"rationale": "The marker text itself trails off incomplete, so this needs clarification alongside the other spec-133 G1/G2 session-duplication findings before it is actionable alone.",
-			"evidence": [
-				"TODO marker text ends mid-sentence ('creates a new')",
-				"spec 133 G1 referenced but not elaborated in the marker"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T23:58:10.367Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-7e2a23e32c73",
@@ -38919,6 +38879,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T02:39:10.107Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-795e94fac1f7",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — todo-handoff in src/lib/components/scheduling/AppointmentCreatePanel.svelte (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-795e94fac1f7.md",
+			"sourceUpdatedAt": "2026-12-07",
+			"sourceFingerprint": "62ca1b85d7080a843e628414339dbf0ffc2d43a9cc743f8969b403f0b00e6e4c",
+			"score": 33,
+			"band": "low",
+			"axes": {
+				"criticality": 3,
+				"importance": 4,
+				"impact": 3
+			},
+			"readiness": {
+				"specification": 2,
+				"implementation": 3
+			},
+			"confidence": 4,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-57b523beabcd",
+				"proposal:postmerge-minion-hub-823992033bc2"
+			],
+			"rationale": "The marker text itself trails off ('creates a new'), but it's part of the same PR #810 / spec 133 G1 booking-for-sold-item problem as the other two findings and should be resolved together.",
+			"evidence": [
+				"Marker: 'TODO(handoff): spec 133 G1 — this sale-line mode creates a new'",
+				"Diagnosis: 'the TODO is incomplete—\"creates a new\" trails off without saying what'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-8ef9cc8545b6",
@@ -54510,6 +54505,41 @@
 			"scoredAt": "2026-11-30T16:34:28.193Z"
 		},
 		{
+			"key": "proposal:postmerge-minion-hub-b63629de5f46",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — scan-gap in docs/verification/spec-134-slice-1/despues.png (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-b63629de5f46.md",
+			"sourceUpdatedAt": "2026-12-07",
+			"sourceFingerprint": "03ea9ffeec9a0f05290797c8812d9dfbb9d12feeaf4c52fad98587eeb44261c6",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-bd6b5ced26dd"
+			],
+			"rationale": "Low-stakes scan blind spot for a binary screenshot from the same verification PR #819 as the paired antes.png finding, best reviewed together.",
+			"evidence": [
+				"file: docs/verification/spec-134-slice-1/despues.png",
+				"merged PR #819, same PR as the antes.png scan-gap finding",
+				"'binary files aren't included in GitHub's text diffs'"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
+		},
+		{
 			"key": "proposal:postmerge-minion-hub-ba93210c90e8",
 			"kind": "proposal",
 			"stage": "proposal",
@@ -54544,6 +54574,41 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-11-30T16:34:28.193Z"
+		},
+		{
+			"key": "proposal:postmerge-minion-hub-bd6b5ced26dd",
+			"kind": "proposal",
+			"stage": "proposal",
+			"repo": "minion-hub",
+			"title": "Post-merge finding — scan-gap in docs/verification/spec-134-slice-1/antes.png (minion_hub)",
+			"sourceUrl": "https://github.com/NikolasP98/minion-meta/blob/dev/proposals/postmerge-minion-hub-bd6b5ced26dd.md",
+			"sourceUpdatedAt": "2026-12-07",
+			"sourceFingerprint": "33b568688b8f68ad4052a1fb77b0c957aa48a1153dc6c6d2674989f2cf5fbd54",
+			"score": 20,
+			"band": "low",
+			"axes": {
+				"criticality": 2,
+				"importance": 2,
+				"impact": 2
+			},
+			"readiness": {
+				"specification": 3,
+				"implementation": 3
+			},
+			"confidence": 5,
+			"recommendation": "group",
+			"relatedKeys": [
+				"proposal:postmerge-minion-hub-b63629de5f46"
+			],
+			"rationale": "Companion scan-gap finding for the paired before/after screenshot in the same PR #819 verification step; should be resolved as one grouped review.",
+			"evidence": [
+				"file: docs/verification/spec-134-slice-1/antes.png",
+				"merged PR #819",
+				"same spec-134-slice-1 verification directory as despues.png finding"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
 		},
 		{
 			"key": "proposal:postmerge-minion-hub-cb4eec61bb4f",
@@ -54704,37 +54769,6 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-03T20:18:32.470Z"
-		},
-		{
-			"key": "run:minion_hub#47718987446",
-			"kind": "run",
-			"stage": "testing",
-			"repo": "minion_hub",
-			"title": "CI",
-			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47718987446",
-			"sourceUpdatedAt": "2026-12-06T23:54:52Z",
-			"sourceFingerprint": "74c4b898a8386535c69a0331f0024c95ccd46590a70ad1b93f0cda692d718acd",
-			"score": 20,
-			"band": "low",
-			"axes": {
-				"criticality": 2,
-				"importance": 2,
-				"impact": 2
-			},
-			"readiness": {
-				"specification": 1,
-				"implementation": 1
-			},
-			"confidence": 3,
-			"recommendation": "prune",
-			"relatedKeys": [],
-			"rationale": "This is an in-progress automated CI run, not an actionable goal, unless it later fails.",
-			"evidence": [
-				"push-triggered CI run on master, status in_progress"
-			],
-			"evaluator": "factory-ranking-agent",
-			"rubricVersion": "board-goal-v2",
-			"scoredAt": "2026-12-06T23:58:10.367Z"
 		},
 		{
 			"key": "run:minion_site#31686953033",
@@ -57119,6 +57153,76 @@
 			"evaluator": "factory-ranking-agent",
 			"rubricVersion": "board-goal-v2",
 			"scoredAt": "2026-12-02T07:19:17.531Z"
+		},
+		{
+			"key": "run:minion_hub#47722976581",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "storybook-deploy",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47722976581",
+			"sourceUpdatedAt": "2026-12-07T00:31:37Z",
+			"sourceFingerprint": "869f478198113f25b26bc211aeecf4e3cf15520748968c1a7af714d21c6d62dc",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 0,
+				"implementation": 0
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"run:minion_hub#47722976629"
+			],
+			"rationale": "A routine in-progress CI run triggered by a push to master is a status event, not a scoped problem requiring a goal.",
+			"evidence": [
+				"title: storybook-deploy",
+				"summary: push on master",
+				"status: in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
+		},
+		{
+			"key": "run:minion_hub#47722976629",
+			"kind": "run",
+			"stage": "testing",
+			"repo": "minion_hub",
+			"title": "CI",
+			"sourceUrl": "https://github.com/NikolasP98/minion_hub/actions/runs/47722976629",
+			"sourceUpdatedAt": "2026-12-07T00:31:37Z",
+			"sourceFingerprint": "364224ec2aeb1b4ca749d089e3b3bffac599fa9b39200ca38d136f1deb16201a",
+			"score": 10,
+			"band": "low",
+			"axes": {
+				"criticality": 1,
+				"importance": 1,
+				"impact": 1
+			},
+			"readiness": {
+				"specification": 0,
+				"implementation": 0
+			},
+			"confidence": 3,
+			"recommendation": "prune",
+			"relatedKeys": [
+				"run:minion_hub#47722976581"
+			],
+			"rationale": "A routine in-progress CI run triggered by a push to master is a status event, not a scoped problem requiring a goal.",
+			"evidence": [
+				"title: CI",
+				"summary: push on master",
+				"status: in_progress"
+			],
+			"evaluator": "factory-ranking-agent",
+			"rubricVersion": "board-goal-v2",
+			"scoredAt": "2026-12-07T00:35:07.032Z"
 		},
 		{
 			"key": "issue:minion-meta#420",
