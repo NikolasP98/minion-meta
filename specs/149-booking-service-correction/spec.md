@@ -6,7 +6,7 @@ status: draft
 verdict: approved
 pass: 1
 created: 2026-11-25
-updated: 2026-12-06
+updated: 2026-12-07
 repos: [minion_hub]
 tags: [ui, data]
 relationship: extends
@@ -15,11 +15,11 @@ related: [124-stock-correction-workflow, 133-pos-session-existing-appointment, 1
 
 # Feature Specification: Fix the wrong service on an appointment in one step
 
-**Feature Branch**: `feat/149-booking-service-correction` (hub, base `master`). Not created yet.
+**Feature Branch**: `feat/149-booking-service-correction` (Hub, base `master`), [Hub #828](https://github.com/NikolasP98/minion_hub/pull/828). D9 is independently reviewable in [Hub #827](https://github.com/NikolasP98/minion_hub/pull/827).
 
 **Created**: 2026-11-25
 
-**Status**: Draft PR. The owner approved the spec for build on 2026-12-06, with the design demo first. Show the demo to the owner before starting Hub implementation. This is data-tagged work, so the owner also merges.
+**Status**: Draft PR. The owner approved building the same-effective-price case for both modes. Home inspected both phone screenshots and supplied the T018 demo link in the owner's chat before Hub implementation began. This is evidence of presentation, not of the owner opening the demo. This is data-tagged work, so Home retains the merge gate. Item 95 and [meta #1192](https://github.com/NikolasP98/minion-meta/pull/1192) own future commercial adjustment rules.
 
 **Input**: Owner, 2026-11-25: "there has to be a simpler way to make this change in case of a mistake. … Design the happy path and spec. Backend should be able to handle these short-term fixes."
 
@@ -92,7 +92,7 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 
 **At checkout (prevent the mistake):**
 
-4. A cart line that belongs to an appointment shows a "Cita 18:00" badge and gets a **"Cambiar servicio"** icon button next to the trash icon. The button opens the house **Picker** window, the same primitive and service columns the appointment form uses, filtered to services, with the current service marked as picked. On a phone it opens as a bottom sheet (`compactPresentation="sheet"`). Picking Saypha closes the Picker. The line keeps its appointment and takes Saypha's catalogue price, and a caption says the appointment changes when the sale is charged. When the sale is charged, the appointment becomes Saypha and its reservation changes in the same step. Completion later issues Saypha.
+4. A cart line that belongs to an appointment shows a "Cita 18:00" badge and gets a **"Cambiar servicio"** icon button next to the trash icon. The button opens the house **Picker** window, the same primitive and service columns the appointment form uses, filtered to services, with the current service marked as picked. On a phone it opens as a bottom sheet (`compactPresentation="sheet"`). Picking an eligible same-effective-price service closes the Picker. The line keeps its appointment, customer-agreed price and allocations. A caption says the appointment changes when the sale is charged. When the sale is charged, the appointment and its reservation change in the same transaction. Completion later issues the correct recipe. If sameness cannot be verified or a real price difference exists, refuse the switch and show read-only POS review.
 5. Deleting a booked line just removes it from this sale. **The appointment stays pending**, so it can be paid later or on a separate sale. No dialog appears; a toast says "La cita de las 18:00 queda pendiente de cobro". (Owner, 2026-11-26.)
 
 ### Rules
@@ -133,7 +133,7 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 | D4 | `pos_settings.service_correction_window_hours` (int, default 24, check 1–8760) + POS settings field. Within the window: scheduling edit; outside: `stock:manage`; period lock refuses. FACES row set to 168 | migration test; capability matrix test (3 personas × inside/outside/locked); settings form mounted test |
 | D5 | Idempotency and race: same key → same receipt; two keys concurrently → one applied, one `already_corrected` | concurrency integration test |
 | D6 | Drawer hint + "Corregir servicio…" sheet (Spanish/English, keyboard reachable, design tokens) | mounted test + Storybook story + browser check at phone and desktop width |
-| D7 | Cart booked lines show the appointment badge and a "Cambiar servicio" button that opens `Picker` (single, services, current marked picked); the line keeps `bookingId` and takes the new catalogue price; submit changes the booking service in the ticket transaction. Trash removes the line, keeps the appointment pending and shows a toast | mounted test + `submitTicket` integration test |
+| D7 | Cart booked lines show the appointment badge and a "Cambiar servicio" button that opens `Picker` (single, services, current marked picked). An eligible change keeps `bookingId` and agreed amounts. Submit verifies same effective price and changes the booking service in the ticket transaction. Trash removes the line, keeps the appointment pending and shows a toast | mounted test + `submitTicket` integration test, including direct price-change refusal |
 | D8 | Spec 126 visit stock and sold facets agree after a correction (old rows `released`, new rows realized) | facet regression test on the incident fixture |
 | D9 | `cancelEntryInTx` releases `realized` reservations whose `realized_entry_id` is the cancelled movement (booking-sourced only); the appointment can then be deleted | SQL integration: complete → cancel movement → reservation `released`, `deleteBooking` succeeds |
 | D10 | Hint rule = completed + unlinked appointment AND same-client same-day live service line with no appointment; never a name comparison | unit test with the incident fixture (fires) and an "Afinamiento completo on individual" fixture (silent) |
@@ -143,8 +143,17 @@ Without the hint, the drawer's kebab item **"Corregir servicio…"** opens the h
 
 ## Slices
 
-- **S1, backend + after-the-fact sheet** (D1–D6, D8, D10, D11, D13). Deliver both modes. D9 must land first or with S1.
-- **S1b, supporting fixes** (D9, D12). D9 can land separately before S1. Coordinate D12 with spec 134/135.
+Current Hub evidence at `c714630e96775bf7c67c1a16d60d1070457a782c` changes the implementation order, not the approved product paths:
+
+- #810 (`pos/sale-appointments.ts` and `realizeAccrualsInTx`) recognizes verified sale-owned consumption. Do not post again or detach a sale-owned movement. Refuse ambiguous ownership, including a plausible detached issue, and leave unrelated sale and stock rows untouched.
+- #819 owns the optional lifecycle flag and #821 owns the drawer's one service-action menu. Preserve both. Adoption adds one entry in that menu. A retired booking must be excluded from active/calendar/payment admission without reopening it or turning it into an ordinary cancellation that would reverse redemptions or broadly detach lines.
+- #824 can absorb a reversal or issue into a physical count. This correction instead refuses counted/absorbed stock before writes, and must not treat the environment flag as proof that a persisted checkpoint or skip does not exist.
+- The current `stk_accruals_org_source_item_uniq` spans released rows and QA's `seed/stock.ts` relies on it as an `ON CONFLICT` arbiter. Keep it. When the new recipe reuses a released ingredient under the same appointment ID, archive the complete, exact released row in the immutable correction receipt before replacing the live reservation. Non-overlapping released rows stay in place. The reversal, archive and reissue are atomic.
+- Spec 140 currently exposes record-ID lock/unlock only for stock receipts. Do not pass a booking ID through the stock-receipt route. A locked month is a hard refusal. A booking lock with no supported owner unlock must fail closed until the booking-specific opt-in is reviewed.
+
+- **D9, prerequisite** (Hub #827). Release exactly the cancelled booking movement's realized accruals in the cancellation transaction while preserving its historical linkage and amounts.
+- **S1a, transaction and read contracts** (D1–D5, D8, D10, D11, D13). Deliver and prove both modes before wiring the drawer.
+- **S1b, drawer and receipt** (D6, D11 history, D12 coordination with #819). Preserve existing controls and show no difference-price action except read-only review.
 - **S2, prevent at checkout** (D7). It depends on S1's service-change path.
 - **Data repair of POS-2026-00180.** Done by hand 28–29/11 (see "What happened next").
 

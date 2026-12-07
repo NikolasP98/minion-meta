@@ -4,6 +4,8 @@
 
 ## Technical context
 
+Hub implementation base `c714630e96775bf7c67c1a16d60d1070457a782c` includes #810 sale-owned stock, #819 lifecycle, #821 one-menu drawer, #824 physical count checkpoints and #825 WhatsApp controls. Keep them. Split D9 first (Hub #827), S1 transactional invariants and eligibility next, drawer/Picker/adoption and receipt presentation after that, and checkout prevention in its own PR. Identify shared UI/generated paths to Home before editing them.
+
 - SvelteKit 2 / Svelte 5 runes, Drizzle on Supabase Postgres with forced RLS (`app.current_org_id`, `app.current_profile_id`).
 - Reuse the spec-124 engine in `src/server/services/stock-corrections.service.ts`: preview/payload hashes, `operationKey`, reason, `recordAuditInTx`, `recordLockFor` / `consumeUnlockInTx` and the `stk_corrections` receipt.
 - Stock primitives already exist in `stock.service.ts` (`cancelEntryInTx`, `submitEntryInTx`, `lockBinsInTx`, `lockStockWrite`) and in `stock-accruals.service.ts` (`accrueConsumption`, `realizeAccrualsInTx`, `createServiceIssueInTx`).
@@ -24,6 +26,8 @@
 
 `stk_corrections`: extend `stk_corrections_kind_chk`, `stk_corrections_source_type_chk` and `stk_corrections_kind_matrix_chk` with `booking_service` / `sched_booking`. Keep the original appointment as the correction source. Record the surviving ID and stock actions in the receipt, including a retained issue. Prove the race with booking locks first. Do not use the presence of a replacement entry as the uniqueness condition, since an adoption can retain an existing issue.
 
+Keep the existing `stk_accruals` conflict arbiter. Changing it to a partial index was incompatible with the actual QA seed's `ON CONFLICT` statement. Preserve an overlapping released accrual's complete history in `stk_corrections.before.archivedAccruals` in the same commit as its replacement row. The local PostgreSQL fixture uses the unmodified index and tests the shared-ingredient case.
+
 ### Booking edit (D2)
 
 `patchBooking`: when the service changes on a non-completed booking, replace open accruals in the same transaction as the service change. Completed bookings refuse a service change through the general editor and point to the correction (`409 use_service_correction`). This stops the silent label-only edit.
@@ -37,9 +41,9 @@
 ### UI
 
 - `BookingDetailDrawer.svelte`: precise unlinked-sale hint plus "Corregir servicio…" in the kebab menu. For in place, use the house `Picker` (single, `serviceColumns()`). Offer "Usar una cita existente" in the same **…** menu when the original is completed and an eligible replacement exists. Let staff select and identify the replacement before confirmation. After adoption, show the original under the visit as one collapsed **Cita retirada** history line with a receipt link on expansion.
-- Window setting: `pos_settings.service_correction_window_hours` (additive column, default 24). `pos_settings` has `pos_settings_lock_*` statement triggers, so check that the update trigger admits the new column. Add a field in POS settings (owner/admin) and set FACES to 168 in a one-row data step at deploy (owner-approved 2026-11-26).
+- Window setting: `pos_settings.service_correction_window_hours` (additive column, default 24). `pos_settings` has `pos_settings_lock_*` statement triggers, so check that the update trigger admits the new column. Add a field in POS settings (owner/admin). Qualify end-to-end with a local 168-hour FACES-shaped fixture. Home owns the later activation step setting FACES to 168. Do not write any live organization row from the implementation lane.
 - New `BookingServiceCorrectionSheet.svelte` (house `Modal`/drawer, reason chips, preview table). Reuse `CorrectionFlow.svelte` patterns for preview → confirm → receipt. Show the surviving appointment, what happens to the old one, any sale link change, and whether each stock entry is reversed, issued or kept. Deliver a static desktop and phone demo of both paths before Hub implementation.
-- S2: `SellCart.svelte`, with a booking badge + swap button opening `Picker` on lines that have `bookingId`; trash keeps the appointment pending (toast only); `submitTicket` carries `bookingServiceChanges[]`, applied through case 1 inside the ticket transaction.
+- S2: `SellCart.svelte`, with a booking badge + swap button opening `Picker` on lines that have `bookingId`; trash keeps the appointment pending (toast only). `submitTicket` checks the same-effective-price guard against server evidence and applies booking service changes inside the ticket transaction without repricing. Persisted amounts and allocations stand. An unprovable or different price refuses and directs staff to read-only POS review.
 
 ### i18n, a11y, design
 
