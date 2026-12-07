@@ -1,7 +1,7 @@
 ---
 id: postmerge-minion-hub-1a9f49600280
 title: "Post-merge finding — todo-handoff in src/server/services/scheduling-bookings.service.ts (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-07
 updated: 2026-12-07
 repos: [minion-hub]
