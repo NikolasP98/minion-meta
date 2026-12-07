@@ -1,9 +1,9 @@
 ---
 id: postmerge-minion-hub-823992033bc2
 title: "Post-merge finding — todo-handoff in src/routes/(app)/pos/appointments/PageBody.svelte (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
