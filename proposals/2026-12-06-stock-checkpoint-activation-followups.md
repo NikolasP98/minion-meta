@@ -25,6 +25,7 @@ Before activating an organization, reconcile its planned count and later manual 
 - Owner runs a read-only count preview in the intended organization and compares every item and stock UOM with the original count. Apply and activation are separate actions. Repeating the command must plan no writes.
 - Exercise a price-only correction on a counted receipt, a receipt combining different lines in one covered bin, and a pre-count POS void that has a post-count physical return. Compare quantity and value ledgers, bins, correction receipts, and staff copy.
 - Re-audit repair and import scripts that may write the ledger directly. Route real stock operations through the gated writer or explicitly authorize a dedicated replay procedure.
+- Implement S3's general backdated-posting refusal and separately qualify any wider correction eligibility. S1 keeps the established posting, history and shortage admission rules.
 
 ## Out of scope
 
