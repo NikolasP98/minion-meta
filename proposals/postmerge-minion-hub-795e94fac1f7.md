@@ -1,9 +1,9 @@
 ---
 id: postmerge-minion-hub-795e94fac1f7
 title: "Post-merge finding — todo-handoff in src/lib/components/scheduling/AppointmentCreatePanel.svelte (minion_hub)"
-status: draft
+status: approved
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
