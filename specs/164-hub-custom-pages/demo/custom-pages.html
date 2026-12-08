@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" data-minion-theme="github-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom pages · Minion Hub interaction demo</title>
+<style>
+/* Standalone subset of Minion's generated github-light and shared scale tokens. */
+:root {
+  color-scheme:light; --font-family-sans:'Inter',ui-sans-serif,system-ui,sans-serif;
+  --font-family-mono:'JetBrains Mono',ui-monospace,monospace;
+  --color-canvas:#fff; --color-surface-1:#f6f8fa; --color-surface-2:#fff;
+  --color-surface-3:#eaeef2; --color-border-subtle:#eaeef2; --color-border-default:#d0d7de;
+  --color-border-strong:#8c959f; --color-text-primary:#1f2328; --color-text-secondary:#505357;
+  --color-text-tertiary:#696c6f; --color-accent:#0969da; --color-on-accent:#fff;
+  --color-info-fg:#1e40af; --color-info-surface:#dbeafe; --color-info-border:#93c5fd;
+  --color-warning-fg:#854d0e; --color-warning-surface:#fef3c7; --color-warning-border:#fcd34d;
+  --color-danger-fg:#991b1b; --color-danger-surface:#fee2e2; --color-danger-border:#fca5a5;
+  --color-success-fg:#166534; --color-success-surface:#dcfce7; --color-success-border:#86efac;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:8px; --radius-full:9999px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px;
+  --space-8:32px; --space-12:48px; --control-height-lg:36px; --control-height-touch:44px;
+  --shadow-focus:0 0 0 3px color-mix(in srgb,var(--color-accent) 30%,transparent);
+}
+* { box-sizing:border-box }
+body { margin:0; font:14px/1.55 var(--font-family-sans); color:var(--color-text-primary); background:var(--color-canvas) }
+[hidden] { display:none!important }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:28px; line-height:1.25; letter-spacing:-.01em }
+h2 { font-size:18px; line-height:1.35 }
+h3 { font-size:14px }
+button,select,input { font:inherit; color:inherit; min-height:var(--control-height-lg); border-radius:var(--radius-md); border:1px solid var(--color-border-strong); padding-inline:var(--space-3); background:var(--color-surface-2) }
+button { cursor:pointer; font-weight:600 }
+button:hover:not(:disabled) { background:var(--color-surface-3) }
+button:disabled { cursor:default; opacity:.67 }
+button.primary { color:var(--color-on-accent); background:var(--color-accent); border-color:var(--color-accent) }
+button.primary:hover:not(:disabled) { background:color-mix(in srgb,var(--color-accent) 90%,black) }
+:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; box-shadow:var(--shadow-focus) }
+.bar { border-bottom:1px solid var(--color-border-default); background:var(--color-surface-1) }
+.bar-inner { max-width:80rem; margin:auto; padding:var(--space-3) var(--space-6); display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); flex-wrap:wrap }
+.brand { display:flex; gap:var(--space-2); align-items:center; font-weight:700 }
+.emblem { display:grid; place-items:center; background:var(--color-accent); color:var(--color-on-accent); border-radius:var(--radius-md); width:var(--space-6); height:var(--space-6); font-weight:700 }
+.tag { display:inline-flex; align-items:center; border:1px solid var(--color-border-default); border-radius:var(--radius-full); padding:0 var(--space-2); font-size:12px; font-weight:600; line-height:1.8; width:fit-content }
+.info { color:var(--color-info-fg); background:var(--color-info-surface); border-color:var(--color-info-border) }
+.warning { color:var(--color-warning-fg); background:var(--color-warning-surface); border-color:var(--color-warning-border) }
+.good { color:var(--color-success-fg); background:var(--color-success-surface); border-color:var(--color-success-border) }
+.muted { color:var(--color-text-secondary) }
+.caption { font-size:12px; color:var(--color-text-secondary) }
+main { max-width:80rem; margin:auto; padding:var(--space-8) var(--space-6) var(--space-12) }
+header.intro { display:grid; gap:var(--space-2); margin-bottom:var(--space-6) }
+.rails { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr); align-items:start; gap:var(--space-4) }
+.panel { min-width:0; border:1px solid var(--color-border-default); border-radius:var(--radius-lg); background:var(--color-surface-2) }
+.panel-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); flex-wrap:wrap; padding:var(--space-4); border-bottom:1px solid var(--color-border-default) }
+.panel-body { padding:var(--space-4) }
+.stack { display:grid; gap:var(--space-3); min-width:0 }
+.row { display:flex; gap:var(--space-2); flex-wrap:wrap; align-items:center }
+.empty { display:grid; justify-items:start; gap:var(--space-2); min-height:17rem; align-content:center; padding:var(--space-6); background:var(--color-surface-1); border:1px dashed var(--color-border-strong); border-radius:var(--radius-lg) }
+label { font-weight:600; display:block }
+.field { display:grid; gap:var(--space-1) }
+.field input,.field select { max-width:100% }
+.action-strip { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:var(--space-3) }
+.subpanel { padding:var(--space-3); background:var(--color-surface-1); border:1px solid var(--color-border-default); border-radius:var(--radius-md) }
+.table-wrap { overflow:auto; border:1px solid var(--color-border-default); border-radius:var(--radius-md) }
+table { text-align:start; border-collapse:collapse; width:100% }
+th,td { text-align:start; padding:var(--space-2) var(--space-3); border-bottom:1px solid var(--color-border-subtle) }
+th { background:var(--color-surface-1) }
+tr:last-child td { border-bottom:0 }
+code { font:12px/1.55 var(--font-family-mono); overflow-wrap:anywhere }
+.steps { display:grid; gap:var(--space-2); padding-inline-start:var(--space-6); margin:0 }
+.status { min-height:1.55em }
+.status.bad { color:var(--color-danger-fg) }
+.edge { display:grid; gap:var(--space-2); list-style:none; margin:0; padding:0 }
+.edge li { display:grid; gap:var(--space-1); padding-bottom:var(--space-2); border-bottom:1px solid var(--color-border-subtle) }
+summary { cursor:pointer; font-weight:600 }
+aside details p { margin-top:var(--space-2) }
+@media (max-width:50rem) { .rails { grid-template-columns:minmax(0,1fr) } }
+@media (max-width:30rem) {
+  main,.bar-inner { padding-inline:var(--space-3) }
+  button,select,input { min-height:var(--control-height-touch) }
+  th,td { padding-inline:var(--space-2) }
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-inner">
+  <div class="brand"><span class="emblem" aria-hidden="true">M</span> Minion Hub <span class="muted">/</span> Organization</div>
+  <span class="tag info">Item 96 · Synthetic interaction demo</span>
+</div></div>
+<main>
+  <header class="intro">
+    <p class="caption">Organization / Custom pages</p>
+    <h1>Custom pages</h1>
+    <p class="muted">Start empty. Ask your agent for components, try the draft, then apply it.</p>
+  </header>
+  <div class="rails">
+    <section class="panel" aria-labelledby="page-title">
+      <header class="panel-head"><h2 id="page-title" tabindex="-1">Your pages</h2><span class="tag" id="version">No page open</span></header>
+      <div class="panel-body stack">
+        <div class="empty" id="collection">
+          <h3>No custom pages yet</h3>
+          <p class="muted">A blank page has no template, data or components.</p>
+          <button class="primary" id="new-page">New blank page</button>
+        </div>
+        <form class="subpanel stack" id="create" hidden>
+          <div class="field"><label for="name">Page name</label><input id="name" maxlength="80" required value="Catalog review"></div>
+          <div class="row"><button class="primary" type="submit">Create page</button><button id="cancel-create" type="button">Cancel</button></div>
+        </form>
+        <div class="empty" id="blank" hidden>
+          <h3>Start with a blank page</h3>
+          <p class="muted">Ask your agent to add a Table and a Select for the product catalog.</p>
+        </div>
+        <div class="subpanel stack" id="review" hidden>
+          <h3>Preview the agent’s changes</h3>
+          <p class="muted">Adds Category, Products and Refresh. Preview uses sample rows and cannot run the server action.</p>
+          <div class="row"><button class="primary" id="apply">Apply draft</button><button id="discard">Discard</button></div>
+        </div>
+        <div class="stack" id="components" hidden>
+          <div class="action-strip">
+            <div class="field"><label for="category">Category</label>
+              <select id="category"><option value="">All categories</option><option>Equipment</option><option>Supplies</option></select>
+              <span class="caption"><code>category.value</code></span>
+            </div>
+            <button id="refresh">Refresh catalog</button>
+          </div>
+          <div class="row"><h3 id="products-label">Products</h3><code class="caption">products.rows</code></div>
+          <div class="table-wrap">
+            <table aria-labelledby="products-label">
+              <thead><tr><th scope="col">Code</th><th scope="col">Product</th><th scope="col">Category</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <p class="caption" id="count" role="status"></p>
+        </div>
+        <p class="status" id="notice" role="status">Create a page to begin.</p>
+      </div>
+    </section>
+    <aside class="stack" aria-label="Demo controls and component connections">
+      <section class="panel" aria-labelledby="agent-title">
+        <header class="panel-head"><h2 id="agent-title">Agent draft</h2><span class="tag">Simulated tool reply</span></header>
+        <div class="panel-body stack">
+          <p class="subpanel">“Add a table of products, a category filter, and a button to refresh the catalog.”</p>
+          <button id="stage" disabled>Stage example draft</button>
+          <p class="caption">The proposed definition stays in this tab until you apply it. No real chat or model is called.</p>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="connections-title">
+        <header class="panel-head"><h2 id="connections-title">Connections</h2><span class="tag" id="activity">0 action calls</span></header>
+        <div class="panel-body stack">
+          <ul class="edge">
+            <li><code>category.value → products.filterEq</code><span class="caption">Local. Choosing a category never calls the server.</span></li>
+            <li><code>refresh.press → dataset.read → products.rows</code><span class="caption">An explicit action on the committed page.</span></li>
+          </ul>
+          <details>
+            <summary>Simulate dataset permission</summary>
+            <p class="caption">The proposed Hub handler checks the current viewer’s page and dataset access. These demo controls change only an in-memory fixture.</p>
+            <label class="row" for="deny"><input type="checkbox" id="deny"> Refuse the next dataset read</label>
+          </details>
+          <p class="caption">No Hub API or database is connected to this file.</p>
+        </div>
+      </section>
+      <button id="reset">Reset demo</button>
+    </aside>
+  </div>
+</main>
+<script>
+'use strict';
+const get = (id) => document.getElementById(id);
+const storageKey = 'minion.item96.demo.page.v1';
+const anchorRows = [
+  ['EQ-01','Exam lamp','Equipment'],
+  ['EQ-02','Desktop scale','Equipment'],
+  ['SU-01','Cotton rolls','Supplies'],
+  ['SU-02','Nitrile gloves','Supplies']
+];
+let saved = null;
+try { saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null'); } catch {}
+let draft = false, creating = false, busy = false, calls = 0, generation = 0;
+let loaded = anchorRows;
+const store = () => {
+  try {
+    if (saved) sessionStorage.setItem(storageKey, JSON.stringify(saved));
+    else sessionStorage.removeItem(storageKey);
+  } catch {}
+};
+function notice(message, failed = false) {
+  get('notice').textContent = message;
+  get('notice').classList.toggle('bad', failed);
+}
+function render() {
+  const visible = draft || saved?.revision === 2;
+  get('page-title').textContent = saved?.title ?? 'Your pages';
+  get('version').className = 'tag' + (draft ? ' warning' : visible ? ' good' : '');
+  get('version').textContent = draft ? 'Draft · not applied' : saved ? 'Saved · v' + saved.revision : 'No page open';
+  get('create').hidden = !creating;
+  get('collection').hidden = !!saved || creating;
+  get('blank').hidden = !saved || visible;
+  get('review').hidden = !draft;
+  get('components').hidden = !visible;
+  get('stage').disabled = !saved || draft || saved.revision === 2;
+  get('refresh').disabled = draft;
+  get('refresh').setAttribute('aria-disabled', String(busy || draft));
+  get('refresh').textContent = busy ? 'Refreshing…' : 'Refresh catalog';
+  get('components').setAttribute('aria-busy', String(busy));
+  get('activity').textContent = calls + (calls === 1 ? ' action call' : ' action calls');
+  if (!visible) return;
+  const category = get('category').value;
+  const rows = loaded.filter((row) => !category || row[2] === category);
+  get('rows').replaceChildren(...rows.map((values) => {
+    const row = document.createElement('tr');
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    return row;
+  }));
+  get('count').textContent = 'Showing ' + rows.length + ' of ' + loaded.length + ' loaded rows.';
+}
+get('new-page').onclick = () => { creating = true; render(); get('name').focus(); };
+get('cancel-create').onclick = () => { creating = false; render(); get('new-page').focus(); };
+get('create').onsubmit = (event) => {
+  event.preventDefault();
+  const title = get('name').value.trim();
+  if (!title) { notice('Enter a page name.', true); get('name').focus(); return; }
+  saved = { title, revision: 1 };
+  creating = false;
+  store();
+  render();
+  notice('Blank page saved. The agent can now stage an edit.');
+  get('stage').focus();
+};
+get('stage').onclick = () => {
+  draft = true;
+  get('category').value = '';
+  render();
+  notice('Draft staged. No changes saved.');
+  get('apply').focus();
+};
+get('discard').onclick = () => {
+  draft = false;
+  render();
+  notice('Draft discarded. The saved page is still blank.');
+  get('stage').focus();
+};
+get('apply').onclick = () => {
+  if (!draft || saved?.revision !== 1) return;
+  saved = { ...saved, revision: 2 };
+  draft = false;
+  store();
+  render();
+  notice('Draft applied. Category and Products retain their component IDs.');
+  get('category').focus();
+};
+get('category').onchange = () => {
+  render();
+  if (!busy) notice('Local selection changed. No action was called.');
+};
+get('refresh').onclick = async () => {
+  if (draft || busy || saved?.revision !== 2) return;
+  const request = ++generation;
+  const denied = get('deny').checked;
+  busy = true;
+  calls++;
+  render();
+  notice('Refreshing the catalog…');
+  await new Promise((resolve) => setTimeout(resolve, 650));
+  if (request !== generation) return;
+  busy = false;
+  if (!denied) loaded = [...anchorRows, ['SU-03','Procedure trays','Supplies']];
+  render();
+  notice(denied ? 'Access denied. Previous rows are still visible. Change the demo permission and retry.' : 'Fixture result updated Products. Category stayed selected.', denied);
+};
+get('reset').onclick = () => {
+  generation++;
+  saved = null;
+  draft = creating = busy = false;
+  calls = 0;
+  loaded = anchorRows;
+  get('category').value = '';
+  get('deny').checked = false;
+  store();
+  render();
+  notice('Create a page to begin.');
+  get('new-page').focus();
+};
+render();
+if (saved) notice('Saved page restored in this tab.');
+</script>
+</body>
+</html>
