@@ -27,5 +27,5 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-09)
 
-- `NikolasP98/minion_hub@master src/lib/components/data-table/DataTable.svelte:795` — add global server custom-property sort/filter/export planning;
-  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/data-table/DataTable.svelte#L795
+- `NikolasP98/minion_hub@master src/lib/components/data-table/DataTable.svelte:798` — add global server custom-property sort/filter/export planning;
+  https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/data-table/DataTable.svelte#L798
