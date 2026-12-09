@@ -49,7 +49,8 @@ An informational notice is emitted at most once per number and production holder
   or reminders while acknowledging receipt of dropped outbox items. Always set
   `markOnlineOnConnect: false` for the copy. The provider's one automatic
   `unavailable` per open is allowed. No app-initiated presence or other presence
-  is allowed. Production-device behavior remains unqualified.
+  is allowed. WhatsApp transport acknowledgements can still occur and are not
+  read receipts. Production-device behavior remains unqualified.
 - **FR-005**: A manually requested send uses the current Dev lease and the
   authenticated human's gateway access and channel-management capability.
   Scope a short-lived one-time authorization to the dev gateway, slot, recipient

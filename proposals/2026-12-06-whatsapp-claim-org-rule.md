@@ -203,6 +203,9 @@ Gateway `DEV` `54dd2b6cebe89382302d56ceab38603335e18197`, Hub
    presence at all. That requires the owner's explicit approval and is not part of
    these drafts. Sources: npm `package/lib/Socket/chats.js:594` and `:1047`,
    `package/lib/Types/Socket.d.ts:135`.
+   Ordinary transport acknowledgements, such as `inactive` delivery and linked-device
+   echo acknowledgements, still occur inside Baileys. Those are not read
+   receipts or app sends (`messages-recv.js:1835`).
    [Exact package](https://registry.npmjs.org/@whiskeysockets/baileys/-/baileys-7.2.0.tgz)
 
 ### Delta and proof
