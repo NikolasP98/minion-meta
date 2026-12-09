@@ -17,13 +17,13 @@ verdict: pending
 
 ## 0. Product
 
-Update or recover one qualified plugin without dropping another org’s sockets or active turn. Keep `register(api)` and pin upstream Cordis behind the adapter. The owner chose Agent Builder (`flows`), followed by a per-number WhatsApp worker after its prerequisite merges. The [Spec Kit feature](162-cordis-gateway-pilot/spec.md) records the owner’s clarifications, segmentation, optional capability rules and recovery targets.
+Reload the bundled Agent Builder extension gateway-wide without dropping the Hub WebSocket, channel sockets or unrelated work. Keep `register(api)` and pin upstream Cordis behind the adapter. The owner chose Agent Builder (`flows`), followed by a per-number WhatsApp worker after its prerequisite merges. The [Spec Kit feature](162-cordis-gateway-pilot/spec.md) records the owner’s decisions, exclusive-writer handoff and recovery targets. The [shared direction](162-cordis-gateway-pilot/plugin-direction.md) holds segmentation, the plugin map and bridges for later work.
 
 **AS-IS.** Org toggles already work live. Global plugin lifecycle changes normally restart the gateway. Its crash journal reader is wired but the fatal paths do not call its writer.
 
 **TO-BE.** A qualified plugin can activate, drain, stop and fail alone. Durable records survive process replacement and keep uncertainty visible.
 
-**DELTA.** Start with one adapter and pilot. Prove containment, then process recovery, then move components by service boundary. The feature maps each step to acceptance evidence.
+**DELTA.** Start with one adapter and pilot. Prove containment, bring forward the per-number worker after its prerequisites, then qualify full-process recovery and scoped schedules separately. The feature maps each step to acceptance evidence.
 
 ## Out of scope
 
