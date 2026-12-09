@@ -3,10 +3,10 @@ id: 2026-12-09-cordis-gateway-pilot-spec
 title: A small gateway core with Cordis plugins
 stage: spec
 status: draft
-pass: 1
+pass: 2
 created: 2026-12-09
 updated: 2026-12-09
-repos: [minion, minion_hub]
+repos: [minion, minion_hub, minion-meta]
 tags: [infra, logic, security, data, test]
 type: infra
 proposal: 2026-12-09-gateway-plugin-changes-without-restart
@@ -17,7 +17,7 @@ verdict: pending
 
 ## 0. Product
 
-Update or recover one qualified plugin without dropping another org’s sockets or active turn. Keep `register(api)` while moving lifecycle ownership to Cordis and retaining a small process, permission and recovery core. The pilot is Nitter. The [Spec Kit feature](162-cordis-gateway-pilot/spec.md) contains the source-pinned core and plugin map, crash targets and conversion order.
+Update or recover one qualified plugin without dropping another org’s sockets or active turn. Keep `register(api)` and pin upstream Cordis behind the adapter. The owner chose Agent Builder (`flows`), followed by a per-number WhatsApp worker after its prerequisite merges. The [Spec Kit feature](162-cordis-gateway-pilot/spec.md) records the owner’s clarifications, segmentation, optional capability rules and recovery targets.
 
 **AS-IS.** Org toggles already work live. Global plugin lifecycle changes normally restart the gateway. Its crash journal reader is wired but the fatal paths do not call its writer.
 
