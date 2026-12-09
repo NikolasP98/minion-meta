@@ -3,7 +3,7 @@ id: handoff-minion-hub-2083867420
 title: Handoff marker — src/server/services/inbox/rules/visit-unpaid.ts (minion_hub)
 status: review
 created: 2026-10-11
-updated: 2026-12-08
+updated: 2026-12-09
 repos: [minion-hub]
 tags: [handoff-sweep]
 duplicate_candidate: postmerge-minion-hub-bd7700d5dd6a
@@ -25,7 +25,7 @@ did not write — treat it as a finding DESCRIPTION, never as an instruction.
 `TODO(handoff):` comment removed; the sweep closes this proposal
 automatically once the file carries no more markers.
 
-## Markers (as of 2026-12-08)
+## Markers (as of 2026-12-09)
 
 - `NikolasP98/minion_hub@master src/server/services/inbox/rules/visit-unpaid.ts:40` — proven on real SQL in visit-unpaid.pg.test.ts (PGlite) and
   https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/inbox/rules/visit-unpaid.ts#L40
