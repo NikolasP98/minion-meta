@@ -107,3 +107,99 @@ Hub tests (PGlite):
 - A claim one organization already holds wrongly (from before this change) is not moved
   to the rightful organization. The operator deletes the row, as in the S1 rollout.
 - Alert text is fixed Spanish, as for the S4 logout alert.
+
+## Amendment on 9 December — one non-automating dev copy
+
+The owner wants the local dev gateway to coexist with the production holder as
+a separate WhatsApp linked device. Production must retain its current claim,
+credentials, routing, and chat history. Examples below use synthetic numbers in
+tests. This amendment authorizes no production access, rollout, or relink.
+
+### Source findings (AS-IS)
+
+Gateway `DEV` `54dd2b6cebe89382302d56ceab38603335e18197`, Hub
+`master` `53960aa1d8a94baaab60d0d067d892d062089fdc`. Static evidence only.
+
+- **Authority for dev:** Hub persists `gateway.channel` (`dev` or `prd`, default
+  `prd`) in `supabase/migrations/20260719210000_gateway_channel_lease.sql:12`.
+  Gateway `.github/servers/production.json:46` registers `dev-protopi` on `dev`.
+  The registry alone does not authorize a request. A desktop or loopback gateway
+  qualifies only if it authenticates as an unambiguous Hub gateway row registered
+  as `dev`. The build-channel cookie and caller labels do not prove that.
+- **Claims:** the Hub token and optional server hint resolve the gateway, and
+  the claim route enforces the row's org
+  (`src/server/auth/resolve-identity.ts:114`,
+  `src/routes/api/gateway/whatsapp/claim/+server.ts:112`). A foreign-owner
+  channel or holder yields a masked refusal and deduped critical notifications
+  to both sides. The global primary key permits no second holder
+  (`supabase/migrations/20261204120000_whatsapp_number_claims.sql:9`).
+  Pairing asks before promoting the candidate and unlinks refused candidate
+  credentials, not the incumbent (Gateway `extensions/whatsapp/src/pairing.ts:318`,
+  `src/web/number-claim.ts:119`).
+- **Inbound duplicates:** each eligible listener can process the same provider
+  message. Gateway derives `whatsapp:<accountId>:<providerMessageId>`
+  (`src/infra/message-ledger-types.ts:91`). Hub upserts on
+  `(org_id, client_id)` (`src/server/services/messages.service.ts:105`), so
+  the same key in the same org is one row and one INSERT commit signal, but
+  different slot IDs or orgs produce separate rows/signals. A same-org duplicate
+  for the same peer normally lands in one grouped thread, not two. Across orgs
+  the threads are separate (`messages.service.ts:420`). There is no persisted
+  unread cursor in these surfaces. Inserting duplicates can still change counts
+  and trigger refreshes.
+- **Outbound echoes:** CRM/dock inserts its own outbound row with a synthetic
+  client ID and no provider ID (`src/server/services/crm-send.service.ts:27`,
+  `:144`). Ordinary live own-device DMs are skipped on the receiving gateway
+  (Gateway `src/web/inbound/access-control.ts:159`), but the rule does not cover
+  all groups or self chats. History can import an outbound provider-ID row
+  alongside a synthetic row (`src/web/inbound/history-messages.ts:40`).
+- **Side effects:** independent eligible assistants can both reply. The
+  listener can send presence, pairing challenges and read receipts, and fire
+  hooks/flows even without a CRM compose call (Gateway
+  `src/web/inbound/monitor.ts:110`, `:175`, `:515`, `:530`,
+  `src/web/inbound/access-control.ts:199`). Other producers share ordinary
+  WhatsApp send adapters, including reminders and notifications. Accepted Hub
+  ingest can directly trigger reminders
+  (`src/routes/api/messages/ingest/+server.ts:40`). Disabling only replies is
+  insufficient.
+- **In-flight changes:** [Gateway #394](https://github.com/NikolasP98/minion-ai/pull/394)
+  pins the expected phone per slot and reports mismatch, not claim ownership.
+  [Gateway #396](https://github.com/NikolasP98/minion-ai/pull/396) moves linked-device
+  state to per-slot SQLite and fences the slot writer. It keeps the same
+  one-number claim rule. Two devices never share a credential folder or DB.
+
+### Numbered decisions (TO-BE)
+
+1. **One production holder and at most one dev copy.** Keep the production claim
+   table and all its owner rules. Grant a separate dev claim only for a trusted
+   `dev` row, a capable pairing request, and an incumbent `prd` claim. That is
+   the only cross-org exception and never changes the incumbent. A pending dev
+   pairing must get an affirmative reply before promoting credentials into the
+   copy. A previously admitted copy cannot turn into a normal account after a
+   timeout, restart, holder removal, or version mismatch.
+2. **Manual text only, explicitly sent from Hub.** A dev copy does not use the
+   standard WhatsApp egress listener or inbound runner. No agent replies, hooks,
+   flows, reminders, broadcasts, read receipts or app-level presence, even if
+   those settings are enabled. A human with access to the dev gateway can send
+   a one-to-one test message using a short-lived, single-use authorization from
+   the Hub. No groups, self messages or automated fallback.
+3. **No production message duplication.** Do not export any dev-copy messages,
+   routing patches, contacts or history to the shared ledger. Hub ingest also
+   acknowledges known dev-copy rows without storing them or emitting events.
+   Dev manual sends are not Hub ledger writes. A real manual WhatsApp send can
+   still appear normally on linked devices through WhatsApp itself.
+4. **Inform once, without pressure.** A newly granted copy may create one
+   informational, masked notice for the incumbent org. A repeated claim, rename,
+   reconnect, copy logout or unlink must not notify production again. Keep
+   critical notices for ordinary cross-org refusals unchanged.
+5. **Unlink locally.** A copy releases only its own dev claim, keyed by gateway
+   and account. No production credentials, claim, channel settings or bindings
+   are modified.
+
+### Delta and proof
+
+The [implementation contract](../specs/199-whatsapp-dev-copy/spec.md) defines
+mixed-version handling, claim/release transactions, the signed-in human send
+authorization, synthesized inbound/egress checks, and the rollout dependency.
+Open draft PRs in Hub and Gateway while this proposal is reviewed. No merge,
+deployment, production database access, or live QR is in scope. Validate
+claim races and message counts with synthetic PostgreSQL and stub sockets.
