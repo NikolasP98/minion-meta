@@ -2,6 +2,10 @@
 
 **Status** Direction for later proposals and slices. Neither [gateway spec 162](spec.md) nor [Hub spec 163](../163-hub-module-slots/spec.md) implements this roadmap. Their delivery and acceptance tables take precedence for their pilots.
 
+## Evidence baseline
+
+Gateway `09797d541da2405d96db6ad5acabbf0433aa58ef`, Hub `53960aa1d8a94baaab60d0d067d892d062089fdc`, meta runner `6a041d7ece711b671328e1e60b492732f42c91ff`. Paths without a repository label refer to Gateway except in the Hub sections. See [162](spec.md#as-is) and [163](../163-hub-module-slots/spec.md#as-is).
+
 ## How to choose a boundary
 
 1. Give a plugin one reason to change and one coherent unit of state and lifecycle. Keep a writer with its lease, a channel socket with its credentials and retry ownership, and a transaction with every effect required for its success. Keep durable history in a documented store so the next generation can pick it up.
@@ -109,7 +113,3 @@ Use one canonical release identity for a plugin that ships trusted Gateway and H
 Public business modules use one table set with current per-org row rules. An org-local custom plugin may own tables and is not expected to span hundreds of orgs. Sharing later needs a pending update list, desired and active version, and explicit authorized approval per org. Migrate one org's copy forward in order and without loss, using atomic migration or staged promotion. Failure leaves that org's old version and data usable. Keep a parallel-runtime compatibility plan before permitting mixed versions.
 
 Private server code never runs as trusted code in the shared gateway. Reserve a Svelte slot renderer for a validated, bounded UI tree from a dedicated credential-free Worker. Hub renders allowed semantic components and owns permissions. Network requests use a broker scoped to approved per-install hosts, revalidate redirects and send no Hub credentials. Use a worker-response CSP to deny unbrokered egress. Before shipping, prove scope/grant denial and revocation, payload and event validation, and teardown on org switch. Shopify Remote DOM has a neutral receiver and a Svelte **remote** example; no first-party Svelte host binding was verified. This direction does not approve arbitrary remote script loading or ask either pilot to build a worker. [Remote DOM source](https://github.com/Shopify/remote-dom/tree/8d6504993e60433e1366624852cd5b62d20d8bfd)
-
-## Evidence baseline
-
-Gateway `09797d541da2405d96db6ad5acabbf0433aa58ef`, Hub `53960aa1d8a94baaab60d0d067d892d062089fdc`, meta runner `6a041d7ece711b671328e1e60b492732f42c91ff`. Paths without a repository label refer to Gateway except in the Hub sections. See [162](spec.md#as-is) and [163](../163-hub-module-slots/spec.md#as-is).
