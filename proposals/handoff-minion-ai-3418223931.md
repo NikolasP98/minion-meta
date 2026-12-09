@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-ai-3418223931
 title: Handoff marker — src/web/file-auth-state.ts (minion-ai)
-status: draft
+status: review
 created: 2026-12-09
 updated: 2026-12-09
 repos: [minion-ai]
 tags: [handoff-sweep]
+duplicate_candidate: 2026-12-08-whatsapp-persistent-hub-inbox
 ---
 
 # Handoff marker — src/web/file-auth-state.ts
