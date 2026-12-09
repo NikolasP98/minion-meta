@@ -1,14 +1,17 @@
 ---
 id: 2026-08-28-gateway-plugin-effect-disposers
 title: "Gateway plugin runtime — per-plugin effect disposers for surgical hot-swap (cordis evaluated, rejected)"
-status: draft
+status: merged
 created: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-09
 repos: [minion]
 tags: [infra, logic]
+merged_into: 2026-12-09-gateway-plugin-changes-without-restart
 ---
 
 # Per-plugin effect disposers in the gateway plugin runtime
+
+> Superseded by [Keep the gateway running through plugin changes](2026-12-09-gateway-plugin-changes-without-restart.md). The lifecycle idea and native-disposer alternative carry forward there. The August recommendation below is retained as history.
 
 ## Origin
 

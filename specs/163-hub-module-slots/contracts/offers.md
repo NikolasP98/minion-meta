@@ -1,0 +1,6 @@
+# Spec 163 contract
+
+- `GET /api/pos/contacts/[id]/next-offers` replaces the CRM URL in slice 1 and has one click caller. It reads only on demand; the page load resolves occupancy only. The endpoint is excluded from shared ambient POS GET transactions and owns one org-scoped read-only repeatable-read snapshot. Core auth remains in the hook chain.
+- Member must have fresh `crm:view` and `pos:view` plus CRM contact scope, with simulation narrowing. Admin bypass is unchanged within the resolved org outside simulation, not a bypass of availability. Fail closed and return no result on unknown/denied authority or contact. Do not add a POS price mask or change Finance-authorized views.
+- Slice 2 publishes `modules.changed` on `org:<id>:events` only for the mutated org. Trigger publishes on insert, enablement changes and delete. No notice on rollback. Publish failure does not roll back the authorized change. Only an authorized recheck can reveal offers after a hint.
+- SC-2's two seconds are for hiding in the healthy connected fixture, not finishing the contact recheck. A contribution check failure omits occupancy without failing CRM. Legacy POS routes/actions retain their caching and do not inherit this bound.

@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-hub-3840202137
 title: Handoff marker — src/routes/api/servers/[id]/channels/[channelId]/+server.ts (minion_hub)
-status: draft
+status: review
 created: 2026-12-07
 updated: 2026-12-09
 repos: [minion-hub]
 tags: [handoff-sweep]
+duplicate_candidate: postmerge-minion-hub-8cd973e1b1dc
 ---
 
 # Handoff marker — src/routes/api/servers/[id]/channels/[channelId]/+server.ts

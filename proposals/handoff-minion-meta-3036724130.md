@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-meta-3036724130
 title: Handoff marker — specs/156-org-apps-install-state/tasks.md (minion-meta)
-status: draft
+status: review
 created: 2026-12-07
 updated: 2026-12-09
 repos: [minion-meta]
 tags: [handoff-sweep]
+duplicate_candidate: postmerge-minion-hub-c56206bac985
 ---
 
 # Handoff marker — specs/156-org-apps-install-state/tasks.md

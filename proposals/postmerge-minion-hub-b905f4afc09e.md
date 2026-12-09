@@ -1,7 +1,8 @@
 ---
 id: postmerge-minion-hub-b905f4afc09e
 title: "Post-merge finding — scan-gap in docs/verification/components-last-dialogs/node-config-panel-after.png (minion_hub)"
-status: draft
+status: review
+duplicate_candidate: 2026-09-08-platform-qc-remediation
 created: 2026-12-09
 updated: 2026-12-09
 repos: [minion-hub]

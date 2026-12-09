@@ -1,7 +1,8 @@
 ---
 id: postmerge-minion-hub-fdd205fa0bdd
 title: "Post-merge finding — scan-gap in docs/verification/flow-editor-view-only/after.png (minion_hub)"
-status: draft
+status: review
+duplicate_candidate: 2026-09-08-platform-qc-remediation
 created: 2026-12-09
 updated: 2026-12-09
 repos: [minion-hub]

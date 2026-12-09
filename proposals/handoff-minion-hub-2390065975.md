@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-hub-2390065975
 title: Handoff marker — src/server/services/org-apps.service.ts (minion_hub)
-status: draft
+status: review
 created: 2026-12-07
 updated: 2026-12-09
 repos: [minion-hub]
 tags: [handoff-sweep]
+duplicate_candidate: postmerge-minion-hub-c56206bac985
 ---
 
 # Handoff marker — src/server/services/org-apps.service.ts
