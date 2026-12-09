@@ -1,7 +1,8 @@
 ---
 id: postmerge-minion-hub-65140c9f5732
 title: "Post-merge finding — scan-gap in docs/evidence/s7-number-input/before.png (minion_hub)"
-status: draft
+status: review
+duplicate_candidate: 2026-09-08-platform-qc-remediation
 created: 2026-12-09
 updated: 2026-12-09
 repos: [minion-hub]
