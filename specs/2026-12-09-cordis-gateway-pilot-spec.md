@@ -17,13 +17,13 @@ verdict: pending
 
 ## 0. Product
 
-Replace the three Agent Builder data-method handlers on a path configuration change without dropping Hub or channel sockets. Leave the relay, scheduler and flow executor alone. Keep `register(api)` and pin upstream Cordis behind the adapter. The owner chose Agent Builder (`flows`), followed by a per-number WhatsApp worker after its prerequisite merges. The [Spec Kit feature](162-cordis-gateway-pilot/spec.md) records the owner’s decisions, exclusive-writer handoff and recovery targets. The [shared direction](162-cordis-gateway-pilot/plugin-direction.md) holds segmentation, the plugin map and bridges for later work.
+Replace the three Agent Builder data-method handlers on a `fileWriteDir` change without dropping Hub or channel sockets. Leave the relay, scheduler and flow executor alone. Keep `register(api)` and pin upstream Cordis behind the adapter. The owner chose Agent Builder (`flows`), followed by a per-number WhatsApp worker after its prerequisite merges. The [Spec Kit feature](162-cordis-gateway-pilot/spec.md) records the owner’s decisions, between-turn handoff and recovery targets. The [shared direction](162-cordis-gateway-pilot/plugin-direction.md) holds segmentation, the plugin map and bridges for later work.
 
 **AS-IS.** Org toggles already work live. Global plugin lifecycle changes normally restart the gateway. Its crash journal reader is wired but the fatal paths do not call its writer.
 
 **TO-BE.** The data-method service can replace its handlers and release only its own handles. Live relay settings take effect without a replacement. Durable records survive process replacement and keep uncertainty visible.
 
-**DELTA.** Start with one adapter and pilot. Prove containment, bring forward the per-number worker after its prerequisites, then qualify full-process recovery. The shared direction owns scoped schedules and future extension boundaries. The feature maps each step to acceptance evidence.
+**DELTA.** Start with one adapter and pilot. Prove loader-safe registration and failure withdrawal, bring forward the per-number worker after its prerequisites, then qualify full-process recovery. The shared direction owns scoped schedules and future extension boundaries. The feature maps each step to acceptance evidence.
 
 ## Out of scope
 
