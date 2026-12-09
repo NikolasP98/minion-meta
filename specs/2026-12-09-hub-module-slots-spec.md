@@ -17,7 +17,7 @@ verdict: pending
 
 ## 0. Product
 
-POS supplies the existing purchases and offers card in the CRM contact grid when both modules and both permissions are present. Disabling POS withdraws that card without reloading CRM. The [Spec Kit feature](163-hub-module-slots/spec.md) defines one typed slot, a scoped read on demand and live reconciliation. Shared install and bridge design are in the [plugin direction](162-cordis-gateway-pilot/plugin-direction.md) from [gateway PR #1227](https://github.com/NikolasP98/minion-meta/pull/1227).
+POS supplies the existing purchases and offers card in the CRM contact grid when both modules and both permissions are present. Disabling POS withdraws that card without reloading CRM. The [Spec Kit feature](163-hub-module-slots/spec.md) defines one typed slot, a POS-owned read on demand and contact-local live reconciliation. Shared install and bridge design are in the [plugin direction](162-cordis-gateway-pilot/plugin-direction.md) from [gateway PR #1227](https://github.com/NikolasP98/minion-meta/pull/1227).
 
 **AS-IS.** Hub compiles built-in routes into one app and uses per-org availability, direct integrations and four gateway iframe slots.
 
