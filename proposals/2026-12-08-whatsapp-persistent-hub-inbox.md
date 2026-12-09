@@ -3,7 +3,7 @@ id: 2026-12-08-whatsapp-persistent-hub-inbox
 title: "WhatsApp in the Hub: keep the link, then make chats feel live"
 status: approved
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 repos: [minion, minion_hub, minion-meta]
 tags: [logic, data]
 value: 9
@@ -21,7 +21,7 @@ source: owner-request-2026-12-08
 - Keep the original account, bindings and history when a relink scans a different number. Offer Add separately after confirmation and a claim check.
 - Track unread per staff member. Opening a Hub thread does not send WhatsApp read receipts by default. Preserve the gateway's existing reply behavior.
 - Deliver provider-backed ticks in DMs first. Preserve group readability under existing permissions and design group receipts separately.
-- Keep the documented fail-open policy during claim outages. A definitive refusal fences sends, automation and reconnect, and alerts an operator. It does not delete credentials or transfer an account.
+- Keep the documented fail-open policy during claim outages. A definitive refusal fences sends, automation and reconnect, and alerts an operator. It does not delete an established account's credentials or transfer the account.
 - When a person replies from the Hub, pause the assistant for that conversation until a person hands it back. Scope this to the organization, WhatsApp account and chat. Leave other chats unchanged.
 - Move the linked PANIK test to the **dev gateway**. An operator performs the QR and two-way check after the applicable merge and dev deployment. Use synthetic evidence before merge. This decision authorizes no production access, merge or deployment by a worker.
 
@@ -97,6 +97,8 @@ Each slice can release with older counterparts still running. An unsupported act
 ## Library
 
 **Decision:** stay on Baileys. Qualify exact 7.2.0 in the upgrade PR, then SQLite and the retained-socket lifecycle in separate PRs. Version 7.0.2 is the security floor for the six December advisories, not an instruction to float the dependency or a guarantee against later advisories. Keep the adapter boundary: 15 direct imports in the gateway snapshot, ten in runtime and five in tests/helpers, plus one mock-only file. Moving libraries also means replacing auth and socket semantics, not just these imports. [Security release](https://github.com/WhiskeySockets/Baileys/releases/tag/v7.0.2) · [7.2.0 migration](https://baileys.wiki/migration/v7-2-0)
+
+**Slice 0b is blocked on bounded disconnect.** The offline qualification found that Baileys 7.2.0 waits for transport close, which can take 30 seconds. The gateway force-exits at 12 seconds, before the required credential drain can start. Keep the existing lifecycle in slice 0a and revisit 0b when upstream can bound disconnect within the gateway budget or the owner approves a different shutdown contract. [Gateway qualification](https://github.com/NikolasP98/minion-ai/pull/396)
 
 Switch only if patched Baileys cannot meet the connection and message acceptance tests after the persistence fixes, or the project cannot keep it patched. The fallback is **whatsmeow as a Go sidecar**. Qualify it against the same tests and budget for an adapter rewrite and re-pairing numbers unless session portability is proven. Do not assume a lower logout or ban rate. **Meta Cloud API with Coexistence** can complement the linked-device channel later for eligible WhatsApp Business app numbers. It does not sync existing group chats, and API sends can incur per-message charges. It is not a wholesale replacement for personal-number or group workflows. [whatsmeow](https://github.com/tulir/whatsmeow) · [Meta Coexistence](https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users)
 
