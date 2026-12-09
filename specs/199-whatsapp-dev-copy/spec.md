@@ -46,10 +46,10 @@ An informational notice is emitted at most once per number and production holder
   read-receipt or egress hooks to the copy, including after reconnect. Do not
   advertise it as a reply sender. Do not forward a copy logout as the incumbent's.
   Ingest must drop known dev-copy messages and patches before any tenant writes
-  or reminders while acknowledging receipt of dropped outbox items. Suppress
-  the provider's automatic on-open presence during pairing and reconnect as
-  well. In the exact 7.2.0 package, `markOnlineOnConnect: false` alone still sends
-  `unavailable`. Qualify zero presence stanzas, not just zero app-level calls.
+  or reminders while acknowledging receipt of dropped outbox items. Always set
+  `markOnlineOnConnect: false` for the copy. The provider's one automatic
+  `unavailable` per open is allowed. No app-initiated presence or other presence
+  is allowed. Production-device behavior remains unqualified.
 - **FR-005**: A manually requested send uses the current Dev lease and the
   authenticated human's gateway access and channel-management capability.
   Scope a short-lived one-time authorization to the dev gateway, slot, recipient
@@ -80,5 +80,5 @@ See the [claim proposal amendment](../../proposals/2026-12-06-whatsapp-claim-org
 for the AS-IS and the five owner defaults. The owner requested the proposal
 and product drafts without waiting for proposal merge. Human security/data
 review and merge remain gated. No full suite is run on this host.
-An opt-in change to the Baileys package or explicit owner acceptance of the
-provider's unavoidable on-open presence is needed to proceed with the dev socket.
+The coordinator authorized the drafts with the unavailable-only exception.
+No change to the Baileys dependency is authorized.

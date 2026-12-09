@@ -178,7 +178,7 @@ Gateway `DEV` `54dd2b6cebe89382302d56ceab38603335e18197`, Hub
    timeout, restart, holder removal, or version mismatch.
 2. **Manual text only, explicitly sent from Hub.** A dev copy does not use the
    standard WhatsApp egress listener or inbound runner. No agent replies, hooks,
-   flows, reminders, broadcasts, read receipts or presence, even if
+   flows, reminders, broadcasts, read receipts, typing or available presence, even if
    those settings are enabled. A human with access to the dev gateway can send
    a one-to-one test message using a short-lived, single-use authorization from
    the Hub. No groups, self messages or automated fallback.
@@ -194,6 +194,16 @@ Gateway `DEV` `54dd2b6cebe89382302d56ceab38603335e18197`, Hub
 5. **Unlink locally.** A copy releases only its own dev claim, keyed by gateway
    and account. No production credentials, claim, channel settings or bindings
    are modified.
+6. **Allow one automatic unavailable presence per socket open (coordinator's pick).**
+   Keep `markOnlineOnConnect: false`, so Baileys 7.2.0 emits its built-in
+   `unavailable` at open, including after QR and on reconnect. Ordinary
+   production sockets can already send the same built-in stanza. Do not add any
+   other presence call to the copy. The effect on the production device has not
+   been qualified. The alternative is a dev-only dependency option to send no
+   presence at all. That requires the owner's explicit approval and is not part of
+   these drafts. Sources: npm `package/lib/Socket/chats.js:594` and `:1047`,
+   `package/lib/Types/Socket.d.ts:135`.
+   [Exact package](https://registry.npmjs.org/@whiskeysockets/baileys/-/baileys-7.2.0.tgz)
 
 ### Delta and proof
 
@@ -203,17 +213,3 @@ authorization, synthesized inbound/egress checks, and the rollout dependency.
 Open draft PRs in Hub and Gateway while this proposal is reviewed. No merge,
 deployment, production database access, or live QR is in scope. Validate
 claim races and message counts with synthetic PostgreSQL and stub sockets.
-
-### Provider constraint to settle before implementation
-
-The exact npm `@whiskeysockets/baileys@7.2.0` package sends a presence stanza
-on socket open even with `markOnlineOnConnect: false`. False chooses
-`unavailable`; it does not suppress the stanza. The declaration exposes a
-boolean and no third state. This also applies during QR pairing when the
-candidate opens. The effect on the production device has not been qualified.
-Keep the requested zero-presence rule and approve a narrowly scoped dependency
-option that defaults to the current behavior for all other accounts. If the
-owner instead accepts the provider's one automatic `unavailable` per open, make
-that exception explicit before opening an affected socket. Sources: npm
-`package/lib/Socket/chats.js:594` and `:1047`, `package/lib/Types/Socket.d.ts:135`.
-[Exact package](https://registry.npmjs.org/@whiskeysockets/baileys/-/baileys-7.2.0.tgz)
