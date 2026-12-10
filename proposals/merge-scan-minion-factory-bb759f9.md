@@ -1,11 +1,12 @@
 ---
 id: merge-scan-minion-factory-bb759f9
 title: Merge-scan deficiencies — minion-factory @ bb759f9
-status: draft
+status: review
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-factory]
 tags: [merge-scan]
+duplicate_candidate: 2026-12-10-factory-build-handoff-mode
 ---
 
 # Merge-scan deficiencies — minion-factory

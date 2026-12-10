@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-ai-796171728
 title: Handoff marker — src/platform/daemon/schtasks.ts (minion-ai)
-status: draft
+status: review
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-ai]
 tags: [handoff-sweep]
+duplicate_candidate: 2026-12-08-whatsapp-persistent-hub-inbox
 ---
 
 # Handoff marker — src/platform/daemon/schtasks.ts
