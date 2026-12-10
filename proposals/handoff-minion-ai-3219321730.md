@@ -27,9 +27,9 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-10)
 
-- `NikolasP98/minion-ai@DEV src/gateway/server.impl.ts:747` — production enablement of gateway.shells.durability, the
-  https://github.com/NikolasP98/minion-ai/blob/DEV/src/gateway/server.impl.ts#L747
-- `NikolasP98/minion-ai@DEV src/gateway/server.impl.ts:982` — bind pi-agent.orchestration-progress task metadata to an
-  https://github.com/NikolasP98/minion-ai/blob/DEV/src/gateway/server.impl.ts#L982
-- `NikolasP98/minion-ai@DEV src/gateway/server.impl.ts:1728` — a valid hub JWT first fails this shared-secret check and counts against the
-  https://github.com/NikolasP98/minion-ai/blob/DEV/src/gateway/server.impl.ts#L1728
+- `NikolasP98/minion-ai@DEV src/gateway/server.impl.ts:748` — production enablement of gateway.shells.durability, the
+  https://github.com/NikolasP98/minion-ai/blob/DEV/src/gateway/server.impl.ts#L748
+- `NikolasP98/minion-ai@DEV src/gateway/server.impl.ts:983` — bind pi-agent.orchestration-progress task metadata to an
+  https://github.com/NikolasP98/minion-ai/blob/DEV/src/gateway/server.impl.ts#L983
+- `NikolasP98/minion-ai@DEV src/gateway/server.impl.ts:1729` — a valid hub JWT first fails this shared-secret check and counts against the
+  https://github.com/NikolasP98/minion-ai/blob/DEV/src/gateway/server.impl.ts#L1729
