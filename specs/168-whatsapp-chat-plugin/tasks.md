@@ -1,116 +1,116 @@
-# Tasks: WhatsApp chat in the WhatsApp plugin
+# Tasks: spec 168, S1 (WhatsApp page)
 
 **Inputs**: [spec 168](spec.md) · [plan and PR template](plan.md) · [data model](data-model.md) · [contracts](contracts/routes.md)
 
 **Rules for every task:**
-- One checkbox is one reviewable commit with its test, in one repo.
-- Paths are relative to `minion_hub/` unless marked `gw:`.
+- One checkbox is one commit with its test.
+- Paths are relative to `minion_hub/`. “(new)” marks a new test file.
 - Use Bun, not npx, and run focused tests only.
-- SQL runs only on the disposable Postgres lane (`vitest.qa-native-postgres.config.ts`, registered in `scripts/qc/native-postgres-manifest.ts`), after the disposable preflight.
+- SQL runs only on the disposable Postgres lane after the preflight.
 - Never touch production.
 
-## S1 · WhatsApp page (Hub)
+## Server: reads
 
-- [ ] T101 **FR-02 / SC-02a–c.** Scope parameters and index.
-  - **Service:** add optional `{ gatewayIds, accountIds, excludeGroups }` to `listRecentConversations` and `listThreadMessages` in `src/server/services/messages.service.ts`, per the [predicate](data-model.md#scope-predicate-page-reads-s1) and [cache keys](data-model.md#cache-keys).
-  - **Migration:** add `supabase/migrations/<ts>_messages_org_wa_scope_idx.sql`.
+- [ ] T101 **FR-02.** `resolveOrgGatewayRpc` also returns `serverId`.
+  - **Test:** `src/lib/server/gateway-rpc.test.ts`.
+  - **Command:** `bun x vitest run src/lib/server/gateway-rpc.test.ts`
+- [ ] T102 **FR-01 / SC-01a.** `isPluginDisabledForOrg(orgId, gatewayId, pluginId)` in `src/server/services/plugin-org.service.ts` (new file): reads one `plugin_org_disabled` row; an absent row is enabled.
+  - **Test:** `src/server/services/plugin-org.service.test.ts` (new).
+  - **Command:** `bun x vitest run src/server/services/plugin-org.service.test.ts`
+- [ ] T103 **FR-03 / SC-03a–d.** `usableWhatsAppAccounts(ctx, gateway)` in `src/server/services/crm-channels.service.ts`: the catalog on the given target, with dev-copy slots dropped; the digit join to `channels` rows (`gateway_id = gatewayId`, raw SQL for `owner_profile_id`); the owner rule; label; `sendable`; a 30 s cache; the fallback on catalog failure.
+  - **Test:** `src/server/services/crm-channels.service.test.ts` (new).
+  - **Command:** `bun x vitest run src/server/services/crm-channels.service.test.ts`
+- [ ] T104 **FR-02 / SC-02a–c.** `listScopedWhatsAppConversations` and `listScopedWhatsAppThread` in `src/server/services/messages.service.ts`, per the [data model](data-model.md), with cache keys `wa-convos` / `wa-thread`.
   - **Tests:**
-    - `src/server/services/messages.service.test.ts`: no scope gives today's SQL and keys; scope adds `g` and `a`.
-    - `src/server/services/messages-wa-scope.sql.integration.test.ts`: two gateways with the same account ID, null-gateway and null-account rows, a group row, and the EXPLAIN index-only scan on 50,000 rows. Register it in the manifest.
+    - `src/server/services/messages.service.test.ts`: the existing dock SQL and keys are unchanged (SC-02b).
+    - `src/server/services/messages-wa-scope.sql.integration.test.ts` (new, native): the 120,000-row budget (≤ 250 ms), two gateways, null-gateway thread rows, null-account and group exclusions, and invisible claim rows. Registered in the manifest.
   - **Commands:**
     - `bun x vitest run src/server/services/messages.service.test.ts`
     - `bun x vitest run --config vitest.qa-native-postgres.config.ts src/server/services/messages-wa-scope.sql.integration.test.ts`
-- [ ] T102 **FR-03 / SC-03a–c.** `usableWhatsAppAccounts(ctx, target, call)` in `src/server/services/crm-channels.service.ts`.
-  - **Behaviour:**
-    - reads `readOrgChannelCatalog` on the given target;
-    - drops `isDevCopySlot` accounts;
-    - joins `channels` rows (`gateway_id in (gatewayId, serverId)`, `type='whatsapp'`) for label, `replies` and `owner_profile_id`;
-    - drops other people's personal accounts;
-    - computes `sendable`;
-    - throws `AccountsUnavailableError` on a catalog failure.
-  - **Test:** `src/server/services/crm-channels.service.test.ts` (new).
-  - **Command:** `bun x vitest run src/server/services/crm-channels.service.test.ts`
-- [ ] T103 **FR-01, FR-02, FR-03 / SC-01a.** Extend `GET /api/messages` with `view=accounts` and `scope=whatsapp` per [contract 1](contracts/routes.md#1-get-apimessages-extended-s1). The plugin switch is read from `plugin_org_disabled` for (organisation, target gateway uuid, `whatsapp`).
-  - **Test:** `src/routes/api/messages/server.test.ts` (new): no gateway, catalog unavailable, a foreign account (403), plugin disabled (404), unchanged dock views.
+- [ ] T105 **FR-02 / SC-02d.** `sendReminderMessage` returns `{ messageId, gatewayId }`; `reminders.service.ts` and `reconfirm.service.ts` pass `gatewayId` to their mirror inserts.
+  - **Tests:** `src/server/services/reminder-egress.test.ts`, `src/server/services/reminders-mirror-gateway.test.ts` (new), `src/server/services/reconfirm.service.test.ts`.
+  - **Command:** `bun x vitest run src/server/services/reminder-egress.test.ts src/server/services/reminders-mirror-gateway.test.ts src/server/services/reconfirm.service.test.ts`
+- [ ] T106 **FR-01, FR-02, FR-03 / SC-01a, SC-03c.** `GET /api/messages`: `view=accounts` and `scope=whatsapp` for conversations and thread, per [contract 1](contracts/routes.md#1-get-apimessages-extended). Covers the plugin-off 404, no gateway, catalog unavailable, a foreign account 403, limits, `sendState` mapping, and existing views unchanged.
+  - **Test:** `src/routes/api/messages/server.test.ts` (new).
   - **Command:** `bun x vitest run src/routes/api/messages/server.test.ts`
-- [ ] T104 **FR-05, FR-06, FR-09, FR-13 / SC-05, SC-06a–c, SC-09a–b.** One send service, `sendMessage(ctx, { channel, chatId | to, accountId?, text, clientId })`, in `src/server/services/crm-send.service.ts`.
-  - **Behaviour:**
-    - resolves the target once;
-    - resolves the account per FR-05;
-    - claims, dispatches and finalizes per the [data model](data-model.md#send-state-on-the-ledger-row);
-    - maps errors to typed outcomes with no gateway text.
-  - **Callers:** `sendConversationMessage` becomes a wrapper over it. The route `src/routes/api/messages/send/+server.ts` takes the [contract 2](contracts/routes.md#2-post-apimessagessend-extended-s1) schema and status table.
-  - **New chat:** `to` validation and `chat_id = '+' + digits`; an existing thread is reused.
-  - **Readers:** the five readers exclude failed rows.
-  - **Tests:**
-    - `src/server/services/crm-send.service.test.ts`: 0, 1 and 2+ accounts; a personal account of another person; repeat `clientId`; failed re-claim; a “(request sent)” timeout gives `unknown`; a timeout with no marker gives `refused`; finalize failure gives `recorded:false`; the no-listener error text never surfaces.
-    - `src/routes/api/messages/send/server.test.ts` (new)
-    - `src/server/services/crm-send-claim.sql.integration.test.ts`: the claim conflict, the `failed` re-claim, the five readers ignoring a failed row. Register it in the manifest.
-  - **Commands:**
-    - `bun x vitest run src/server/services/crm-send.service.test.ts src/routes/api/messages/send/server.test.ts`
-    - the native lane for the SQL file.
-- [ ] T105 **FR-08 / SC-08.** `src/lib/realtime/message-refresh.ts` gains optional `onStatus(live)` and `onRefreshError(err)`. Existing callers are unchanged.
-  - **Test:** `src/lib/realtime/message-refresh.test.ts` (new): a `SUBSCRIBED → CLOSED → SUBSCRIBED` sequence, no `profileId`, a refresh error.
+
+**Dependencies:** `T101 ∥ T102 ∥ T105`, then `T101 → T103`, `T101 → T104`, then `(T102, T103, T104) → T106`.
+
+## Server: send
+
+- [ ] T107 **FR-06 / SC-06b.** In `src/lib/server/gateway-rpc.ts:200`, the socket `error` handler appends ` (request sent)` when `requestId` is set.
+  - **Test:** `src/lib/server/gateway-rpc.test.ts`.
+  - **Command:** `bun x vitest run src/lib/server/gateway-rpc.test.ts`
+- [ ] T108 **FR-06.** `classifySendResult(errOrResult)` (new, in `src/server/services/whatsapp-send-classify.ts`): the nine-rule table of [contract 2](contracts/routes.md#classification).
+  - **Test:** `src/server/services/whatsapp-send-classify.test.ts` (new), one case per rule plus an unparsable error.
+  - **Command:** `bun x vitest run src/server/services/whatsapp-send-classify.test.ts`
+- [ ] T109 **FR-06 / SC-06a, SC-06e.** Claim, re-claim and finalize statements in `src/server/services/whatsapp-send-ledger.ts` (new). It exports `bustMessageCaches` from `messages.service.ts`, and enqueues the brain corpus on `sent` only.
+  - **Test:** `src/server/services/whatsapp-send-ledger.sql.integration.test.ts` (new, native):
+    - a claim is invisible to the dock list and thread and to `crm_contact_timeline`;
+    - finalize `sent` and `unknown` become visible;
+    - `refused` stays invisible;
+    - the repeat table;
+    - the re-claim race;
+    - the mismatch 409 data.
+  - Registered in the manifest.
+  - **Command:** `bun x vitest run --config vitest.qa-native-postgres.config.ts src/server/services/whatsapp-send-ledger.sql.integration.test.ts`
+- [ ] T110 **FR-05, FR-06, FR-09 / SC-05, SC-06a–c, SC-09a–c.** `sendFromPage(ctx, body)` in `src/server/services/crm-send.service.ts`:
+  - **Checks before the claim:**
+    - account usability (no fall-through);
+    - recipient validation;
+    - the plugin switch for `to`;
+    - existing-thread lookup.
+  - **Then:** claim, dispatch with `timeoutMs: 15000` and `idempotencyKey: clientId`, classify, finalize.
+  - **Responses:** `account: { label, masked }`; no gateway text.
+  - **Test:** `src/server/services/crm-send.service.test.ts`.
+  - **Command:** `bun x vitest run src/server/services/crm-send.service.test.ts`
+- [ ] T111 **FR-06 / SC-06d.** `POST /api/messages/send` routes bodies with `accountId` to `sendFromPage` with the new schema and status table. Bodies without it keep today's schema, function and 502 mapping.
+  - **Test:** `src/routes/api/messages/send/server.test.ts` (new):
+    - a pinned test that a dock-shaped body calls `sendConversationMessage` with today's arguments and writes no claim;
+    - each new status code.
+  - **Command:** `bun x vitest run src/routes/api/messages/send/server.test.ts`
+
+**Dependencies:** `T107 → T108`, then `(T108, T109, T103, T104) → T110 → T111`.
+
+## Client
+
+- [ ] T112 **FR-08 / T-L1…T-L6.** `watchMessageChanges` gains optional `onStatus(live)` and `onRefreshError(err)`.
+  - **Test:** `src/lib/realtime/message-refresh.test.ts` (new).
   - **Command:** `bun x vitest run src/lib/realtime/message-refresh.test.ts`
-- [ ] T106 **FR-07, FR-10 (component only) / T-B1…T-B9.** Add `src/lib/components/conversation/ConversationThread.svelte`: channel-neutral thread, composer, bubble machine (`pending | sent | failed | unconfirmed`), and the account line when `channel = 'whatsapp'` and the chat is not a group.
-  - **Behaviour:** “Send again” with a warning. The thread cache comes from `omnichat-thread-cache.ts`.
-  - **Story:** `ConversationThread.stories.svelte` covers every bubble state and account line.
-  - **Test:** `src/lib/components/conversation/ConversationThread.mounted.test.ts`, one test per row T-B1…T-B9.
+- [ ] T113 **FR-04, FR-07 / T-B1…T-B9, SC-04.** `src/lib/components/conversation/ConversationThread.svelte` and `ConversationThread.stories.svelte`, with the props in the [plan](plan.md#srclibcomponentsconversationconversationthreadsvelte-presentational). This commit covers presentation and bubble rendering only.
+  - **Test:** `src/lib/components/conversation/ConversationThread.mounted.test.ts` (new): one case per bubble state and the account line.
   - **Command:** `bun x vitest run src/lib/components/conversation/ConversationThread.mounted.test.ts`
-- [ ] T107 **FR-01, FR-04, FR-08, FR-09 / SC-01a–c, SC-04.**
-  - **Pages:**
-    - `src/routes/(app)/channels/whatsapp/+page.server.ts` and `+page.svelte`: two panes; account filter; list with banner; New chat dialog with number and “from”; empty states for no gateway, no accounts, no chats and catalog unavailable; scope-change discards stale responses.
-    - `src/routes/(app)/channels/whatsapp/diagnostics/+page.server.ts` and `+page.svelte`: the old iframe through `loadPluginControlCenter`, keeping the `ai` gate.
-  - **Registries:** `route-access-registry.ts`, `route-design-manifest.ts`, `channel-href.ts` and its test, `docs/artifacts/UI-ROUTE-CONTRACT.md`, Paraglide messages. A page story comes first.
-  - **Test:** `src/routes/(app)/channels/whatsapp/page.mounted.test.ts`.
-  - **Commands:**
-    - `bun x vitest run 'src/routes/(app)/channels/whatsapp/page.mounted.test.ts' src/lib/components/channels/channel-href.test.ts src/lib/nav/modules-rbac.test.ts`
-    - then `bun run check`, `bun run lint:design`, `bun run lint:tokens`, `bun run i18n:compile`, `bun run a11y`.
-  - Open the S1 PR with the template.
-
-**Dependencies:** `T101 ∥ T102 ∥ T105`, then `(T101, T102) → T103`, then `(T102, T103) → T104`, then `T104 → T106`, then `(T103, T104, T105, T106) → T107`.
-
-## S2 · CRM card and Home dock on the shared component (Hub)
-
-- [ ] T201 **FR-10 / SC-10.** Timeline account: `getContactTimeline` returns `account_id`, and the CRM message route `src/routes/api/crm/contacts/[id]/message/+server.ts` uses the S1 send service and contract.
-  - **Tests:** `src/server/services/crm-send.service.test.ts` (contact path, 409s) and `src/routes/api/crm/contacts/[id]/message/server.test.ts`.
-  - **Command:** `bun x vitest run src/server/services/crm-send.service.test.ts 'src/routes/api/crm/contacts/[id]/message/server.test.ts'`
-- [ ] T202 **FR-04, FR-05, FR-10 / SC-04, SC-10.** `ContactChat.svelte` and `OmnichatDock.svelte` render `ConversationThread`. The dock key becomes the object key from the [data model](data-model.md#conversation-key).
-  - **Tests:** existing tests are updated, not deleted: `OmnichatDock.mounted.test.ts`, `src/lib/a11y/role-button-keys.mounted.test.ts`, `omnichat-thread-cache.test.ts`, and a new `src/lib/components/crm/ContactChat.mounted.test.ts`. A Telegram thread renders and sends as today.
-  - **Command:** `bun x vitest run src/lib/components/my-agent/OmnichatDock.mounted.test.ts src/lib/a11y/role-button-keys.mounted.test.ts src/lib/components/my-agent/omnichat-thread-cache.test.ts src/lib/components/crm/ContactChat.mounted.test.ts`
-- [ ] T203 **FR-05 / SC-05.** Door follow-up holds when `account_id` is empty, before the claim, in `src/server/services/doors-followup.service.ts`.
-  - **Test:** `doors-followup.service.test.ts` asserts `held`.
-  - **Command:** `bun x vitest run src/server/services/doors-followup.service.test.ts`
-  - Then run the full gate set and open the S2 PR.
-
-**Dependencies:** `S1 merged`, then `T201 → T202`, with `T203` in parallel.
-
-## S3 · WhatsApp connections per plan (Hub)
-
-- [ ] T301 **FR-11 / SC-11b, SC-11d, SC-11e.** `PLAN_LIMITS` in `src/server/entitlements/catalog.ts`, and `planLimit(orgId, key)` in `src/server/services/entitlements.service.ts`. It reads the plan regardless of `isEnforced()` and falls back like `orgAllowsForConfig`.
-  - **Test:** `src/server/services/entitlements.service.test.ts`.
-  - **Command:** `bun x vitest run src/server/services/entitlements.service.test.ts`
-- [ ] T302 **FR-11 / SC-11a, SC-11c.** Count under the advisory lock inside `createChannel` for WhatsApp; 409 `plan_limit` from `POST /api/servers/[id]/channels`. A number the organisation already has is exempt.
+- [ ] T114 **FR-07.** Page send controller `src/routes/(app)/channels/whatsapp/send-controller.svelte.ts`:
+  - client IDs are `crypto.randomUUID()`;
+  - the 30 s browser timeout;
+  - the transition table and precedence rule;
+  - 3 s polling while a bubble is `pending` and under 60 s old;
+  - a scope change during a send.
+  - **Test:** `src/routes/(app)/channels/whatsapp/send-controller.test.ts` (new), one test per row T-B1…T-B9.
+  - **Command:** `bun x vitest run 'src/routes/(app)/channels/whatsapp/send-controller.test.ts'`
+- [ ] T115 **FR-01, FR-08, FR-09, FR-10 / SC-01e, SC-09b, SC-10a.**
+  - **Files:** `src/routes/(app)/channels/whatsapp/+page.server.ts` and `+page.svelte`.
+  - **Behaviour:** two panes, account filter, list with **Load more**, banner, New chat dialog, URL selection, empty states (no gateway, no accounts, no chats, catalog unavailable).
+  - **Page story first.**
   - **Tests:**
-    - `src/server/services/whatsapp-connections.sql.integration.test.ts`: parallel creates of two numbers yield one row; the same number passes; dev-copy slots are skipped. Register it in the manifest.
-    - `src/routes/api/servers/[id]/channels/server.test.ts` (new)
-  - **Commands:** the native lane for the SQL file, plus `bun x vitest run 'src/routes/api/servers/[id]/channels/server.test.ts'`.
-- [ ] T303 **FR-11.** `GET /api/channels/whatsapp/allowance`. `ChannelSetupWizard.svelte` checks it before the WhatsApp `connect` step (both entries); `ChannelGroup.svelte` disables **Add account** with “N of M used”; the wizard shows the `plan_limit` copy.
-  - **Tests (new):** `src/routes/api/channels/whatsapp/allowance/server.test.ts` and `src/lib/components/channels/ChannelSetupWizard.mounted.test.ts`.
-  - **Command:** `bun x vitest run src/routes/api/channels/whatsapp/allowance/server.test.ts src/lib/components/channels/ChannelSetupWizard.mounted.test.ts`
-  - Then run the gates and open the S3 PR.
+    - `src/routes/(app)/channels/whatsapp/page.server.test.ts` (new): 404 when the plugin is off; no gateway.
+    - `src/routes/(app)/channels/whatsapp/page.mounted.test.ts` (new): the FR-08 banner states; opening a thread issues only GET requests (SC-10a); New chat opens an existing thread; the no-gateway empty state.
+  - **Command:** `bun x vitest run 'src/routes/(app)/channels/whatsapp/page.server.test.ts' 'src/routes/(app)/channels/whatsapp/page.mounted.test.ts'`
+- [ ] T116 **FR-01 / SC-01b.** `src/routes/(app)/channels/whatsapp/diagnostics/+page.server.ts` and `+page.svelte` (the iframe, through `loadPluginControlCenter('whatsapp', …)`, keeping the `ai` gate).
+  - **Test:** `src/routes/(app)/channels/whatsapp/diagnostics/page.server.test.ts` (new), modelled on `src/routes/(app)/channels/[id]/page.server.test.ts`.
+  - **Command:** `bun x vitest run 'src/routes/(app)/channels/whatsapp/diagnostics/page.server.test.ts'`
+- [ ] T117 **FR-01 / SC-01c, SC-01d.** Entry points and registrations:
+  - `channelHref(pluginId, ai, canChat)` with its test and `ChannelsNav.svelte`;
+  - the dock's **Open WhatsApp** header link (`OmnichatDock.svelte:361`);
+  - the `route-access-registry.ts` and `route-design-manifest.ts` entries;
+  - `docs/artifacts/UI-ROUTE-CONTRACT.md`;
+  - Paraglide messages.
+  - **Tests:** `src/lib/components/channels/channel-href.test.ts`, `src/lib/nav/modules-rbac.test.ts`, `src/lib/components/my-agent/OmnichatDock.mounted.test.ts` (the link shows for `crm:view`; sends unchanged).
+  - **Command:** `bun x vitest run src/lib/components/channels/channel-href.test.ts src/lib/nav/modules-rbac.test.ts src/lib/components/my-agent/OmnichatDock.mounted.test.ts`
+  - Then run the full gate set from the [plan](plan.md#gates) and open the S1 PR with the template.
 
-**Dependencies:** `T301`, then `T302`, then `T303`.
+**Dependencies:** `T112 ∥ T113`, then `(T111, T113) → T114`, then `(T106, T112, T114) → T115`, then `T115 → T116 → T117`.
 
-## S4 · `channels.send` idempotency and organisation check (gateway, then Hub)
+## Not in S1
 
-- [ ] T401 **FR-12 / SC-12a–c.** `gw:src/gateway/server-methods/channels.ts`: `channels.send` uses `context.dedupe` (key `channels.send:${idempotencyKey}`, successes only) plus an in-flight map. When `client.orgId` is set, it checks `resolveAccountOrgIds`, fail-closed. First confirm that role `user` may call `channels.send` under the method scopes; if not, add the scope in the same commit.
-  - **Test:** `gw:src/gateway/server-methods/channels.send.test.ts` (new).
-  - **Commands:** `pnpm vitest run src/gateway/server-methods/channels.send.test.ts`, then `pnpm vitest run test/ci/`.
-  - Open the gateway PR.
-- [ ] T402 **FR-12.** Hub: `OrgRpcOptions.jwt` in `src/lib/server/gateway-rpc.ts`. Person sends in `crm-send.service.ts` pass `issueGatewayJwt`; system senders are unchanged.
-  - **Tests:** `src/lib/server/gateway-rpc.test.ts` and `src/server/services/crm-send.service.test.ts`.
-  - **Command:** `bun x vitest run src/lib/server/gateway-rpc.test.ts src/server/services/crm-send.service.test.ts`
-  - Open the Hub PR after T401 is deployed.
-
-**Dependencies:** `S1 merged`, then `T401 (deployed)`, then `T402`.
+SC tests for door follow-up `held`, the CRM timeline account, the connection limit and gateway idempotency belong to S2, S3 and S4 and get their own tasks.

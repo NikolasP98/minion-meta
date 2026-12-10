@@ -1,47 +1,91 @@
-# Implementation plan: WhatsApp chat in the WhatsApp plugin
+# Implementation plan: spec 168, S1 (WhatsApp page)
 
 **Spec**: [168](spec.md) · [data model](data-model.md) · [contracts](contracts/routes.md) · [tasks](tasks.md)
-**Scope**: S1–S4. Afterwards, the remainder of proposal #1220 slice 7 (per-staff unread, assistant pause) and slices 8–10 get their own specs.
-**Branches**:
-- Hub: one branch per slice from a fresh `origin/master`, PR base `master`.
-- Gateway (S4 only): one `minion-ai` branch from `origin/DEV`, PR base `DEV`.
-- Never commit to `master` or `DEV`.
+**Scope**: S1 only. S2, S3 and S4 each get their own plan after S1 merges.
+**Branch**: one `minion_hub` branch from a fresh `origin/master`, PR base `master`. Never commit to `master`. No gateway change.
 
 ## Technical context
 
-- **Hub stack:** SvelteKit 2, Svelte 5, Bun.
-- **Reuse:**
-  - target resolution: `resolveOrgGatewayRpc` / `resolveOrgChannelTarget`;
-  - the account set: `readOrgChannelCatalog` and `isDevCopySlot`;
-  - the never-`default` pattern: `sendReminderMessage`;
-  - send and ledger: `crm-send.service.ts`, `SentNotRecordedError` and `toInsertValues`;
-  - live refresh: `watchMessageChanges` (extended, not restated);
-  - thread cache: `omnichat-thread-cache.ts` (`mergeServerThread`, `settleOptimisticMessage`);
-  - helpers: `normalizeChannelUserId`, `maskPii`, `issueGatewayJwt`, the entitlement fallback policy of `orgAllowsForConfig`.
-- **No new table, column, route family or RBAC key.** The one migration is the expand-only index in [data model](data-model.md#index).
-- **UI:** shared primitives and semantic tokens only (`ui-design-governance`), Paraglide text, and keyboard and focus for the two panes. The Storybook (or FigCraft) preview comes first, per the owner rule for UI changes.
-- **Gateway (S4):** edit `channels.send` in place, with no new method. Never run the full gateway suite.
-- **Data:** no production database, gateway or WhatsApp. Tests use synthetic organisations, a mocked RPC, fake hints and the disposable Postgres lane. The production index is an owner-approved operator step.
+- **Stack:** SvelteKit 2, Svelte 5, Bun.
+- **Reused:**
+  - `resolveOrgGatewayRpc` (gains `serverId`);
+  - `readOrgChannelCatalog` and `isDevCopySlot`;
+  - `cached` / `keys` / `tags` from `@minion-stack/cache`;
+  - `withOrg`, `bustMessageCaches` (exported for the send service) and `enqueueConversationBrainChanges`;
+  - `normalizeChannelUserId`;
+  - `watchMessageChanges` (extended);
+  - `omnichat-thread-cache.ts` (`mergeServerThread`, `settleOptimisticMessage`).
+- **Schema:** no change, no migration, no production operator step.
+- **UI:** shared primitives and semantic tokens only (`ui-design-governance`), Paraglide text (EN and ES), keyboard and focus for both panes. Storybook first, per the owner's rule for UI changes.
+- **Data:** synthetic organisations, a mocked gateway RPC and the disposable Postgres lane only.
 
-## Registries and gates a new page touches (S1)
+## Page and component design
 
-| Registry or gate | Change |
-|---|---|
-| `src/lib/routes/route-access-registry.ts` | `/channels/whatsapp` → `crm:view`; `/channels/whatsapp/diagnostics` → `channels:view` |
-| `src/lib/routes/route-design-manifest.ts` | entries for both routes (archetype, as `/channels/[id]` at `:585-590`) |
-| `docs/artifacts/UI-ROUTE-CONTRACT.md` | both routes |
-| `src/lib/components/channels/channel-href.ts` and its test | `whatsapp` links to `/channels/whatsapp` regardless of `ai` |
-| Paraglide `messages/*.json` | all new copy (EN and ES) |
-| Storybook | `ConversationThread` states and the two-pane page |
-| `scripts/qc/native-postgres-manifest.ts` | the scoped-read and claim SQL tests |
+### `src/routes/(app)/channels/whatsapp/+page.server.ts`
 
-Each Hub PR runs:
+```ts
+return {
+  gateway: { channel: 'dev' | 'prd'; label: string } | null,
+  pluginDisabled: false,           // true never returns: the load throws 404 instead
+  canSend: boolean,                // CRM write
+  canDiagnostics: boolean,         // canViewPath('/channels/whatsapp/diagnostics')
+  selection: { accountId: string | null; chatId: string | null },  // from ?account=&chat=
+};
+```
+
+- **Server load:** it resolves the gateway and the plugin switch only. Accounts, list and thread are fetched by the page from `GET /api/messages`, so live refreshes reuse one path.
+- **URL:** the selected account and chat live in the URL (`?account=…&chat=…`), so a reload or link keeps the view. An account not in the set is dropped silently.
+
+### `+page.svelte` (owner of state)
+
+- **Data it holds:**
+  - the account set (`view=accounts`);
+  - the list (`view=conversations&scope=whatsapp`), loaded 25 at a time with **Load more**, `offset` += 25;
+  - the selected thread.
+- **Live state:** one `watchMessageChanges({ orgId, profileId, fallbackMs: 15000, refresh, onStatus, onRefreshError })`. The banner follows spec FR-08 (“Updates every 15 s” when there is no subscription).
+- **Thread cache:** owned by the page, through `omnichat-thread-cache.ts`, keyed by `${accountId}|${chatId}`.
+- **Scope changes:** each request carries a sequence number; a response for an older scope is dropped.
+- **New chat:** a dialog with the number field and the “from” account. On submit it normalizes the number and checks the loaded list for `(accountId, '+digits')`. If found, it opens that thread; otherwise it opens an empty thread and sends with `to`. The server repeats the check (contract 2).
+- **Labels:** `channels.label`, else the catalog name, else “WhatsApp” (server side).
+
+### `src/lib/components/conversation/ConversationThread.svelte` (presentational)
+
+```ts
+interface Props {
+  messages: ThreadMessage[];          // server rows merged with local bubbles by the host
+  account: { label: string; masked: string; receiveOnly: boolean; linked: boolean | null } | null;
+  canSend: boolean;
+  sending?: boolean;
+  onsend: (text: string) => void;     // host creates clientId, bubble and request
+  onretry: (clientId: string) => void;
+  onsendagain: (clientId: string) => void;
+  emptyText?: string;
+}
+```
+
+- **No fetching, cache or account set inside.** The host owns them, so S2 can mount the same component in the dock and the CRM card.
+- **Bubbles:** the four FR-07 states, each with its account line.
+- **Account line:** shown above the composer only when `account` is set.
+
+### Route registrations
+
+- `route-access-registry.ts`: `['/channels/whatsapp', 'crm:view']`, `['/channels/whatsapp/diagnostics', 'channels:view']`.
+- `route-design-manifest.ts`:
+  - `screen('/channels/whatsapp', 'WhatsApp', 'business-operations', 'master-detail')`;
+  - `screen('/channels/whatsapp/diagnostics', 'WhatsApp diagnostics', 'platform-reliability', 'record-detail', { fixtureId: 'plugin-channel-detail', states: MUTATING_DETAIL_STATES })`.
+- `docs/artifacts/UI-ROUTE-CONTRACT.md`: both routes.
+- `channel-href.ts` and its test, `ChannelsNav.svelte`: the `canChat` argument.
+- `OmnichatDock.svelte`: the **Open WhatsApp** header link only.
+
+## Gates
+
+Each commit runs its focused tests. The final head runs:
 - `bun run check` (zero errors);
 - `bun run lint:design` and `bun run lint:tokens`;
 - `bun run i18n:compile`;
 - `bun run a11y`;
-- focused `bun x vitest run <files>`;
-- SQL: `bun x vitest run --config vitest.qa-native-postgres.config.ts <files>`, after the disposable preflight in [spec 163 quickstart](../163-hub-module-slots/quickstart.md).
+- every focused file named in [tasks](tasks.md);
+- the native lane `bun x vitest run --config vitest.qa-native-postgres.config.ts <files>`, after the disposable preflight in [spec 163 quickstart](../163-hub-module-slots/quickstart.md). New native files are registered in `scripts/qc/native-postgres-manifest.ts` (lane `qa-native`, with `minimumAssertions` and `requiredBehaviors`).
 
 Never run the full `bun run test` with an app `.env` present.
 
@@ -49,27 +93,18 @@ Never run the full `bun run test` with an app `.env` present.
 
 | Gate | How it applies |
 |---|---|
-| Spec before code | This spec, with pinned anchors, owner decisions, acceptance lines and an FR tag per task. |
-| Slice-scoped PRs | Five PRs: S1, S2, S3, S4-gateway and S4-hub. |
-| RBAC, i18n, lint | Two route-access entries; no API RBAC change. Localized text; all gates above. |
-| Security and data | S1 and S2 change what every organisation with the plugin sees. S3 changes linking for Base. S4 changes `channels.send` for every caller. The owner reviews each before merge (Kip asks). |
-
-## Delivery order and what each merge does
-
-| Merge | Depends on | A person sees | Undo |
-|---|---|---|---|
-| S1 Hub | the production index applied concurrently | Channels → WhatsApp: chats, reply, New chat, account line. The diagnostics iframe moves to `/channels/whatsapp/diagnostics`. | Revert the PR |
-| S2 Hub | S1 | The CRM card and Home dock show the account line; WhatsApp replies without a known account ask or use the only one | Revert the PR |
-| S3 Hub | none | “1 of 1 used” for Base; no second number on Base | Revert the PR |
-| S4 gateway | S1 | No change; duplicate `channels.send` keys send once; JWT sends from another organisation's account are refused | Revert (merge order: gateway first, then Hub; revert Hub first) |
-| S4 Hub | S4 gateway deployed | No change; person sends carry a JWT | Revert the PR |
+| Spec before code | Spec 168 with pinned anchors, acceptance lines, a test per transition, contracts and a data model. |
+| Slice-scoped PR | One Hub PR for S1. |
+| RBAC, i18n, lint | Two route-access entries; no API RBAC change; localized text; all gates. |
+| Security and data | No schema change. The dock and CRM send paths are pinned unchanged. The owner reviews before merge (Kip asks); every organisation with the plugin gets the page. |
 
 ## Implementation PR description template
 
 ```
-Spec 168 · Slice <n> · FR-xx … · Tasks Txxx–Txxx
-Production effect at merge: <one line from the table above>
-Undo: <one line>
+Spec 168 · S1 · FR-xx … · Tasks T1xx–T1xx
+Production effect at merge: the WhatsApp page for every organisation with the plugin enabled; dock and CRM unchanged; reminder/reconfirm mirrors stamp the gateway.
+Undo: revert the PR.
+Budget: scoped list median <n> ms on 120,000 rows (≤ 250 ms).
 Gates on head <sha>: check · lint:design · lint:tokens · i18n:compile · a11y · focused vitest <files> · native-postgres <files>
 Not verified: <list>
 ```
