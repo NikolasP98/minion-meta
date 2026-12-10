@@ -145,6 +145,9 @@ chat IDs.
   their threads would split.
 - **Ship order:** hub first. The rule does nothing until rows carry `lidChatId`. A gateway shipped
   first would split the 195 chats on …663 until the hub rule lands.
+- **The move never fails the batch.** A failed or slow move does not fail the acknowledgement of
+  the batch; the rule is idempotent, so the next row that carries the mapping retries it. Size on
+  …663 today: 195 `@lid` chats, median 15 rows, 14 over 200 rows, 2 over 1,000, largest 1,614.
 - **CRM points for the S1 spec:**
   - The activity trigger fires on a `chat_id` update and rebuilds the contact once per moved row
     (`hub:supabase/migrations/20260825100000_crm_contact_activity_rollup.sql:208-239,270-273`).
@@ -213,8 +216,8 @@ inbound and the listener use the raw `+51…` (`monitor.ts:290,659,774`). The le
    `coalesce(messages.x, excluded.x)`, the direction `sender_name` already uses (`:114-116`). The
    cost: a stored `error` can no longer be cleared by a later copy. No producer relies on that.
 4. **Existing rows without a message id stay as they are.** Production has 145 outbound WhatsApp
-   rows with no `message_id`, mostly agent-named rows from June to October and 9 CRM compose
-   mirrors. Each can show twice after a later history sync that covers it. No
+   rows with no `message_id`: June auto-replies, failed sends from July to October, and 9 CRM
+   compose mirrors. Each can show twice after a later history sync that covers it. No
    repair: their WhatsApp ids cannot be recovered, and a content-and-time match is a guess.
 5. **The auto-reply record carries the id of each message it sent**, one row per message (a long
    reply is several messages). The row's `client_id` is then the deterministic one.
@@ -222,23 +225,27 @@ inbound and the listener use the raw `+51…` (`monitor.ts:290,659,774`). The le
    route's.** Only then does an auto-reply or a queued reply share its `client_id` and its message
    index key with the history copy. The first task of the S2 spec is a test pinning the stored
    `accountId` and `clientId` for an auto-reply and for a queued reply on a `+` account against
-   the history copy of the same message.
+   the history copy of the same message, through the real `resolveAgentRoute` on a `+` account,
+   not a stubbed route. A queued reply's originating account ID must be the listener's: today it
+   is the routed one (`gw:src/auto-reply/reply/get-reply-run.ts:538`,
+   `gw:src/auto-reply/reply/followup-runner.ts:98`), finds no listener
+   (`gw:src/web/active-listener.ts:55`) and is recorded as a failure under the digits
+   (`gw:src/infra/outbound/deliver.ts:1024-1035`).
 7. **`unknown` counts as empty.** The gateway returns the literal `unknown` when Baileys gives no
    key (`gw:src/web/inbound/send-api.ts:14-18`). Mirrors, the auto-reply record and
    `deterministicClientId` treat it as no id. Production has no such row.
 
-**History before the page finalize.** If a history sync stores a page-sent message before the
-page's `sent` finalize, both rows stay: the history row keeps `message_id` because it came first,
-and the finalize cannot set the same id without breaking the unique index, so it leaves the claim
-row's `message_id` null. The hub role cannot delete from `messages`, so that message shows twice;
-the window is the seconds between dispatch and finalize, and history arrives only at pairing or
-backfill.
+**History before the page finalize.** The claim row is invisible until finalize sets `chat_id`
+(`meta:specs/168-whatsapp-chat-plugin/data-model.md:116-120`). A finalize that finds the message id
+already stored leaves the claim row hidden, so no duplicate shows.
 
 **Ship order: hub first.** It changes no row shape the gateway sends. A gateway shipped first is
 safe against duplicates, but until TO-BE 3 ships a history copy nulls the auto-reply's routing.
 
 **After S2:** a reminder, a hub-sent message or an auto-reply that history brings back merges into
-one row, and nothing loops in the outbox. **Still broken:** each of the 145 old rows can show twice.
+one row, and nothing loops in the outbox. **Still broken:** these can show twice after a later
+history sync: a page send finalized `unknown`, a reminder whose send returned no id, and the 145
+old rows.
 
 **Undo:** revert the gateway, then the hub. Rows written meanwhile are valid under the old code.
 
@@ -275,14 +282,14 @@ Each of these needs its own spec and review before any build.
 - The spec 168 page read rule ships with the link: a claimed number whose account ID is the phone
   reads across gateways.
 
-**Depends on:** S2, and gates G1 to G3. **Inputs for the S3 spec** (not solved here):
+**Depends on:** S1, S2, and gates G1 to G3. **Inputs for the S3 spec** (not solved here):
 
 - Design r3 M1: a person's send from the DEV build needs its own allow reason at `channels.send`;
   decide the `send` RPC.
 - Design r3 M2: classify each of these as allowed or refused: flow reply, relay reply to the client,
   relay notice to the owner, subagent completion, tool poll, and the other `deliver.ts` callers.
-- Design r3 M3: the guard's stored record applies S1's three conditions (personal, group policy,
-  member mode); "do not process" stays unconditional.
+- Design r3 M3: apply S1's three conditions (personal, group policy, member mode) only to what is
+  newly stored, so nothing stored today stops being stored; "do not process" stays unconditional.
 - Design r3 m1, live echo: which row survives when the gateway's echo lands before the page
   finalize. The hub role cannot delete from `messages`.
 - Design r3 m3: the personal rule on read counts unclaimed rows. Read whether …663's three owners
@@ -291,9 +298,6 @@ Each of these needs its own spec and review before any build.
 - Scope r3 B and C: state the rule as "refused unless marked" and list the paths in the spec; the
   guard needs only yes or no, because the places that set the marker decide the target.
 - Enforce "both gateways run the guard build" in code, or keep it a deploy precondition.
-- Sends that pass the routed account ID find no listener today: listeners are keyed by the raw ID
-  (`gw:src/web/auto-reply/monitor.ts:400`) and looked up exactly
-  (`gw:src/web/active-listener.ts:55`).
 - **Ask the owner before the S3 spec (N1):** while linked, the number's own messages (typed on the
   phone or sent by the other link) are stored but never trigger the assistant; self-chat is off.
 - **Ask the owner before the S3 spec (N2):** while linked, a dev gateway answers incoming messages,
@@ -335,15 +339,18 @@ Already asked on the item, answers pending:
 
 ## Not verified
 
-- **The account ID spelling (S2 TO-BE 6).** Source and production disagree, and neither settles it.
+- **The account ID spelling (S2 TO-BE 6).** Source and production disagree for June; the test
+  decides.
   - Source: since 20 May (`155bd320c1b`) the auto-reply record uses the route's ID, and the route
     has stripped the `+` since January; DEV and `main` (`929722ec91e`) agree.
-  - Production: the agent-named rows without a message id (June to October, random `client_id`,
-    none `rem-` or `reconf-`) all carry the `+`; no WhatsApp row has a digits-only account ID.
-  - No live outbound or agent-routed inbound row is stored since November, so today's build is unread.
-  - Unexplained: which writer stored them. A failed `deliver.ts` send also has no message id and
-    records its caller's account ID. The 145 rows grouped by `success` and `error` would tell an
-    auto-reply (`success` true) from a failed send.
+  - Production, the 145 by result: agent and success 80 (clinic 51, public 14, panik 11,
+    faces_public 4; all June), no agent and success 30, agent `public` failed with an error 31
+    (July to 22 Oct), no agent with an error 2, no result 2. So the June rows are real
+    auto-replies stored under the `+`, and July to October are failed sends. No WhatsApp row has a
+    digits-only account ID.
+  - Since late October production has no live outbound row from a gateway and no agent-routed row,
+    so today's auto-reply behaviour cannot be read there. Live inbound is still stored (the number
+    ending 738 has rows to 10 Dec).
 - G1, G2 and G3; …663's dev `account_id`.
 - Live direct messages whose `@lid` value does not resolve are dropped before access control
   (`monitor.ts:448-451`); how often is not measured.
