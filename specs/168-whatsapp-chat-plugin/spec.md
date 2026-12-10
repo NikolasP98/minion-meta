@@ -90,7 +90,7 @@ Earlier decisions that still bind:
 | Never-default precedent | `sendReminderMessage` requires an account, checks it in the catalog on the same target and never substitutes another. It resolves the `prd` gateway. | `src/server/services/reminder-egress.ts:53-113` |
 | RPC errors | Timeout and close carry “(request sent)” once the request id is set; the socket `error` handler does not. Connect refusal is `gateway connect failed: <json>`; `ok:false` is `gateway <method> failed: <json>`; no gateway is a thrown error. The default timeout is 8 s. | `src/lib/server/gateway-rpc.ts:29,190-203,255-277,337-351` |
 | Gateway send | `channels.send` answers `INVALID_REQUEST` for missing fields and `UNAVAILABLE` for “cannot send messages” before dispatch. Every adapter error becomes `UNAVAILABLE` with the error text. The WhatsApp adapter checks the listener before sending (no listener → “No active WhatsApp Web listener (account: <id>)…”). Text that sanitises to nothing returns `messageId: ""` without sending. | `gw:src/gateway/server-methods/channels.ts:263-299`, `gw:src/web/outbound.ts:31,47,111`, `gw:src/web/active-listener.ts:50-61` |
-| Receive-only | `replies: 'none'` blocks the inbound auto-reply path only; a person can send from a Receive-only account. | `gw:src/web/inbound/access-control.ts:78-93` |
+| Receive-only | `replies: 'none'` makes access control refuse the message before the debouncer, and the ledger row is written only in the debouncer's flush. So a Receive-only account, and a sender outside an allow list, store no live inbound row; the Hub gets those messages only from history sync. A person can still send from a Receive-only account. | `gw:src/web/inbound/access-control.ts:85-93`, `gw:src/web/inbound/monitor.ts:252-299,469-484` |
 | Live refresh | `watchMessageChanges` coalesces hints, polls only while not subscribed, keeps `live` private and swallows refresh errors. The broadcast trigger fires once per insert statement and never on update. A live watcher does not poll. | `src/lib/realtime/message-refresh.ts:9-83`, `supabase/migrations/20261209120000_crm_message_broadcast.sql:84-118` (trigger at `:115-118`) |
 | …663 | A primary claim on dev gateway row `protopi-dev` (org PINONITE), linked as a personal account; not a dev copy. | Kip, production read, 10 Dec |
 
@@ -124,7 +124,7 @@ Each requirement has acceptance lines (**SC**); the [tasks](tasks.md) name the t
   - **flag unset:** the table is inert; the card, side-menu entry, dock link and page follow the rules above;
   - **flag `false`:** the same for the chat page, because of the exemption. Diagnostics is hidden, so a member without `crm:view` and with `ai` gets no WhatsApp card or side-menu entry (their target is diagnostics). A platform admin sees everything in both cases.
 - **Plugin switch:** `isPluginDisabledForOrg(orgId, gatewayId, 'whatsapp')` (new, in `src/server/services/plugin-org.service.ts`) reads one `plugin_org_disabled` row. Disabled → the page and its data reads return 404.
-- **No gateway:** “This organisation has no <Dev|Production> gateway.”, with a link to diagnostics for `channels:view` holders.
+- **No gateway:** “This organisation has no <Dev|Production> gateway.”, with a link to diagnostics when `canViewPath('/channels/whatsapp/diagnostics')`.
 - **Archetype:** `master-detail` (list and thread).
 - **SC-01a:** with the switch off, the page and `view=accounts` return 404.
 - **SC-01b:** the diagnostics page renders the iframe under its old gates.
@@ -201,10 +201,10 @@ Further rules:
 | `pending` | response `refused` | `failed`, with Retry | T-B3 |
 | `pending` | response `unknown` | `unconfirmed` | T-B4 |
 | `pending` | no response within 30 s, or the fetch rejects (browser) | `unconfirmed`, with Retry | T-B5 |
-| `pending` | another HTTP answer: one with an error `code` (every pre-claim error, and 503) | `failed`, with Retry | T-B10 |
+| `pending` | another HTTP answer: one with an error `code` (every pre-claim error, and 503), or a 4xx without a `code` (the central permission gate answers 403 with `{ error }` only), on a first attempt | `failed`, with Retry | T-B10 |
 | `pending` | another HTTP answer: a 5xx without a `code` | `unconfirmed`, with Retry | T-B11 |
 | `failed` | `retry` (same ID; the server re-claims the refused row) | `pending` | T-B6 |
-| `unconfirmed` | `retry` (same ID; the server returns the stored outcome, never re-dispatches) | that outcome's state | T-B7 |
+| `unconfirmed` | `retry` (same ID; the server returns the stored outcome, never re-dispatches) | that outcome's state; an error answer leaves it `unconfirmed` | T-B7 |
 | `unconfirmed` | `sendAgain` (after a warning; new ID) | old bubble stays, new bubble `pending` | T-B8 |
 | `pending` or `unconfirmed` | thread read returns the row | the row's state: `sent → sent`, `unknown → unconfirmed` | T-B9 |
 
@@ -255,6 +255,7 @@ Further rules:
 | Members with `channels:view`, no `crm:view` | The card leads to diagnostics | Revert |
 | Organisations without `ai` | The card opens the chat instead of Settings → Communications | Revert |
 | Plugin disabled for the organisation | 404, as today | — |
+| Platform admins | The gateway update route answers accepted for a socket error after `update.run` was dispatched (T107) | Revert |
 | Dock, CRM, door follow-up | No change | — |
 
 Rows written by S1 stay after a revert; `sent` and `unknown` rows look like ordinary sent messages, and `refused` rows stay invisible to chat-keyed readers.
@@ -344,6 +345,7 @@ Rows written by S1 stay after a revert; `sent` and `unknown` rows look like ordi
 - **Readers that ignore `chat_id`** see claim rows, including refused ones: the generic `GET /api/messages` without `view` or `chatId` (no Hub screen calls it, `src/routes/api/messages/+server.ts:49-58`), `/api/messages/stats`, and `listLedgerAccounts` (`crm-contacts.service.ts:2436-2446`).
 - **`unknown` rows enter the brain corpus** at the conversation's next sync; eligibility has no send-state filter (`brain-corpus.service.ts:780-787`).
 - **Hidden refused rows** keep their text and recipient, and the Hub's role cannot delete them.
+- **Receive-only and allow-list accounts:** the page shows no live incoming messages for them until the gateway records every inbound (proposal minion-meta #1275, slice 3).
 - **Gateway logs** keep the full recipient JID (`gw:src/web/outbound.ts:97-98,115-118`).
 - Per-staff unread and the assistant pause (proposal slice 7 remainder); ticks, attachments, replies, reactions and typing (slices 8–10); group chats on the page.
 - Whether the gateway's history backfill writes our own sends a second time.

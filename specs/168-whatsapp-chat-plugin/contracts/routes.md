@@ -90,8 +90,9 @@
 | 503 | `gateway_unavailable` | no gateway is assigned (before the claim, no row), or classification `refused` with reason `connect` |
 
 These checks run before the claim, and a failure there writes no row:
-- the schema, the recipient and the plugin switch, which need no gateway;
+- the schema and the recipient, which need no gateway;
 - the gateway resolution (`resolveOrgGatewayRpc`; `No gateway is assigned…` at `gateway-rpc.ts:344-345` answers 503 `gateway_unavailable`);
+- the plugin switch, which needs the gateway ID;
 - account usability, which reads the catalog through `channels.status` (2.5 s);
 - the existing-thread lookup.
 
