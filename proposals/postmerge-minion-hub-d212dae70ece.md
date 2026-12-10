@@ -40,3 +40,8 @@ The `TODO(handoff)` marker at `src/server/services/stock-accruals.service.ts` is
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/844
 - file: `src/server/services/stock-accruals.service.ts`
 - checked: 2026-12-10
+
+## Merged from handoff-minion-hub-3877997271
+
+Same `TODO(handoff)` marker, reported independently by the handoff-ledger sweep.
+Pinpoint line: https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/stock-accruals.service.ts#L393

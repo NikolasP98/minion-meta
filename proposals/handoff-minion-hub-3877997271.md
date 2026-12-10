@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-hub-3877997271
 title: Handoff marker — src/server/services/stock-accruals.service.ts (minion_hub)
-status: draft
+status: merged
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-hub]
 tags: [handoff-sweep]
+merged_into: postmerge-minion-hub-d212dae70ece
 ---
 
 # Handoff marker — src/server/services/stock-accruals.service.ts
