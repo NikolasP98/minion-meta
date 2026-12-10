@@ -1,6 +1,6 @@
 ---
 id: 2026-12-10-whatsapp-page-s1-open-ends
-title: "WhatsApp page S1: open ends — unscoped readers see page sends, account changes show 30 s late, no pending sweeper, S2 account input, list budget index"
+title: "WhatsApp page S1: open ends — unscoped readers see page sends, account changes show 30 s late, no pending sweeper, S2 account input, list budget index, bare trunk zero"
 status: draft
 created: 2026-12-10
 updated: 2026-12-10
@@ -109,6 +109,18 @@ heap pages.
 - **Site:** `TODO(handoff)` at the budget assertion in
   `src/server/services/messages-wa-scope.sql.integration.test.ts`.
 
+## 7. A trunk zero typed without parentheses is kept (review r2)
+
+`parseWhatsAppRecipient` refuses `+44 (0)7700 900123` but accepts `+44 07700 900123` and
+writes to `+4407700900123`, which is not the person's number. Refusing it needs a
+per-country trunk-prefix table, which is out of scope for S1. What S1 does instead: New
+chat's empty thread says "New chat with +4407700900123" before the first message can be
+sent, so the person sees the number that will be written to (hub #851, page test).
+
+- **Follow-up:** a per-country rule (or a libphonenumber-style check) that refuses or
+  strips a national trunk prefix after the country code.
+- **Site:** `TODO(handoff)` above `parseWhatsAppRecipient` in `src/lib/whatsapp/recipient.ts`.
+
 ## Out of scope
 
 S2–S4 of spec 168 (door follow-up `held`, CRM timeline account, connection limit,
@@ -119,4 +131,5 @@ gateway idempotency).
 Items 1 and 2 have their tests green in hub CI; item 3 is answered (the reply refusal is
 built in hub #850 with a test); item 4 has a sweeper with a test or a recorded decision not
 to build one; item 5 is carried into the S2 spec; item 6 has a decided index (or another
-plan) and the budget test green on the interleaved fixture.
+plan) and the budget test green on the interleaved fixture; item 7 has a trunk-prefix
+rule with tests, or a recorded decision to keep the visible number only.
