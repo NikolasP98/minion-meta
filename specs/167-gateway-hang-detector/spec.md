@@ -298,6 +298,15 @@ These times do not change spec 162's 30 s gate, which covers crashes only.
 2. **Must the dev gateway on Compose replace itself?** Pick: **no.** It is a live home server running the pilot. Its unhealthy status is visible, and replacement would need Part B or option C.
 3. **Is a gateway that answers no probe for about 32–42 s replaced, even if it is only slow?** Pick: **yes, once the [ship rule](#ship-rule) holds: P1, P2 and the P3 boot-window read.** A gateway that is silent that long already fails every client.
 
+**Answered by the owner on 2026-12-10** ("yes to all your picks"):
+
+1. Build the health check now (Part A). Part B is decided after crash recovery lands; it is not built now.
+2. The production pause numbers may be read, read-only and numbers only. The netcup server's own bot does the read; no agent gets production access.
+3. A gateway silent for about 35–40 s is replaced, even if it is only slow.
+4. Merge this spec and build the health-check part. The stop grace stays 40 s.
+
+The Part A plan ([plan.md](plan.md)) proposes amendments A1–A4 from what planning measured ([research.md](research.md#amendments-proposed-for-the-owner-the-merged-spec-is-unchanged)). Until the owner accepts them, this spec's text is unchanged.
+
 ## Not verified
 
 - That Swarm waits for an unhealthy task to stop before it starts the replacement (SC-A checks this).

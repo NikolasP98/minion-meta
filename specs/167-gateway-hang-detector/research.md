@@ -1,0 +1,237 @@
+# Research: spec 167 Part A (health check replaces a frozen gateway)
+
+**Date** 2026-12-10 · **Plan** [plan.md](plan.md) · **Spec** [spec.md](spec.md)
+
+All measurements below come from a workstation. They used a single-node Swarm inside
+docker-in-docker (`docker:29-dind`, container `spec167-hang-dind`), a fixture image and the
+production gateway image `ghcr.io/nikolasp98/minion-ai:prd` (revision `929722ec91e9`) with
+a synthetic token. Host: 22 CPUs; load averages are given with each run. Nothing touched
+netcup, Protopi, the hub database or a WhatsApp number. Production numbers come only
+from the read in [R6](#r6-production-pause-numbers-p3).
+
+## R1 · How Docker 29 runs the health check around the start period
+
+**Decision.** Keep FR-A1's values as merged. Amendment A1 (below) only corrects the
+spec's text; it changes no setting.
+
+**Measured** (fixture, `boot-freeze` trial, load 12.4):
+
+- During the start period Docker probes every **5 s** (`start_interval` default) until the
+  first success. The first probe ran 5 s after start and succeeded.
+- After the first success the normal 10 s interval applies, counted from the end of the
+  previous probe: probes started 15.1, 29.1 and 43.2 s after start.
+- **Failures after the first success count inside the start period.** The fixture froze
+  at 5.3 s and turned `unhealthy` at 47.3 s, well inside the 120 s start period.
+
+This confirms the spec's statement "documented Docker behaviour, not run here" and moves
+it to measured. It also gives a number the spec did not have. With today's settings
+(30 s interval, 5 s timeout), the earliest `unhealthy` after a first success is about
+**110 s** after start: a first success at about 5 s, then three failures 35 s apart.
+
+**Alternatives considered.** An explicit `start_interval` was considered. It changes
+nothing that matters, because `/health` answers once the port listens, and the 5 s default
+only shortens the wait for the first 200.
+
+## R2 · SC-A fixture trials
+
+**Decision.** FR-A1 + FR-A2 meet SC-A. Every trial passed every check.
+
+| Trial | Freeze → unhealthy | Unhealthy → SIGTERM | Unhealthy → SIGKILL | Freeze → new start | Freeze → answering | Exit | Load (1 min) |
+|---|---|---|---|---|---|---|---|
+| freeze 1 | 35.8 s | 2 s | 42 s | 89.4 s | 89.6 s | 137 | 6.3 |
+| freeze 2 | 41.8 s | 2 s | 42 s | 96.0 s | 96.2 s | 137 | 7.8 |
+| freeze 3 | 41.8 s | 2 s | 42 s | 95.8 s | 96.0 s | 137 | 10.4 |
+| SIGSTOP | 38.3 s | 2 s | 42 s | 92.0 s | 92.3 s | 137 | 7.4 |
+
+In every trial the new container started after the old one exited (Swarm stop-first on a
+health failure, now measured). The spec estimated 82–92 s from freeze to new start. The
+measured 89–96 s is about 4 s higher: Swarm sends SIGTERM about 2 s after `unhealthy`, and
+the new task starts about 12 s after SIGKILL (10 s restart delay plus about 2 s).
+
+## R3 · Real gateway image
+
+| Measure | Value | Load (1 min) |
+|---|---|---|
+| Container start → first authenticated `health` RPC | 45.4 s | 13.9 |
+| Container start → `healthy` | 48.7 s | 13.9 |
+| SIGSTOP of `minion-gateway` → `unhealthy` | 36.8 s | 20 |
+| `unhealthy` → SIGTERM / SIGKILL | 2.2 s / 42.3 s (exit 137) | 20 |
+| SIGSTOP → new container start | 91.6 s | 20 |
+| SIGSTOP → first authenticated RPC on the new container | 144.5 s (bound 100 s + 45.4 s boot = 145.4 s: **passed by 0.9 s**) | 20 |
+
+The second boot took about 53 s (91.6 s → 144.5 s), against 45.4 s for the first; the
+1-minute load had risen from 14 to 20 on 22 CPUs. The pass margin rests on that load.
+Expected production figure: about 92 s plus that host's boot.
+
+**The gateway is not PID 1 in the production image.** PID 1 is the `minion` CLI. On start,
+`src/entry.ts` re-spawns itself as a child to add `--disable-warning=ExperimentalWarning`,
+unless `MINION_NO_RESPAWN` is set or the flag is already present. The child, titled
+`minion-gateway`, serves HTTP. SIGSTOP on PID 1 froze nothing: `/health` kept answering for
+2.5 min. The trial therefore stops the child. Part A is unaffected, because Swarm's
+SIGKILL ends the whole container. The spec's statements that node runs as PID 1 with
+the same PID in every container (P1 finding, Part B's `init: true` reasoning) need
+re-checking against this. The child's PID was 69, so PID reuse across containers likely
+still holds, but it was not tested.
+
+The real-image trial ran the Swarm entrypoint with a digest-pinned image reference, a
+synthetic runtime secret, a Valkey stand-in and a fresh state volume. The real stack
+needs host binds, node labels and an external network, so this is a reduced stack
+(`deploy/swarm/hang-fixture/stack-real-image.yml`). A boot on a fresh state directory is
+a lower bound for production, which has a populated event store and channel sessions.
+
+## R4 · P2, synchronous child-process calls
+
+**Decision.** P2 stays open on one production setting, not on code. The full list is in
+[p2-blocker-list.md](p2-blocker-list.md). The same file ships in the gateway pull request at
+`deploy/swarm/hang-fixture/P2-sync-child-process-calls.md`.
+
+With default settings every reachable call is bounded below 20 s; the longest is 15 s.
+Two reachable calls take their limit from `MINION_SHELL_ENV_TIMEOUT_MS`, and one of them
+also from `env.shellEnv.timeoutMs`; neither setting has an upper bound, and `0` removes the
+limit. One of them runs by default: the first agent `exec` tool call on the gateway host
+reads `PATH` from a login shell. P2 closes once production's values for those two settings
+are known.
+
+## R5 · The boot-window gate (P3) and the 6 Dec faces boot
+
+**Decision.** The gate does not pass, and the 6 Dec pause cannot be explained from code
+and local runs alone. Plan task T010 (in [tasks.md](tasks.md)) traces it; it needs one
+production log read. A separate risk, found while tracing, is real and needs its own
+gateway pull request before Part A ships. See R5.3 and amendment A2.
+
+### R5.1 · Code order at `b350cec39a3d` (unchanged at `1e0420dddc6`)
+
+- The request metrics, which hold the event-loop delay monitor, start before `listen()`
+  (`server.impl.ts` L892 → L1866).
+- The event system initialises in a deferred initializer that first awaits
+  `waitForRequiredAdmissionReady`, that is, after the port listens. `initEventSystem()`
+  creates the emitter, replays the crash journal, and then runs `runCleanup()`
+  **synchronously** (`emitter.ts` L212–L262).
+- `emitEvent()` drops every event emitted before the emitter exists (`emitter.ts` L120–L124).
+
+So a stored `gateway.started` proves the emitter, and with it the boot-time cleanup, had
+already run. Cleanup is synchronous and runs in the same turn as the emitter's creation.
+
+### R5.2 · What the 6 Dec numbers allow
+
+- The first window started at 19:36:22Z (the monitor's start, about 44 s after the
+  container start at 19:35:38Z). `gateway.started` was stored at 19:36:50Z.
+- The monitor cannot record a block that began before it was enabled. The 37.4 s block
+  therefore began at 19:36:22Z or later, so it ended at 19:36:59Z or later: **after**
+  `gateway.started`.
+- The boot-time cleanup finished before `gateway.started`, so **it is not this pause**.
+  The pause is a post-listen block from another source, or more than one source running
+  back to back.
+
+Post-listen work that runs after `gateway.started` at that revision includes delivery
+recovery, channel start and turn recovery (WhatsApp session restore for faces), the update
+check, restart-sentinel wake and the first Turso sync. None of these is known to block
+synchronously for tens of seconds; the code read did not settle it.
+
+**Production read that would settle it** (owner's decision; Kip asks):
+1. the gateway-faces container log for 6 Dec 19:35:38Z–19:42:00Z, timestamps and logger
+   names only, to find a gap of 30 s or more and the last line before it;
+2. the `events.db` file size and the row count per category, numbers only (this sizes
+   R5.3 for production).
+
+### R5.3 · Boot-time retention cleanup can block for minutes (separate risk)
+
+**Measured**, using a synthetic `events.db` with the `b350cec39a3d` schema and indexes,
+`node:sqlite` and the same SQL as `EventStore.cleanup()`, run on a copy:
+
+| Store | Rows | Expired rows | `SELECT DISTINCT category` | Cleanup `DELETE`s | Load (1 min) |
+|---|---|---|---|---|---|
+| s1 (1 day of backlog) | 2,000,000 (950 MB) | 160,432 | 5.7 s | **208 s** | about 11 |
+| s2 (30 days of backlog) | 2,000,000 (950 MB) | about 1.3 million (estimate) | — | still running after 4 min when this was committed | about 20 |
+
+The workstation was busy while these ran (the real-image trial was loading a 7.5 GB image).
+The numbers are an upper bound for this machine and show the order of magnitude, not a
+production figure. Production row counts are unknown.
+
+Today this block happens after `/health` already answers. Under FR-A1 a block of 32 s or
+more after the first 200 marks the task `unhealthy`, and Swarm kills it. Each category's
+`DELETE` is its own autocommit statement, so the statement cut short by the kill rolls
+back. The next boot meets the same backlog and is killed again. **That is a restart loop
+that Part A would create**, and the spec's "repeating kill loops without end" consequence
+applies to it.
+
+**Decision.** Move the boot cleanup off the main loop before Part A ships (amendment A2):
+bounded batches (`DELETE … WHERE rowid IN (SELECT rowid … LIMIT n)`) that yield between
+batches, started after boot rather than before `gateway.started`. That is a gateway pull
+request of its own. `src/events/emitter.ts` also holds the crash-journal replay that the
+crash-recovery work owns, so the change is coordinated with that owner, not made here.
+
+**Alternatives considered.** Raising `retries` or the interval would hide real freezes for
+longer, and the merged owner decision fixed about 35–40 s. Deferring cleanup with
+`setTimeout` alone would still block the loop for the same time, only later.
+
+### R5.4 · Default gateway, every boot pauses 4–15 s
+
+All 26 default boots show a 4.2–15.3 s pause in their first window, with 0 or 1 requests.
+The monitor starts before `listen()`, so part or all of this can be pre-listen module
+work, which the start period covers. If all of it came after the first 200, the margin to
+the 32 s detection time is about 17 s. That is enough on today's numbers, and it shrinks
+as the event store grows (R5.3). Pick: accept, with T010 also timing the default boot on a
+synthetic store.
+
+### R5.5 · The 6 Dec task stopped 62 s after start (8qlfkxb7)
+
+Today's settings cannot make a task `unhealthy` 62 s after start. Before its first success
+a probe failure does not count; after it, three failures 35 s apart take at least about
+75 s, so the earliest `unhealthy` is about 110 s after start (R1). An exit code of 0 also
+points to a clean SIGTERM shutdown, not a health kill. One reading that fits the timestamps:
+a second `docker service update` (for example a controller re-run, which adds `--force`
+when the image already matches but the service is not ready, `update-controller.sh`
+L349–L350 at `b350cec39a3d`) replaced the task. This is a hypothesis, not a finding.
+
+**Production read that would settle it:** for task 8qlfkxb7, the `docker service ps
+--no-trunc` row (current state, error), the update controller's log or status file for
+6 Dec 19:30–19:40Z, and the dockerd journal lines for that container from 19:34Z to 19:36Z.
+
+## R6 · Production pause numbers (P3)
+
+Read by the netcup server's own bot on 2026-12-10, numbers only; condensed by the
+coordinator. Nobody on the MINION side has re-read the stores.
+
+- Coverage 2026-10-11 to 2026-12-10, about one snapshot per 5 min. Both gateways run
+  `929722ec91e9`.
+- gateway-default: 17302 snapshots, 26 boots, 3 maxima of 30 s or more, the largest 318.9 s.
+- gateway-faces: 15898 snapshots, 30 boots, 2 maxima of 30 s or more, the largest 195.2 s.
+- Every pause of 20 s or more outside a boot window falls inside the 4 Nov and 6 Nov host
+  memory exhaustion.
+
+## R7 · Host-wide stalls (4 and 6 Nov)
+
+**Facts.** Both stalls were host out-of-memory events. Today's check already replaced both
+gateways: on 4 Nov dockerd logged "Health check … timed out" at 07:40:58Z, about 2 min
+after the first OOM at 07:38:52Z; on 6 Nov new tasks started at 09:05:18–20Z. The host was
+capped on 9 Dec (user processes 3 GB soft, 3.5 GB hard; sandbox VM stopped).
+
+**What the tighter check changes.**
+- **Sooner.** It marks a silent gateway `unhealthy` after about 32–42 s instead of about
+  75–110 s (today: three 30 s-interval probes with a 5 s timeout).
+- **More often.** On today's numbers, one more replacement in these two episodes: default
+  at 08:54 on 6 Nov (34.9 s). The other pauses of 20 s or more either already ended in a
+  replacement or stayed below 32 s (faces 21 s).
+- **Both tenants at once.** That already happens today in a host stall: both are
+  replaced together because both freeze together.
+
+**Pick: accept, no guard.** A guard that skips a kill during a host stall needs a host
+signal: memory pressure or load seen from outside the container. Swarm health checks run
+inside the container and cannot see it, so the guard would be a host-side process, which
+spec 167 rules out as an actor. The cause was fixed on 9 Dec. In an OOM, killing a
+3.6–4.7 GB gateway also frees memory. If it recurs, the right fix is host memory, not the
+health check.
+
+## Amendments proposed (for the owner; the merged spec is unchanged)
+
+- **A1 · Measured start-period behaviour.** Replace "documented Docker behaviour, not run
+  here" in FR-A1 and "Not verified" with the R1 measurement. No setting changes.
+- **A2 · New prerequisite P4: boot cleanup off the loop.** Part A is not merged until the
+  event store's boot-time retention cleanup runs in bounded batches that yield (R5.3). It
+  goes into the ship rule beside P1–P3.
+- **A3 · Host-stall consequence.** Add to "Consequences the owner accepts": in a host-wide
+  stall the tighter check replaces both gateways sooner, and replaces them for silences
+  of 32 s or more that today's check rides out (R7).
+- **A4 · Recovery figure.** Owner question 1's figure becomes the measured 89–96 s plus
+  boot (R2), not the estimated 82–92 s.
