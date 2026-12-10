@@ -10,8 +10,8 @@ tags: [logic, data, migrations]
 
 # WhatsApp number linked on dev and production: two devices, one stored chat
 
-Revision 2 applies review round 1: a design review and a scope review, with the coordinator's
-decisions. The findings table is at the end.
+Revision 3 applies review round 2: correction decisions D1 to D10 on a design review and a scope
+review. Revision 2 applied round 1. Both findings tables are at the end.
 
 **Heads read:**
 
@@ -21,8 +21,8 @@ decisions. The findings table is at the end.
 | `gw:` | gateway DEV | `712a23f2ed9` | No cited file changed since `8a78c54f0e0d`. |
 | `meta:` | minion-meta dev | `bf5b53094c` | Spec 168 is merged here. |
 
-Production facts are counts and structure only, read by Kip on 10 Dec. This proposal did not open the
-production database.
+Production facts are counts and structure only, read by Kip on 10 Dec in two reads. This proposal
+did not open the production database.
 
 ## What the owner asked (10 Dec 2026, verbatim)
 
@@ -54,9 +54,9 @@ need no second device. Replying does: each link answers only messages its own so
 
 **Order of the work.**
 
-1. Store live inbound on Receive-only and allow-list numbers. This fixes the owner's own number
-   today, with one device.
-2. Store one row per message, whatever its origin.
+1. Store live inbound on Receive-only and allow-list numbers, and give each contact one chat ID.
+   This fixes the owner's own number today, with one device.
+2. Store one row per message, whatever its origin, including the gateway's auto-replies.
 3. Admit the second link.
 4. Show the link.
 5. Delete the dev copy code.
@@ -68,17 +68,18 @@ need no second device. Replying does: each link answers only messages its own so
 | Claim | One `whatsapp_number_claims` row, on PINONITE's dev gateway. |
 | `channels` rows | One on the dev gateway and two on the `prd` gateway. All are Receive-only, all personal (owner set), all inactive. |
 | Ledger | Since the 06:59Z relink: 83,614 rows, every one from history. No live row in two hours. Direct messages stop at 07:10:58Z, the end of the history hand-over. |
+| Chat IDs | 54,768 direct rows in 1,181 chats under a phone number; 11,884 direct rows in 195 chats under an `@lid` value; 52,771 group rows in 119 groups; 600 newsletter rows in 1 chat. |
 
 After each slice:
 
 | After | What happens to …663 |
 |---|---|
-| S1 | The dev link stores live inbound. The chat stops being frozen. |
-| S2 | A reminder or a hub-sent message that a later history sync brings back merges into the existing row instead of jamming the outbox. |
-| S3 | The owner pairs …663 on PINONITE's `prd` gateway from the wizard. The pairing claim, not an account start, creates the `prd` claim row. Personal carries over. `prd` becomes main, and both links stay Receive-only until a person changes one. |
-| S4 | Both cards say "Also linked on …", and the spec 168 page shows the same thread on DEV and PRD. |
+| S1 | The dev link stores live inbound. The chat stops being frozen. A contact among the 195 `@lid` chats who writes again moves that chat's stored rows to the phone number, so it stays one thread. |
+| S2 | A reminder, a hub-sent message or an auto-reply that a later history sync brings back merges into the existing row instead of jamming the outbox or doubling. |
+| S3 | The owner pairs …663 on PINONITE's `prd` gateway from the wizard. The pairing claim, not an account start, creates the `prd` claim row. Personal carries over. `prd` becomes main, both links stay Receive-only until a person changes one, and the spec 168 page shows the same thread on DEV and PRD. |
+| S4 | Both cards say "Also linked on …". |
 
-## Slice S1: store live inbound on Receive-only and allow-list numbers (gateway)
+## Slice S1: store live inbound on Receive-only and allow-list numbers, one chat ID per contact (gateway, plus one hub ingest rule)
 
 **AS-IS.**
 
@@ -110,28 +111,77 @@ and no flow trigger (`monitor.ts:300-306`). Each condition below is one conditio
 |---|---|---|
 | Direct message, Receive-only or allow-list refusal, `notify` | **Yes** | The slice's purpose |
 | Group message refused by group policy | **Owner's answer (asked)** | One condition: `group` |
-| Account with an owner (personal) | **Owner's answer (asked)** | One condition: the mirror entry is personal. The mirror carries no owner today (`gw:src/gateway/channel-hydrate.ts:21-34`), so S1 adds an optional `personal` to the hydration item. Absent means not personal, the same pattern as spec 043's `aiEnabled`. |
-| `fromMe` (the phone, the other device, self-chat notes) | No | Open accounts drop `fromMe` direct messages (`access-control.ts:160-169`). Self-chat notes are `fromMe`. |
+| Account with an owner (personal) | **Owner's answer (asked)** | One condition: the mirror entry's `ownerProfileId`. The hub already sends it in every hydration item, `null` for an organisation account (`hub:src/server/services/channel-publish.service.ts:96-98,124`). The gateway drops it when parsing (`gw:src/gateway/channel-hydrate.ts:54-60`); S1 keeps it, so S1 needs no hub change for this. A missing key fails closed: under an exclusion, an item without `ownerProfileId` counts as personal and is not stored. |
+| `fromMe` (the phone, the other device, self-chat notes) | No | Open accounts drop `fromMe` direct messages (`access-control.ts:160-169`). Self-chat notes are `fromMe`. S3 stores them while a number is linked. |
 | Offline catch-up (`append`) | No | Open accounts skip it before the debouncer (`monitor.ts:486-491`). History records it. |
 | Status and broadcast | No | Returned before access control (`monitor.ts:436-438`). |
 | Account with member mode on | No | Access control refuses a Receive-only message before the member check (`access-control.ts:85-93` before `:179-192`), so membership is unknown. Spec 032 FR-007 keeps member chats out of the ledger (`monitor.ts:262-267`). The condition is `memberAgentsEnabled(accountId)`. |
 | Sender blocked in WhatsApp | No | It never arrives. |
 
+### One chat ID per contact
+
+**AS-IS (source check, D3).** For a direct chat that WhatsApp addresses by `@lid`, live and history
+store different chat IDs.
+
+- `jidToE164` resolves an `@lid` value only through a LID mapping file. It looks in the `authDir` it
+  is given, then in the default account's folders (`gw:src/utils.ts:155-170,172-185,187-210`).
+- Live passes the account's `authDir` and the socket's LID lookup (`monitor.ts:384-385`). A direct
+  message that does not resolve is dropped (`monitor.ts:448-451`). One that resolves is stored under
+  the phone number (`monitor.ts:271`).
+- History passes no `authDir` (`monitor.ts:773-776`). For an account with its own auth folder, the
+  lookup misses and the row keeps the `@lid` value (`gw:src/web/inbound/history-messages.ts:49`).
+- So the premise holds: a live message from one of those contacts resolves to the phone, while
+  history kept `@lid`. …663 has 11,884 such rows in 195 chats. S1 is what first adds live rows to
+  them, so without a fix each of those contacts becomes two threads.
+
+**TO-BE, option (a): a bounded repair where the gateway knows the mapping.**
+
+- **History:** `recordHistoryMessages` passes `{ authDir: options.authDir }` to `jidToE164`
+  (`monitor.ts:773-776`). New history rows use the phone wherever the account's mapping knows it.
+- **Live:** when a direct message's `remoteJid` is an `@lid` value and resolves, the live row
+  carries that value as `lidChatId`. The ledger folds unknown keys into `metadata`
+  (`gw:src/infra/message-ledger-types.ts:104-112`), and ingest stores `metadata`
+  (`hub:src/server/services/messages.service.ts:38,101`), so neither row type changes.
+- **Hub ingest rule:** for an accepted direct row with a phone `chat_id` and a `metadata.lidChatId`,
+  update that organisation's rows with the same `channel` and `account_id` whose `chat_id` equals
+  the `lidChatId`, and set `chat_id` to the phone. The rule is narrow: a stored `chat_id` may change
+  from an `@lid` value to a phone number, never any other change. The rule checks both shapes.
+- **Bounded:** each contact is repaired once, on its first live message. After that, no row holds
+  the old value. A contact who never writes again stays one thread under `@lid`. The same rule
+  repairs the history/live splits that answering accounts with backfill already have.
+- **Why not (b):** keeping the stored `@lid` on the live path would change live rows for every
+  account. Accounts with only live rows today store the phone, so (b) would split their threads, and
+  the reply trigger matches on the phone.
+- **Ship order:** hub first. The rule does nothing until rows carry `lidChatId`. A gateway shipped
+  first would split the 195 chats on …663 until the hub rule lands.
+- **Tests:**
+  - Hub, native Postgres: rows under `123@lid` for account A move to the phone. These stay
+    unchanged: rows of account B, of another organisation, of a group, and any change where the
+    stored value is not `@lid` or the new value is not a phone.
+  - Gateway: a history message from a LID contact whose mapping is in the account's own auth folder
+    is recorded under the phone, and a live row from that contact carries `lidChatId`.
+
 **After S1:** a Receive-only or allow-list number shows new inbound messages in the dock, the CRM
 and the spec 168 page, with one device. Reminder replies on such a number reach the reply trigger
-(`hub:src/routes/api/messages/ingest/+server.ts:49-77`).
+(`hub:src/routes/api/messages/ingest/+server.ts:49-77`). A contact who writes again shows as one
+thread.
 
-**What looks broken if we stop here:** nothing new.
+**What looks broken if we stop here:** a Receive-only number shows inbound only. The owner's own
+replies typed on the phone are `fromMe` direct messages, which are not stored live
+(`access-control.ts:160-169`); they appear only after a history sync. Every account behaves this way
+today. S3 stores them while the number is linked.
 
-**Undo:** revert the gateway. Rows already stored stay.
+**Undo:** revert the gateway, then the hub. Stored rows stay, and moved rows stay moved; the old
+live path writes the phone too.
 
-## Slice S2: one stored row per message, whatever its origin (hub)
+## Slice S2: one stored row per message, whatever its origin (hub and gateway)
 
-**AS-IS. Three writers produce a row for the same WhatsApp message under different ids:**
+**AS-IS. Four kinds of writer produce a row for the same WhatsApp message under different ids:**
 
 | Writer | `client_id` | `message_id` | Source |
 |---|---|---|---|
-| Gateway live or history | `whatsapp:<accountId>:<messageId>` | set | `gw:src/infra/message-ledger-types.ts:91-98,118-120`, `gw:src/web/inbound/history-messages.ts:51-64` |
+| Gateway live inbound, history, `deliver.ts` sends | `whatsapp:<accountId>:<messageId>` | set | `gw:src/infra/message-ledger-types.ts:91-98,118-120`, `gw:src/web/inbound/history-messages.ts:51-64` |
+| Gateway auto-reply | random | `null` | The record passes no `messageId` (`gw:src/web/auto-reply/monitor/process-message.ts:741-750`), because `reply` returns nothing (`gw:src/web/inbound/monitor.ts:626-629`). |
 | Hub compose, CRM card | the UI's id or `crm-send:<contact>:<ms>` | `null` | `hub:src/server/services/crm-send.service.ts:27-41,60-116` |
 | Hub compose, dock | the UI's id or `omni-send:<chat>:<ms>` | `null` | `crm-send.service.ts:123-177` |
 | Hub page send (spec 168) | a UUID claimed before dispatch | `null` on every finalize | `meta:specs/168-whatsapp-chat-plugin/data-model.md:115-131` |
@@ -141,8 +191,9 @@ The gateway does not record `channels.send` sends, but it returns `messageId`
 (`gw:src/gateway/server-methods/channels.ts:289-295`). Two failures follow, and both exist today on
 one device:
 
-1. **A hub compose or page send, then history:** the history row has a new `client_id` and the
-   partial unique index ignores the mirror's null `message_id`
+1. **A hub compose or page send, or an auto-reply, then history:** the history row has a new
+   `client_id` and the
+   partial unique index ignores the first row's null `message_id`
    (`meta:supabase/migrations/20260603074413_messages_rls.sql:17-19`). The result is two rows.
    `app_ledger` cannot delete either one (`:14`).
 2. **A reminder, then history:** the history row violates
@@ -168,7 +219,7 @@ one device:
    - This also ends today's endlessly retried row.
 2. **Every hub mirror stores the returned message id.**
    - `sendContactMessage` and `sendConversationMessage` write the `messageId` that `channels.send`
-     returns, when it is non-empty. Client ids are not re-keyed.
+     returns, when it is non-empty and not `unknown`. Client ids are not re-keyed.
    - The spec 168 page's `sent` finalize also sets `message_id`. The claim row keeps its UUID, so
      its repeat rules are unchanged. This is a one-line amendment to spec 168's data model
      (`data-model.md:131`); `unknown` and `refused` keep `null`.
@@ -182,17 +233,40 @@ one device:
      that. A failed gateway send has no message id, so it gets a random `client_id` and never meets
      its successful retry. Routing patches use their own `UPDATE` (`applyRoutingPatches`,
      `messages.service.ts:328`).
-4. **Existing mirror rows without a message id stay duplicated** after a history import. Matching
-   them needs the WhatsApp id, which only the history row carries, and a content-and-time match is
-   a guess. The duplicates are bounded by hub compose sends made before S2 that fall inside a sync
-   window.
+4. **Existing rows without a message id stay as they are.**
+   - Production has 145 outbound WhatsApp rows with no `message_id`, across all organisations.
+     By account: ending 526: 60; ending 833: 65; ending 738: 5; `default`: 13; no account: 2.
+     113 of them carry an `agent_id`.
+   - Each can show twice after a later history sync that covers it.
+   - No repair: their WhatsApp ids cannot be recovered, and a content-and-time match is a guess.
+5. **The auto-reply record carries the sent message's id (gateway).**
+   - `reply` and `sendMedia` return the `key.id` that `sock.sendMessage` gives
+     (`monitor.ts:626-633`).
+   - `deliverWebReply` returns the id of each message it sent. A long reply is several messages
+     (`gw:src/web/auto-reply/deliver-reply.ts:101,145-178,220,228`).
+   - `process-message.ts:741-750` records one row per sent message, each with its `messageId`.
+     The row's `client_id` is then the deterministic one, and the history copy lands on the same
+     row.
+6. **`unknown` counts as empty.** The gateway returns the literal `unknown` when Baileys gives no
+   key (`gw:src/web/inbound/send-api.ts:14-18`). The following treat it as no id:
+   - the hub mirrors (TO-BE 2);
+   - the auto-reply record (TO-BE 5);
+   - `deterministicClientId` (`message-ledger-types.ts:91-98`).
 
-**After S2:** a reminder or a hub-sent message that history brings back merges into one row, and
-nothing loops in the outbox.
+   Production has no such row today.
 
-**What looks broken if we stop here:** hub sends made before S2 keep their history duplicate.
+**Ship order: hub first.** The hub side changes no row shape the gateway sends, so it breaks
+nothing. A gateway shipped first is safe against duplicates, because the auto-reply and its history
+copy share a `client_id`. But until the hub's TO-BE 3 ships, the history copy overwrites `agent_id`,
+`session_key`, `success` and `error` with nulls (`messages.service.ts:109-113`).
 
-**Undo:** revert the hub. Rows written meanwhile are valid under the old code.
+**After S2:** a reminder, a hub-sent message or an auto-reply that history brings back merges into
+one row, and nothing loops in the outbox.
+
+**What looks broken if we stop here:** each of the 145 rows from before S2 can show twice after a
+history sync.
+
+**Undo:** revert the gateway, then the hub. Rows written meanwhile are valid under the old code.
 
 ## Gates before S3 is specified
 
@@ -202,7 +276,7 @@ nothing loops in the outbox.
 | **G2: one database for the dev gateway and both builds** | One stored chat assumes it. | Kip, production read, counts only: `messages` rows stamped with the dev gateway's id since the …663 relink. The 83,614 history rows Kip read are this check if they came from the production `messages` table; confirm the table. The claim row for …663 already proves the dev gateway reaches the production hub for claims. |
 | **G3: both gateways run `CHANNEL_CONFIG_SOURCE=db` with a hydrated mirror** | S3's guards come through the mirror. In JSON mode nothing reaches the gateway. | Read-only check of each gateway's environment, plus the mirror size and org-tagged count the gateway already exposes (`mirrorMeta`, `accountOrgsFromMirror`, `gw:src/gateway/channel-mirror.ts:131-147`). |
 
-## Slice S3: admit the second link (hub, plus a small gateway change)
+## Slice S3: admit the second link (hub, gateway, spec 168 amendment)
 
 ### Claims
 
@@ -222,7 +296,8 @@ reads any non-2xx as "unreachable" and starts the account anyway (`gw:src/web/nu
 1. **Migration, after `20261210012000`:** add a nullable `channel` and backfill it from
    `gateway.channel`. That column is already `not null default 'prd'`
    (`hub:supabase/migrations/20260719210000_gateway_channel_lease.sql:13`). The primary key stays
-   `(number)`.
+   `(number)`. The column is stored, not derived, because "one link per side, same organisation" is
+   a security rule: today's cross-organisation dev copy gap came from a rule that lived only in code.
 2. **Deploy claim code that does not depend on the key, on every hub build that writes claims:**
    - take `pg_advisory_xact_lock` on the number;
    - select the number's rows;
@@ -232,7 +307,9 @@ reads any non-2xx as "unreachable" and starts the account anyway (`gw:src/web/nu
    Answers are the same as today.
 3. **Migration:** set `channel` to not null, with the check `in ('dev','prd')`, and swap the
    primary key to `(number, channel)`.
-4. **Deploy the second-side grant.**
+4. **Deploy the second-side grant.** Precondition: both gateways of the organisation run the
+   build with the S3 gateway guards, checked read-only like G3. An older gateway ignores `link`, so
+   it would run unguarded once the grant exists.
 
 Undo is a forward migration back to the primary key `(number)`. It refuses to run while any number
 has two rows.
@@ -271,8 +348,11 @@ the phone, `pairing.ts:307-339`):
   "<gateway>/<account> (different account ID)". The gateway unlinks the new device and shows
   "This number is already linked on <holder>. Remove it there first."
   (`pairing.ts:325-329`).
-- **Remedy:** remove the older side in the hub and pair it again on a current gateway. Rows already
-  stored under the old account id stay in their own thread; new rows use the phone id.
+- **Remedy:** remove the older side in the hub and pair it again on a current gateway. New rows use
+  the phone id. On the spec 168 page, rows already stored under the old account id stay in their
+  own thread. The dock and the CRM group by channel and chat only
+  (`hub:src/server/services/messages.service.ts:425-428,468-485`), so messages stored under both ids
+  show twice there.
 - **Before build:** read …663's dev `account_id`. If it is not the phone, the worked example fails
   here.
 
@@ -284,15 +364,20 @@ takes `replies`, `allowFrom` and `personal` from the request
 `hub:src/server/services/channel.service.ts:150-192`). It is not created by channel sync, which
 imports only accounts already tagged (`hub:src/server/services/channel-sync.service.ts:119-122`).
 
-**Rule, applied in `createChannel` and in channel sync:**
+**Rule, applied on read (spec 168 FR-03), not in channel sync:**
 
-- An account id is personal if any of the organisation's `channels` rows for that id has an owner.
-  The new row takes that owner.
-- A second row with a different owner is refused.
+- An account id is personal if any of the organisation's `channels` rows for that id, on any
+  gateway, has an owner. FR-03 today joins only rows of the target gateway
+  (`meta:specs/168-whatsapp-chat-plugin/spec.md:146-150`). Rows with different owners make the
+  account usable by no one.
+- Reading covers every writer of `account_id`: the wizard (`createChannel`), channel sync, and
+  `updateChannel`, which sets it later (`hub:src/server/services/channel.service.ts:229,248-265`).
+- The hydration item's `ownerProfileId` uses the same rule, so S1's personal condition holds on
+  the second link.
 - A new link defaults to Receive-only, the column default (`meta:packages/db/src/pg/schema/channels.ts:62`).
 
-Without this rule, a `prd` row without the owner makes the personal …663 visible to every
-`crm:view` member on PRD.
+Without this rule, a `prd` row without the owner makes the personal …663 visible on the PRD page
+to every member who can use the account.
 
 ### Gateway guards while a number has two claim rows
 
@@ -307,36 +392,83 @@ absent means no link, so an older hub changes nothing. Both guards need G3.
   (`gw:src/web/auto-reply/monitor/echo.ts:19`, `on-message.ts:166-171`).
 - So with both links answering, self-chat loops, and so do groups with activation `always`
   (`gw:src/web/auto-reply/monitor/group-gating.ts:124-141`).
-- **Rule:** while `link` is set, every `fromMe` message is refused for auto-reply and not recorded
-  live, in direct messages, groups and self-chat alike. History records it as `outbound`.
-- **Cost:** self-chat with the assistant is off on both sides while the number is linked.
+- **Rule: store it as outbound, do not process it.** While `link` is set, every `fromMe` message is
+  handled before access control (`monitor.ts:469`). This covers direct messages, groups and
+  self-chat. Build the row with the history row builder, which already sets `outbound` for
+  `fromMe` (`history-messages.ts:20-67`), record it, and `continue`.
+- **Why this is safe after S2:** every other copy of the message shares its `client_id` or its
+  message id. That covers this gateway's auto-reply row, the other link's row, a hub mirror and
+  history (S2 TO-BE 1 and 5).
+- **Stores no less than today.** Phone-typed group messages are stored today, as `inbound`, because
+  the `fromMe` refusal covers direct messages only (`access-control.ts:160-169`). They are now stored
+  as `outbound`. Phone-typed direct messages are not stored live today; now they are.
+- **Cost:** the number's own messages never trigger the assistant while it is linked. That covers
+  messages typed on the phone and messages sent by the other link. Self-chat with the assistant is
+  off on both sides, and the owner's own group messages do not trigger it.
 
-**Sends that no person typed, from the dev link.**
+**Sends from the dev link (source check, D2).**
 
-- Auto-replies go through `msg.reply` (`gw:src/web/auto-reply/deliver-reply.ts:101,220,228`).
-- Every other WhatsApp send passes one function, `sendMessageWhatsApp`
-  (`gw:src/web/outbound.ts:17-30`). That includes:
-  - `channels.send` (`gw:extensions/whatsapp/src/channel.ts:371-383`);
-  - agent tools, cron and deliveries (`gw:src/infra/outbound/deliver.ts`);
+The owner's answer binds: when a number is linked on both gateways, both reply automatically, each
+by its own row's rule. On a dev link, only a send nobody asked for is refused.
+
+- **Where the guard goes:** `requireActiveWebListener` (`gw:src/web/active-listener.ts:50`). Text,
+  reactions and polls all meet there (`gw:src/web/outbound.ts:31,141,177`). It gains the target chat
+  and an optional marker, and refuses on a dev link unless the marker allows the send.
+- **Reply paths that do not reach the guard:** these use the socket wrapper (`monitor.ts:133-136`).
+  They answer an inbound message, so they stay allowed with no change:
+  - the direct auto-reply, `msg.reply` and `msg.sendMedia` (`monitor.ts:626-633`;
+    `deliver-reply.ts:101,145-178,220,228`);
+  - the pairing prompt (`access-control.ts:214`, given the wrapper at `monitor.ts:479`).
+- **Reply paths that reach the guard:**
+  - **Queued replies:** WhatsApp sets `OriginatingChannel` and `OriginatingTo`
+    (`process-message.ts:495-496`). The followup queue routes whenever they are set
+    (`gw:src/auto-reply/reply/followup-runner.ts:71,93`). The direct dispatch routes only to another
+    channel (`gw:src/auto-reply/reply/dispatch-from-config.ts:345-346`).
+  - **Session-reset notice and command hook messages:** these use the same `routeReply`
+    (`gw:src/auto-reply/reply/get-reply-run.ts:473`, `gw:src/auto-reply/reply/commands-core.ts:116`).
+  - **Where `routeReply` ends:** `routeReply` calls `deliver.ts`
+    (`gw:src/auto-reply/reply/route-reply.ts:132`), and from there the plugin's send functions
+    (`gw:src/infra/outbound/deliver.ts:154-190`, `gw:extensions/whatsapp/src/channel.ts:371-396`).
+  - **Ack and status reactions:** `gw:src/web/auto-reply/monitor/ack-reaction.ts:58`,
+    `gw:src/web/auto-reply/monitor/status-reactions.ts:82`.
+  - **Tool-sent replies:** the message tool knows the run's chat (`currentChannelId`,
+    `gw:src/agents/tools/messaging/message-tool.ts:425`) and sends through `deliver.ts`
+    (`gw:src/infra/outbound/message.ts:238`). The WhatsApp action tool sends directly
+    (`gw:src/agents/tools/messaging/whatsapp-actions.ts:29,61`).
+- **Result: the marker means "answers an inbound message".** It allows a send when the account is
+  the same and the target is the chat of an inbound message the run answers. It is set in these
+  places:
+  - `routeReply` sets it always, because its three callers all answer an inbound message;
+  - the ack and status reaction helpers set it;
+  - a tool send sets it only when its target is the chat of the inbound message that started the
+    run.
+- **A person's send on the DEV build stays allowed:** it arrives through `channels.send`
+  (`gw:extensions/whatsapp/src/channel.ts:371-383`). The hub's automated callers do not reach dev:
+  - notification rules are pinned to `prd` (`hub:src/server/services/notif.service.ts:291-301`);
+  - reminders are pinned to `prd` (`reminder-egress.ts:71-78`);
+  - the build channel is `prd` unless a browser asks for `dev` (`hub:src/lib/server/gateway-rpc.ts:70-71`).
+- **Refused on a dev link (sends nobody asked for):**
+  - cron (`gw:src/platform/cron/isolated-agent/run.ts:677`);
+  - heartbeat (`gw:src/web/auto-reply/heartbeat-runner.ts:43`);
+  - an agent tool sending to another chat, or in a run no inbound message started;
   - the flows relay (`gw:extensions/flows/src/relay/index.ts:101`);
   - alert-watcher (`gw:extensions/alert-watcher/src/notifier.ts:54`).
-- Receive-only gates none of them.
-- **Rule:** while `link.side === 'dev'`, `sendMessageWhatsApp` refuses a send unless it came
-  through the `channels.send` RPC. The handler passes `origin: 'rpc'`.
-- **Result:** a person on the DEV build can still reply, and flows, cron, agent tools and alerts on
-  the dev gateway cannot speak from the real number.
 - **Existing mechanism found:** the dev copy's hub-issued send permit
   (`hub:src/server/services/whatsapp-dev-copy.service.ts:131-167`). It is not reused, because it is
   deleted in S5 and covers person sends only.
 
-**Chat ID per device.**
+**Chat ID per device:** fixed in S1.
 
-- History resolves the chat ID with `jidToE164(jid)` and no LID lookup (`monitor.ts:773-776`).
-- The live path uses the LID lookup (`monitor.ts:384-385`).
-- `chat_id` is first-writer, so one conversation can split into a LID thread and an E.164 thread.
-  This happens on one device today.
-- **Fix:** history uses the same `resolveInboundJid` as the live path. S2's "already stored" rule
-  never overwrites `chat_id`.
+**Spec 168 read rule, FR-02 (ships with S3 at the latest, so S3 never shows holes):**
+
+- Rule: an account reads by `(org_id, account_id)`, without the `gateway_id` predicate, when the
+  target gateway holds a claim for the number and the account ID is the phone number. Every other
+  account keeps the gateway scope. Without the second clause, a claimed `default` would read every
+  `default` row in the organisation.
+- It depends on the target's own claim, not on both claims existing. So removing one side hides
+  nothing the other side can still use.
+- SC-02a changes for claimed numbers: rows of that account show on the build that holds the claim.
+- FR-03 drops `isDevCopySlot` in S5.
 
 ### Dev copy closed in this slice
 
@@ -350,29 +482,21 @@ absent means no link, so an older hub changes nothing. Both guards need G3.
 
 - **What a person can do:** pair a number on the other gateway of the same organisation, in either
   order, from the wizard. It starts Receive-only, merges into the same chat, and `prd` becomes main.
+  The spec 168 page shows the whole thread on both builds.
 - **What looks broken if we stop here:**
   - the cards do not say the number is linked;
-  - the spec 168 page on each build shows only rows its own gateway wrote first;
   - the hub's persisted-rows figure for the second link stays near zero. It counts by
     `created_at >= since` (`messages.service.ts:296-315`), and merged rows are not new. The
     gateway's delivery figure does count them.
 - **Undo:** remove one side in the hub. `release` deletes only that row (`claim/+server.ts:179-186`).
   Then revert the code; the key stays until the forward migration.
 
-## Slice S4: show the link (hub, spec 168 amendment)
+## Slice S4: show the link (hub)
 
 - **Cards:** each side's card shows "Also linked on the <Dev|Production> gateway", and the `prd`
   side shows "Main". This replaces the dev copies box.
 - **Sync readout:** for a linked second side, the readout shows the gateway's delivery count, not
   the persisted count.
-- **Spec 168 read rule, FR-02:**
-  - Rule: an account whose number the target gateway holds a claim for reads by
-    `(org_id, account_id)`, without the `gateway_id` predicate. Every other account keeps the
-    gateway scope.
-  - It depends on the target's own claim, not on both claims existing. So removing one side hides
-    nothing the other side can still use.
-  - SC-02a changes for claimed numbers: rows of that account show on the build that holds the claim.
-  - FR-03 drops `isDevCopySlot` in S5.
 - **Cut:** the double-reply warning with allow-list overlap, and the composer's "(Dev)/(Production)"
   suffix. The card already says the number is linked, and the page header names the build
   (`meta:specs/168-whatsapp-chat-plugin/spec.md:102`).
@@ -403,7 +527,7 @@ re-run.
 | Event | Result |
 |---|---|
 | One side logged out from the phone | That socket ends. Its claim stays; only "Remove account" releases it. If `prd` is down, reminders fail with "disabled or not linked" (`reminder-egress.ts:100-103`). They do not fall back to dev. |
-| One side removed in the hub | Only that row goes. The other side keeps reading the whole chat (S4 rule). Its own `link` flag clears, so its `fromMe` and dev-send guards lift. |
+| One side removed in the hub | Only that row goes. The other side keeps reading the whole chat (S3 read rule). Its own `link` flag clears, so its `fromMe` and dev-send guards lift. |
 | A gateway row deleted | `on delete cascade` drops its claim (`20261204120000…sql:11`). |
 | Lease failover to another gateway on the same channel | The new holder's pairing is refused while the old row exists, the same as today. Failover moves service, not sessions (`hub:src/server/services/gateway-lease.service.ts`, `revalidateChannelLease`). |
 | Number re-registered on another phone | Expected (not verified) to unlink every companion device. Both sides log out and keep their claims. Re-pairing re-keys to the same phone id. |
@@ -419,14 +543,14 @@ re-run.
 | Design M4: `fromMe` loops in groups and self-chat | Resolved: refuse all `fromMe` for auto-reply while linked | S3 Gateway guards |
 | Design M5: S3 stored more than stated | Resolved: table of what is and is not stored; personal and groups each one condition | S1 TO-BE |
 | Design M6: personal row born in the wizard | Resolved: rule in `createChannel` and channel sync | S3 Personal |
-| Design M7: removing one side hides rows | Resolved: exemption from the target's own claim | S4 read rule |
+| Design M7: removing one side hides rows | Resolved: exemption from the target's own claim | S3 read rule (moved in round 2) |
 | Design m1: claim rule wording | Resolved: own-row clause, holder order, string holder, live channel | S3 grant rule and details |
 | Design m2: finding holds in DB mode only | Resolved: limit stated, G3 | S1 limit, Gates |
 | Design m3: coalesce order | Resolved: existing value first | S2 TO-BE 3 |
 | Design m4: removal list incomplete | Resolved: list completed | S5 |
-| Design, not covered: non-typed dev sends | Resolved: `origin: 'rpc'` rule | S3 Gateway guards |
+| Design, not covered: non-typed dev sends | Resolved; the rule was replaced in round 2 (R2-M1) | S3 Gateway guards |
 | Design, not covered: one database | Resolved: G2 | Gates |
-| Design, not covered: chat ID per device | Resolved: history uses the LID lookup | S3 Gateway guards |
+| Design, not covered: chat ID per device | Resolved; moved to S1 in round 2 (n1) | S1 |
 | Design, not covered: history progress | Resolved: delivery count shown | S3 After, S4 |
 | Design, not covered: two agents, last-writer routing | Not adopted: both links default Receive-only; two bound links are an owner choice. Routing patches stay last-writer. | Not covered |
 | Zoom-out M1: start claim grants | Resolved (same as design M3) | S3 grant rule 4 |
@@ -438,7 +562,22 @@ re-run.
 | Zoom-out m3: composer suffix; "else the only row" | Resolved: cut both | S4; The model |
 | Zoom-out m4: personal has no slice | Resolved (same as design M6) | S3 Personal |
 | Zoom-out m5: condition-3 refusal unhandled | Resolved: what is seen, the remedy, …663 id read before build | S3 Condition 3 |
-| Zoom-out m6: removal holes, early `key.id` proof, migration order | Resolved: S4 rule, G1, step 1 sorts after the repair | S4, Gates, S3 Claims |
+| Zoom-out m6: removal holes, early `key.id` proof, migration order | Resolved: read rule, G1, step 1 sorts after the repair | S3, Gates, S3 Claims |
+
+## Findings, review round 2
+
+| Finding | Decision | Where |
+|---|---|---|
+| Design R2-B1: auto-reply rows have no message id | D1: S2 is hub and gateway; the auto-reply record carries the id; hub ships first; the 145 rows stay | S2 AS-IS, TO-BE 4 and 5, ship order |
+| Design R2-M1 + zoom-out n4: dev send rule misses polls, reactions, replies | D2: guard at `requireActiveWebListener`; the marker means "answers an inbound message"; reply paths listed | S3 Sends from the dev link |
+| Zoom-out n1: chat ID fix sits in S3 | D3: premise confirmed; option (a), repaired per contact on its next live message | S1 One chat ID per contact |
+| Zoom-out n2: `personal` duplicates `ownerProfileId` | D4: S1 keeps the field the hub already sends; a missing key fails closed | S1 TO-BE |
+| Zoom-out n3 + design R2-m1: read rule order and the phone clause | D5: ships with S3; "and the account ID is the phone number" | S3 read rule |
+| Zoom-out n5: stored `channel` column, personal in channel sync | D6: column kept with its reason; personal applied on read | S3 Claims step 1, Personal |
+| Design R2-m2: third writer of `account_id` | D6: covered by the read rule | S3 Personal |
+| Design R2-m3: `unknown` message id | D7: counts as empty | S2 TO-BE 6 |
+| Design R2-m4: no order between grant and guards | D8: guard build is a precondition of step 4; missing `ownerProfileId` fails closed | S3 Claims step 4, S1 TO-BE |
+| Design R2-m5: three statements | D9: corrected; loop guard stores `fromMe` as outbound | S1 After, S3 Condition 3, S3 Loops |
 
 ## Not covered
 
@@ -465,8 +604,8 @@ re-run.
 
 | # | Question | Pick |
 |---|---|---|
-| N1 | While a number is linked on both gateways, self-chat with the assistant is off on both sides. This is the cost of stopping loops. Accept? | Yes |
-| N2 | While linked, the dev gateway may not send from the number by itself (flows, cron, agent tools, alerts); a person on the DEV build still can. Accept? | Yes |
+| N1 | While a number is linked on both gateways, its own messages are stored but never trigger the assistant. That covers messages typed on the phone and messages sent by the other link. Self-chat with the assistant is off on both sides, and your own group messages do not trigger it. This is the cost of stopping loops. Accept? | Yes |
+| N2 | While linked, a dev gateway does not start a conversation by itself from the number. That covers cron, heartbeat, flows, alerts, and agent tools outside a reply. Replies to incoming messages and a person's sends on the DEV build still go out. Accept? | Yes |
 
 ## Not verified
 
@@ -474,4 +613,8 @@ re-run.
   each production gateway).
 - …663's dev `account_id`.
 - That Baileys delivers the other device's sends as `notify`. The loop guard does not depend on it.
-- `jidToE164` and `isSelfChatMode` in `gw:src/utils.ts`. I did not read them.
+- `isSelfChatMode` in `gw:src/utils.ts`. I did not read it.
+- Whether the S1 `chat_id` update uses an existing index, and whether it needs the message cache
+  bust or the CRM activity rebuild. Both are checked when S1 is specified.
+- Live direct messages whose `@lid` value does not resolve are dropped before access control
+  (`monitor.ts:448-451`). S1 does not change that; how often it happens is not measured.
