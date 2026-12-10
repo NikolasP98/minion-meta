@@ -254,6 +254,7 @@ Smallest first. Each slice is one PR. Proof uses synthetic organisations, a mock
 - **S1 ships to every organisation with the plugin enabled.** Kip confirms with the owner at merge.
 - **S2 changes production for everyone** (FR-10). Faces has two numbers, so a hand-made contact with no history asks which number.
 - **S3 changes production** for the one Base organisation. The limit ignores `ENTITLEMENTS_ENFORCED` because the owner asked for it directly.
+- **The count spans every gateway of the organisation.** A Base organisation with a production number cannot link a separate dev test number; a dev copy (spec 199) does not count and is the way to test on dev.
 - **Other tabs see Sending until their next refresh** (FR-06). The sender's own tab gets the result at once.
 - **`unconfirmed` cannot be retried to the gateway before S4.** Retry returns the stored outcome; “Send again” is a deliberate new message with a warning.
 - **History follows the gateway row.** If a gateway row is replaced, or the lease moves the organisation to another candidate row (`src/server/services/gateway-lease.service.ts:29-32`), old rows stay under the old ID and do not show on the page, and the account list changes. This is the price of “PRD only with PRD”.
@@ -268,6 +269,7 @@ Smallest first. Each slice is one PR. Proof uses synthetic organisations, a mock
 - Ticks, attachments, replies, reactions and typing (slices 8–10).
 - Group chats on the page.
 - Other readers of `messages` that are organisation-wide (`crm-contacts`, `crm-insights`, `brain-corpus` and others). They keep mixing gateways, as today.
+- The gateway logs the full recipient JID on send (`gw:src/web/outbound.ts:97,115-118`); this spec keeps it out of Hub responses and logs only.
 - Gateway-side senders that bypass `channels.send`: flows relay, heartbeat, the forced-logout alert and `send`.
 - The gateway history backfill writing our own sent messages a second time, keyed by WhatsApp ID (unverified).
 - Which organisations should get the page at merge (asked at merge).
