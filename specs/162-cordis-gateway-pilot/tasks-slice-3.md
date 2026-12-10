@@ -25,7 +25,11 @@ All steps use synthetic orgs, fake sockets and isolated state. No production hos
 
 ## Trial
 
-- [ ] T006 **SC-4.** After T003–T005, add the trial harness under `deploy/swarm/crash-trial/` per [quickstart-slice-3.md](quickstart-slice-3.md): a stack derived from the `gateway-default` service with the same `restart_policy`, `update_config`, `stop_grace_period`, healthcheck, host-mode port and state volume; a fake IRC server; an authenticated WS probe; a trial driver. Check free disk first and stop below 40 GB. Run 20 single abrupt exits in a throwaway `docker:dind` container, alternating a fatal-handler crash and `SIGKILL`. Assert per trial: back within 30 s of observed exit; a handler record for handler crashes; a supervisor record (task ID, exit code, timestamp) for `SIGKILL`; no agent-turn replay. Record worst case and each stage. Remove the container and its volumes afterwards and name the `--privileged` use.
+- [ ] T006 **SC-4.** After T003–T005, add the trial harness under `deploy/swarm/crash-trial/` per [quickstart-slice-3.md](quickstart-slice-3.md): a stack derived from the `gateway-default` service with the same `restart_policy`, `update_config`, `stop_grace_period`, healthcheck, host-mode port and state volume; a fake IRC server; an authenticated WS probe; a trial driver. Check free disk first and stop below 40 GB. Run 20 single abrupt exits in a throwaway `docker:dind` container, alternating a fatal-handler crash and `SIGKILL`. Assert per trial: back within 30 s of observed exit; a handler record for handler crashes; a supervisor record (task ID, exit code, timestamp) for `SIGKILL`; no agent-turn replay. Record worst case and each stage. Remove the container and its volumes afterwards and name the `--privileged` use. **Result (10 Dec):**
+  - Run 1, unfixed boot: 0/20 (worst 40.7 s).
+  - T006a below (jiti cache on the state volume), then run 3: 19/20, median 18.8 s, worst 31.4 s.
+  - The miss was a host load spike (1-minute load about 29). Details are in minion-ai #405.
+- [x] T006a **SC-4.** Keep jiti's transpile cache in `<stateDir>/cache/jiti` (`src/plugins/loader.ts`); test `src/plugins/loader.jiti-cache.forks.test.ts`.
 - [ ] T007 **FR-07 / SC-4.** Rebase onto current `DEV`. Run `pnpm tsgo`, both full Linux Node shards in CI on the exact head (`gh workflow run ci.yml --ref <branch>`), then `pnpm build` and `pnpm release:check` and quote its last line. Attach the trial table and links to the draft PR. Do not merge.
 
 ## Dependencies
