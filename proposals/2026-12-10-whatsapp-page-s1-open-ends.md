@@ -1,6 +1,6 @@
 ---
 id: 2026-12-10-whatsapp-page-s1-open-ends
-title: "WhatsApp page S1: open ends — unscoped readers see page sends, account changes show 30 s late, owner questions"
+title: "WhatsApp page S1: open ends — unscoped readers see page sends, account changes show 30 s late, no pending sweeper, S2 account input"
 status: draft
 created: 2026-12-10
 updated: 2026-12-10
@@ -44,16 +44,37 @@ live refresh. Linking or unlinking a number shows on the page (and on the
 call `invalidateTags` from the channel link, unlink and replies-mode writers. Test: a
 replies change followed by a read returns the new set without waiting.
 
-## 3. Owner questions raised during S1 (behaviour kept as the spec wrote it)
+## 3. Owner decisions on the S1 questions (answered 2026-12-10)
 
-- **Plugin switch on replies.** `sendFromPage` checks the per-org WhatsApp plugin switch
-  only for a New-chat send (`to`), as spec contract 2 says. The page and its reads already
-  return 404 when the switch is off. Should a reply (`chatId`) through the API also be
-  refused when the switch is off?
-- **Non-sendable accounts.** `sendFromPage` lets the gateway refuse a send from an account
-  the catalog marks disabled or not linked, instead of refusing it in the hub (the spec lets
-  a Receive-only account send). Should the hub refuse `sendable: false` accounts up front
-  with 403?
+- **Plugin switch on replies: answered, built.** When the WhatsApp plugin is off for the
+  organisation, the page's send is refused for replies too (404 `plugin_disabled`), not
+  only for New chat. "Off means off." The dock and CRM send paths are unchanged (additive
+  rule). Hub #850, `crm-send.service.ts` `sendFromPage`, with a test.
+- **Non-sendable accounts: answered, no code change.** The gateway stays the one that
+  refuses a send from an account the catalog marks `sendable: false`. The hub's account
+  set can be 30 s stale (item 2), so a hub check would wrongly refuse an account that was
+  just linked. The page's note for that refusal (`no_listener`) says the account is not
+  linked or is switched off (hub #851).
+
+## 4. No sweeper for a page send left `pending` (follow-up, not built)
+
+After the gateway accepts a send, `sendFromPage` finalizes the `chat_messages` row. If
+the finalize fails, it now retries once in-process. If both attempts fail, the row stays
+`pending` although the message was delivered, and nothing finalizes it later. The answer
+is 200 with `recorded: false`, so the page shows it sent.
+
+- **Follow-up:** a sweeper that finalizes rows still `pending` more than one minute after
+  their send, or marks them `unconfirmed`.
+- **Site:** `TODO(handoff)` in `src/server/services/crm-send.service.ts` (`sendFromPage`,
+  finalize loop).
+
+## 5. Input for slice S2: replies can leave from the page's account (review m5)
+
+After a page send from account B, a dock or CRM reply on the same chat can leave from B.
+Those paths take the sending account from the chat's latest row, and the page send made
+B the latest. The owner's words for S2: "It should be very clear what account the message
+is being sent from." S2 (CRM timeline account) should show the sending account on the dock
+and CRM reply paths, and should not pick it silently from the latest row.
 
 ## Out of scope
 
@@ -62,5 +83,6 @@ gateway idempotency).
 
 ## Definition of done
 
-Items 1 and 2 have their tests green in hub CI; item 3 has an owner answer recorded here
-and, if it changes behaviour, a hub PR with a test.
+Items 1 and 2 have their tests green in hub CI; item 3 is answered (the reply refusal is
+built in hub #850 with a test); item 4 has a sweeper with a test or a recorded decision not
+to build one; item 5 is carried into the S2 spec.
