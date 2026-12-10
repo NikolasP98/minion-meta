@@ -12,12 +12,16 @@ All steps use synthetic orgs, fake sockets and isolated state. No production hos
 ## Crash record
 
 - [ ] T002 **FR-07 / SC-4.** In `src/events/crash-journal.ts` and a new `crash-journal.test.ts`, add `recordFatalCrash(type, error)`: resolve the state directory, redact message and stack with the default patterns, bound them to 2 KB and 8 KB, add `id` and `pid`, and append one line synchronously. It never throws. Test redaction of a token-shaped string, both bounds, the 1 MB cap, a non-`Error` value and an unwritable directory. Run `pnpm vitest run src/events/crash-journal.test.ts`.
-- [ ] T003 **FR-07 / SC-4.** After T002, call `recordFatalCrash` before `captureError`/`flushSentry`/`process.exit` in `src/index.ts`, `src/cli/run-main.ts` and the three exiting branches of `src/infra/unhandled-rejections.ts`. Leave handled, `AbortError`, billing and transient rejections alone. Extend `src/infra/unhandled-rejections.fatal-detection.test.ts` and `src/cli/run-main.exit.test.ts` to assert one record per exiting branch and none for tolerated rejections. Run the touched test files.
+- [ ] T003 **FR-07 / SC-4.** After T002, call `recordFatalCrash` before `captureError`/`flushSentry`/`process.exit` in `src/index.ts`, `src/cli/run-main.ts` and the three exiting branches of `src/infra/unhandled-rejections.ts`. Leave handled, `AbortError`, billing and transient rejections alone. Extend `src/infra/unhandled-rejections.fatal-detection.test.ts` to assert one record per exiting branch and none for tolerated rejections. The `uncaughtException` handlers are proven by T006, whose gateway runs through `src/cli/run-main.ts`. Run the touched test files.
 
 ## Read once
 
-- [ ] T004 **FR-07 / SC-4.** After T002, change `replayCrashJournal` and its caller in `src/events/emitter.ts` so boot inserts each record with `correlationId = id`, skips ids already in the store, and truncates only after all inserts succeed. Test: crash between insert and truncate does not duplicate; a failed insert leaves the journal intact; a legacy line without `id` still replays. Run `pnpm vitest run src/events/crash-journal.test.ts src/events/emitter.test.ts`.
+- [ ] T004 **FR-07 / SC-4.** After T002, change `replayCrashJournal` and its caller in `src/events/emitter.ts` so boot first claims the journal by renaming it to `crash-journal.jsonl.replaying`, inserts each record with `correlationId = id`, skips ids already in the store, and deletes the claim only after all inserts succeed. Any event name passes through, and a second writer (for example the hang detector's watchdog) appends to a fresh journal meanwhile. Test: crash between insert and delete does not duplicate; a failed insert keeps the claim for the next boot; a record appended during replay is not lost; a legacy line without `id` still replays. Run `pnpm vitest run src/events/crash-journal.test.ts src/events/emitter.test.ts`.
 - [ ] T005 [P] **FR-07 / SC-4.** Add a focused test to `src/agents/in-flight-turns/recovery.test.ts` asserting that a row left by an earlier instance is closed (apology attempted, row deleted) and no agent run is started. Change no runtime code unless the test fails. Run `pnpm vitest run src/agents/in-flight-turns/recovery.test.ts`.
+
+## Outbound work after a container replacement
+
+- [ ] T005a **FR-07 / SC-4.** Prove first, in the T006 replica: leave a delivery-queue recovery lease owned by the running gateway's PID, `SIGKILL` the task, and read the replacement's log. Swarm starts the replacement with the same PID, so `isProcessAlive` in `src/infra/outbound/delivery-queue-files.ts` sees the dead owner as live and recovery fails on every boot. If that is what happens, record the owner's `/proc/<pid>/stat` start time in the lease, and treat a live PID with a different start time as dead, so the existing stale-lease path reclaims it (evidence kept, nothing resent). Leases without a start time keep the PID-only check. Operator inspect and repair in `delivery-queue-operator-support.ts` use the same rule. The `.acquire` gate stays fail-closed. Test in `src/infra/outbound/delivery-queue-lease-identity.test.ts`; run it with the existing `delivery-queue-*` and `outbound.test.ts` files.
 
 ## Trial
 
@@ -26,4 +30,4 @@ All steps use synthetic orgs, fake sockets and isolated state. No production hos
 
 ## Dependencies
 
-`T001 → T002 → (T003 ∥ T004 ∥ T005) → T006 → T007`. SC-4 alone accepts this slice.
+`T001 → T002 → (T003 ∥ T004 ∥ T005) → T005a → T006 → T007`. T005a's proof runs on the T006 replica before its fix; the 20 trials run on the fixed image. SC-4 alone accepts this slice.

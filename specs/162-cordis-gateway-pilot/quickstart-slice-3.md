@@ -15,8 +15,12 @@ Derive the gateway service from `gateway-default` in `deploy/swarm/stack.yml`. K
 Add:
 
 - a fake IRC server service, which logs a timestamp when the gateway registers (the fake channel);
-- a fixture plugin in the state volume that registers one admin-only method which throws on the next tick (the fatal-handler trigger);
+- a fixture plugin in the state volume that registers one method which throws on the next tick (the fatal-handler trigger);
 - a seeded in-flight turn row from an earlier instance (for the no-replay check).
+
+## Delivery-lease probe
+
+Before the 20 trials, run `run-trial.mjs lease`: it writes a recovery lease owned by the running gateway's PID, kills the task with `SIGKILL`, and reads the replacement's log. On the unfixed image the replacement refused it ("Queue lease recovery is held by live pid 52"). On the fixed image the lease must be reclaimed.
 
 ## Trial
 
