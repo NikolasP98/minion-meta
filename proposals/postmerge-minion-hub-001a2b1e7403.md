@@ -40,3 +40,8 @@ The `TODO(handoff)` marker at `src/lib/realtime/org-events.ts` is removed, or in
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/832
 - file: `src/lib/realtime/org-events.ts`
 - checked: 2026-12-10
+
+## Merged from handoff-minion-hub-344912016
+
+Same `TODO(handoff)` marker, reported independently by the handoff-ledger sweep.
+Pinpoint line: https://github.com/NikolasP98/minion_hub/blob/master/src/lib/realtime/org-events.ts#L87

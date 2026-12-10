@@ -48,3 +48,8 @@ Looking at the file to understand why account-scoping matters for these keys:
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/832
 - file: `src/server/services/messages.service.ts`
 - checked: 2026-12-10
+
+## Merged from handoff-minion-hub-3529846721
+
+Same `TODO(handoff)` marker, reported independently by the handoff-ledger sweep.
+Pinpoint line: https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/messages.service.ts#L399

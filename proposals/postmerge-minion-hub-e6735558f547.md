@@ -42,3 +42,8 @@ The incomplete TODO text suggests the original implementer knew these concerns b
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/832
 - file: `src/routes/api/messages/+server.ts`
 - checked: 2026-12-10
+
+## Merged from handoff-minion-hub-2546311279
+
+Same `TODO(handoff)` marker, reported independently by the handoff-ledger sweep.
+Pinpoint line: https://github.com/NikolasP98/minion_hub/blob/master/src/routes/api/messages/+server.ts#L12

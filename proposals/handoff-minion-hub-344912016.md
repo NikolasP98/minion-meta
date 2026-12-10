@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-hub-344912016
 title: Handoff marker — src/lib/realtime/org-events.ts (minion_hub)
-status: draft
+status: merged
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-hub]
 tags: [handoff-sweep]
+merged_into: postmerge-minion-hub-001a2b1e7403
 ---
 
 # Handoff marker — src/lib/realtime/org-events.ts
