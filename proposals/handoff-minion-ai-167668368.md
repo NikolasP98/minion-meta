@@ -27,5 +27,5 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-10)
 
-- `NikolasP98/minion-ai@DEV extensions/flows/src/data-nodes.test.ts:82` — Full Windows CI observed a 15s timeout in this synchronous
-  https://github.com/NikolasP98/minion-ai/blob/DEV/extensions/flows/src/data-nodes.test.ts#L82
+- `NikolasP98/minion-ai@DEV extensions/flows/src/data-nodes.test.ts:108` — Full Windows CI observed a 15s timeout in this synchronous
+  https://github.com/NikolasP98/minion-ai/blob/DEV/extensions/flows/src/data-nodes.test.ts#L108
