@@ -27,5 +27,5 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-10)
 
-- `NikolasP98/minion-ai@DEV src/web/session.ts:90` — qualify retained sockets with one retry scheduler and credential drain.
-  https://github.com/NikolasP98/minion-ai/blob/DEV/src/web/session.ts#L90
+- `NikolasP98/minion-ai@DEV src/web/session.ts:96` — qualify retained sockets with one retry scheduler and credential drain.
+  https://github.com/NikolasP98/minion-ai/blob/DEV/src/web/session.ts#L96
