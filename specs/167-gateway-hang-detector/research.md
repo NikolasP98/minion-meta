@@ -142,7 +142,7 @@ synchronously for tens of seconds; the code read did not settle it.
 | Store | Rows | Expired rows | `SELECT DISTINCT category` | Cleanup `DELETE`s | Load (1 min) |
 |---|---|---|---|---|---|
 | s1 (1 day of backlog) | 2,000,000 (950 MB) | 160,432 | 5.7 s | **208 s** | about 11 |
-| s2 (30 days of backlog) | 2,000,000 (950 MB) | about 1.3 million (estimate) | — | still running after 4 min when this was committed | about 20 |
+| s2 (30 days of backlog) | 2,000,000 (950 MB) | 1,342,393 | 8.6 s | **620 s** | 13–20 |
 
 The workstation was busy while these ran (the real-image trial was loading a 7.5 GB image).
 The numbers are an upper bound for this machine and show the order of magnitude, not a
