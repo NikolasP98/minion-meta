@@ -78,6 +78,15 @@ a process identity. These are the open ends it found and left. Each one has a
   - If it still misses 30 s, the remaining lever is the Swarm `restart_policy.delay` (10 s),
     an owner decision.
 
+## 6. Nothing prunes the jiti cache on the state volume
+
+- **AS-IS.** `<stateDir>/cache/jiti` (about 25 MB, 1,904 files after one boot in the trial) is keyed by absolute source path.
+  - An entry at the same path is overwritten when its content changes.
+  - Files under versioned `node_modules/.pnpm/<pkg>@<version>/` paths get new entries after a dependency bump, and the old ones are never removed. The growth is slow and unbounded.
+- **TO-BE.** The cache holds at most the current image's entries.
+- **DELTA.** Use a per-build subdirectory (`cache/jiti/<version>-<commit>`) and delete its siblings at boot. Cost: the first boot after each deploy is cold (about 31 s); crash restarts stay warm.
+  - Pick: do it when the next dependency bump lands, or at about 100 MB.
+
 ## Out of scope
 
 - Hang detection and repeated crashes; spec 167 covers both.
