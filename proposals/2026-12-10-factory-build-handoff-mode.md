@@ -30,7 +30,7 @@ With `FACTORY_BUILD_MODE=handoff` set on the box:
 
 1. An approved spec, approved any of the three ways, creates no dev run and no container. It gets a durable `ready_to_build` state.
 2. `GET /builds/ready` lists those specs with what a builder needs: spec id, repo id and slug, the pinned `spec_sha` and `spec_commit_sha`, the spec, plan and tasks paths, the next slice, the risk tier and the tags.
-3. `POST /builds/:specId/:specCommitSha` records that the spec was `claimed`, then `built` (with the PR URL) or `failed`. If the same claimant claims again, the call succeeds and changes nothing. A second claimant gets 409.
+3. `POST /builds/:specId/:specCommitSha` records that the spec was `claimed`, then `built` (with the PR URL) or `failed`. If the same claimant claims again, the call succeeds and changes nothing. A second claimant gets 409. After `failed`, the spec can be claimed again at the same commit, so a transient failure does not need a new spec commit. Each attempt is recorded as its own events.
 4. A new scoped token, `FACTORY_BUILD_SECRET`, can call those two routes and no others.
 5. Automerge never merges a PR that a handoff build reported.
 
@@ -48,7 +48,7 @@ Invariants (must NOT change):
 | Approved spec, handoff mode: record a `ready_to_build` lifecycle event instead of inserting a dev run | branch in `queueDevForSpecCore` after the existing approval, repo and manifest gates | `build-handoff.test.ts`: no dev run row, one ready event with the full payload, a second sweep adds nothing |
 | Docker mode unchanged | same branch is never taken | `build-handoff.test.ts`: dev run queued, no handoff. The full runner suite still passes |
 | Builder lists ready specs | `GET /builds/ready` | `build-handoff.test.ts` payload assertion; `index.test.ts` returns 200 |
-| `ready_to_build` → `build_claimed` → `built` or `build_failed` | `POST /builds/:specId/:specCommitSha`, append-only `lifecycle_events` | `build-handoff.test.ts`: same-claimant replay succeeds, a second claim gets 409, `built` needs the claimant and a PR in the spec's repo, nothing changes after `built` |
+| `ready_to_build` → `build_claimed` → `built` or `build_failed`; `build_failed` → `build_claimed` (retry) | `POST /builds/:specId/:specCommitSha`, append-only `lifecycle_events` (`claimed:N`, `built:N`/`failed:N` per attempt) | `build-handoff.test.ts`: same-claimant replay succeeds, a second claim gets 409 while claimed, `built` needs the current claimant and a PR in the spec's repo, a failed binding is re-claimable at the same commit, nothing changes after `built` |
 | Scoped token reaches only the two routes | auth middleware, `BUILD_ROUTES` | `index.test.ts`: 14 other routes return 401; hook and unstick tokens cannot reach `/builds/ready` |
 | Automerge skips handoff PRs | `isHandoffBuildPr` guard in `automerge.sweep` | `automerge.test.ts`: an eligible green run whose PR was reported `built` is not merged, and the test fails if the guard is removed |
 | Unknown mode value refuses boot | `index.ts` startup check | `startup-secrets.test.ts` |
@@ -64,9 +64,8 @@ Invariants (must NOT change):
 ## Out of scope
 
 - Factory starting Orca sessions itself. Kip polls `/builds/ready` for now.
-- Retrying a `failed` build at the same spec commit. To retry, re-approve the spec at a new commit.
 - Detached lineage runs (`FACTORY_LINEAGE_ORCHESTRATOR_V1`). In handoff mode these fail with "lineage dev run was not created" instead of starting Docker.
-- Manual admin `POST /runs`, requeue and auto-fix runs. These stay Docker, because they are explicit operator actions.
+- Manual admin `POST /runs`, requeue and auto-fix runs. These stay Docker for now (Kip's review of #204). The factory README says so.
 - The minion-base `/dispatch` page and per-person auth.
 
 ## Stage note
