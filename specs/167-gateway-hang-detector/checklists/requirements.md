@@ -1,6 +1,6 @@
 # Specification quality checklist
 
-**Created** 2026-12-09 · **Revised** 2026-12-10 (review rounds 1 and 2) · **Feature** [Detect and replace a frozen gateway](../spec.md)
+**Created** 2026-12-09 · **Revised** 2026-12-10 (review rounds 1–3) · **Feature** [Detect and replace a frozen gateway](../spec.md)
 
 ## Content and scope
 
@@ -15,4 +15,4 @@
 - [x] Owner questions are decisions only; the threshold is a data rule (P3).
 - [x] Independent design review round 2 answered: one ship rule with no waiver (P1, P2, P3 boot-window read), P2 closed in code by a separate Whisper pull request, FR-A3 as an owner-approved runbook.
 - [x] Owner questions cut to three; the production read and the crash behaviour are not questions.
-- [ ] Independent review round 3 of Part A. Pending; it authorizes no plan, tasks or gateway code.
+- [x] Independent review round 3 answered: P2 is the child-process list alone (the Whisper module is unreachable), P1 has an exit test and references, the runbook has a lock, a failure branch and an upstream undo, SC-A pins the restart policy and a 40 s lower bound.

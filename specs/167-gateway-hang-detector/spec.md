@@ -37,10 +37,10 @@ Gateway links are pinned to `minion-ai` commit [`709e0ea84ca1`](https://github.c
 | The Protopi dev gateway's compose file is owned by the host. It sets `init: true`, `restart: unless-stopped` and `network_mode: host`, and it does not override the health check or stop grace. | Read-only read of `/home/minion/dev/docker-compose.yml` on 10 Dec (lines 13–37, lifecycle keys only). CI does not copy it ([`deploy-production.yml` L328–L331](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/.github/workflows/deploy-production.yml#L328-L331)). | The image's HTTP check applies. A frozen dev gateway turns **unhealthy and keeps running**. |
 | SIGTERM runs a JavaScript handler. The 12 s forced exit is a JavaScript timer. | [`run-loop.ts` L75–L86, L193–L198](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/cli/gateway-cli/run-loop.ts#L75-L86); [`server-owned-resources.ts` L5](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-owned-resources.ts#L5) | Neither runs on a frozen loop, so a runtime stop waits the full grace before SIGKILL. Spec 166 raises the shutdown ceiling to 35 s, with a 40 s Compose grace (gateway draft [#399](https://github.com/NikolasP98/minion-ai/pull/399)). |
 | In Swarm, node is PID 1: the entrypoint chain `exec`s through `gosu`, with no init process. | [`gateway-entrypoint.sh` L60](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/gateway-entrypoint.sh#L60), [`docker/entrypoint.sh` L105–L109](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/docker/entrypoint.sh#L105-L109) | The kernel ignores a SIGKILL that a namespace's PID 1 sends to itself. In a local experiment in `node:22-bookworm`, a watchdog thread tried 14 times to kill PID 1, and the process survived. With `--init`, node was PID 7 and exited with code 137. |
-| An event-loop delay monitor exists, and it only reports. Every 5 min it emits a `gateway.perf_snapshot` event (category `gateway`) that holds `eventLoopDelayMs.max`. Windows with no requests and a max under 100 ms are skipped. A stop never emits the partial window. | [`gateway-request-metrics.ts` L41, L164–L170, L213–L222](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/gateway-request-metrics.ts#L164-L170); started at [`server.impl.ts` L931](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server.impl.ts#L931) | A block that ended in a restart or a kill is missing from the data. |
+| An event-loop delay monitor exists, and it only reports. Every 5 min it emits a `gateway.perf_snapshot` event (category `gateway`) that holds `eventLoopDelayMs.max`. Windows with no requests and a max under 100 ms are skipped. A stop never emits the partial window. The monitor starts before the port listens. | [`gateway-request-metrics.ts` L41, L164–L170, L213–L222](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/gateway-request-metrics.ts#L164-L170); started at [`server.impl.ts` L931](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server.impl.ts#L931), before `listen()` at [L1923](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server.impl.ts#L1923). `gateway.started` is emitted once the sidecars have started ([`server-startup.ts` L437–L444](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-startup.ts#L437-L444)). | A block that ended in a restart or a kill is missing from the data. The first window after a boot mixes pauses from before and after the port listened. |
 | By default, `gateway` events are kept for 60 days. `reliability.perf` defaults to the last 24 h and returns at most 5000 rows, newest first. | [`hub-metrics-config.ts` L47–L53](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/hub-metrics-config.ts#L47-L53); [`reliability.ts` L275–L297](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-methods/reliability.ts#L275-L297); [`store.ts` L261–L264](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/events/store.ts#L261-L264) | 5000 rows cover about 17 days, so one read cannot cover the retained window. |
 | The only ready signal fires when the port starts listening. Deferred initializers run after that signal: <ul><li>the event system, journal replay and synchronous retention cleanup ([`server.impl.ts` L1137–L1146](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server.impl.ts#L1137-L1146), [`emitter.ts` L262](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/events/emitter.ts#L262))</li><li>delivery recovery ([`server.impl.ts` L1472–L1488](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server.impl.ts#L1472-L1488))</li><li>channel start and turn recovery ([`server-startup.ts` L344–L362](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-startup.ts#L344-L362))</li><li>a network update check ([`server-post-listen-lifecycle.ts` L59–L73](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-post-listen-lifecycle.ts#L59-L73))</li></ul> | [`server-runtime-state.ts` L337](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-runtime-state.ts#L337). Initializers carry a `settled` flag. Only the shutdown drain reads it ([`server-owned-resources.ts` L618–L638](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-owned-resources.ts#L618-L638)). | Start-up blocks happen after `/health` already answers 200. |
-| Local Whisper transcription blocks the loop for up to 120 s. | `spawnSync` with `timeout: 120_000` inside an `async` function ([`voice-transcription.ts` L160–L184](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/media/voice-transcription.ts#L160-L184)), used for provider `whisper-local` ([L94–L95](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/media/voice-transcription.ts#L94-L95)) | This legitimate block is longer than any useful threshold. |
+| `src/media/voice-transcription.ts` has a `spawnSync` with a 120 s timeout ([L180–L184](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/media/voice-transcription.ts#L180-L184)). Its only importer is its own test, which imports two pure helpers. Live audio goes through `runner.entries.ts`, which uses the asynchronous `runExec` ([L17](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/media-understanding/runner.entries.ts#L17), [L571](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/media-understanding/runner.entries.ts#L571)). | Repository-wide search of `.ts`, `.js` and `.json` outside `node_modules` at the pinned commit | The 120 s block is unreachable. Removing the module is a tidy-up, not a gate. |
 
 **Nothing replaces a frozen gateway today.** In production, the TCP check detects nothing. Where the image's HTTP check applies, as on Protopi, it marks the gateway unhealthy. Compose does not act on that status.
 
@@ -48,7 +48,12 @@ Gateway links are pinned to `minion-ai` commit [`709e0ea84ca1`](https://github.c
 
 Parts A and B both end in SIGKILL. Under the current code, every kill behaves like a crash, as spec 162 decided. Each chat with a turn in flight gets an apology, at most twice in total. Nothing is replayed or resent.
 
-**P1 · Delivery leases survive a container change.** Owner: the crash-recovery work (spec 162 slice 3). Spec 162 FR-07 does not name this item. It is tracked on the crash-recovery work. That worker has the finding, with the instruction to show it with one container kill and to fix lease ownership inside that slice. This spec does not design the fix.
+**P1 · Delivery leases survive a container change.** Owner: the crash-recovery work (spec 162 slice 3). Spec 162 FR-07 does not name this item. It is tracked as task T005a in [minion-meta #1260](https://github.com/NikolasP98/minion-meta/pull/1260) (`specs/162-cordis-gateway-pilot/tasks-slice-3.md`). That worker reproduced it on a Swarm copy ("Queue lease recovery is held by live pid 52"). The fix is on draft [minion-ai #405](https://github.com/NikolasP98/minion-ai/pull/405), commit [`7eca418e4f2`](https://github.com/NikolasP98/minion-ai/commit/7eca418e4f2): the lease records the owner's process start time. This spec does not design the fix.
+
+**P1 is closed when** both hold on the merged fix:
+
+- after a container kill with an entry in flight, the next boot reports that entry `uncertain`;
+- a kill inside the 60 s recovery window does not stall the boot after it.
 
 The finding:
 
@@ -59,20 +64,28 @@ The finding:
 
 The failure is closed: nothing is sent twice, but deliveries stall. A crash has the same effect today.
 
-**P2 · No known legitimate block reaches the kill window.** Owner: this slice. It has two parts.
+**P2 · Blocker list.** Owner: this slice. P2 is a list of the synchronous child-process calls (`spawnSync`, `execSync`, `execFileSync`, and the same functions passed in as defaults) reachable from gateway runtime paths. Each entry gives the call's bound and whether it is reachable on Linux in a container. The list is committed in `specs/167-gateway-hang-detector/` before the Part A pull request merges. **P2 closes on the list alone:** every reachable call is bounded below 20 s, or it is moved off the loop in its own gateway pull request. Pauses in P3's production numbers that no listed call explains name no call to move. They go to the owner as a decision at merge time (see P3).
 
-- **P2a · Local Whisper moves off the main loop.** This is a separate, small gateway pull request, merged before the Part A pull request. In `transcribeViaLocal`, replace `spawnSync` with the asynchronous `execFile` from `node:child_process`. Keep these unchanged: the argument array, the 120 s timeout with a kill on timeout, `stdout` only, and the result and error handling. The function is already `async`, so its callers do not change. Proof is a focused vitest. A fake `whisper` binary sleeps for 2 s, and a 100 ms main-loop timer fires at least 10 times while it runs. A second fake binary outlives the timeout and yields `undefined`, with the existing warning.
-- **P2b · Blocker list.** Grep for `spawnSync`, `execSync`, `execFileSync` and other `*Sync` process or I/O calls reachable from gateway runtime paths. Record each call's bound. Any call that can block for 20 s or more is moved off the loop before the Part A pull request merges. The list is committed with the P2a pull request. Known so far:
-  - `restart.ts` is bounded at 2 s ([`restart.ts` L14](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/infra/restart.ts#L14)).
-  - The calls in `os-summary.ts` and `system-presence.ts` run only on macOS.
-  - `cli-credentials.ts`, `chrome.executables.ts` and `shell-env.ts` are still to be classified.
+At the pinned commit there are 16 direct calls in 11 non-test files under `src/`, plus 2 files that take the function as an injectable default. Starting state:
+
+| File | Bound | Note |
+| --- | --- | --- |
+| `media/voice-transcription.ts` L180 | 120 s | Unreachable: no importer (as-is table). |
+| `agents/runtime-utils/date-time.ts` [L99, L116](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/agents/runtime-utils/date-time.ts#L96-L125) | 0.5 s, 1 s | macOS and Windows branches only. |
+| `platform/daemon/program-args.ts` [L151–L156](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/platform/daemon/program-args.ts#L151-L156) | none (`which`) | Reachability to classify. |
+| `infra/restart.ts` L256, L265, L291 | 2 s ([L14](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/infra/restart.ts#L14)) | `systemctl`, `launchctl`. |
+| `infra/os-summary.ts` L16, `infra/system-presence.ts` L58, L67 | none | macOS only. |
+| `browser/chrome.executables.ts` L104 | 1.2 s default | Reachability to classify. |
+| `cli/ports.ts` L36, `cli/dns-cli.ts` L16, L44, `cli/update-cli/shared.ts` L265, `cli/commands/doctor/doctor-completion.ts` L31 | mostly none | CLI commands; reachability from the gateway to classify. |
+| `agents/cli-runner/cli-credentials.ts` (injected default) | 5 s | macOS keychain. |
+| `infra/shell-env.ts` (injected default) | configured timeout | Reachability and bound to classify. |
 
 **P3 · Blocks from production data.** The coordinator has asked the owner for a read-only production read. The read covers each production gateway's `gateway.perf_snapshot` events, through `reliability.perf`.
 
 - **Paged reads.** Use consecutive `since`/`until` windows of 7 days over the full retained range, 60 days unless configured otherwise. If a window returns 5000 rows, halve it and read again.
-- **Boot-window read (a Part A gate).** For each boot, read the snapshots in the first 10 min after it. Take the boot times from Swarm task history (`docker service ps`, read-only). Part A does not merge while any boot window shows an `eventLoopDelayMs.max` of 20 s or more, unless P2 has removed its cause. The start period does not protect these blocks (FR-A1).
-- **Steady state.** Any block of 20 s or more, at any time, joins the P2b list.
-- **Part B threshold.** It is the larger of 30 s and twice the longest block observed. Blocks that P2 removed are excluded.
+- **Boot-window read (a Part A gate).** Take boot times from the `gateway.started` events (category `gateway`, read with `reliability.events` over the same paged windows). For each boot, the boot window is the snapshot that contains `gateway.started` and the one after it. The gate fails on any `eventLoopDelayMs.max` of **20 s or more in a boot window, unless it is shown to be before the port listened.** The monitor starts before `listen()`, and the start period does cover the time before the first 200 (FR-A1).
+- **Unattributed pauses.** A pause of 20 s or more, at boot or later, that no P2 entry explains names no call to move. Each one goes to the owner as a decision at merge time: accept the risk of a kill, or hold Part A while it is traced.
+- **Part B threshold.** It is the larger of 30 s and twice the longest block observed.
 - **The gap.** A block that ended in a restart or a kill is missing, because the partial window is never emitted. The read is therefore a lower bound. It also cannot show the block that ended the last boot.
 
 ### Ship rule
@@ -100,27 +113,42 @@ Keep an explicit override rather than deleting the stanza. Docker inherits healt
 
 **FR-A2 · Stop grace of 40 s in Swarm.** Cut `stop_grace_period` from 2 min to 40 s in both services. That matches the Compose value in gateway #399 and covers spec 166's 35 s WhatsApp shutdown ceiling. A frozen gateway waits the whole grace.
 
-**FR-A3 · Production rollout runbook.** The owner runs this, or someone the owner names. It runs only on the owner's explicit approval, given at that time. No agent runs it on its own. Run it on the Swarm host from `deploy/swarm/`.
+**FR-A3 · Production rollout runbook.** The owner runs this, or someone the owner names. It runs only on the owner's explicit approval, given at that time. No agent runs it on its own.
 
-1. **Preconditions.**
-   - The ship rule holds, and the Part A pull request is merged and checked out on the host.
-   - `sudo ./slot-switch.sh status` shows every tenant active on slot a. If any tenant is on slot b, stop: fold back first, as [`README.md` L146–L152](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/README.md#L146-L152) describes.
+**Where the files live.** The scripts default to `/opt/minion-swarm` for state, the lock and secrets ([`slot-switch.sh` L24–L26](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/slot-switch.sh#L24-L26), [`runtime-env.sh` L5](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/runtime-env.sh#L5)). `update-controller.sh` and `deploy.sh` work from the directory they sit in ([`update-controller.sh` L7–L9](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/update-controller.sh#L7-L9), [`deploy.sh` L4–L6](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/deploy.sh#L4-L6)). CI installs only `update-controller.sh` ([`deploy-production.yml` L536–L547](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/.github/workflows/deploy-production.yml#L536-L547)). `stack.yml` and `gateway-entrypoint.sh` reach that directory by copy from a merged checkout. Below, *the host directory* is the directory that holds `deploy.sh`. The runbook names it before step 1.
+
+1. **Preconditions.** If any of these fails, stop.
+   - The ship rule holds, and the Part A pull request is merged upstream.
+   - The host directory's `stack.yml` and `gateway-entrypoint.sh` differ from the last applied copies by Part A alone. Compare them with the repository at the commit before Part A. The entrypoint is a Swarm config ([`stack.yml` L222–L224](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/stack.yml#L222-L224)), so any other edit to it would also be applied.
    - `current-image` equals the image both slot-a services run, and the runtime env files match the secrets in use. Then `deploy.sh` changes only the health check and the grace.
+   - `sudo ./slot-switch.sh status` shows every tenant active on slot a. If any tenant is on slot b, fold back first, as [`README.md` L146–L152](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/README.md#L146-L152) describes.
+   - No controller run is in flight. Steps 4 and 5 run under the shared lock, the same lock that `update-controller.sh` and `slot-switch.sh` take ([`update-controller.sh` L398–L401](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/update-controller.sh#L398-L401), [`slot-switch.sh` L72–L76](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/slot-switch.sh#L72-L76)). `deploy.sh` holds it with `sudo flock -n <state dir>/update.lock ./deploy.sh`. `slot-switch.sh` takes the lock itself, so step 5 runs after `deploy.sh` exits.
    - The time suits both tenants. `deploy.sh` restarts both together, `default` and `faces`.
-2. **Plain-HTTP pre-flight.** Run `curl -fsS -m 4 http://127.0.0.1:18789/health` and `curl -fsS -m 4 http://127.0.0.1:18790/health` on the host. Both must print a 200 JSON body. If either fails, or the server speaks TLS, stop: FR-A1's probe would mark a healthy gateway unhealthy.
-3. **Record the before state.** For each of the four services (`minion_gateway-default`, `minion_gateway-faces`, and each one's `-b` slot if it exists), run `docker service inspect --format '{{json .Spec.TaskTemplate.ContainerSpec.Healthcheck}} {{.Spec.TaskTemplate.ContainerSpec.StopGracePeriod}}'`. Note each `-b` slot's image from `status`.
-4. **Apply.** Run `sudo ./deploy.sh`. Wait until both slot-a services report a healthy running task (`docker service ps`), and both pre-flight URLs answer 200.
+2. **Pre-flight on the running image.** For each tenant, run `docker exec <task container> curl -fsS -m 4 -o /dev/null http://127.0.0.1:18789/health`. Inside each container the port is 18789. The command must exit 0. One command tests curl, the container user, the port and plain HTTP on the running image. If it fails, stop: FR-A1's probe would mark a healthy gateway unhealthy.
+3. **Record the before state.** Each service is `minion_gateway-default`, `minion_gateway-faces`, or a `-b` slot of either. For each service that exists, run `docker service inspect --format '{{json .Spec.TaskTemplate.ContainerSpec.Healthcheck}} {{json .Spec.TaskTemplate.ContainerSpec.StopGracePeriod}}'`. Note each `-b` slot's image from `status`.
+4. **Apply.** Run `deploy.sh` under the lock (step 1). Then, for both slot-a services, within **10 min**:
+   - the update state is `completed` (`docker service inspect --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{else}}none{{end}}'`, as [`update-controller.sh` L140–L142](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/update-controller.sh#L140-L142) reads it);
+   - one running task is `healthy`, and step 2 passes on it;
+   - the step 3 command shows the new values.
+
+   If any of these is not true in 10 min, go to step 7. Do not go on to step 5.
 5. **Re-prepare parked slots.** For each tenant with a `-b` service, run `sudo ./slot-switch.sh prepare <tenant> <that slot's current image>`. The parked slot then clones the new check and grace. The rollback target keeps its image.
-6. **Check all slots.** Repeat step 3. All four services must show the FR-A1 test, interval, timeout, start period and retries, and a 40 s grace (`40000000000` ns).
+6. **Check all slots.** Repeat step 3. Every service must show the FR-A1 test, interval, timeout, start period and retries, and a grace of `40000000000` (ns).
 7. **Undo.**
-   - Restore the previous `stack.yml`, for example with `git revert` of the Part A commit on the host checkout.
-   - Run steps 1 to 6 again with the old values expected.
-   - A `slot-switch.sh rollback` is not an undo of this change. It only swaps images, and after step 5 both slots carry the new check.
+   - Merge a revert of the Part A pull request upstream. A revert made only on the host is overwritten by the next copy from the repository.
+   - Copy the reverted files into the host directory.
+   - Run steps 1 to 6 again, with the old values expected.
+   - `slot-switch.sh rollback` is not an undo of this change. It only swaps images, and after step 5 both slots carry the new check.
+
+**Later `stack.yml` edits.** Part B adds two more edits: `init: true` and `MINION_HANG_WATCHDOG`. Each needs its own run of this runbook.
 
 **Consequences the owner accepts with Part A** (owner question 3):
 
 - **Slow is treated as frozen.** Swarm replaces any gateway that misses three consecutive probes, about 32–42 s without an answer, even if its loop still turns.
-- **Start-up blocks.** Any start-up block of 32 s or more after the first 200 is killed. The P3 boot-window read and P2 keep known causes out.
+- **Start-up blocks.** Any start-up block of 32 s or more after the first 200 is killed. The P3 boot-window read keeps known cases out.
+- **A config error can become a kill.** Every HTTP request, `/health` included, first calls `loadConfig()` ([`server-http.ts` L687](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-http.ts#L687)). An error it rethrows becomes a 500 ([L911–L914](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/gateway/server-core/server-http.ts#L911-L914)); a duplicate agent directory, for example, is rethrown ([`io.ts` L734–L737](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/config/io.ts#L734-L737)). Today that gateway keeps serving whatever does not need the config. Under Part A, three such 500s replace it.
+- **A false kill during a release fails the release.** A release runs `docker service update` with a 2 min monitor and a rollback or pause on failure ([`update-controller.sh` L338–L366](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/update-controller.sh#L338-L366)). An unhealthy kill inside that window counts as a failed update.
+- **A repeating kill loops without end.** `restart_policy` allows 3 attempts per 2 min window ([`stack.yml` L79–L83](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/stack.yml#L79-L83)). Each cycle takes about 82–92 s plus boot, so a window never holds 3 attempts. The cap never trips, and nothing stops a gateway that is killed every cycle.
 - **Record.** Only the runtime records the event: Swarm task history and `docker inspect`. The task-history wording for an unhealthy kill was not verified. There is no in-gateway record.
 - **Compose.** Unchanged. Protopi turns unhealthy and keeps running.
 
@@ -153,7 +181,7 @@ Part B is built only if the owner's answer to question 1 or 2 needs it. It requi
 - **Inspector.** If the inspector is enabled at arm time, the watchdog does not arm. That covers `inspector.url()` returning a URL, or `--inspect*` in `process.execArgv` or `NODE_OPTIONS`. The gateway logs that it is unarmed.
 - **Repeat kills.** The effective mode is `record` while less than 10 min have passed since the last kill. The time comes from the hang state file (FR-B5), by wall clock. A last-kill time in the future counts as now. When the 10 min pass in a running, armed process, the watchdog switches itself to `kill` and logs the change. Swarm's cap of 3 restarts per 2 min therefore cannot turn a repeated false kill into a stopped service.
 
-**FR-B4 · Kill as a crash.** At the threshold, the watchdog writes its record (FR-B5) within a 1 s limit, then sends SIGKILL to the process. The process exits with code 137, the runtime restarts it, and recovery follows the crash path. Node must not be PID 1, so add `init: true` to both Swarm services, as Compose already has it. A Swarm replica trial confirms that `docker stack deploy` honours `init: true` on the engine in use.
+**FR-B4 · Kill as a crash.** At the threshold, the watchdog writes its record (FR-B5) within a 1 s limit, then sends SIGKILL to the process. The process exits with code 137, the runtime restarts it, and recovery follows the crash path. Node must not be PID 1, so add `init: true` to both Swarm services, as Compose already has it. A Swarm replica trial confirms that `docker stack deploy` honours `init: true` on the engine in use. `init: true` and `MINION_HANG_WATCHDOG` are further `stack.yml` edits, and each needs its own run of the FR-A3 runbook.
 
 **FR-B5 · Hang journal and hang state.**
 
@@ -171,7 +199,7 @@ Part B is built only if the owner's answer to question 1 or 2 needs it. It requi
 - **Why not the crash replay.** The current crash replay reads the file, then truncates it ([`crash-journal.ts` L85, L97](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/events/crash-journal.ts#L85)). It forces `crash`/`critical` ([`emitter.ts` L229–L231](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/events/emitter.ts#L229-L231)). It inserts without a broadcast: only `emitEvent` broadcasts ([`emitter.ts` L131–L137](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/events/emitter.ts#L131-L137)). FR-B5 avoids all three.
 - A record-mode entry shows after the next boot, not live.
 
-**False-positive example.** A gateway configured with `whisper-local` transcribes a long voice note. Today `spawnSync` blocks the loop for up to 120 s. Part A kills that working gateway at 32–42 s, and Part B at a 30 s threshold would kill it sooner. P2a removes the block before either part can kill.
+**False-positive example.** None is known. The one candidate in the code is the synchronous event-retention cleanup that runs after ready ([`emitter.ts` L262](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/src/events/emitter.ts#L262)). On a large event store, it could pause a working gateway long enough for Part A to kill it at boot. Its duration has not been measured, and the P3 boot-window read is what shows it.
 
 ## How the designs compare
 
@@ -180,7 +208,7 @@ These are estimates from configuration, not measurements. Swarm adds a 10 s rest
 | Design | Gateway code | Freeze to SIGKILL (Swarm) | New container starts (Swarm) | Answering again (Swarm) | Dev gateway (Compose) | In-gateway record | Whole-process stop |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Today (TCP check, 2 min grace) | — | never | never | never | marked unhealthy | no | not detected |
-| **A** · HTTP check 10/5/3, 40 s grace | none in the Part A pull request. Prerequisite: the separate P2a pull request | about 72–82 s | about 82–92 s | about 82–92 s + boot | marked unhealthy, not replaced | no | replaced |
+| **A** · HTTP check 10/5/3, 40 s grace | none | about 72–82 s | about 82–92 s | about 82–92 s + boot | marked unhealthy, not replaced | no | replaced |
 | **A + B** · watchdog at 30 s | thread, mode, journal, state file | about 30–31 s | about 41–42 s | about 41–42 s + boot | replaced (with `kill` set there) | yes | replaced by A |
 | C · probe script kills node after N failures | image script only | about 32–42 s | about 42–52 s | about 42–52 s + boot | replaced | no | replaced |
 
@@ -209,13 +237,22 @@ All proof uses synthetic orgs, fake channel sockets, fixture state directories a
 
 **SC-A · Part A on a local single-node Swarm.** It uses a reduced stack, because the real `stack.yml` cannot run off the host. Its entrypoint needs a digest-pinned `MINION_IMAGE_REF` and the runtime secret ([`gateway-entrypoint.sh` L10–L20](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/gateway-entrypoint.sh#L10-L20)). The stack also needs host binds, a node label, an external network and volumes ([`stack.yml` L44–L50](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/stack.yml#L44-L50), [L194–L224](https://github.com/NikolasP98/minion-ai/blob/709e0ea84ca1443c94ad3ea934efe51864268c98/deploy/swarm/stack.yml#L194-L224)).
 
-- **Static check.** A focused test in the Part A pull request parses `stack.yml`. It asserts that both gateway services have the fixture's health check (test, interval, timeout, start period, retries) and its `stop_grace_period`, field for field. The shipped text is then what the fixture ran.
-- **Fixture service.** A small HTTP server with a busy loop triggered by a file, under the FR-A1/FR-A2 health check and grace.
+- **Where it lives.** Both pieces live in `minion-ai`, next to `stack.yml`.
+  - **Static check:** `test/ci/gateway-stack-healthcheck.test.ts`. It runs in the `test/ci/` gate and follows the precedent of `test/ci/brain-vector-idle-poll.test.ts`, which already reads a stack file.
+  - **Fixture and runner:** `deploy/swarm/hang-fixture/`, run by hand on a workstation, not in CI. The plan may rename either path but keeps the repository.
+- **Static check.** The test parses `stack.yml` with the `yaml` dependency. It asserts that both gateway services equal the reduced stack, field for field:
+  - the health check: test, interval, timeout, start period and retries;
+  - `stop_grace_period`;
+  - `restart_policy`: condition, delay, max attempts and window.
+
+  The shipped text is then what the fixture ran.
+- **Fixture service.** A small node HTTP server with a busy loop triggered by a file. It runs as PID 1 with no init and has a JavaScript SIGTERM handler, as the gateway does. It logs a timestamp when the busy loop starts, and that log line is the freeze time. It runs under the FR-A1 health check, the FR-A2 grace and the production `restart_policy`.
 - **Fixture runs.** Run 3 freezes and 1 SIGSTOP. Every run must pass:
   - the container is replaced;
   - the new container's `StartedAt` is after the old one's `FinishedAt`;
+  - the old container exits with code 137, and its SIGKILL comes **no earlier than 40 s** after `unhealthy`;
   - the times from freeze to `unhealthy`, to SIGKILL and to new `StartedAt` are recorded;
-  - the time from freeze until the new fixture answers `/health` is **at most 100 s**.
+  - the time from freeze until the new fixture answers `/health` is **at most 100 s**. That is 42 s of probes, 40 s of grace and the 10 s restart delay, plus an 8 s allowance for exit, scheduling and fixture start.
 - **Real image.** Run the gateway image once with a synthetic token:
   - measure boot as container start to the first answered authenticated RPC;
   - check that the gateway reaches `healthy`;
@@ -240,7 +277,7 @@ These times do not change spec 162's 30 s gate, which covers crashes only.
 ## Order of work
 
 1. **Prerequisites.**
-   - P2a (Whisper pull request) and P2b (blocker list): this slice.
+   - P2 (the blocker list): this slice.
    - P1: the crash-recovery work.
    - P3 read: the owner, already asked.
 2. **Part A pull request.** Planning, the fixture, the static check and SC-A may start now. Merge follows the [ship rule](#ship-rule).
@@ -249,7 +286,7 @@ These times do not change spec 162's 30 s gate, which covers crashes only.
 
 ## What it does not do
 
-- It does not recover a gateway that never finishes starting. It does not keep restarting after Swarm's 3-attempt cap, and it raises no alert when Swarm gives up.
+- It does not recover a gateway that never finishes starting. It raises no alert on a repeating kill, which loops without end (Part A consequences).
 - It does not detect a slow gateway as such, a stuck channel socket, or a stuck turn while the loop still turns.
 - It does not capture the frozen thread's JavaScript stack.
 - It does not add a state-volume lock or a Docker-socket actor.
@@ -259,7 +296,7 @@ These times do not change spec 162's 30 s gate, which covers crashes only.
 
 1. **Recovery target for a frozen production gateway, measured to answering again.** Pick: **Part A's figure: about 82–92 s plus boot, which SC-A measures.** It needs no gateway code, and it also covers a stopped process. Part B is worth its code only if the target is under about 45 s plus boot.
 2. **Must the dev gateway on Compose replace itself?** Pick: **no.** It is a live home server running the pilot. Its unhealthy status is visible, and replacement would need Part B or option C.
-3. **Is a gateway that answers no probe for about 32–42 s replaced, even if it is only slow?** Pick: **yes, once P2 holds and the P3 boot-window read passes.** A gateway that is silent that long already fails every client.
+3. **Is a gateway that answers no probe for about 32–42 s replaced, even if it is only slow?** Pick: **yes, once the [ship rule](#ship-rule) holds: P1, P2 and the P3 boot-window read.** A gateway that is silent that long already fails every client.
 
 ## Not verified
 
@@ -268,7 +305,9 @@ These times do not change spec 162's 30 s gate, which covers crashes only.
 - The exact Swarm task-history wording for an unhealthy kill.
 - That `docker stack deploy` honours `init: true` (SC-B2).
 - Production event retention. The 60-day default applies unless configured otherwise.
-- That production serves plain HTTP on 18789 and 18790 (FR-A3 step 2).
+- That production serves plain HTTP on 18789 (FR-A3 step 2).
+- Where `update-controller.sh` sits on the host. Both scripts share one lock file only if it sits in `/opt/minion-swarm` (FR-A3 step 1).
+- That Swarm's `max_attempts` counts unhealthy kills and how its window behaves at an 82–92 s cycle. The never-tripping cap is read from configuration.
 - Boot time to answering again (SC-A).
 - Inbound redelivery after a restart.
 - Protopi's compose file, which was read for lifecycle keys only.
