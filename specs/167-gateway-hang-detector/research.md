@@ -92,6 +92,13 @@ limit. One of them runs by default: the first agent `exec` tool call on the gate
 reads `PATH` from a login shell. P2 closes once production's values for those two settings
 are known.
 
+**Production read 2 (10 Dec, server bot, owner-approved).** `MINION_SHELL_ENV_TIMEOUT_MS`
+is unset in both running containers, and `env.shellEnv` is absent from both configs. Both
+calls therefore use the 15 s default (`src/infra/shell-env.ts:4`, `resolveShellEnvFallbackTimeoutMs`
+L127–L134; unchanged at DEV). A 15 s block fails at most 2 of the 3 probes Part A needs
+(R5.10). **P2 is closed.** The read did not report `MINION_LOAD_SHELL_ENV`. That variable
+only decides whether the config fallback runs at all; when it runs, the limit is still 15 s.
+
 ## R5 · The boot-window gate (P3) and the 6 Dec faces boot
 
 **Decision.** The gate does not pass, and the 6 Dec pause cannot be explained from code
@@ -218,6 +225,128 @@ L349–L350 at `b350cec39a3d`) replaced the task. This is a hypothesis, not a fi
 --no-trunc` row (current state, error), the update controller's log or status file for
 6 Dec 19:30–19:40Z, and the dockerd journal lines for that container from 19:34Z to 19:36Z.
 
+### R5.7 · Production event stores (T016) and what the boot cleanup costs there
+
+Production read 2 (server bot, 10 Dec, read from copies): gateway-default `events.db` is
+65.9 MB with 26,626 rows; gateway-faces is 15.0 MB with 17,350 rows. The bot reads the
+file size as mostly free pages that were never vacuumed (about 2.5 kB per row).
+
+**Measured on a fixture.** I built a synthetic store with gateway-default's per-category
+counts (38.8 MB, 26,626 rows), with the old rows spread over 30–90 days so that some
+`gateway` rows pass their 60-day retention. Node 22.23.1, load 4.5:
+- DEV code: deleted 4,530 rows in 0.2 s; the longest loop stall was 0.23 s.
+- minion-ai #412: same rows in 0.3 s; the longest stall was 0.07 s.
+
+So in production today the boot cleanup is a sub-second item. It does not explain the
+4.2–15.3 s boot pauses on gateway-default (R5.4) or the 37.4 s on faces (R5.9), and #412
+changes nothing measurable there. #412 protects against a store that grows to the R5.6
+sizes (1–2 million rows).
+
+### R5.8 · Retention: the `gateway` rows older than 30 days are expected
+
+`DEFAULT_RETENTION` in `src/gateway/hub-metrics-config.ts` L47–L53 (b350 and DEV) is
+`_default` 30, `crash` 90, **`gateway` 60**, `tool` 7, `message` 14. Configuration can
+override it (`gateway.hubMetrics.eventStore.retention`); the read did not report that key.
+
+Both gateways hold about 8,770 of their roughly 16,000–17,400 `gateway` rows past 30 days.
+That is about half, which is what 60 days of steady writes looks like. Each other
+category's rows past 30 days are fewer than one day of its writes (for example, `agent`
+on default has 95 against about 224 per day). That fits a cleanup that runs at boot and
+then every 24 h. **The cleanup is deleting; nothing here is stuck.** The only count that
+would prove it directly is `gateway` rows older than 60 days, which should be below
+about one day's worth (~290 on default).
+
+### R5.9 · The 6 Dec faces pause (37.4 s): what the code allows
+
+**How the number is measured (proven, code).** `gateway-request-metrics.ts` (b350, L183–L205)
+enables `monitorEventLoopDelay({ resolution: 20 })` and reports its `max` per 5-minute
+window. Each sample is how late one 20 ms timer fired, so `max` is the **longest single
+stall**, not a sum: the loop ran no timers and no I/O callbacks for 37.4 s in one piece.
+The window started when the monitor started (19:36:22–23Z, R5.2) and ended at 19:41:23Z.
+
+**Can the log keep growing while the loop is blocked? Yes (proven, code).** The file
+logger takes the timestamp when the log call is made (tslog `date`). It writes each line
+with `appendFileSync` (`src/logging/logger.ts` L118–L124, `src/logging/bounded-file.ts`
+L92–L121). Code that logs from inside a synchronous stretch therefore leaves lines with
+advancing timestamps. Timer- and I/O-driven lines, such as the 5 s `gateway/ws` rhythm and
+`web-heartbeat`, stop.
+
+**Is there such a stretch in the WhatsApp history path? Yes (proven, code; b350 and DEV).**
+- `handleHistorySet` (`src/web/inbound/monitor.ts` L771–L805 at b350; `recordHistoryMessages` L666) is synchronous.
+- For each `messaging-history.set` chunk it calls `recordHistoryMessages`: one loop over
+  every message with no yield. Each message gets `historyMessageToLedgerRow` and up to two
+  `jidToE164` calls, plus one autocommit ledger `INSERT`.
+- When contact import is on, it also calls `importWhatsAppPeopleToLedger`, another
+  synchronous loop.
+- `jidToE164` is passed **without** `authDir`. For an `@lid` sender with no mapping,
+  `readLidReverseMapping` tries every mapping directory synchronously, then calls
+  `logVerbose("LID mapping not found …")`.
+- `logVerbose` writes a DEBUG line to the root logger, `minion`, whenever the file log
+  level is debug. The 6 Dec log has 3,064 DEBUG lines, so it was.
+- So during a history chunk, the root logger can write many lines while timers wait. DEV
+  has the same loop and the same no-`authDir` call; only the LID lookup itself changed.
+- Baileys 7.0.0-rc11 decodes each chunk synchronously as well (`proto.HistorySync.decode`
+  plus `processHistoryMessage`). Chunks are separated by awaited downloads, so the longest
+  stall is one chunk's work.
+
+**Measured on a fixture.** Setup: b350's own `historyMessageToLedgerRow`, `jidToE164`,
+ledger `record()` and file logger at debug; Node 22.23.1; load 4.0–4.4. A 5 ms ticker
+measures the stall. While the code is synchronous, `/health` cannot answer, so the stall
+is the `/health` gap.
+
+| History chunk | Longest stall | Root DEBUG lines written during it |
+|---|---|---|
+| 5,000 messages, phone-number JIDs | 0.81 s (161 µs per message) | 0 |
+| 5,000 messages, all unmapped `@lid` | 2.49 s (498 µs per message) | 8,333 |
+| 20,000 messages, all unmapped `@lid` | 8.89 s (445 µs per message) | 33,333 |
+| Baileys decode only, 50,100 messages (12.6 MB) | 0.1 s | n/a |
+
+**Do the 6 Dec numbers fit? Not at this machine's speed.**
+- At these costs, a single 37.4 s stall needs a chunk of about 75,000 unmapped-LID messages
+  (or about 230,000 plain ones). The LID case would write about 125,000 root lines.
+- The 6 Dec burst wrote about 3,800 root lines over 85 s (19:37:00–19:38:25Z), at 40–60
+  lines/s. The fixture writes about 3,300 lines/s.
+- For this loop to be the 37.4 s stall, each logged line in production would have to cost
+  about 10–15 ms, roughly 30–50 times this machine. That is not impossible on a slow
+  container volume, but nothing shows it.
+- The quiet stretch (19:38:25–19:41:23Z) cannot hold the stall. No gap in it reaches
+  37.4 s, and its lines are timer- and I/O-driven, so they cannot be written during a stall.
+  This agrees with the coordinator's reading.
+
+**What else fits the timestamps.**
+- There is a 9.5 s silence (19:36:50.997–19:37:00.508Z) just before the burst, and only
+  3, 5 and 6 `gateway/ws` lines in the three burst windows, against 7 per 30 s when quiet.
+  That is about 7 missing lines, which is about 35 s of a 5 s rhythm.
+- So a stall of about 37 s that starts near 19:36:51Z and ends inside the burst fits,
+  **if** the root lines inside it come from the stalled code.
+- The `gateway/ws` timestamps between 19:36:50Z and 19:38:30Z would locate it: a 37 s gap
+  in them would be the stall. The message templates of the burst's root lines would name
+  the code, for example whether they are `LID mapping not found` lines.
+- Both are a further production read; owner question Q1 below.
+
+**What it means for Part A.**
+- Faces answered `/health` from about 45–50 s after container start.
+- After the first success, failures count even inside the start period (R1). So a 37.4 s
+  stall at 19:37Z, about 80 s after start, would fail 3 probes in a row (R5.10) and
+  replace the gateway.
+- The code comments say WhatsApp does not resend `messaging-history.set` after a reconnect,
+  so the replacement would end that history sync for good. It would not loop.
+- Whether that is acceptable is owner question Q3.
+
+### R5.10 · P3 restated with production numbers
+
+Part A probes every 10 s with a 4 s request limit and replaces after 3 failures in a row.
+A stall of L seconds after the first success fails 3 probes in a row when L ≥ about 24 s
+(probes fall well) and always when L ≥ about 34 s. A stall of L < 20 s can fail at most
+2 probes.
+
+| Pause | Size | Explained? | Can it reach 3 failures? |
+|---|---|---|---|
+| gateway-default, first window of every boot | 4.2–15.3 s | No. The boot cleanup costs 0.23 s here (R5.7); partly pre-listen module work (R5.4) | No: below 20 s |
+| gateway-faces, 6 Dec 19:36:23–19:41:23Z | 37.4 s, single stall | No. A synchronous WhatsApp history loop that logs while blocking exists and fits the log pattern, but not its line rate at local speed (R5.9) | Yes, if it recurs after the first success |
+| Boot cleanup, large store | 24–317 s local (R5.6) | Yes | Yes before #412; no after (≤ 6.2 s) |
+| Shell-env child processes (P2) | ≤ 15 s | Yes (R4) | No |
+
 ## R6 · Production pause numbers (P3)
 
 Read by the netcup server's own bot on 2026-12-10, numbers only; condensed by the
@@ -263,5 +392,9 @@ health check.
 - **A3 · Host-stall consequence.** Add to "Consequences the owner accepts": in a host-wide
   stall the tighter check replaces both gateways sooner, and replaces them for silences
   of 32 s or more that today's check rides out (R7).
+- **A5 · The history loop yields (proposed, R5.9).** As a gateway pull request of its own,
+  like #412: `recordHistoryMessages` and `importWhatsAppPeopleToLedger` yield to the loop
+  every few hundred messages, pass `authDir` to `jidToE164`, and do not log one verbose line
+  per unmapped LID. Whether it becomes a ship prerequisite (P5) is owner question Q3.
 - **A4 · Recovery figure.** Owner question 1's figure becomes the measured 89–96 s plus
   boot (R2), not the estimated 82–92 s.
