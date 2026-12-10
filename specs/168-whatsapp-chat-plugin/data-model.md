@@ -67,14 +67,13 @@ New function `listScopedWhatsAppThread(orgId, scope, accountId, chatId, limit)`,
 select * from messages m
 where m.org_id = $org and m.channel = 'whatsapp'
   and m.account_id = $account and m.chat_id = $chat
-  and (m.gateway_id in ($gw_uuid, $gw_server) or m.gateway_id is null)
+  and m.gateway_id in ($gw_uuid, $gw_server)
   and m.is_group is not true
 order by m.occurred_at desc nulls last
 limit least($limit, 200)
 ```
 
-- **Null-gateway rows:** this read includes them, so reminder and reconfirm mirrors written before S1 still appear. The list does not include them; a chat needs one gateway row to be listed.
-- **Mirrors from S1 on:** the reminder and reconfirm mirrors stamp the gateway uuid (`reminders.service.ts:296`, `reconfirm.service.ts:605`, through the gateway returned by `sendReminderMessage`). Reminders always use the `prd` gateway (`reminder-egress.ts:73`), so they show on the PRD page only.
+- **Reminder and reconfirm mirrors:** they never show. They have a null `chat_id` (`reminders.service.ts:296-304`, `reconfirm.service.ts:605-613`), as in the dock today, and S1 does not change them.
 - **Rows outside the scope:**
   - rows with a null `account_id` (4 in production) never show on the page;
   - rows of a dev-copy slot never exist (ingest drops them, `src/routes/api/messages/ingest/+server.ts:26-31`).
@@ -96,7 +95,7 @@ A `cache-control: no-cache` request skips the cache, as the dock's reads do toda
 S1 adds no index. The scoped list runs on `messages_org_chat_idx (org_id, channel, chat_id, occurred_at)` plus heap filtering.
 
 **Budget test** `src/server/services/messages-wa-scope.sql.integration.test.ts` (native lane):
-- **Fixture:** in one organisation, 120,000 WhatsApp rows under one account and one gateway, spread over 2,000 chats at 60 rows each and split across both gateway forms. It also has 5,000 rows of a second gateway, 500 group rows, rows with a null gateway and rows with a null account.
+- **Fixture:** in one organisation, 120,000 WhatsApp rows under one account and one gateway, spread over 2,000 chats at 60 rows each and split across both gateway forms. Each row is about 2 KB wide (content and metadata padded), as production rows average (1.6 GB over 749,000 rows): the list must heap-fetch every WhatsApp row of the organisation, because `gateway_id`, `account_id` and `is_group` are not in `messages_org_chat_idx`. It also has 5,000 rows of a second gateway, 500 group rows, rows with a null gateway and rows with a null account.
 - **Setup:** `vacuum analyze messages`, then one warm-up run.
 - **Assertion:** the median of 5 runs of the scoped list (limit 25, offset 0) is **≤ 250 ms**. The test also asserts the row correctness of SC-02a and the exclusions.
 - **Plan output:** the test prints `explain (analyze, buffers)` for the record and asserts nothing about plan nodes.
@@ -114,13 +113,13 @@ create index concurrently messages_org_wa_scope_idx
 
 ## The claim row
 
-It uses the existing `messages` row (unique `(org_id, client_id)`), written through `withOrg` as `app_ledger`. That role may select, insert and update but not delete (`meta:supabase/migrations/20260603074413_messages_rls.sql:14`). Visibility is therefore controlled through `chat_id`: chat-keyed readers (dock list and thread, CRM timeline view, the page) skip a null `chat_id`.
+It uses the existing `messages` row (unique `(org_id, client_id)`), written through `withOrg` as `app_ledger`. That role may select, insert and update but not delete (`meta:supabase/migrations/20260603074413_messages_rls.sql:14`). Visibility is therefore controlled through `chat_id`: chat-keyed readers (dock list and thread, CRM timeline view, the page) skip a null `chat_id`. The reminder and reconfirm outbound windows also match on `sender_id` digits (`reminders.service.ts:616-623`, `reconfirm.service.ts:464-468`); `sender_id = account_id` keeps a claim from reading as “staff wrote to this customer”. Readers that ignore `chat_id` (generic `GET /api/messages`, `/api/messages/stats`, `listLedgerAccounts`) see claim rows; the spec lists them under Not covered.
 
 | Field | Claim | Finalize `sent` | Finalize `unknown` | Finalize `refused` |
 |---|---|---|---|---|
 | `chat_id` | `null` | `metadata.chatId` | `metadata.chatId` | stays `null` |
 | `success` | `null` | `true` | `null` | `false` |
-| `error` | `null` | `null` | `'send_unconfirmed'` | the refusal code (`refused:no_listener`, `refused:invalid`, `refused:no_gateway`, `refused:connect`) |
+| `error` | `null` | `null` | `'send_unconfirmed'` | the refusal code (`refused:no_listener`, `refused:invalid`, `refused:empty_text`, `refused:connect`) |
 | `metadata.sendState` | `'pending'` | `'sent'` | `'unknown'` | `'refused'` |
 | `metadata.chatId` | `+digits` or the thread's chat ID | — | — | — |
 | `metadata.claimedAt` | ISO time | — | — | — |
@@ -128,6 +127,7 @@ It uses the existing `messages` row (unique `(org_id, client_id)`), written thro
 | `metadata.source` | `'whatsapp-page'` | — | — | — |
 | `account_id`, `gateway_id` | the resolved account, `$gw_uuid` | — | — | — |
 | `direction`, `content`, `occurred_at`, `is_group` | `outbound`, the text, now, `false` | — | — | — |
+| `sender_id`, `is_bot` | the account ID, `false` (as `buildOutboundRow`, `crm-send.service.ts:36-39`) | — | — | — |
 | `message_id`, `sender_name` | `null` | — | — | — |
 
 **Statements:**
@@ -137,10 +137,14 @@ It uses the existing `messages` row (unique `(org_id, client_id)`), written thro
   ```sql
   update messages
   set metadata = metadata || jsonb_build_object('sendState','pending','claimedAt', now()),
-      success = null, error = null
-  where org_id = $org and client_id = $cid and metadata->>'sendState' = 'refused'
+      success = null, error = null, occurred_at = now()
+  where org_id = $org and client_id = $cid and account_id = $account
+    and metadata->>'sendState' = 'refused'
   returning id
   ```
 
-  No row back means another request won the race; return `unknown`.
-- **Finalize:** one `update … where org_id = $org and client_id = $cid`, followed by `bustMessageCaches(org)`. Only `sent` then calls `enqueueConversationBrainChanges` with the row. The update fires no broadcast (the trigger is insert-only), so other tabs see the row on their next refresh.
+  `occurred_at = now()` makes a retry sort at its own time. No row back means another request won the race; return `unknown`.
+- **Finalize a stale `pending` (repeat only):** a repeat that finds `pending` with `claimedAt` 60 s or older runs one update that sets `chat_id = metadata->>'chatId'`, `error = 'send_unconfirmed'` and `sendState = 'unknown'`, guarded by `metadata->>'sendState' = 'pending'`, then answers 202 `unknown`. No read path does this.
+- **Finalize:** one `update … where org_id = $org and client_id = $cid`, followed by `bustMessageCaches(org)`. Only `sent` then calls `enqueueConversationBrainChanges` with the row.
+  - **Contact stats:** setting `chat_id` fires `crm_contact_activity_message_change` (`supabase/migrations/20260825100000_crm_contact_activity_rollup.sql:270-273`), which rebuilds the contact's stats under `app_ledger`. Finalize is the first Hub statement that updates `chat_id`, so T109 asserts the rebuilt stats.
+  - **Broadcast:** the update fires none; the trigger fires once per insert statement (`20261209120000_crm_message_broadcast.sql:115-118`), at the claim, while the row is invisible. Other viewers see the row at the next insert in the organisation or on reload.

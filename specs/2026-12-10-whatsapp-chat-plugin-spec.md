@@ -3,7 +3,7 @@ id: 2026-12-10-whatsapp-chat-plugin-spec
 title: "WhatsApp chat in the WhatsApp plugin"
 stage: spec
 status: draft
-pass: 3
+pass: 4
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion_hub, minion, minion-meta]
