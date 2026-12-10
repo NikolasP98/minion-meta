@@ -27,7 +27,7 @@ automatically once the file carries no more markers.
 
 ## Markers (as of 2026-12-10)
 
-- `NikolasP98/minion_hub@master src/server/services/stock-corrections.sql.integration.test.ts:1722` — the private owner-approved stock_only entrypoint (garment-envelope.md) is not built;
-  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/stock-corrections.sql.integration.test.ts#L1722
-- `NikolasP98/minion_hub@master src/server/services/stock-corrections.sql.integration.test.ts:1744` — the F1 mapping cutover writer and its cutover_pending_sources census refusal do
-  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/stock-corrections.sql.integration.test.ts#L1744
+- `NikolasP98/minion_hub@master src/server/services/stock-corrections.sql.integration.test.ts:1818` — the private owner-approved stock_only entrypoint (garment-envelope.md) is not built;
+  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/stock-corrections.sql.integration.test.ts#L1818
+- `NikolasP98/minion_hub@master src/server/services/stock-corrections.sql.integration.test.ts:1840` — the F1 mapping cutover writer and its cutover_pending_sources census refusal do
+  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/stock-corrections.sql.integration.test.ts#L1840

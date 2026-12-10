@@ -31,5 +31,5 @@ automatically once the file carries no more markers.
   https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L473
 - `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:519` — this synthetic line posts finProductId: null, so
   https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L519
-- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:850` — HS-011 in minion-meta/proposals/2026-10-02-hub-gateway-production-readiness-recon.md
-  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L850
+- `NikolasP98/minion_hub@master src/routes/(app)/pos/sell/PageBody.svelte:859` — HS-011 in minion-meta/proposals/2026-10-02-hub-gateway-production-readiness-recon.md
+  https://github.com/NikolasP98/minion_hub/blob/master/src/routes/(app)/pos/sell/PageBody.svelte#L859
