@@ -148,8 +148,13 @@ The workstation was busy while these ran (the real-image trial was loading a 7.5
 The numbers are an upper bound for this machine and show the order of magnitude, not a
 production figure. Production row counts are unknown.
 
-Today this block happens after `/health` already answers. Under FR-A1 a block of 32 s or
-more after the first 200 marks the task `unhealthy`, and Swarm kills it. Each category's
+**Correction (10 Dec, from T015 below).** The block happens **before** the first `/health`
+200, not after it: the cleanup starts right after the port opens and holds the loop until it
+finishes, so `/health` cannot answer. The start period does not count failures before the first
+success, so FR-A1 replaces the task only when the port-open time plus the cleanup runs past the
+120 s start period plus 3 failed probes (about 150 s). The 208 s and 620 s above were measured
+under heavy load; R5.6 has the quieter numbers (24 s and 317 s). Once the gateway is past that
+point, Swarm kills it. Each category's
 `DELETE` is its own autocommit statement, so the statement cut short by the kill rolls
 back. The next boot meets the same backlog and is killed again. **That is a restart loop
 that Part A would create**, and the spec's "repeating kill loops without end" consequence
@@ -164,6 +169,31 @@ crash-recovery work owns, so the change is coordinated with that owner, not made
 **Alternatives considered.** Raising `retries` or the interval would hide real freezes for
 longer, and the merged owner decision fixed about 35–40 s. Deferring cleanup with
 `setTimeout` alone would still block the loop for the same time, only later.
+
+### R5.6 · T015 and T017: full gateway start, before and after the batched cleanup
+
+Measured on 10 Dec under Node 22.23.1, using the same s1/s2 stores as R5.3, regenerated with
+~163,000 and ~1,344,000 expired rows. "Before" is DEV's code (in #408 at `358baccb097`, whose
+events code equals DEV). "After" is minion-ai #412 at `21d730cf09f`. Each start used a fresh
+state dir with loopback bind and a synthetic token, polled `/health` every 100 ms with a 4 s
+timeout, and was stopped after the run. The disk is 92 % full and shared with other work.
+
+| Run | Port open | First 200 | `gateway.started` | Longest `/health` gap after the port opens | Load (1 min) |
+|---|---|---|---|---|---|
+| before, s1 | 27.6 s | 83.0 s | 82.9 s | 55.3 s (port open → first 200) | 1.5 |
+| after, s1 | 23.3 s | 23.4 s | 23.4 s | 5.6 s (at 350 s, during the delayed cleanup) | 0.3 |
+| before, s2 | 23.6 s | 332.2 s | 332.1 s | **308.5 s** (port open → first 200) | 0.3 |
+| after, s2 | 26.0 s | 26.1 s | 26.1 s | 6.2 s (at 644 s, during the delayed cleanup) | 3.9 |
+
+Cleanup alone (5 ms ticker): s1 took 24.1 s before, all of it one loop stall, and 47.7 s after,
+with a longest stall of 0.95 s. s2 took 316.5 s before, again one stall, and 939.7 s after, with
+a longest stall of 4.97 s; I/O pressure avg10 was 33.7 at the start of that run.
+
+So under FR-A1, the s2 "before" start would be replaced on every boot (a restart loop). The s1
+"before" start passes inside the start period. After the fix, neither comes close: one gap of
+about 6 s fails at most one of the 3 probes needed. The remaining 1–6 s stalls are most likely
+WAL auto-checkpoint fsyncs on this disk, not the batches (median batch 1–3 ms with auto-checkpoint
+off). That is not proven per stall.
 
 ### R5.4 · Default gateway, every boot pauses 4–15 s
 
