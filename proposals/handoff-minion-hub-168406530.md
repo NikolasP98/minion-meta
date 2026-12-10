@@ -1,7 +1,7 @@
 ---
 id: handoff-minion-hub-168406530
 title: Handoff marker — src/lib/components/scheduling/ConsumptionConfirmDialog.svelte (minion_hub)
-status: review
+status: closed
 created: 2026-09-25
 updated: 2026-12-10
 repos: [minion-hub]
@@ -29,3 +29,7 @@ automatically once the file carries no more markers.
 
 - `NikolasP98/minion_hub@master src/lib/components/scheduling/ConsumptionConfirmDialog.svelte:121` — the defaults read posts stk_consumption item ids
   https://github.com/NikolasP98/minion_hub/blob/master/src/lib/components/scheduling/ConsumptionConfirmDialog.svelte#L121
+
+## Closed (auto)
+
+No `TODO(handoff):` marker found in this file as of 2026-12-10; the sweep closed this proposal.
