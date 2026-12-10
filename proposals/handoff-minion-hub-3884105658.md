@@ -1,7 +1,8 @@
 ---
 id: handoff-minion-hub-3884105658
 title: Handoff marker — src/server/services/booking-service-correction.service.ts (minion_hub)
-status: draft
+status: merged
+merged_into: postmerge-minion-hub-2eaeebed0a47
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-hub]

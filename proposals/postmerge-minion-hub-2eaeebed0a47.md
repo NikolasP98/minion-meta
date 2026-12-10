@@ -4,6 +4,7 @@ title: "Post-merge finding — todo-handoff in src/server/services/booking-servi
 status: draft
 created: 2026-12-10
 updated: 2026-12-10
+merged_from: handoff-minion-hub-3884105658
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
@@ -49,3 +50,11 @@ I'll check the booking service to understand the context of this incomplete TODO
 - merged PR: https://github.com/NikolasP98/minion_hub/pull/828
 - file: `src/server/services/booking-service-correction.service.ts`
 - checked: 2026-12-10
+
+## Merged from handoff-minion-hub-3884105658
+
+The handoff-sweep's independent discovery of the same marker pinpointed the
+exact line:
+
+- `NikolasP98/minion_hub@master src/server/services/booking-service-correction.service.ts:396` — keep booking-specific owner unlock fail-closed until the
+  https://github.com/NikolasP98/minion_hub/blob/master/src/server/services/booking-service-correction.service.ts#L396
