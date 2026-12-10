@@ -1,12 +1,13 @@
 ---
 id: postmerge-minion-hub-001a2b1e7403
 title: "Post-merge finding — todo-handoff in src/lib/realtime/org-events.ts (minion_hub)"
-status: approved
+status: closed
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-hub]
 tags: [logic]
 source: postmerge-discovery
+closed_reason: "marker is absent and proposal is still approved — closing"
 ---
 
 # Post-merge finding — todo-handoff in `src/lib/realtime/org-events.ts`
