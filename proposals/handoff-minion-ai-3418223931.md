@@ -1,7 +1,7 @@
 ---
 id: handoff-minion-ai-3418223931
 title: Handoff marker — src/web/file-auth-state.ts (minion-ai)
-status: review
+status: closed
 created: 2026-12-09
 updated: 2026-12-10
 repos: [minion-ai]
@@ -29,3 +29,7 @@ automatically once the file carries no more markers.
 
 - `NikolasP98/minion-ai@DEV src/web/file-auth-state.ts:60` — qualify an account-scoped SQLite migration with fenced writers and
   https://github.com/NikolasP98/minion-ai/blob/DEV/src/web/file-auth-state.ts#L60
+
+## Closed (auto)
+
+No `TODO(handoff):` marker found in this file as of 2026-12-10; the sweep closed this proposal.
