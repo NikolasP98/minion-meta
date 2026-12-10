@@ -83,3 +83,17 @@ and product drafts without waiting for proposal merge. Human security/data
 review and merge remain gated. No full suite is run on this host.
 The coordinator authorized the drafts with the unavailable-only exception.
 No change to the Baileys dependency is authorized.
+
+## Amendment on 10 December — the "no dev gateway" hint
+
+The owner approved one hint on 10 December 2026: "Yes, add the hint". In
+Communications, the dev copies box only appears on the DEV build. If this
+browser session picked DEV and the Hub then dropped that pick because the active
+organisation has no dev gateway, one caption appears where the box would be:
+"Build switched back to PRD: this organisation has no dev gateway. WhatsApp dev
+copies appear in an organisation that has one." The pick can be dropped on page
+load or when switching organisation. The hint shows only to people who can
+manage gateway channels (the same gate as the box) and never together with the
+box. Picking a channel, or an organisation with a dev gateway, clears it. It has
+no link, no list of organisations and no new API. It is informational only and
+changes none of the requirements above.
