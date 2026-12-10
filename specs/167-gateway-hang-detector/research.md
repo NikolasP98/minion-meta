@@ -351,9 +351,23 @@ A stall of L seconds after the first success fails 3 probes in a row when L ≥ 
 
 **Shape.**
 - `src/web/inbound/history-chunk.ts`: `recordHistoryChunk` and `importWhatsAppPeopleInSlices`
-  work in slices of 100 messages or ledger rows, with `setImmediate` between slices. After
-  each yield they stop if the listener is closing; past shutdown the ledger would drop rows
-  silently.
+  work in slices of 100 messages or ledger rows, with `setImmediate` between slices.
+- **Close drains; only a stop signal stops.** `close()` is not only shutdown: in the default
+  (non-retained) mode `monitorWebChannel` closes the listener on every reconnect with the
+  ledger still open (retry path, the no-message watchdog, logged out, max attempts), and
+  WhatsApp never resends a history chunk. So after `close()` the chunks already received
+  finish recording; `close()` does not wait for them. After each yield the queue stops in
+  two cases only: the gateway or account is stopping (`abortSignal` aborted, or the ledger
+  closed), or the number claim was refused (`retained.reconnectRevoked` aborted, or
+  `shouldReconnect()` false, "number held by another account"). Draining a refused claim
+  would write another organisation's chats into this ledger. A drain that overlaps the next
+  listener's chunks is safe: rows key on `channel:accountId:messageId`. (Coordinator
+  correction, 10 Dec; #413 head `14c218aaa8c`.)
+- The inferred full-sync `complete` status is queued behind the last chunk's recording, so
+  it no longer shows about a second before that chunk's rows are in the ledger. Baileys' own
+  RECENT `complete` is unchanged: Baileys emits it before that chunk's history event.
+- The log line `Backfilled N WhatsApp history messages` becomes
+  `WhatsApp history chunk: N recorded of M, K unmapped LID senders`.
 - `jidToE164` is memoised per chunk with `logMissing: false`, and is deliberately called
   without `authDir`.
 - `monitor.ts` runs every chunk and import through one queue, in arrival order, and catches
@@ -433,7 +447,9 @@ health check.
   of 32 s or more that today's check rides out (R7).
 - **A5 · The history intake yields (built: minion-ai #413, draft; R5.11).** A gateway pull
   request of its own, like #412. History chunks and contact imports run in slices of 100
-  that yield, one at a time in arrival order, and stop cleanly on close. `jidToE164` is
+  that yield, one at a time in arrival order. A closed listener drains what it already
+  received (a reconnect closes it); only abort, a closed ledger or a refused number claim
+  stops it at the next slice. `jidToE164` is
   memoised per chunk and **not** given `authDir` (that changes data; it ships with
   minion-meta #1275). One summary line per chunk replaces one line per unmapped sender.
   Whether it becomes a ship prerequisite (P5) is decided after the Q1 read (coordinator,
