@@ -347,6 +347,45 @@ A stall of L seconds after the first success fails 3 probes in a row when L ≥ 
 | Boot cleanup, large store | 24–317 s local (R5.6) | Yes | Yes before #412; no after (≤ 6.2 s) |
 | Shell-env child processes (P2) | ≤ 15 s | Yes (R4) | No |
 
+### R5.11 · A5 built: history and contact-import stalls before and after (minion-ai #413)
+
+**Shape.**
+- `src/web/inbound/history-chunk.ts`: `recordHistoryChunk` and `importWhatsAppPeopleInSlices`
+  work in slices of 100 messages or ledger rows, with `setImmediate` between slices. After
+  each yield they stop if the listener is closing; past shutdown the ledger would drop rows
+  silently.
+- `jidToE164` is memoised per chunk with `logMissing: false`, and is deliberately called
+  without `authDir`.
+- `monitor.ts` runs every chunk and import through one queue, in arrival order, and catches
+  rejections. The backfill cursor still moves per message.
+- `close()` now binds `ev.off`. Unbound, a plain EventEmitter's `off` threw there, so the
+  history listeners were never removed. Baileys' own `off` is an arrow function, so
+  production was not affected.
+- The rows written are unchanged: a test compares the sliced paths with the old synchronous
+  loops row for row.
+
+**Measured on a fixture.** Real code (`historyMessageToLedgerRow` and
+`importWhatsAppPeopleToLedger`, `jidToE164`, ledger `record()` with production pragmas,
+file logger at debug), Node 22.23.1, load 4.3–5.1, DEV `dc8fbcf2a32` against #413:
+
+| Workload | DEV: longest stall | #413: longest stall |
+|---|---|---|
+| History chunk, 5,000 messages from 200 unmapped LID senders | 3.42 s, 8,333 log lines | 0.13 s, no lines |
+| History chunk, 20,000 messages | 11.79 s, 33,333 lines | 0.13 s |
+| Contact import, 3,000 contacts + 1,500 chats, half LID-only | 1.16 s | 0.10 s |
+| Contact import, 10× that | 8.73 s | 0.09 s |
+
+The contact-import size is an assumption: a clinic account's full app-state resync after
+connect. On DEV the import already passes 1 s at that size, so A5 covers `runImport` as
+well. That matters for Faces: it was already linked on 6 Dec, so a contact and chat import
+after `resyncAppState` (`monitor.ts` L940–L946) is a likelier source than a large history
+chunk. **That lead comes from the WhatsApp chat and is not verified.**
+
+The slice size comes from measurement: the longest stall was 0.30 s at 500, 0.18–0.23 s at
+250 and 0.13 s at 100, with the same total time. DEV's lookup is slower than b350's
+(3.42 s against 2.49 s for 5,000 messages, R5.9) because it goes through
+`readWhatsAppLidMapping`.
+
 ## R6 · Production pause numbers (P3)
 
 Read by the netcup server's own bot on 2026-12-10, numbers only; condensed by the
@@ -392,9 +431,12 @@ health check.
 - **A3 · Host-stall consequence.** Add to "Consequences the owner accepts": in a host-wide
   stall the tighter check replaces both gateways sooner, and replaces them for silences
   of 32 s or more that today's check rides out (R7).
-- **A5 · The history loop yields (proposed, R5.9).** As a gateway pull request of its own,
-  like #412: `recordHistoryMessages` and `importWhatsAppPeopleToLedger` yield to the loop
-  every few hundred messages, pass `authDir` to `jidToE164`, and do not log one verbose line
-  per unmapped LID. Whether it becomes a ship prerequisite (P5) is owner question Q3.
+- **A5 · The history intake yields (built: minion-ai #413, draft; R5.11).** A gateway pull
+  request of its own, like #412. History chunks and contact imports run in slices of 100
+  that yield, one at a time in arrival order, and stop cleanly on close. `jidToE164` is
+  memoised per chunk and **not** given `authDir` (that changes data; it ships with
+  minion-meta #1275). One summary line per chunk replaces one line per unmapped sender.
+  Whether it becomes a ship prerequisite (P5) is decided after the Q1 read (coordinator,
+  10 Dec).
 - **A4 · Recovery figure.** Owner question 1's figure becomes the measured 89–96 s plus
   boot (R2), not the estimated 82–92 s.
