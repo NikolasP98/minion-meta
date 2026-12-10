@@ -1,6 +1,6 @@
 ---
 id: 2026-12-10-whatsapp-page-s1-open-ends
-title: "WhatsApp page S1: open ends — unscoped readers see page sends, account changes show 30 s late, no pending sweeper, S2 account input"
+title: "WhatsApp page S1: open ends — unscoped readers see page sends, account changes show 30 s late, no pending sweeper, S2 account input, list budget index"
 status: draft
 created: 2026-12-10
 updated: 2026-12-10
@@ -76,6 +76,39 @@ B the latest. The owner's words for S2: "It should be very clear what account th
 is being sent from." S2 (CRM timeline account) should show the sending account on the dock
 and CRM reply paths, and should not pick it silently from the latest row.
 
+## 6. List budget red on the interleaved fixture: index awaiting a decision (review M2)
+
+The review asked for the budget test to hold other organisations' rows interleaved with
+this one's. The fixture now has 725,506 heap rows (120,000 of this organisation's, every
+sixth row, same ~1.8 KB width). On the CI native lane (hub #850 run 48529940362):
+
+- median **452.0 ms** (runs 452.0, 479.5, 468.6, 449.7, 447.5), 2 parallel workers launched;
+- without parallel workers: median **918.6 ms**;
+- budget: 250 ms. No index was added (the review said to stop here).
+
+**Plan.** A Parallel Bitmap Heap Scan driven by `messages_org_agent_idx` (`org_id` only):
+125,506 index rows, then 120,182 heap pages read (24,735 lossy blocks), filtering
+`channel`, `account_id`, `gateway_id`, `chat_id`, `is_group` on the heap, then sorting and
+aggregating 120,000 rows by `chat_id`. The two per-chat lookups (`messages_org_chat_idx`)
+cost under 10 ms in total.
+
+**Index I would add** (needs a decision: it is a production migration on `messages`,
+built `concurrently`):
+
+```sql
+create index concurrently messages_org_wa_account_chat_idx
+  on messages (org_id, channel, account_id, chat_id)
+  include (gateway_id, occurred_at)
+  where chat_id is not null and is_group is not true;
+```
+
+It lets the aggregate read only this account's index entries, already grouped by `chat_id`,
+without touching the heap. That is about 120,000 narrow index tuples instead of 120,000 wide
+heap pages.
+
+- **Site:** `TODO(handoff)` at the budget assertion in
+  `src/server/services/messages-wa-scope.sql.integration.test.ts`.
+
 ## Out of scope
 
 S2–S4 of spec 168 (door follow-up `held`, CRM timeline account, connection limit,
@@ -85,4 +118,5 @@ gateway idempotency).
 
 Items 1 and 2 have their tests green in hub CI; item 3 is answered (the reply refusal is
 built in hub #850 with a test); item 4 has a sweeper with a test or a recorded decision not
-to build one; item 5 is carried into the S2 spec.
+to build one; item 5 is carried into the S2 spec; item 6 has a decided index (or another
+plan) and the budget test green on the interleaved fixture.
