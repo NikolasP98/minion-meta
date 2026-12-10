@@ -1,171 +1,288 @@
-# Feature specification: WhatsApp chat as the WhatsApp plugin
+# Feature specification: WhatsApp chat in the WhatsApp plugin
 
-**Status**: Draft. No approval to merge, build or roll out.
-**Created**: 2026-12-10
-**Pinned sources**: hub `master` `40f9ca8f`, gateway `minion-ai` `DEV` `1e0420dd`, meta `dev` `5e845617`, hub PR #838 head `7d4a46b2`. Hub paths are relative to `minion_hub/`. Gateway paths carry `gw:`.
+**Status**: Draft, review round 1 applied. No approval to merge, build or roll out.
+**Created**: 2026-12-10 · **Revised**: 2026-12-10 (round 1)
+**Pinned sources**: hub `master` `40f9ca8f`, gateway `minion-ai` `DEV` `1e0420dd`, meta `dev` `5e845617`. Hub paths are relative to `minion_hub/`; gateway paths carry `gw:`. Hub `master` has since moved to `ef4bbcdc` (#846, footer and Receive-only pill); the anchors below were read at `40f9ca8f`.
+**Companion files**: [data model](data-model.md), [route contracts](contracts/routes.md), [plan](plan.md), [tasks](tasks.md).
 
 ## Problem
 
-The owner linked a Receive-only WhatsApp account (…663) on a dev gateway in PINONITE and found nowhere to send. Today a person can send only as a reply, and only from two places that were built separately: the CRM contact **Messages** card and the Home **Omnichat** dock. Each has its own thread view and its own hand-built send. Neither can start a chat with a new number, and neither shows which account a reply leaves from. A send that names no account leaves from the gateway's `default` slot. There is no limit on how many numbers an organisation links.
+The owner linked a Receive-only WhatsApp account (…663) in PINONITE and found nowhere to send from. Today a person can reply only from two places that were built separately: the CRM contact **Messages** card and the Home **Omnichat** dock. Each has its own thread view and its own send. Neither can start a chat with a new number, and neither shows which account a reply leaves from. A WhatsApp reply on a thread with no known account names no account, so the gateway uses its `default` slot. If no `default` listener exists, the send fails. Both routes answer every failure with a 502 that carries the gateway's error text. There is no limit on how many numbers an organisation links.
 
 ## Owner decisions
 
 Owner, 10 Dec: “First, in dev, implement a whatsapp chat interface (a starter is built and implemented in the crm detail page, but extrapolate it into the "whatsapp plugin", based on the most recent cordis implementation).”
 
-Answers to four choices (owner, 10 Dec):
+The owner's answers of 10 Dec to four choices:
 
-1. Where it ships: “idk, I just want to see it in prd”. The chat ships to the production Hub and is visible on both build channels. The organisation's WhatsApp module switch is the only on/off. The organisations that are switched on at the first release are chosen at merge time.
-2. New chat to a number: “Yes, from the WhatsApp page”.
-3. Sending account and plan limit: “It should be very clear what account the message is being sent from. Also, limit whatsapp connections to 1-per org and unlimited for premium orgs.”
+1. Where it ships: “idk, I just want to see it in prd”. The chat ships to the production Hub on both build channels.
+2. New chat: “Yes, from the WhatsApp page”.
+3. Sending account and limit: “It should be very clear what account the message is being sent from. Also, limit whatsapp connections to 1-per org and unlimited for premium orgs.”
 4. Gateway order: “Yes, chat first”.
 
 Earlier decisions that still bind:
-
 - “I want PRD to only mix with PRD, and dev, with dev.”
 - “I want to feel like whatsapp itself is in the app, working flawlessly; implement the quick-win features first, then lets get more sophisticated.”
-- “Excellent state machines and signals/live statuses.” “Excellent plugin SDK use so that the frontend isnt flaky/glitchy.”
-- WhatsApp is “a global plugin that should be available at the highest level”.
-- 8 Dec ([proposal #1220](../../proposals/2026-12-08-whatsapp-persistent-hub-inbox.md)): one two-pane inbox reused in CRM and Home; unread per staff member; opening a chat sends no blue ticks; a person replying from the Hub pauses the assistant on that chat until handed back.
+- “Excellent state machines and signals/live statuses.”
+- 8 Dec ([proposal #1220](../../proposals/2026-12-08-whatsapp-persistent-hub-inbox.md)):
+  - one inbox shared by CRM and Home;
+  - unread is tracked per staff member;
+  - opening a chat sends no blue ticks;
+  - a reply from the Hub pauses the assistant until it is handed back.
 
-**Assumption.** One sentence from the owner flips it.
+**Replaced.** The 8 Dec proposal says “The plugin remains the provider integration and diagnostics surface, not a second inbox.” The owner's 10 Dec words replace that line: the chat now lives in the WhatsApp plugin's Hub page.
 
-- **A1. WhatsApp is a Hub module that owns the chat.** One conversation component, grown from `ContactChat.svelte` and the dock thread view, is mounted in three places: the module's own page, the CRM Messages card and the Home dock thread view.
+**Coordinator decisions (Kip, 10 Dec, round 1).** These are D1–D8 in the [round 1 brief](#review-round-1). Each requirement below names the decision it implements.
+
+**Relation to the proposal.** This spec is proposal slice 7 without per-staff unread and without the assistant pause. Until the pause ships, a Hub reply does not pause the assistant, exactly as today.
+
+## What this spec takes from the plugin work
+
+- **Hub module slots (spec 163): not used.** Spec 163 pilots one slot (`crm.contact.grid`) and one contribution. It chooses a second slot “between two other modules” only after the first is live, and it treats the direct mount as temporary. A WhatsApp contribution to CRM and Home would add two more slots on the same hosts and keep a permanent direct mount. Instead, the chat is one shared, channel-neutral component, imported directly by its three hosts.
+- **Gateway Cordis pilot (spec 162): nothing to sit on yet.** Slice 1 reloads only three Agent Builder methods (`flows.db.query`, `flows.db.exec`, `flows.file.write`). The WhatsApp extension moves onto that lifecycle with the per-number process slice (spec 162 FR-06). The owner placed that slice after the chat (“Yes, chat first”). This spec adds no gateway method and claims no reload.
+- **The “WhatsApp plugin”** here means the plugin's Hub page under `/channels`, the place the owner calls the plugin. Its per-organisation switch is `plugin_org_disabled` (organisation, gateway, plugin).
 
 ## AS-IS
 
 | Area | Behaviour today | Anchor |
 |---|---|---|
-| Send from CRM | `sendContactMessage` picks the account from `opts.accountId`, else the contact's latest ledger row, else nothing. If nothing, it omits `accountId`. | `src/server/services/crm-send.service.ts:60`, `:88`, `:95` |
-| Send from Home dock | `sendConversationMessage` takes the account from the thread's latest row. If that row has no account, it omits `accountId`. | `crm-send.service.ts:123`, `:141`, `:148` |
-| Door follow-up | Calls `sendContactMessage` with the candidate's `account_id`. | `src/server/services/doors-followup.service.ts:225-232` |
-| Ledger row for a send | The Hub writes it, with the account, because `channels.send` writes none. | `crm-send.service.ts:27-36` |
-| Gateway routing | Both sends use `resolveOrgGatewayRpc(orgId)`, which routes strictly by organisation and build channel, with no fallback. | `src/lib/server/gateway-rpc.ts:337-351`, `src/server/services/gateway.pg.service.ts:331-358` |
-| Gateway send | `channels.send` reads `channel`, `to`, `text` and `accountId`. It returns `{ok, channel, messageId}` with no declared schema. It does not check the calling organisation. The handler does not read `idempotencyKey` (unverified: the adapter below it). | `gw:src/gateway/server-methods/channels.ts:263-299` |
-| Empty account | The WhatsApp outbound path treats a missing account as `default`. | `gw:src/web/active-listener.ts:46-61` |
-| Account ownership in gateway config | Config maps channel and account to organisations (`accountOrgs`). | `gw:src/gateway/server-methods/channels.ts:90-91` |
-| Receive-only | Stored as `replies: 'none'`. Enforced only on inbound, so manual sends still leave. | `ChannelCard.svelte:268-269`, `gw:src/web/inbound/access-control.ts:170-177` |
-| Two chat UIs | CRM: `ContactChat.svelte` posts to `/api/crm/contacts/[id]/message` (`:100`); the composer shows `{#if canSend}` (`:169`). Home: `OmnichatDock.svelte` lists (`:162`), reads the thread (`:221`) and posts to `/api/messages/send` (`:286`). Neither shows the sending account. | as cited |
-| Live refresh | Both use `watchMessageChanges` on `message.committed`. It coalesces 100 ms and polls only while not live. Dock fallbacks are 60 s for the list and 15 s for the thread. | `src/lib/realtime/message-refresh.ts:3`, `:41-44`; `OmnichatDock.svelte:30-31`, `:312`; `PageBody.svelte:572` |
-| Conversation key | The list is keyed by organisation only. Two accounts sharing a peer merge. A `TODO(handoff)` points to proposal slice 7. | `src/server/services/messages.service.ts:393-399` |
-| Gateway on ledger rows | Each ingested row stores `gatewayId`. Reads can filter on it. | `messages.service.ts:79-84`, `:308` |
-| Accounts of an organisation | `channels` rows per tenant and gateway, with `accountId` and `replies`. | `src/server/services/channel.service.ts:79-100` |
-| Permissions | Reading uses `crm:view` (`OmnichatDock.svelte:74`). Sending maps `/api/crm` and `/api/messages/send` to CRM write. | `src/server/services/rbac.service.ts:868`, `:872` |
-| Module switch | An absent `app_modules` row means enabled, for every module. | `src/server/services/modules.service.ts:31` (`isModuleEnabled`) |
-| Plans | `org_plans` has at most one row per organisation; no row means Base. The keys are `base` and `premium`. `resolveEntitlements` returns `base` without a lookup while `ENTITLEMENTS_ENFORCED` is not `true`. `lookupPlan` reads the row. | `src/server/db/pg-schema/entitlements.ts:3-10`, `src/server/entitlements/catalog.ts:4-7`, `src/server/services/entitlements.service.ts:39-41`, `:67`, `:82-93` |
-| Number claim | `POST /api/gateway/whatsapp/claim` runs `claim`, `release` and the dev-copy actions. A primary claim is one row per number in `whatsapp_number_claims` (gateway, account). A repeat claim by the same gateway and account, or a pairing rename, succeeds. The route has no count limit. | `src/routes/api/gateway/whatsapp/claim/+server.ts:89`, `:179-245` |
-| Add a WhatsApp account | Settings → Communications, **Add account**. | `src/lib/components/channels/ChannelsTab.svelte:421` |
-| Module slots (spec 163, #838, open) | One slot `crm.contact.grid`, one contribution `offers`. `ModuleSlotId` and `ModuleContributionId` are single-literal unions. The renderer map is client-only and typed `Component<{contactId}>`. `HUB_MODULE_SLOTS_PILOT` defaults off. The card reads on click, with no live data. | #838: `src/lib/modules/sdk.ts`, `src/lib/modules/crm/facts.ts`, `src/lib/modules/pos/facts.ts`, `src/lib/components/modules/module-slot-renderers.ts`, `src/routes/(app)/crm/[contactId]/+page.server.ts` |
-| Gateway plugin reload (spec 162) | Slice 1 reloads Agent Builder data methods through a Cordis adapter. The WhatsApp per-number worker is row 2 of the plugin direction (FR-06). | `specs/162-cordis-gateway-pilot/plugin-direction.md`, `spec.md` FR-06 |
-
-Not verified: whether PINONITE owns the dev gateway row that holds …663; the value of `ENTITLEMENTS_ENFORCED` in production; whether the settings module list shows a new toggle without extra code; the adapter's idempotency handling; what the gateway shows a person when a claim is refused.
+| Plugin page | `/channels/[id]` renders the plugin's control-center iframe. It returns 404 when the organisation lacks the `ai` feature (the iframe needs the shared gateway token) or when the plugin is disabled for the organisation. | `src/routes/(app)/channels/[id]/+page.server.ts:5-9`, `src/lib/server/plugin-control-center.ts:9-29` |
+| Plugin switch | `plugin_org_disabled (org_id, gateway_id, plugin_id, disabled)`. An absent row means enabled. | `src/server/db/pg-plugin-org-schema.ts:13-23` |
+| Hub-native channel page | `/channels/gmail` is a hub-native page beside the plugin pages; the channels layout appends its card. | `src/routes/(app)/channels/gmail/+page.server.ts`, `src/routes/(app)/channels/+layout.server.ts:44-71` |
+| Route gate | `/channels` → `channels:view`; longer prefixes override their parent. API reads are not gated centrally: `GET /api/messages` checks `crm:view` itself. | `src/lib/routes/route-access-registry.ts:186-193`, `src/server/services/rbac.service.ts:971-1010`, `src/routes/api/messages/+server.ts:13-14` |
+| Channel card link | Without the `ai` feature a gateway channel's card links to `/settings?s=comms`, not to its page. | `src/lib/components/channels/channel-href.ts:5-7`, test `channel-href.test.ts:6` |
+| Send services | `sendContactMessage` takes the account from `opts.accountId`, else the contact's latest row, else none (`:88`). With none it omits `accountId` (`:95`). `sendConversationMessage` takes the thread's latest row's account (`:141`, `:148`). Both write the ledger row only after the RPC resolves (`:99-113`, `:153-174`), and both write `messageId: null`. | `src/server/services/crm-send.service.ts:60-178` |
+| Send routes | `POST /api/messages/send` takes `{channel, chatId, text, clientId?}`. `POST /api/crm/contacts/[id]/message` sends by contact. Both turn every error into a 502 that carries the error message. | `src/routes/api/messages/send/+server.ts:8-35`, `src/routes/api/crm/contacts/[id]/message/+server.ts:24-27` |
+| RBAC | `/api/messages/send` and `/api/crm` → CRM write. `GET /api/messages` checks `crm:view` in the handler. | `src/server/services/rbac.service.ts:868-872`, `src/routes/api/messages/+server.ts:13-14` |
+| Gateway target | `resolveOrgGatewayRpc(org, channel)` returns `{gatewayId, call}` for the organisation and build channel, with no fallback. A candidate's `serverId` is `legacy_server_id ?? id`. | `src/lib/server/gateway-rpc.ts:337-351`, `src/server/services/gateway.pg.service.ts:331-358` |
+| Gateway on ledger rows | `messages.gateway_id` is text. Ingest stamps `legacyServerId ?? id`; Hub sends stamp the gateway uuid. Null is allowed. The only filter on it is in `getMessageIngestStats`, whose caller does not pass it. | `src/server/auth/resolve-identity.ts:152`, `src/routes/api/messages/ingest/+server.ts:16,35`, `crm-send.service.ts:100,153`, `src/server/services/messages.service.ts:84,308`, `src/routes/api/messages/stats/+server.ts:21-29` |
+| Production data | 133,777 WhatsApp rows: 7 with a null `gateway_id` and 4 with a null `account_id`. One (organisation, account) pair has rows under two gateways. No index leads with or includes `gateway_id`. | Kip, production read, 10 Dec |
+| Conversation reads | The list groups by `(channel, chat_id)` per organisation, through an index-only scan of `messages_org_chat_idx`. The cache keys are `omnichat-convos {t,n,o}` and `omnichat-thread {t,c,id,n}`. | `messages.service.ts:393-456`, `:490-506` |
+| Account catalog | `readOrgChannelCatalog(org, call)` reads `channels.status` and keeps only accounts tagged for the organisation (fail-closed `orgVisible`). It returns name, phone, enabled and linked. `getChannelCatalog` returns null on any error. | `src/server/services/crm-channels.service.ts:34-90` |
+| Personal accounts | `channels.owner_profile_id`, set from the session when the create body says `personal: true`. Personal accounts are still tagged to their home organisation in `accountOrgs`, so the catalog lists them without their owner. | `src/routes/api/servers/[id]/channels/+server.ts:63-65`, `src/server/services/channel.service.ts:47-50,185-191`, `src/server/services/org-config-sync.service.ts:72-102` |
+| “Never default” precedent | `sendReminderMessage` requires an account, checks it in the catalog on the same target, then sends. | `src/server/services/reminder-egress.ts:53-113` |
+| Door follow-up | The account comes from the door's configuration. An account missing from the catalog is `held` and retried (`:208-214`). A null catalog lets the send through. | `src/server/services/doors-followup.service.ts:116,189-214,225-234` |
+| Live refresh | `watchMessageChanges` coalesces hints, polls only while not subscribed, and keeps its `live` flag private. The `message.committed` trigger fires `after insert` only, from a transition table, so an `ON CONFLICT` update sends no hint. | `src/lib/realtime/message-refresh.ts:9-83`, `supabase/migrations/20261209120000_crm_message_broadcast.sql:84-118` |
+| Bubble states | `pending \| sent \| failed`, keyed by `clientId`. | `src/lib/components/crm/ContactChat.svelte:31` |
+| Dock key | `${channel}:${chatId}`. | `src/lib/components/my-agent/OmnichatDock.svelte:28` |
+| Gateway errors | The RPC client marks failures after dispatch with “(request sent)”. A gateway `ok:false` becomes `gateway <method> failed: <json>`. The no-listener error names the account ID, usually the phone number. | `gateway-rpc.ts:190-202`, `:271-273`; `gw:src/web/active-listener.ts:50-61` |
+| Gateway send | `channels.send` reads `channel`, `to`, `text` and `accountId`, ignores `idempotencyKey`, never reads `client`, and wraps adapter errors as `UNAVAILABLE`. The `send` method already dedupes through `context.dedupe`. | `gw:src/gateway/server-methods/channels.ts:263-299`, `gw:src/gateway/server-methods/send.ts:52-90` |
+| Receive-only | `replies: 'none'` blocks the inbound auto-reply path only. `channels.send` and `sendMessageWhatsApp` have no such check, so a person can send from a Receive-only account. | `gw:src/web/inbound/access-control.ts:78-93` |
+| Organisation on the RPC | The Hub's per-organisation RPC carries no JWT (`OrgRpcOptions` is `{timeoutMs}`), so `client.orgId` is undefined at the gateway. `gatewayCallWithCreds` accepts a `jwt`, and `issueGatewayJwt` sets `orgId` but requires a member user. | `gateway-rpc.ts:140-150`, `:321`; `src/server/services/gateway-jwt.service.ts:164-210` |
+| Pairing | The QR runs from the browser over the gateway WS (`requestWhatsAppPair`). The Hub `channels` row is created after the phone links. | `src/lib/components/channels/WhatsAppQrPairing.svelte:5,21`; `src/lib/components/channels/ChannelSetupWizard.svelte:124-126,176-205` |
+| Plans | `org_plans`: no row means Base. The keys are `base` and `premium`. `orgAllowsForConfig` never demotes a paying organisation on a lookup error, but it returns early while `ENTITLEMENTS_ENFORCED` is off. Every organisation has a row; the one with two numbers is premium. | `src/server/entitlements/catalog.ts:4-7`; `src/server/services/entitlements.service.ts:39-41,202-231`; Kip, production read, 10 Dec |
+| …663 | A primary claim held by the dev gateway row `protopi-dev`, whose `org_id` is PINONITE. It is not a dev copy. It was linked as a personal account. | Kip, production read, 10 Dec |
 
 ## TO-BE
 
 ### Walk-through
 
-The WhatsApp module is switched on for PINONITE. The owner, on build channel DEV, opens **WhatsApp** from the sidebar. The left pane shows an account filter set to “NIKO · …663” and that account's chats, all from the dev gateway. A list banner reads **Live**. The owner opens a chat. Above the composer it reads “Sending from NIKO · …663 (Receive-only)”. The owner types and presses Enter. The bubble appears at once as **Sending**, then **Sent**, and is labelled with …663. The contact replies on the phone. Within a second the reply appears in the thread, and the chat moves to the top of the list. Nobody refreshes the page. The owner switches to PRD: the same page now lists only the production gateway's accounts and chats. No dev chat appears on PRD, in the CRM or in Home.
+The owner opens **Channels → WhatsApp** in PINONITE on build channel DEV.
+1. The header reads “Dev gateway”.
+2. The account filter shows “…663 (yours, Receive-only)”, with the chats of that account on the dev gateway.
+3. The owner opens a chat. Above the composer: “Sending from <label> · …663”. The owner sends.
+4. The bubble shows **Sending**, then **Sent**, labelled …663.
+5. The reply from the phone appears within a second, without a refresh.
+6. The owner clicks **New chat**, enters a number, keeps “from …663”, and sends. The chat appears at the top.
+7. Switching to PRD shows only the production gateway's accounts and chats, or “This organisation has no production gateway”.
 
 ### Requirements
 
-- **FR-01 Module.** Add label-free `whatsapp` module facts: app prefix `/whatsapp`, toggle `whatsapp`, off unless its `app_modules` row is enabled. Only this module changes the absent-row default; every other module keeps “absent means enabled”. The page and New chat require the switch and `crm:view`; sending also requires CRM write. Add `/api/whatsapp` to the RBAC write map as CRM. The nav label, page text and errors are localized. The page is the same on both build channels.
-- **FR-02 Module off.** An organisation with the switch off sees no WhatsApp nav item, and `/whatsapp` returns the existing module 404. The CRM Messages card and the Home dock keep today's reply-only chat. They use the shared component with its account display (FR-06), and there is no New chat. No host shows an error or an empty frame.
-- **FR-03 PRD with PRD, dev with dev.** Every WhatsApp read and send resolves the organisation's gateway for the current build channel. Reads show only rows whose account is one of that gateway's WhatsApp `channels` accounts. A send names one of those accounts or is refused with 403 and a permission message. If the organisation has no gateway on this channel, the page shows the spec 199 “no gateway” hint.
-- **FR-04 One conversation component.** `WhatsAppConversation.svelte` (thread, account line, composer, message machine) replaces the thread and composer in `ContactChat.svelte` and in `OmnichatDock.svelte`. It has one send client and one server send service. The list pane is a second component used by the page and the dock.
-- **FR-05 Key.** Conversations and threads are keyed by organisation, account, channel and peer. Two accounts sharing a peer stay separate. This resolves the `TODO(handoff)` at `messages.service.ts:399`.
-- **FR-06 Sending account is always visible.** Every composer, on the WhatsApp page, in the CRM card and in the Home dock, shows the sending account's label and masked number before and while the person types. It also shows Receive-only when that applies. A thread sends from the account it belongs to. Where the account is not fixed by the thread (New chat, or a CRM contact reachable from several accounts), the person picks it. The pick stays visible in the composer and is not carried silently to another chat. With exactly one account, it is preselected and shown. Each sent bubble shows the account that sent it, from the ledger row's `account_id`.
-- **FR-07 Never `default`.** The server send service requires an account. It never omits `accountId` and never falls back to `default`. If no account is named: with one WhatsApp account on the gateway, the service uses it; with several, it returns 409 “choose an account”; with none, it returns 409 “no account”. An automated door follow-up with no account skips with reason “no account”.
-- **FR-08 Message machine.** One machine per outgoing bubble, keyed by a client send ID:
+Each requirement has acceptance lines (**SC**). The transition tables are acceptance tests row by row.
 
-  | From | Event | To |
+**FR-01 Page in the WhatsApp plugin (D1).** A hub-native page at `/channels/whatsapp` shows two panes: chats on the left with an account filter, and the thread on the right.
+- The static route takes precedence over `/channels/[id]`. Today's diagnostics iframe moves to `/channels/whatsapp/diagnostics`, which keeps the `ai` gate. The page links to it.
+- **Access:** two new route-access prefixes, `/channels/whatsapp` → `crm:view` (the chat follows CRM permission; longest prefix wins) and `/channels/whatsapp/diagnostics` → `channels:view` (unchanged for the iframe). Sending needs CRM write (`/api/messages/send` → `crm`). The page has no `ai` gate, so `channelHref('whatsapp', ai)` returns `/channels/whatsapp` for every organisation; this changes where the WhatsApp card leads for organisations without `ai` (today `/settings?s=comms`).
+- **Plugin switch:** the page returns 404 when `plugin_org_disabled` has `disabled = true` for (organisation, resolved gateway, `whatsapp`).
+- **No gateway:** with no gateway for the current build channel, the page shows its own empty state: “This organisation has no <Dev|Production> gateway.” This is not the spec 199 hint.
+- **Groups:** group chats are not listed in S1.
+- **SC-01a:** with the switch off the page is 404, and the CRM and Home behave as today.
+- **SC-01b:** `/channels/whatsapp/diagnostics` renders the old iframe under its old gates.
+- **SC-01c:** a member without `crm:view` gets the route's 403 page; a member with `crm:view` but without `channels:view` can open the page.
+- **Merge consequence:** every organisation with the WhatsApp plugin enabled gets the page at the Hub merge, Faces included. Kip asks the owner about this at merge time. Rollback is a revert.
+
+**FR-02 PRD with PRD, dev with dev (D2).** Every read on the page is scoped to the gateway resolved for (organisation, build channel).
+- **Key:** organisation, gateway, account, channel, peer.
+- **Predicate:** `gateway_id in (target.gatewayId, target.serverId)`, because ingest and Hub sends stamp different forms. Rows with a null `gateway_id` or a null `account_id` never appear on the page; they still appear in the dock and the CRM, unchanged.
+- **Optional parameters:** the scope is passed as optional parameters, so the dock's and the CRM's current calls produce the same SQL and cache keys until S2.
+- **Cache:** both cache keys carry the gateway and the account.
+- **Index:** the scoped list needs a new index (see [data model](data-model.md)).
+- **SC-02a:** a fixture with the same account ID under two gateways shows each gateway's rows only on its own channel.
+- **SC-02b:** with no scope, the existing query, keys and dock tests are unchanged.
+- **SC-02c:** an EXPLAIN on the disposable fixture shows an index-only scan for the scoped list, as a merge gate.
+
+**FR-03 Account set (D4).** The usable accounts are those that pass all of these:
+- in `readOrgChannelCatalog` on the same resolved target, fail-closed;
+- `channel = 'whatsapp'`;
+- not `isDevCopySlot`;
+- joined to the organisation's `channels` row on that gateway for label, Receive-only and `owner_profile_id`.
+- **Organisation accounts** (owner null) are usable by anyone with CRM write. **Personal accounts** are usable, and their chats listed on the page, only for their owner.
+- **Sendable** means `enabled && linked !== false`.
+- If the catalog read fails, the page says “Could not check accounts”, and sends are refused with `accounts_unavailable`.
+- The set is served by `GET /api/messages?view=accounts&channel=whatsapp` on the existing route and its `crm:view` check ([contracts](contracts/routes.md)).
+- **SC-03a:** another member does not see the owner's personal …663 on the page.
+- **SC-03b:** a dev-copy slot never appears.
+- **SC-03c:** a catalog error refuses sends.
+
+**FR-04 Sending account always visible (owner, D4).** On every WhatsApp composer the account line reads “Sending from <label> · …<last 3>”. It also says Receive-only (the assistant does not answer on it; people can still send) or Not linked when that applies.
+- A thread sends from its own account. With several usable accounts and no thread account (New chat, or a CRM contact reachable from several), the person picks. The pick is shown and is not carried to another chat. With one usable account, it is preselected and shown.
+- Each outgoing bubble shows its sending account.
+- Non-WhatsApp channels and group replies behave as today.
+- **SC-04:** the account line is present before typing, on all three hosts after S2.
+
+**FR-05 Never `default` for a person's WhatsApp send (owner, D4).**
+- **Account resolution:** the server resolves the account as follows, as in `sendReminderMessage`:
+  - the named account, if it is usable by this person;
+  - else the thread's account, if usable;
+  - else the only usable account;
+  - else 409 `choose_account` (several) or 409 `no_account` (none).
+- **Never omitted:** `accountId` is never omitted on a person's WhatsApp send.
+- **Door follow-up:** it keeps its `held` outcome. A door whose configured account is empty is held before the claim.
+- **SC-05:** for 0, 1 and 2+ usable accounts, the 0 and 2+ cases return their 409 code and the 1 case sends from that account. The follow-up test asserts `held`.
+
+**FR-06 Send outcomes and the double-send guard (D4).** One server send service serves both routes. See [contracts](contracts/routes.md).
+- **Claim:** before dispatch, the server inserts the ledger row with `metadata.sendState = 'pending'` and `success = null`. A conflict on `(org_id, client_id)` means a repeat: the server returns the stored outcome and does not dispatch. The one exception is a stored `failed` row, which may be claimed again (`failed → pending`).
+- **Finalize:** after the RPC, a plain `update` sets `sendState` and `success`. If that update fails, the response is `accepted` with `recorded: false`, which reuses the `SentNotRecordedError` meaning.
+- **Outcomes:**
+
+  | Outcome | When | HTTP |
   |---|---|---|
-  | — | `submit` | `queued` (bubble shown with its account) |
-  | `queued` | `accepted{messageId}` | `sent` |
-  | `queued` | `rejected{reason}` (refused before dispatch: 4xx, gateway refused) | `failed` (retry offered) |
-  | `queued` | `timeout` or lost response | `unconfirmed` (no automatic retry) |
-  | `failed` | `retry` | `queued` (same client send ID) |
-  | `unconfirmed` | `committed` (ledger echo with that client send ID) | `sent` |
-  | `sent` | `committed` | `sent` (reconcile to one bubble) |
+  | `accepted` | The gateway answered `ok` | 200 `{outcome:'accepted', clientId, accountId, recorded}` |
+  | `refused` | Before dispatch: a Hub check failed, the timeout or close carried no “(request sent)”, `INVALID_REQUEST`, or the no-listener error | 409/422/503 with a code |
+  | `unknown` | After dispatch: the “(request sent)” marker, or any other gateway `ok:false` | 202 `{outcome:'unknown', clientId}` |
+- **Privacy:** no gateway text, account ID or full number reaches the browser. Codes are listed in the contracts file.
+- **Readers:** five readers treat an outbound row as “we messaged them”: door follow-up `staff_replied` (`doors-followup.service.ts:136`), the FAQ draft (`doors-faq-draft.service.ts:58`), reconfirm (`reconfirm.service.ts:465`), the reminder reply window (`reminders.service.ts:617`) and the journey text (`crm-journey.service.ts:224`). They exclude `sendState = 'failed'`. Pending and unknown rows count as sent, so a customer is not messaged twice.
+- **Stale pending:** a `pending` row older than 60 s is shown as `unknown`.
+- **Hints:** the claim insert fires `message.committed`. The finalize update fires none (the trigger is insert-only), so other open tabs keep **Sending** until their next refresh. Proposal slice 8 adds a post-commit signal.
+- **SC-06a:** two identical POSTs dispatch once.
+- **SC-06b:** a timeout with “(request sent)” returns `unknown`, and a retry with the same `clientId` returns `unknown` without dispatching.
+- **SC-06c:** the five readers ignore a failed row.
 
-  `delivered` and `read` come with proposal slice 8. An `unconfirmed` bubble resends only on an explicit second click with a warning, until the gateway honours an idempotency key (FR-11).
-- **FR-09 Conversation-list machine.** One machine per list (page or dock), driven by the existing `message.committed` hint. No polling is added. The existing fallback in `watchMessageChanges` runs only while not live.
+**FR-07 Bubble states (D4).** Today's `pending | sent | failed`, plus `unconfirmed`.
 
-  | From | Event | To |
-  |---|---|---|
-  | — | `open` / `scopeChanged` (org, build channel, account) | `loading` |
-  | `loading` | `fetched` + `subscribed` | `live` |
-  | `loading` | `fetched` + subscribe failed | `stale` (fallback refetch) |
-  | `loading` | `fetchFailed` | `stale` (empty, retry action) |
-  | `live` | `hint` | `live` (one coalesced refetch) |
-  | `live` | `channelDown` | `reconnecting` (last list kept) |
-  | `reconnecting` / `stale` | `subscribed` | `live` (catch-up refetch) |
-  | `reconnecting` | `fetchFailed` | `stale` |
-  | any | `visible` | same state, catch-up refetch |
+| From | Event (who emits it) | To | Test |
+|---|---|---|---|
+| — | `submit` (composer) | `pending` | T-B1 |
+| `pending` | response `accepted` (send route) | `sent` | T-B2 |
+| `pending` | response `refused` (send route) | `failed`, with Retry | T-B3 |
+| `pending` | response `unknown` (send route) | `unconfirmed` | T-B4 |
+| `pending` | fetch rejects or times out with no response (browser) | `unconfirmed`, with Retry | T-B5 |
+| `failed` | `retry` (person; same `clientId`; the server re-claims the failed row) | `pending` | T-B6 |
+| `unconfirmed` | `retry` (person; same `clientId`; the server returns the stored outcome and never re-dispatches) | the stored outcome's state | T-B7 |
+| `unconfirmed` | `sendAgain` (person, after a warning; a new `clientId`) | the old bubble stays, a new bubble is `pending` | T-B8 |
+| any | thread refetch returns the row (the hint, from the claim insert) | the row's `sendState`, mapped `pending→pending`, `sent→sent`, `failed→failed`, `unknown→unconfirmed` | T-B9 |
 
-  The banner shows **Live**, **Reconnecting…** or **Last updated hh:mm**. Old responses for a previous scope are discarded.
-- **FR-10 Slots.** These are written in spec 163 terms.
+**FR-08 List status (D4).** `watchMessageChanges` gains an optional `onStatus(live: boolean)` callback. Existing callers do not pass it.
+- **Banner:** “Live” when live and the selected account is linked; “Reconnecting…” when not live; “Account not linked” when the catalog says `linked === false`. Without a `profileId` there is no subscription, and the banner says “Updates every N s”.
+- **Errors:** a refresh error keeps the last list and shows “Last updated hh:mm”.
+- **Scope change:** changing scope (organisation, build channel, account) discards older responses.
+- **SC-08:** a fake status sequence `SUBSCRIBED → CLOSED → SUBSCRIBED` toggles the banner; a stale response for a previous account is dropped.
 
-  | Slot | Host | Contribution | Props |
-  |---|---|---|---|
-  | `crm.contact.messages` | CRM facts | `whatsapp` → `chat` | `{contactId}` |
-  | `home.dock.thread` | a new Home facts entry with no toggle | `whatsapp` → `chat` | `{conversationKey}` |
+**FR-09 New chat (owner, D7).** On the page, **New chat** takes a number and a “from” account.
+- **Validation:** `normalizeChannelUserId('whatsapp', input)`, then `^\d{8,15}$` (E.164 digits).
+- **Thread form:** the ledger `chat_id` is `+` followed by the digits, the form the gateway writes for inbound DM rows (`gw:src/web/inbound/monitor.ts:271`, `gw:src/utils.ts:192`). The reply therefore joins the same thread.
+- **Existing thread:** if a thread with that key exists, the page opens it and sends there.
+- **Contacts:** no CRM contact is created. The existing harvest may create one when the person replies.
+- **Groups:** groups are not supported.
+- **Delivery:** it reuses `POST /api/messages/send` with `to` instead of `chatId`. A `to` send is refused with 404 `plugin_disabled` when the WhatsApp plugin is off for (organisation, gateway), so New chat is not reachable by API with the switch off. Replies to existing threads are not affected by the switch.
+- **Rate:** no new rate limit; the send route's existing limits apply (pick, see Risks).
+- **SC-09a:** an invalid number gets 422 `invalid_recipient`.
+- **SC-09b:** a send to an existing thread does not create a second list entry.
 
-  With the module off, each host mounts the same component directly (FR-02), just as #838 keeps a direct mount beside its slot.
+**FR-10 Shared conversation component (D3).** S2 makes one channel-neutral `ConversationThread.svelte` (thread, composer, bubble states). It is used by the page, the CRM card and the Home dock. FR-04 and FR-05 apply only when `channel = 'whatsapp'` and the chat is not a group.
+- **CRM timeline:** the CRM timeline read gains `account_id`, so CRM bubbles can show their account.
+- **Production effect:** this changes every organisation.
+  - The account line appears on WhatsApp replies.
+  - A WhatsApp reply on a thread with no known account now uses the only usable account or asks the person to pick. Today it leaves from `default`, or fails.
+- **SC-10:** the existing dock and CRM mounted tests pass on the shared component. A Telegram thread renders and sends as today.
 
-  Spec 163 does not yet provide: more than one slot ID and more than one contribution ID; props that differ per slot; a contribution that subscribes to live data and writes (the `offers` card reads on click); and a host that is not a module (Home).
-- **FR-11 Gateway send.** Add one typed method `whatsapp.chat.send`. Input: `accountId` (required), `to`, `text`, `idempotencyKey`. The result schema is `{messageId, accountId, to}` or a typed error (`account_not_owned`, `account_not_live`, `invalid_recipient`, `duplicate`). The method refuses an account that `accountOrgs` does not map to the calling organisation. Register it through the plugin `api` so that spec 162's adapter can replace it without a restart. It finds the socket through one lookup (today `requireActiveWebListener`). It holds no socket reference, so the per-number process (spec 162 FR-06) can replace that lookup without changing the contract. `channels.send` stays for other callers.
-- **FR-12 Connections per plan.** A WhatsApp connection is a primary claim row in `whatsapp_number_claims` held by a gateway whose `org_id` is the organisation. `base` allows 1 and `premium` allows unlimited. The plan comes from `org_plans` through `lookupPlan`, whatever the value of `ENTITLEMENTS_ENFORCED`.
-  - **Enforcement point.** The `claim` action refuses a number this organisation does not already hold when the count is at the limit. It returns `{claimed: false, reason: 'plan_limit', holder: {gateway: 'plan limit', accountId: ''}}`, so an old gateway takes its existing refused-claim path. A repeat claim and a pairing rename of a number already held always succeed, so a restart never disconnects a number.
-  - **Dev copies.** A spec 199 dev copy does not count: it is a second device of a number already counted.
-  - **Downgrade.** From `premium` with two numbers linked, both stay. No new number links until one is removed.
-  - **UI.** Settings → Communications shows “1 of 1 used. Upgrade to add another” before the QR. **Add account** is disabled at the limit. The limit never disconnects an existing number.
-  - **Lookup failure.** If the plan lookup fails, the claim is allowed and the failure is logged, as the entitlements service does for paying organisations.
-- **FR-13 Privacy.** Opening a chat sends no read receipt. Logs and errors carry no message text or full numbers.
+**FR-11 Connection limit (owner, D6).** A connection is a distinct WhatsApp number in `channels` with `tenant_id` = the organisation, `type = 'whatsapp'` and a non-null `account_id`, on any gateway, personal accounts included. Dev copies live in `whatsapp_dev_copy_claims` and do not count. Base allows 1; Premium is unlimited.
+- **Plan constant:** one numeric limit per plan in `src/server/entitlements/catalog.ts`.
+- **Plan read:** `planLimit(orgId, 'whatsappConnections')` reads the plan whatever `ENTITLEMENTS_ENFORCED` says. On a lookup error it uses this instance's last answer, else allows, as `orgAllowsForConfig` does.
+- **Before the QR:** `GET /api/channels/whatsapp/allowance` → `{used, limit, canAdd}`. `ChannelSetupWizard` calls it before its WhatsApp `connect` step, which covers both Settings → Communications and the per-user `ChannelLinking.svelte`. At the limit the wizard shows “1 of 1 used. Upgrade to add another” instead of the QR. **Add account** (`src/lib/components/channels/ChannelGroup.svelte:135`) is disabled.
+- **Server gate:** `POST /api/servers/[id]/channels` for a WhatsApp number the organisation does not already have counts under `pg_advisory_xact_lock(hashtext('wa-connections:' || org))` inside the create transaction. At the limit it returns 409 `plan_limit` and creates no row.
+  - This is reached only when the pre-QR check was bypassed or raced. The phone is already linked on the gateway then, and the response tells the person to remove it in Communications.
+  - A number the organisation already has is never refused.
+- **Downgrade:** with two numbers on Base, both stay. No new number links until the count is below the limit.
+- **Claim route:** the claim route is not an enforcement point. A backstop there would arrive after the phone linked and would show the wrong message. If one is wanted later, it needs its own `reason` and gateway message, as a separate task.
+- **SC-11a:** Base at 1 is refused a new number but accepted for the same number.
+- **SC-11b:** Premium has no limit.
+- **SC-11c:** two parallel creates for two different numbers yield one row.
+- **SC-11d:** a lookup error allows.
+- **SC-11e:** with the flag off, the limit still applies.
+
+**FR-12 Gateway send hardening (D5, after the chat).** `channels.send` changes, and no new method is added.
+- **Idempotency:** it honours `idempotencyKey` through `context.dedupe` and the in-flight map, as `send` does. A repeat returns the original result; failures are not remembered.
+- **Organisation check:** when the connection carries an organisation (`client.orgId`), it refuses an account whose `resolveAccountOrgIds` list does not contain that organisation. An empty list is refused (fail-closed).
+- **Hub side:**
+  - `OrgRpcOptions` gains `jwt`.
+  - Person sends pass `issueGatewayJwt(ctx, userId, {audience})`.
+  - System sends (reminders, door follow-up, notification rules, finance sync, verify-request) have no member user. They keep the operator token, so they get no gateway check; their Hub-side catalog check remains their guard.
+- **Until S4 ships,** the Hub-side catalog check in FR-03/FR-05 is the only account guard.
+- **SC-12a:** a repeated key sends once.
+- **SC-12b:** a JWT for organisation A cannot send from an account tagged only to B.
+- **SC-12c:** an operator-token call behaves as today.
+
+**FR-13 Privacy.** Opening a chat sends no read receipt. Browser responses and Hub logs carry no message text and no full numbers; masks use the last three digits.
 
 ## Slices
 
-Each slice is one Hub or gateway PR. Proof uses synthetic organisations, a mocked gateway RPC and local fixtures. There is no real WhatsApp account, database or gateway.
+Smallest first. Each slice is one PR. Proof uses synthetic organisations, a mocked gateway RPC and the disposable Postgres lane, never a real WhatsApp account.
 
-| # | What a person sees | Repos · size · needs | #838 | Proof without a real WhatsApp account |
+| # | What a person sees | Repos · size · needs | Production effect at merge | Undo |
 |---|---|---|---|---|
-| S1 | With the module on: a **WhatsApp** page with an account filter and the chats of the current channel's gateway. The person opens a chat, sees the sending account, replies, and sees the answer arrive live. With the module off: nothing changes. | Hub · M · none | Independent. Rebase once if #838 lands first (`availability.ts`). | Server tests: the module off by default, and on for a row; reads limited to the current gateway's accounts on DEV and on PRD; another organisation's account returns 403; a send without an account returns 409. Mounted test: two panes, account line, machines on fake hints and timeouts. Route-contract and RBAC map entries. |
-| S2 | The CRM Messages card and the Home dock use the same component. Every composer shows its sending account; each bubble shows who sent it. | Hub · M · S1 | Independent. | The existing `OmnichatDock.mounted.test.ts` and CRM page tests pass on the shared component. Account line and picker for 1 and for 2+ accounts. One send service. |
-| S3 | Same as S2 when the module is on, mounted through slots. With it off, the hosts' direct mount stays. | Hub · S · S2 | **Needs #838 merged.** | Slot-facts test (`module-slot-facts.test.ts` pattern); both hosts with the module on and off; no broken host. |
-| S4 | **New chat** on the WhatsApp page: enter a number, pick the “from” account, send. | Hub · S · S1 | Independent. | Number validation, account required and visible, another organisation's account refused, ledger row written. |
-| S5 | Production: a reply never leaves from `default`. With one account it is used and shown; with several, the person picks. | Hub · S · S2 | Independent. | Unit tests for 0, 1 and 2+ accounts on both send paths and on door follow-up. |
-| S6 | No visible change. Sends use `whatsapp.chat.send`. A retried send does not duplicate. A foreign account is refused at the gateway. | Gateway + Hub · M · S1; spec 162 slice 1 for reload | Independent. | Gateway method tests with a fake listener: schema, `account_not_owned`, duplicate key. A Hub contract test against the declared result. |
-| S7 | Settings → Communications shows “1 of 1 used. Upgrade to add another” on Base. A Base organisation cannot link a second number. Nothing already linked disconnects. | Hub · S · none | Independent. | Claim route tests: Base at 1 refuses a new number but accepts a repeat and a rename; Premium unlimited; dev copy not counted; downgrade keeps both; lookup failure allows. UI test for the counter and the disabled button. |
-| S8–S11 | Proposal #1220 slices 7–10: per-staff unread and assistant pause on a human reply; real ticks; attachments; replies, reactions and typing. | per proposal | — | per proposal |
+| S1 | **Channels → WhatsApp**: an account filter, the chats of the current build channel's gateway, the thread, reply, the account line, New chat, and live updates. The diagnostics iframe moves one link deeper. | Hub · M · the index (applied concurrently by an operator before merge) | Every organisation with the plugin enabled gets the page, Faces included. The dock and the CRM are unchanged. | Revert. The index stays (harmless). |
+| S2 | The CRM card and the Home dock use the shared component, with the account line and never-`default`. | Hub · M · S1 | Every organisation: account lines on WhatsApp replies. A reply on a thread with no known account picks or asks. | Revert. |
+| S3 | Settings → Communications shows “1 of 1 used”; Base cannot link a second number. | Hub · S · none | The one Base organisation cannot link a second number. Nothing disconnects. | Revert. |
+| S4 | No visible change. A repeated send does not duplicate, and a JWT-carrying send from another organisation's account is refused at the gateway. | Gateway + Hub · M · S1 | All callers of `channels.send` get idempotency. Person sends carry a JWT. | Revert both PRs (the Hub one first). |
+| Next | Proposal slice 7 remainder (per-staff unread, assistant pause), then slices 8–10. | per proposal | — | — |
+
+## Alternatives
+
+| Choice | Picked | Rejected, and why |
+|---|---|---|
+| Where the chat lives | The plugin's hub-native page `/channels/whatsapp` | A new `whatsapp` module: its toggle ID collides with the plugin ID in the nav map (`src/lib/state/plugin-nav.svelte.ts:50-67`), “absent = enabled” is coded in many readers, and Settings has no generic toggle. |
+| Sharing with CRM and Home | One channel-neutral component | Spec 163 slots: they break 163's own one-slot rule, and the direct mount would become permanent. |
+| PRD and dev separation | `gateway_id` (both forms) | Account ID: production has one account ID under two gateways. |
+| Gateway send | Harden `channels.send` | A new typed method: it would duplicate `send` and `channels.send`, plugin RPC throws collapse to `HANDLER_ERROR`, and spec 162 does not cover WhatsApp yet. |
+| Double-send guard | Hub ledger claim before dispatch | A browser-only state: it is lost on reload, and the gateway dedupe is in memory. |
+| Limit enforcement | Hub, before the QR plus at row creation | The claim route: it refuses after the phone linked, unlinks it, and shows “already linked on plan limit”. |
+| Counting | `channels` rows by `tenant_id` | Claims by gateway `org_id`: that is a mutable lease (`gateway.pg.service.ts:241-244`), and hosted numbers would count for the host. |
 
 ## Risks
 
-- **S5 changes production.** Today a CRM reply on a contact with no account history leaves from `default`. After S5 the person picks an account, or the send is refused. Faces has two numbers, so a hand-made contact asks “from which number”. A door follow-up whose candidate has no account skips instead of sending (unverified whether that occurs).
-- **S7 changes production.** A Base organisation can no longer link a second number. The plan read ignores `ENTITLEMENTS_ENFORCED`, so the limit applies even while other plan gates only log.
-- **Default-off module.** `whatsapp` is the only module whose absent row means off. A caller that reads module state without the facts default would treat it as on. S1 tests the page guard, nav and `can` checks against the facts default.
-- **Double send.** Until S6, `channels.send` ignores the idempotency key. FR-08 never retries `unconfirmed` automatically.
-- **Receive-only still sends by hand.** This matches today's CRM and dock behaviour. The composer shows the mode.
-- **The assistant is not paused before S8.** A Hub reply on a bound account does not pause the assistant until proposal slice 7. The …663 account is Receive-only, so the walk-through is not affected.
-- **Strict routing.** If PINONITE does not own the dev gateway row for …663, the page on DEV shows the “no gateway” hint instead of chats.
-- **Account IDs that exist on both gateways.** FR-03 filters reads by account. An account ID present on both the dev and the production gateway (for example `default`) would show both histories.
+- **S1 ships to every organisation with the plugin enabled.** Kip confirms with the owner at merge.
+- **S2 changes production for everyone** (FR-10). Faces has two numbers, so a hand-made contact with no history asks which number.
+- **S3 changes production** for the one Base organisation. The limit ignores `ENTITLEMENTS_ENFORCED` because the owner asked for it directly.
+- **Other tabs see Sending until their next refresh** (FR-06). The sender's own tab gets the result at once.
+- **`unconfirmed` cannot be retried to the gateway before S4.** Retry returns the stored outcome; “Send again” is a deliberate new message with a warning.
+- **History follows the gateway row.** If a gateway row is replaced, or the lease moves the organisation to another candidate row (`src/server/services/gateway-lease.service.ts:29-32`), old rows stay under the old ID and do not show on the page, and the account list changes. This is the price of “PRD only with PRD”.
+- **New chat has no rate limit of its own.** A CRM writer can message any number from an organisation account. The ledger records who sent (`sender_name`); a limit is a later task if abuse appears.
+- **Organisations without `ai` get a new card target** (FR-01): the WhatsApp card opens the chat instead of Settings → Communications.
+- **The assistant is not paused** by a Hub reply until the proposal slice 7 remainder ships, as today.
+- **The index is a production DDL step.** An operator applies it concurrently, with the owner's approval; the migration is then a no-op there.
 
 ## Not covered
 
-Other callers that still use the `default` slot: notification rules (`src/server/services/notif.service.ts:293`), finance daily sync (`src/routes/api/finances/sync/daily/+server.ts:48`) and identity verify-request (`src/routes/api/users/[id]/identities/verify-request/+server.ts:38`). Also not covered: which organisations are switched on at the first release (asked at merge time), groups, unread, ticks, attachments, the per-number gateway process (spec 162 FR-06), link-state publishing (proposal slice 4), and any deploy or real-account check.
+- Per-staff unread and the assistant pause (proposal slice 7 remainder).
+- Ticks, attachments, replies, reactions and typing (slices 8–10).
+- Group chats on the page.
+- Other readers of `messages` that are organisation-wide (`crm-contacts`, `crm-insights`, `brain-corpus` and others). They keep mixing gateways, as today.
+- Gateway-side senders that bypass `channels.send`: flows relay, heartbeat, the forced-logout alert and `send`.
+- The gateway history backfill writing our own sent messages a second time, keyed by WhatsApp ID (unverified).
+- Which organisations should get the page at merge (asked at merge).
 
 ## Verification
 
-Each slice lists its proof above. Every Hub PR runs `bun run check`, `bun run lint:design`, `bun run lint:tokens`, `bun run i18n:compile`, the route contract, and focused Vitest. The gateway PR runs only `pnpm vitest run` on touched files and `test/ci/`, never the full suite. After merge and deployment, the owner runs the walk-through above on PINONITE, on DEV and then on PRD.
+- **Hub PRs:** `bun run check`, `bun run lint:design`, `bun run lint:tokens`, `bun run i18n:compile`, `bun run a11y` (S1 adds a keyboard two-pane view), focused Vitest, and the route contract `docs/artifacts/UI-ROUTE-CONTRACT.md`. SQL behaviour runs on the disposable Postgres lane `vitest.qa-native-postgres.config.ts`, registered in `scripts/qc/native-postgres-manifest.ts`, as spec 163 does.
+- **Gateway PR:** focused `pnpm vitest run` plus `test/ci/`, never the full suite locally; both CI Node shards must pass.
+- **After deployment:** the owner runs the walk-through on PINONITE, on DEV and on PRD.
 
 ## Open questions
 
 Each has a pick; the build proceeds on the pick unless the owner says otherwise.
 
-1. **Should an organisation with WhatsApp off still reply from CRM and Home?** Pick: yes, as today (FR-02). Removing reply would take it away from Faces at merge.
-2. **Permissions.** Pick: `crm:view` to read and CRM write to send, plus the module switch. No new permission.
-3. **Which organisation owns the dev gateway row holding …663?** Pick: Kip or the owner checks it read-only before S1 qualification. Workers make no database reads.
-4. **Gateway organisation check (FR-11).** Pick: `accountOrgs` plus the organisation carried by the Hub's per-organisation token. If the connection carries no organisation, refuse. Unverified: how the token carries it.
-5. **Home slot host.** Pick: a Home facts entry with no toggle, which declares `home.dock.thread`.
-6. **#838 order.** Pick: S1, S2, S4, S5 and S7 do not wait. S3 starts after #838 merges.
-7. **Other `default`-slot callers.** Pick: leave them to a follow-up spec. They are system notifications, not person sends.
-8. **Plan limit and `ENTITLEMENTS_ENFORCED`.** Pick: the limit applies regardless of the flag, because the owner asked for it directly. The alternative is to follow the flag and only log while it is off.
-9. **Which gateway's organisation counts a connection?** Pick: the claiming gateway's `org_id`, which is the organisation the claim route already authenticates. A gateway hosting another organisation's account counts against the gateway's organisation.
-10. **Plan lookup failure on a claim.** Pick: allow and log (fail open), as for paying organisations elsewhere.
+1. **Personal accounts' chats on the page.** Pick: listed only for their owner (FR-03). The dock still shows them to every `crm:view` holder, as today.
+2. **A catalog account with no Hub `channels` row** (legacy or config-only). Pick: treat it as an organisation account, labelled from the catalog name.
+3. **The limit's server gate when the pre-QR check was bypassed.** Pick: refuse the row (409) and tell the person to remove the linked number. No automatic logout.
+4. **System sends after S4.** Pick: they keep the operator token, with no gateway check (FR-12). The alternative needs a system principal, which does not exist.
