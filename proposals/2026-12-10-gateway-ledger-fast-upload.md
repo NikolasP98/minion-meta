@@ -71,9 +71,31 @@ Harness `src/infra/message-ledger-upload.harness.test.ts`: fake clock, stub inge
 | New defaults, skip off | 40,000 | 8,271 | 4.8 min | 3.3 s / 11.6 s |
 
 The "today" row waits the interval after each request, so it shows 522 rows/min, against
-production's 600 with the old `setInterval`. The Protopi measurement after deploy is a re-queue of
-20,000 acknowledged rows, approved by the owner and run when the coordinator says to start. The
-coordinator compares the hub counts before and after.
+production's 600 with the old `setInterval`.
+
+## Measured on the dev gateway, 10 Dec
+
+The Protopi dev gateway ran image `1eb353fd` (PR #409) with the default settings.
+
+- **Before:** the timer capped the upload at 600 rows/min (one batch of 100 every 10 s).
+- **Run:** the owner approved re-queueing 20,000 already-acknowledged rows of the account ending 663
+  into the history lane, oldest first. The rows were marked pending at 09:39:21.6Z. The first
+  acknowledgement came at 09:39:31.2Z and the last at 09:41:09.4Z, so 20,000 rows took 98.2 s in
+  80 batches of 250. The one full minute in the run, 09:40, sent 12,000 rows.
+- **Request time,** from the gateway's one-minute summary lines: about 1 s on average (826–1,038 ms
+  per line) and 6.1 s at most. No batch failed, no row was retried, and the undo was not needed.
+  The outbox ended with 0 pending.
+- **Hub counts for that account** were 120,025 rows, 120,025 distinct `client_id` and 120,025
+  distinct `message_id` both before (09:38:10Z) and after (09:42:33Z). No row was created in
+  between, so the re-send saved no duplicate.
+
+The rate is now bounded by the hub's request time, about 1 s per 250 rows, not by the timer.
+
+Not measured:
+
+- Live-message wait on the real gateway: no live message arrived during the run.
+- Hub time per request, broken down by step.
+- Production.
 
 ## Live lane and schema
 
