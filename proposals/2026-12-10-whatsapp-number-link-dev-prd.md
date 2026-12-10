@@ -213,7 +213,8 @@ inbound and the listener use the raw `+51…` (`monitor.ts:290,659,774`). The le
    `coalesce(messages.x, excluded.x)`, the direction `sender_name` already uses (`:114-116`). The
    cost: a stored `error` can no longer be cleared by a later copy. No producer relies on that.
 4. **Existing rows without a message id stay as they are.** Production has 145 outbound WhatsApp
-   rows with no `message_id`. Each can show twice after a later history sync that covers it. No
+   rows with no `message_id`, mostly agent-named rows from June to October and 9 CRM compose
+   mirrors. Each can show twice after a later history sync that covers it. No
    repair: their WhatsApp ids cannot be recovered, and a content-and-time match is a guess.
 5. **The auto-reply record carries the id of each message it sent**, one row per message (a long
    reply is several messages). The row's `client_id` is then the deterministic one.
@@ -334,14 +335,15 @@ Already asked on the item, answers pending:
 
 ## Not verified
 
-- **The account ID spelling (S2 TO-BE 6).** Source says an auto-reply is stored under the digits;
-  production has none of 146,000 WhatsApp rows under a digits-only phone account. The 113 outbound
-  rows with an `agent_id` and no `message_id` most likely come from the hub's reminder and reconfirm
-  mirrors: they set `agent_id = 'reminders-agent'` and the `channels` row's `+` account ID, and leave
-  `message_id` null when the send returns none (`reminders.service.ts:286-310`,
-  `reconfirm.service.ts:605-619`). Whether an auto-reply on a `+` account is stored at all today is
-  open. One count settles it: those 113 rows grouped by `agent_id` and `client_id` prefix. Nothing
-  needs repair under the digits spelling.
+- **The account ID spelling (S2 TO-BE 6).** Source and production disagree, and neither settles it.
+  - Source: since 20 May (`155bd320c1b`) the auto-reply record uses the route's ID, and the route
+    has stripped the `+` since January; DEV and `main` (`929722ec91e`) agree.
+  - Production: the agent-named rows without a message id (June to October, random `client_id`,
+    none `rem-` or `reconf-`) all carry the `+`; no WhatsApp row has a digits-only account ID.
+  - No live outbound or agent-routed inbound row is stored since November, so today's build is unread.
+  - Unexplained: which writer stored them. A failed `deliver.ts` send also has no message id and
+    records its caller's account ID. The 145 rows grouped by `success` and `error` would tell an
+    auto-reply (`success` true) from a failed send.
 - G1, G2 and G3; …663's dev `account_id`.
 - Live direct messages whose `@lid` value does not resolve are dropped before access control
   (`monitor.ts:448-451`); how often is not measured.
