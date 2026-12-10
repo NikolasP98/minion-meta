@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-ai-3008594171
 title: Handoff marker — extensions/irc/src/channel.ts (minion-ai)
-status: draft
+status: merged
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-ai]
 tags: [handoff-sweep]
+merged_into: 2026-12-10-spec-162-crash-recovery-open-ends
 ---
 
 # Handoff marker — extensions/irc/src/channel.ts

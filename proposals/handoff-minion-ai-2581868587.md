@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-ai-2581868587
 title: Handoff marker — src/index.ts (minion-ai)
-status: draft
+status: merged
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-ai]
 tags: [handoff-sweep]
+merged_into: 2026-12-10-spec-162-crash-recovery-open-ends
 ---
 
 # Handoff marker — src/index.ts

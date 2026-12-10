@@ -1,11 +1,12 @@
 ---
 id: handoff-minion-ai-1014773362
 title: Handoff marker — src/infra/outbound/delivery-queue-files.ts (minion-ai)
-status: draft
+status: merged
 created: 2026-12-10
 updated: 2026-12-10
 repos: [minion-ai]
 tags: [handoff-sweep]
+merged_into: 2026-12-10-spec-162-crash-recovery-open-ends
 ---
 
 # Handoff marker — src/infra/outbound/delivery-queue-files.ts
