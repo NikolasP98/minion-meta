@@ -101,10 +101,12 @@ only decides whether the config fallback runs at all; when it runs, the limit is
 
 ## R5 · The boot-window gate (P3) and the 6 Dec faces boot
 
-**Decision.** The gate does not pass, and the 6 Dec pause cannot be explained from code
-and local runs alone. Plan task T010 (in [tasks.md](tasks.md)) traces it; it needs one
-production log read. A separate risk, found while tracing, is real and needs its own
-gateway pull request before Part A ships. See R5.3 and amendment A2.
+**Decision.** The gate does not pass as the merged spec words it. The 6 Dec pause is now
+located (R5.12, read 3 on 11 Dec): the synchronous contact-and-chat import of one WhatsApp
+history chunk, right after Faces was relinked. Its fix, minion-ai #413, is merged into
+`DEV` and is proposed as ship prerequisite P5 (amendment A5). A separate risk, found while
+tracing, also needed its own gateway pull request before Part A ships: the boot cleanup
+(R5.3, amendment A2, merged as #412).
 
 ### R5.1 · Code order at `b350cec39a3d` (unchanged at `1e0420dddc6`)
 
@@ -301,7 +303,9 @@ is the `/health` gap.
 | 20,000 messages, all unmapped `@lid` | 8.89 s (445 µs per message) | 33,333 |
 | Baileys decode only, 50,100 messages (12.6 MB) | 0.1 s | n/a |
 
-**Do the 6 Dec numbers fit? Not at this machine's speed.**
+**Do the 6 Dec numbers fit? Not at this machine's speed.** (Superseded by R5.12: read 3
+locates the stall in the contact import of a history chunk, at about 13 ms per failed LID
+lookup on production. The objection below is answered there.)
 - At these costs, a single 37.4 s stall needs a chunk of about 75,000 unmapped-LID messages
   (or about 230,000 plain ones). The LID case would write about 125,000 root lines.
 - The 6 Dec burst wrote about 3,800 root lines over 85 s (19:37:00–19:38:25Z), at 40–60
@@ -343,7 +347,7 @@ A stall of L seconds after the first success fails 3 probes in a row when L ≥ 
 | Pause | Size | Explained? | Can it reach 3 failures? |
 |---|---|---|---|
 | gateway-default, first window of every boot | 4.2–15.3 s | No. The boot cleanup costs 0.23 s here (R5.7); partly pre-listen module work (R5.4) | No: below 20 s |
-| gateway-faces, 6 Dec 19:36:23–19:41:23Z | 37.4 s, single stall | No. A synchronous WhatsApp history loop that logs while blocking exists and fits the log pattern, but not its line rate at local speed (R5.9) | Yes, if it recurs after the first success |
+| gateway-faces, 6 Dec 19:36:23–19:41:23Z | 37.4 s, single stall | Yes (R5.12): the synchronous contact import of one history chunk after a relink, about 2,900 failed LID lookups at about 13 ms each. Fixed by #413 (P5) | Yes before #413, on any relink of a large account with `importContacts` on; no after (worst slice about 1.3–2.6 s) |
 | Boot cleanup, large store | 24–317 s local (R5.6) | Yes | Yes before #412; no after (≤ 6.2 s) |
 | Shell-env child processes (P2) | ≤ 15 s | Yes (R4) | No |
 
@@ -391,14 +395,145 @@ file logger at debug), Node 22.23.1, load 4.3–5.1, DEV `dc8fbcf2a32` against #
 
 The contact-import size is an assumption: a clinic account's full app-state resync after
 connect. On DEV the import already passes 1 s at that size, so A5 covers `runImport` as
-well. That matters for Faces: it was already linked on 6 Dec, so a contact and chat import
-after `resyncAppState` (`monitor.ts` L940–L946) is a likelier source than a large history
-chunk. **That lead comes from the WhatsApp chat and is not verified.**
+well. That matters for Faces. The lead from the WhatsApp chat, a contact import, is
+confirmed by read 3, with one correction: Faces was relinked at 19:36:51 on 6 Dec, and the
+stall is the import of a **history chunk's** contacts and chats (log label `history`), not
+the import after `resyncAppState` (R5.12).
 
 The slice size comes from measurement: the longest stall was 0.30 s at 500, 0.18–0.23 s at
 250 and 0.13 s at 100, with the same total time. DEV's lookup is slower than b350's
 (3.42 s against 2.49 s for 5,000 messages, R5.9) because it goes through
 `readWhatsAppLidMapping`.
+
+### R5.12 · The 6 Dec faces pause located: the contact import of one history chunk (read 3)
+
+**The read.** Owner-approved, by the netcup server's own bot, on 11 Dec: the gateway-faces
+container log for 6 Dec 19:36:50–19:38:30Z, message templates only, digits masked,
+relayed by the coordinator. Faces has `gateway.messageLedger.importContacts = true`.
+`events.db` holds 21 `gateway` rows older than 60 days (oldest 2026-10-12), so retention
+works (R5.8).
+
+| Time (Z) | Line |
+|---|---|
+| 19:36:51 | QR received |
+| 19:37:00 | restart after pairing |
+| 19:37:04 | linked |
+| 19:37:13.7 | first `LID mapping not found for N; skipping inbound message` (root logger, DEBUG) |
+| 19:37:14.769 | `Backfilled N WhatsApp history messages` |
+| 19:37:14.960, 19:37:15.126 | `gateway/ws` |
+| 19:37:15.126 → 19:37:53.661 | **no `gateway/ws` line for 38.5 s**; LID lines continue at about 78 a second |
+| 19:37:53.213 | `Imported N WhatsApp history as CRM contact rows` |
+| 19:37:53.313–.330 | `forced logout {record}` ×2 and `forced logout N: …` ×2 |
+| 19:37:53.661 | `gateway/ws` again (.668, .674, .692, then 19:37:55.141, 19:38:05.633) |
+| 19:37:58 | connected again |
+| 19:37:59.782–19:38:05.446 | 789 × `Imported N WhatsApp contacts as CRM contact rows`, about one every 7 ms |
+| 19:38:06.944 | second `Backfilled N WhatsApp history messages` |
+| 19:38:06.9 | last LID line (3,013 in all since 19:37:13.7) |
+| 19:38:16, 19:38:23 | `history backfill complete` |
+
+LID lines per 10 s: 407 (19:37:10), 780, 770, 781, 239 (19:37:50), 36 (19:38:00).
+
+**1. Where the stall is (proven, log and code at `b350cec39a3d`).**
+- The 38.5 s gap in the timer- and I/O-driven `gateway/ws` lines holds the 37.4 s
+  `eventLoopDelayMs.max` (R5.9 explains why that number is a single stall).
+- `handleHistorySet` (`src/web/inbound/monitor.ts` L771–L805) is one synchronous call per
+  chunk: `runImport("history")` first, then `recordHistoryMessages`. `runImport` logs
+  `Imported N WhatsApp history as CRM contact rows` at its end (L633–L636), and only when
+  N > 0.
+- The gap ends 0.45 s after that line. So the stall is the contact-and-chat import
+  (`importWhatsAppPeopleToLedger`) of one history chunk, plus at most 0.45 s of the same
+  chunk's message loop. That message loop recorded nothing: `Backfilled` is logged only
+  when at least one row was recorded, and none appears before 19:37:53.661.
+- **The message loop is not the stall.** The first chunk's message loop ended at
+  19:37:14.769, before the gap: that chunk stalled for about 1 s (19:37:13.7–14.8). The
+  second `Backfilled` (19:38:06.944) comes after timer-driven lines, so it belongs to a
+  later chunk.
+
+**2. What writes the LID lines, and the cost per lookup on production.**
+- `jidToE164` is called without `authDir`. For an unmapped `@lid` it tries the mapping
+  directories with `readFileSync`, then writes one DEBUG line (`src/utils.ts` L171–L208).
+- `importWhatsAppPeopleToLedger` (`src/web/inbound/history-import.ts` L76–L135) has no
+  cache. It looks one JID up two or three times: the roster-names loop, the merge loop
+  over contacts, and the chats loop. An LID-only contact therefore writes two lines.
+- About 2,900 LID lines fall inside the gap. This is estimated from the per-10 s counts,
+  less about 110 lines for the first chunk before 19:37:15. 38.1 s (19:37:15.1–19:37:53.2) over about
+  2,900 lines is **about 13 ms per failed lookup, including its DEBUG line**, on the
+  production volume.
+- Ledger inserts are not in that figure. The import records its rows only after every
+  lookup (L136). At about 78 lines a second, the 239 lines of the 19:37:50 bucket end
+  about 0.15 s before the `Imported` line (an estimate).
+- The even line rate fits one long stretch at a constant cost per item, because the
+  logger stamps each line when it is called (R5.9).
+- Locally a failed lookup with its line and a ledger insert cost about 0.5 ms (R5.9), so
+  production is about 25 times slower. Why 13 ms is not measured: the candidates are the
+  `readFileSync` misses and the `appendFileSync` of each line on the container volume.
+- This answers R5.9's objection. The stall needs about 2,900 lookups at production cost,
+  not about 75,000 messages at local cost. The unit is LID lookups in the contact import,
+  not history messages.
+
+**3. The trigger is a fresh link with `importContacts` on.** QR at 19:36:51, linked at
+19:37:04: WhatsApp pushes `messaging-history.set` only after a link. With `importContacts`
+on, each chunk's contacts and chats went through the synchronous import before its
+messages. It is not a boot effect: on `DEV` before #413 it recurs on every relink of a
+large account, whenever the gateway is running.
+
+**4. The forced logout did not come from the stall (proven, code).**
+- `reportForcedLogout` does not log a 401 or 440 when it happens. It schedules the alert
+  60 s later (`SIBLING_WINDOW_MS`, `src/web/forced-logout-alert.ts` L49, L248).
+- `deliver` then writes `forced logout {record}` (L189), followed by the
+  `forced logout <account>: …` lines.
+- So the lines at 19:37:53.313–.330 are delayed alerts. Their timers came due during the
+  stall and ran at the first free turn, 0.1 s after the import ended.
+- The closes themselves happened 60 s or more before the timers came due, so between about
+  19:36:15 and 19:36:53, around the QR at 19:36:51. That fits the logout that made the
+  relink necessary.
+- Each record's `at` field gives the exact time. The two records are two closes, a
+  different account or a different code: the rate limit is per account and code.
+
+**5. The reconnect at 19:37:58 was likely caused by the stall (not proven).**
+- Baileys 7.0.0-rc11 checks every `keepAliveIntervalMs` (30 s). If nothing has been
+  received for more than 35 s, it ends the socket with `connectionLost`, status 408
+  (`lib/Socket/socket.js` L528–L537).
+- The stall read no frame for 38.5 s. When the loop freed, the overdue keepalive tick would
+  have found more than 35 s and closed the socket. The new listener connected at 19:37:58.
+- The proof is a `web reconnect: connection closed` line with status 408 between 19:37:53
+  and 19:37:58. It is not in the read as relayed.
+- Open risk: any stall over 35 s drops a linked WhatsApp socket. Under Part A a stall that
+  long is replaced anyway (R5.10), and with #413 the known one is gone.
+
+**6. The 789 contact imports after the reconnect: one stretch or not, undetermined.**
+- They are `runImport("contacts")` calls, one per `contacts.upsert`, from 19:37:59.782 to
+  19:38:05.446.
+- No timer-driven `gateway/ws` line was due inside that window: the 5 s rhythm starts at
+  19:38:10, and the lines at 19:37:55.141 and 19:38:05.633 fall before and after it. So the
+  log shows neither a yield nor a block.
+- Baileys' `resyncAppState` is a buffered function (`chats.js` L403): updates inside one
+  buffer reach the gateway as one consolidated `contacts.upsert`. 789 separate events
+  suggest frame-by-frame delivery, which would turn the loop between frames. That is
+  likely, not proven.
+- If they did run back to back, that is one 5.7 s stall: over the 4 s probe limit, so at
+  most one failed probe, far below the 24 s needed for three.
+
+**7. #413 (P5) at production cost.**
+- *Lookup slices.* 100 lookups each, memoised per chunk, with no DEBUG line. Upper bound:
+  100 × 13 ms = 1.3 s, and the 13 ms includes the line that #413 removes.
+- *History message slices.* 100 messages with up to two new JIDs each (sender and chat,
+  `history-messages.ts` L47–L49). Worst case: 200 × 13 ms = 2.6 s, plus 100 inserts. The
+  inserts showed no measurable cost in this read.
+- *The in-memory merge between the slices.* CPU work over the warmed cache: 0.09 s on the
+  30,000-person fixture (R5.11).
+- **No slice reaches the 4 s probe limit at the observed cost.** One would if a failed
+  lookup cost more than about 20 ms (the worst history slice) or about 40 ms (an import
+  slice). A slice of 50 would halve both bounds. No change is needed on this evidence.
+- **One gap remains: the queue.** Slices yield only inside a job, every 100 items. A job
+  with fewer items never calls `setImmediate`. The queue chains jobs with `.then`
+  (`src/web/inbound/monitor.ts` L739 on `DEV`), so jobs queued in one turn all run as
+  microtasks, with no timer or I/O between them.
+- Local check: 789 jobs of 7 ms, queued in one turn, gave one 5.53 s stall. On production
+  that needs Baileys to emit the events in one synchronous burst, which item 6 makes
+  unlikely.
+- The fix would be one line: yield once at the start of every queued job. It is not made
+  here; this is a docs change.
 
 ## R6 · Production pause numbers (P3)
 
@@ -445,14 +580,33 @@ health check.
 - **A3 · Host-stall consequence.** Add to "Consequences the owner accepts": in a host-wide
   stall the tighter check replaces both gateways sooner, and replaces them for silences
   of 32 s or more that today's check rides out (R7).
-- **A5 · The history intake yields (built: minion-ai #413, draft; R5.11).** A gateway pull
-  request of its own, like #412. History chunks and contact imports run in slices of 100
+- **A5 · New prerequisite P5: the WhatsApp history intake yields (minion-ai #413, merged
+  into `DEV` as `6efb754321c`; R5.11, R5.12).** Part A is not merged until #413 has
+  reached production. Read 3 located the 6 Dec faces pause:
+  - It is the synchronous contact-and-chat import of one history chunk after a relink,
+    with `importContacts` on.
+  - It made about 2,900 failed LID lookups at about 13 ms each on production (R5.12).
+  - Under Part A that stall replaces the gateway, and on `DEV` before #413 it recurs on
+    every relink of a large account, not only at boot.
+  - On #413 the worst slice at that cost is about 1.3 s for an import slice and about
+    2.6 s for a history slice, both under the 4 s probe limit.
+  - The one remaining path to a longer stall is a burst of small queued jobs (R5.12
+    item 7).
+
+  Like #412, A5 is a gateway pull request of its own. History chunks and contact imports run in slices of 100
   that yield, one at a time in arrival order. A closed listener drains what it already
   received (a reconnect closes it); only abort, a closed ledger or a refused number claim
   stops it at the next slice. `jidToE164` is
   memoised per chunk and **not** given `authDir` (that changes data; it ships with
   minion-meta #1275). One summary line per chunk replaces one line per unmapped sender.
-  Whether it becomes a ship prerequisite (P5) is decided after the Q1 read (coordinator,
-  10 Dec).
+  **For the owner, P3:** the merged boot-window gate fails on any post-listen pause of
+  20 s or more, and it has no clause for a cause that is located and fixed. This
+  amendment asks that the 6 Dec pause count as explained once P5 holds. "There is no
+  waiver" stays true for unexplained pauses.
+- **A6 · Open risk: a stall over 35 s drops a linked WhatsApp socket (R5.12 item 5).**
+  Likely, not proven: Baileys' keepalive ends the socket with 408 once nothing has been
+  received for 35 s. The 6 Dec reconnect at 19:37:58 fits it. A `connection closed`
+  line with status 408 between 19:37:53 and 19:37:58 would prove it. The forced-logout
+  lines at 19:37:53 are not this: they are alerts delayed by 60 s (item 4).
 - **A4 · Recovery figure.** Owner question 1's figure becomes the measured 89–96 s plus
   boot (R2), not the estimated 82–92 s.

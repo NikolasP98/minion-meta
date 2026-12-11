@@ -23,20 +23,22 @@ Planning found two things that change the ship rule. They are proposed as amendm
 [research.md](research.md#amendments-proposed-for-the-owner-the-merged-spec-is-unchanged),
 and the merged spec is unchanged:
 
-- the P3 boot-window gate fails on one faces boot (6 Dec, 37.4 s), and its cause is not
-  yet known (R5.2);
+- the P3 boot-window gate fails on one faces boot (6 Dec, 37.4 s). Read 3 located it: the
+  synchronous contact import of one WhatsApp history chunk after a relink (R5.12). Its
+  fix is proposed as prerequisite P5 (amendment A5);
 - the event store's boot-time retention cleanup blocks the loop synchronously after the
   port listens, for minutes on a large synthetic store. Under Part A that would become a
   restart loop (R5.3).
 
-## Ship-rule status (2026-12-10)
+## Ship-rule status (2026-12-11)
 
 | Item | Status |
 |---|---|
 | P1 · delivery leases survive a container change | Fix merged into `DEV` as minion-ai #405, `8a78c54f0e0`. The crash-recovery work confirms the two closing conditions. |
-| P2 · blocker list | List committed ([p2-blocker-list.md](p2-blocker-list.md)). Open on production's shell-env timeout values (T014). |
-| P3 · boot-window read | **Fails**: gateway-faces 6 Dec, 37.4 s, cause unknown (research R5.2, T016). |
-| Proposed P4 · boot cleanup off the loop | Not started (amendment A2, T017). |
+| P2 · blocker list | Closed: production uses the 15 s defaults (research R4, read 2). |
+| P3 · boot-window read | Fails as worded: gateway-faces 6 Dec, 37.4 s. The cause is located: the contact import of one WhatsApp history chunk after a relink (research R5.12, read 3). Counting it as explained once P5 holds is for the owner (amendment A5). |
+| Proposed P4 · boot cleanup off the loop | Merged into `DEV` as minion-ai #412, `dc8fbcf2a32` (amendment A2). |
+| Proposed P5 · WhatsApp history intake yields | Merged into `DEV` as minion-ai #413, `6efb754321c` (amendment A5). Holds once it reaches production. |
 
 ## Owner decisions (2026-12-10)
 
@@ -62,8 +64,8 @@ Recorded in the spec's owner questions as answered:
 | **Constraints** | No production access; never `pnpm test` at the gateway root; never Swarm mode on the host daemon; leave `spec162-dind` alone |
 | **Scale** | Two production services (`gateway-default`, `gateway-faces`) and their `-b` slots |
 
-No item needs clarification. The open questions are production values (P2 shell-env
-limits, the 6 Dec log) and owner decisions (amendments A1–A4). They are listed in
+No item needs clarification. The production reads are done (reads 2 and 3). The open
+items are owner decisions (amendments A1–A6). They are listed in
 [research.md](research.md) and as tasks.
 
 ## Constitution check
