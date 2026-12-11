@@ -347,7 +347,7 @@ A stall of L seconds after the first success fails 3 probes in a row when L ≥ 
 | Pause | Size | Explained? | Can it reach 3 failures? |
 |---|---|---|---|
 | gateway-default, first window of every boot | 4.2–15.3 s | No. The boot cleanup costs 0.23 s here (R5.7); partly pre-listen module work (R5.4) | No: below 20 s |
-| gateway-faces, 6 Dec 19:36:23–19:41:23Z | 37.4 s, single stall | Yes (R5.12): the synchronous contact import of one history chunk after a relink, about 2,900 failed LID lookups at about 13 ms each. Fixed by #413 (P5) | Yes before #413, on any relink of a large account with `importContacts` on; no after (worst slice about 1.3–2.6 s) |
+| gateway-faces, 6 Dec 19:36:23–19:41:23Z | 37.4 s, single stall | Yes (R5.12): the synchronous contact import of one history chunk after a relink, about 2,900 failed LID lookups at about 13 ms each. Fixed by #413 and #414 (P5) | Yes before #413, on any relink of a large account with `importContacts` on; no after (worst slice about 1.3–2.6 s) |
 | Boot cleanup, large store | 24–317 s local (R5.6) | Yes | Yes before #412; no after (≤ 6.2 s) |
 | Shell-env child processes (P2) | ≤ 15 s | Yes (R4) | No |
 
@@ -425,7 +425,9 @@ works (R5.8).
 | 19:37:53.213 | `Imported N WhatsApp history as CRM contact rows` |
 | 19:37:53.313–.330 | `forced logout {record}` ×2 and `forced logout N: …` ×2 |
 | 19:37:53.661 | `gateway/ws` again (.668, .674, .692, then 19:37:55.141, 19:38:05.633) |
-| 19:37:58 | connected again |
+| 19:37:53.401 | a line with "connection closed", no "408" (read 4) |
+| 19:37:53.715, .715, .719 | lines with "408" and "connection" (read 4) |
+| 19:37:58.207, .208 | `web/session`: connected again (read 4: no other `web/session` or Baileys line 19:37:50–19:37:59) |
 | 19:37:59.782–19:38:05.446 | 789 × `Imported N WhatsApp contacts as CRM contact rows`, about one every 7 ms |
 | 19:38:06.944 | second `Backfilled N WhatsApp history messages` |
 | 19:38:06.9 | last LID line (3,013 in all since 19:37:13.7) |
@@ -489,17 +491,37 @@ large account, whenever the gateway is running.
   relink necessary.
 - Each record's `at` field gives the exact time. The two records are two closes, a
   different account or a different code: the rate limit is per account and code.
+- **Confirmed by read 4 (11 Dec):** the two records carry `at` 19:36:31.510Z and
+  19:36:34.992Z, so their alerts were due at 19:37:31.5 and 19:37:35.0, inside the stall.
 
-**5. The reconnect at 19:37:58 was likely caused by the stall (not proven).**
-- Baileys 7.0.0-rc11 checks every `keepAliveIntervalMs` (30 s). If nothing has been
-  received for more than 35 s, it ends the socket with `connectionLost`, status 408
-  (`lib/Socket/socket.js` L528–L537).
-- The stall read no frame for 38.5 s. When the loop freed, the overdue keepalive tick would
-  have found more than 35 s and closed the socket. The new listener connected at 19:37:58.
-- The proof is a `web reconnect: connection closed` line with status 408 between 19:37:53
-  and 19:37:58. It is not in the read as relayed.
-- Open risk: any stall over 35 s drops a linked WhatsApp socket. Under Part A a stall that
-  long is replaced anyway (R5.10), and with #413 the known one is gone.
+**5. The stall dropped the WhatsApp socket: shown by the log (read 4), with its cause
+inferred from code.**
+- Read 4 (server bot, 11 Dec, timestamps and counts only): three lines contain both "408"
+  and "connection", at 19:37:53.715, .715 and .719Z. Lines with "connection closed" are at
+  19:37:53.401, .715 and .719Z. `web/session` logged only 19:37:58.207 and .208
+  (connected again) between 19:37:50 and 19:37:59Z, and there are no Baileys lines.
+- **Shown:** the socket closed with status 408 about 0.4 s after the stall released
+  (the loop was free by 19:37:53.313, when the delayed alerts ran). It reconnected at
+  19:37:58.
+- **What fits, from code at b350:** one close makes the auto-reply monitor write three
+  lines (`src/web/auto-reply/monitor.ts` L423–L431, L486–L499):
+  - `web reconnect: connection closed`, with `status` and `connectionId`;
+  - `web reconnect: scheduling retry`, with `status` and `connectionId`;
+  - `WhatsApp Web connection closed (status N)`.
+
+  That fits the .715 pair and the .719 line.
+- **Cause, inferred:** Baileys 7.0.0-rc11 checks every `keepAliveIntervalMs` (30 s). It
+  ends the socket with `connectionLost`, status 408, when nothing has been received for
+  more than 35 s (`lib/Socket/socket.js` L528–L537). The stall read no frame for 38.5 s.
+- **Not proven:** the wording of those lines was not read, and Baileys wrote no line. So
+  "408 from the keepalive" rests on the code, not on a log line naming it.
+- **The 19:37:53.401 close (a guess):** probably not a WhatsApp socket. A WhatsApp close
+  writes the three lines above, and this one stands alone with no 408. It is more likely
+  an HTTP or gateway WebSocket client that gave up during the stall, logged when the loop
+  freed. A Docker health probe and a hub connection are both candidates. Its logger name
+  would settle it.
+- Open risk A6: any stall over 35 s drops a linked WhatsApp socket. Under Part A a stall
+  that long is replaced anyway (R5.10), and with P5 the known one is gone.
 
 **6. The 789 contact imports after the reconnect: one stretch or not, undetermined.**
 - They are `runImport("contacts")` calls, one per `contacts.upsert`, from 19:37:59.782 to
@@ -514,7 +536,7 @@ large account, whenever the gateway is running.
 - If they did run back to back, that is one 5.7 s stall: over the 4 s probe limit, so at
   most one failed probe, far below the 24 s needed for three.
 
-**7. #413 (P5) at production cost.**
+**7. P5 (#413, #414) at production cost.**
 - *Lookup slices.* 100 lookups each, memoised per chunk, with no DEBUG line. Upper bound:
   100 × 13 ms = 1.3 s, and the 13 ms includes the line that #413 removes.
 - *History message slices.* 100 messages with up to two new JIDs each (sender and chat,
@@ -525,15 +547,18 @@ large account, whenever the gateway is running.
 - **No slice reaches the 4 s probe limit at the observed cost.** One would if a failed
   lookup cost more than about 20 ms (the worst history slice) or about 40 ms (an import
   slice). A slice of 50 would halve both bounds. No change is needed on this evidence.
-- **One gap remains: the queue.** Slices yield only inside a job, every 100 items. A job
-  with fewer items never calls `setImmediate`. The queue chains jobs with `.then`
-  (`src/web/inbound/monitor.ts` L739 on `DEV`), so jobs queued in one turn all run as
-  microtasks, with no timer or I/O between them.
+- **The queue gap in #413, closed by minion-ai #414 (draft).** In #413, slices yield only
+  inside a job, every 100 items. A job with fewer items never calls `setImmediate`, and
+  the queue chained jobs with `.then` (`src/web/inbound/monitor.ts` L739 at
+  `6efb754321c`). So jobs queued in one turn all ran as microtasks, with no timer or I/O
+  between them.
 - Local check: 789 jobs of 7 ms, queued in one turn, gave one 5.53 s stall. On production
   that needs Baileys to emit the events in one synchronous burst, which item 6 makes
   unlikely.
-- The fix would be one line: yield once at the start of every queued job. It is not made
-  here; this is a docs change.
+- #414 moves the queue into `history-chunk.ts` (`createHistoryWorkQueue`) and yields once
+  before every job. Order, drain after close and the stop conditions are unchanged. Its
+  test fails on `DEV`: 300 one-contact events in one turn record all 300 rows before a
+  `setTimeout(0)` runs.
 
 ## R6 · Production pause numbers (P3)
 
@@ -581,8 +606,8 @@ health check.
   stall the tighter check replaces both gateways sooner, and replaces them for silences
   of 32 s or more that today's check rides out (R7).
 - **A5 · New prerequisite P5: the WhatsApp history intake yields (minion-ai #413, merged
-  into `DEV` as `6efb754321c`; R5.11, R5.12).** Part A is not merged until #413 has
-  reached production. Read 3 located the 6 Dec faces pause:
+  into `DEV` as `6efb754321c`, plus minion-ai #414, the queue yield, draft; R5.11,
+  R5.12).** Part A is not merged until both have reached production. Read 3 located the 6 Dec faces pause:
   - It is the synchronous contact-and-chat import of one history chunk after a relink,
     with `importContacts` on.
   - It made about 2,900 failed LID lookups at about 13 ms each on production (R5.12).
@@ -590,10 +615,10 @@ health check.
     every relink of a large account, not only at boot.
   - On #413 the worst slice at that cost is about 1.3 s for an import slice and about
     2.6 s for a history slice, both under the 4 s probe limit.
-  - The one remaining path to a longer stall is a burst of small queued jobs (R5.12
-    item 7).
+  - #414 closes the one remaining path to a longer stall: a burst of small queued
+    jobs (R5.12 item 7).
 
-  Like #412, A5 is a gateway pull request of its own. History chunks and contact imports run in slices of 100
+  Like #412, A5's changes are gateway pull requests of their own. History chunks and contact imports run in slices of 100
   that yield, one at a time in arrival order. A closed listener drains what it already
   received (a reconnect closes it); only abort, a closed ledger or a refused number claim
   stops it at the next slice. `jidToE164` is
@@ -604,9 +629,10 @@ health check.
   amendment asks that the 6 Dec pause count as explained once P5 holds. "There is no
   waiver" stays true for unexplained pauses.
 - **A6 · Open risk: a stall over 35 s drops a linked WhatsApp socket (R5.12 item 5).**
-  Likely, not proven: Baileys' keepalive ends the socket with 408 once nothing has been
-  received for 35 s. The 6 Dec reconnect at 19:37:58 fits it. A `connection closed`
-  line with status 408 between 19:37:53 and 19:37:58 would prove it. The forced-logout
-  lines at 19:37:53 are not this: they are alerts delayed by 60 s (item 4).
+  Shown by the 6 Dec log (read 4): the socket closed with status 408 at 19:37:53.715,
+  about 0.4 s after the stall released, and it reconnected at 19:37:58. That the 408 came
+  from Baileys' 35 s keepalive is inferred from its code: the line wording was not read.
+  The forced-logout lines at 19:37:53 are not this; they are alerts delayed by 60 s
+  for closes at 19:36:31.5 and 19:36:35.0 (item 4).
 - **A4 · Recovery figure.** Owner question 1's figure becomes the measured 89–96 s plus
   boot (R2), not the estimated 82–92 s.

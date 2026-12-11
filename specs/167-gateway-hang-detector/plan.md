@@ -38,7 +38,7 @@ and the merged spec is unchanged:
 | P2 · blocker list | Closed: production uses the 15 s defaults (research R4, read 2). |
 | P3 · boot-window read | Fails as worded: gateway-faces 6 Dec, 37.4 s. The cause is located: the contact import of one WhatsApp history chunk after a relink (research R5.12, read 3). Counting it as explained once P5 holds is for the owner (amendment A5). |
 | Proposed P4 · boot cleanup off the loop | Merged into `DEV` as minion-ai #412, `dc8fbcf2a32` (amendment A2). |
-| Proposed P5 · WhatsApp history intake yields | Merged into `DEV` as minion-ai #413, `6efb754321c` (amendment A5). Holds once it reaches production. |
+| Proposed P5 · WhatsApp history intake yields | minion-ai #413, merged into `DEV` as `6efb754321c`, plus #414, the queue yield (draft) (amendment A5). Holds once both reach production. |
 
 ## Owner decisions (2026-12-10)
 
