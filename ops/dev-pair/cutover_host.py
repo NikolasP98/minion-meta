@@ -10,7 +10,7 @@ from contextlib import contextmanager
 
 
 class HostGrant:
-    def __init__(self, root, coordinator, operator):
+    def __init__(self, root, coordinator, operator, inspect_settlement=None):
         self.root = Path(root).resolve(strict=True)
         stat_info = self.root.stat()
         if stat_info.st_uid != os.getuid() or stat_info.st_mode & 0o077:
@@ -18,6 +18,7 @@ class HostGrant:
         self.path = self.root / "paired-grant.json"
         self.coordinator = coordinator
         self.operator = operator
+        self.inspect_settlement = inspect_settlement
 
     @contextmanager
     def locked(self):
@@ -57,8 +58,18 @@ class HostGrant:
                 if high_water["fence"] == fence and high_water != payload:
                     raise ValueError("host consumed a different equal-fence grant")
                 return
-            if fence <= floor or status.get("phase") not in (None, "serving", "paused"):
+            if (fence <= floor or os.path.lexists(self.root / "tentative.json")
+                    or status.get("phase") not in (None, "serving", "paused")):
                 raise ValueError("old or changed equal-fence grant, or outstanding host attempt")
+            if status:
+                prior = status.get("grant") or {}
+                proof = self.inspect_settlement(status) if self.inspect_settlement else {}
+                if (not prior or proof.get("disposition") != status["phase"] or
+                        any(proof.get(key) != prior.get(key) for key in ("operation", "next_generation", "fence"))
+                        or proof.get("digest") != status.get("digest")
+                        or proof.get("revision") != status.get("revision")
+                        or proof.get("container_id") != (status.get("candidate") or status.get("stopped_container"))):
+                    raise ValueError("existing host runtime has no matching settled disposition")
             with tempfile.NamedTemporaryFile(dir=self.root, mode="w", delete=False) as out:
                 json.dump(payload, out, sort_keys=True)
                 out.flush()

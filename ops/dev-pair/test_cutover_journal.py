@@ -92,9 +92,15 @@ class DisposableAdapters:
         self.reply("restore")
 
     def hold(self, operation, fence):
+        if self.loss == "hold-before":
+            self.reply("hold-before")
         self.active = None
         self.fence = operation, fence
         self.reply("fence")
+
+    def hold_readback(self, operation, fence):
+        return {"operation": operation, "fence": fence,
+                "effect": "applied" if self.fence == (operation, fence) else "not-applied"}
 
     def fence_proof(self, operation, fence):
         if (operation, fence) != self.fence or self.active:
@@ -127,10 +133,10 @@ class DisposableAdapters:
         return (domain in self.aliases and self.active is not None and self.active["generation"] == generation
                 and self.current_host["next_generation"] == generation)
 
-    def open(self, operation, generation, fence, candidate):
+    def open(self, operation, generation, fence, candidate, deadline):
         if self.loss in ("open-before", "open-ambiguous"):
             self.open_effect = "in-flight" if self.loss == "open-ambiguous" else "not-applied"
-            self.old_open = (operation, generation, fence, candidate)
+            self.old_open = (operation, generation, fence, candidate, deadline)
             self.reply(self.loss)
         assert self.fence == (operation, fence) and not self.active
         self.active = {"operation": operation, "generation": generation, "fence": fence,
@@ -311,6 +317,73 @@ class CutoverTest(unittest.TestCase):
                 cutover.advance(operation)
             self.assertIsNone(adapters.active)
 
+    def test_acknowledged_uncommitted_open_is_read_only_after_expiry(self):
+        for conflict in (False, True):
+            with self.subTest(conflict=conflict), tempfile.TemporaryDirectory() as root:
+                cutover, adapters = self.fixture(root)
+                candidate = pair("a")
+                operation = cutover.start(request(candidate), candidate, 0)
+                adapters.loss = "open"
+                with self.assertRaises(TimeoutError):
+                    cutover.advance(operation)
+                with cutover.lease() as state:
+                    state["pending"]["effect"] = None
+                    state["pending"]["done"].append("open")
+                    cutover.store(state)
+                expired = Cutover(root, adapters, adapters, attest, clock=lambda: 1310)
+                if conflict:
+                    adapters.route_mismatch = True
+                    with self.assertRaisesRegex(ValueError, "fresh safety hold"):
+                        expired.advance(operation)
+                    clock = 1000
+                    Cutover(root, adapters, adapters, attest, clock=lambda: clock).fence_uncertain_open(operation)
+                    self.assertIsNone(adapters.active)
+                else:
+                    effects = list(adapters.effects)
+                    self.assertEqual(expired.advance(operation)["active"], candidate)
+                    self.assertEqual(adapters.effects, effects)
+
+    def test_deadline_rechecked_at_publication_after_host_confirmation(self):
+        with tempfile.TemporaryDirectory() as root:
+            cutover, adapters = self.fixture(root)
+            now = 1000
+            cutover.clock = lambda: now
+            confirm = adapters.confirm
+
+            def slow_confirm(*args):
+                nonlocal now
+                confirm(*args)
+                now = 1400
+
+            adapters.confirm = slow_confirm
+            candidate = pair("a")
+            operation = cutover.start(request(candidate), candidate, 0)
+            with self.assertRaisesRegex(ValueError, "expired at publication"):
+                cutover.advance(operation)
+            self.assertIsNone(adapters.active)
+            self.assertNotIn("open", adapters.effects)
+
+    def test_not_applied_safety_hold_replays_exact_fence_with_fresh_authorization(self):
+        with tempfile.TemporaryDirectory() as root:
+            cutover, adapters = self.fixture(root)
+            candidate = pair("a")
+            operation = cutover.start(request(candidate), candidate, 0)
+            adapters.loss = "open-before"
+            with self.assertRaises(TimeoutError):
+                cutover.advance(operation)
+            adapters.loss = "hold-before"
+            with self.assertRaises(TimeoutError):
+                cutover.fence_uncertain_open(operation)
+            with cutover.lease() as state:
+                self.assertEqual(state["pending"]["safety_holds"]["1"]["subject"]["fence"], 2)
+            cutover.fence_uncertain_open(operation)
+            with cutover.lease() as state:
+                record = state["pending"]["safety_holds"]["1"]
+                self.assertEqual(len(record["proofs"]), 2)
+                self.assertTrue(record["settled"])
+            self.assertEqual(adapters.fence, (operation, 2))
+            self.assertIsNone(adapters.active)
+
     def test_bad_request_or_exact_qualification_cannot_reserve_a_generation(self):
         with tempfile.TemporaryDirectory() as root:
             cutover, adapters = self.fixture(root)
@@ -399,3 +472,17 @@ class ProtectedGrantAdapterTest(unittest.TestCase):
             host.grant({**payload, "fence": 8})
             with self.assertRaisesRegex(ValueError, "protected generation"):
                 host.grant({"expected_generation": 1, "fence": 9})
+
+    def test_serving_journal_with_live_watchdog_blocks_higher_grant(self):
+        from cutover_host import HostGrant
+
+        with tempfile.TemporaryDirectory() as root:
+            operator = HostGrant(root, lambda *_: None, lambda *_: None)
+            protected(root, "paired-generation.json", {"generation": 0, "fence": 0})
+            old = {"fence": 1, "expected_generation": 0}
+            operator.grant(old)
+            protected(root, "status.json", {"phase": "serving", "grant": old})
+            protected(root, "tentative.json", {})
+            with self.assertRaisesRegex(ValueError, "outstanding host attempt"):
+                operator.grant({**old, "fence": 2})
+            self.assertEqual(operator.grant_readback(), old)

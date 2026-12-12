@@ -118,29 +118,41 @@ class Cutover:
         with self.lease() as state:
             pending = state["pending"]
             require(pending and pending["grant"]["operation"] == operation
-                    and pending["effect"] in ("open", "safety-hold"),
+                    and (pending["effect"] in ("open", "safety-hold") or "open" in pending["done"]),
                     "no unresolved open for this operation")
-            if "safety_hold" not in pending:
-                old = pending["grant"]["fence"]
+            release = pending["grant"]
+            old = release["fence"]
+            holds = pending.setdefault("safety_holds", {})
+            hold = holds.get(str(old))
+            if hold is None:
                 observed = self.ingress.open_readback(operation)
                 require(observed["effect"] in ("not-applied", "in-flight", "ambiguous", "applied"),
                         "ingress returned no authoritative effect classification")
-                # This is a new safety fence, never an opposing route assignment.
                 subject = {"purpose": "safety-hold", "operation": operation, "old_fence": old,
-                           "fence": self.next_fence(state, pending["grant"]["next_generation"]),
-                           "open_readback": observed}
+                           "fence": self.next_fence(state, release["next_generation"]), "open_readback": observed}
                 proof = self.authorized(subject, "safety-hold", deadline=int(self.clock()) + 300)
                 state["fence"] = subject["fence"]
-                pending["safety_hold"] = {"subject": subject, "proof": proof}
+                hold = {"subject": subject, "proofs": [proof]}
+                holds[str(old)] = hold
                 pending["effect"] = "safety-hold"
                 self.store(state)
                 self.ingress.hold(operation, subject["fence"])
-            hold = pending["safety_hold"]["subject"]
-            fence = hold["fence"]
+            else:
+                subject = hold["subject"]
+                observed = self.ingress.hold_readback(operation, subject["fence"])
+                require(observed["operation"] == operation and observed["fence"] == subject["fence"],
+                        "safety hold readback is for another attempt")
+                if observed["effect"] == "not-applied":
+                    replay = {**subject, "hold_readback": observed}
+                    proof = self.authorized(replay, "safety-hold", deadline=int(self.clock()) + 300)
+                    hold["proofs"].append(proof)
+                    self.store(state)
+                    self.ingress.hold(operation, subject["fence"])
+            fence = subject["fence"]
             require(self.is_fenced(operation, fence) and self.ingress.settled(operation, fence),
                     "safety hold or the prior open is still outstanding")
             pending["effect"] = None
-            pending["safety_hold"]["settled"] = True
+            hold["settled"] = True
             self.store(state)
 
     def is_fenced(self, operation, fence):
@@ -159,7 +171,7 @@ class Cutover:
                     "recovery requires the retained verified pair from this operation")
             old = pending["grant"]
             observed = self.host.status(operation)
-            hold = pending.get("safety_hold", {})
+            hold = pending.get("safety_holds", {}).get(str(old["fence"]), {})
             ingress_fence = hold["subject"]["fence"] if hold.get("settled") else old["fence"]
             require(observed.get("disposition") in ("paused", "serving")
                     and {"operation": operation, "next_generation": old["next_generation"],
@@ -256,7 +268,9 @@ class Cutover:
                     "aliases": dict.fromkeys(ALIASES, "admitted"), "settled": True,
                 }
 
-            if pending["effect"] == "open":
+            hold = pending.get("safety_holds", {}).get(str(fence))
+            require(hold is None, "fresh recovery is required after a safety hold")
+            if pending["effect"] == "open" or "open" in pending["done"]:
                 # Settlement is read-only, including after expiry. Neither an
                 # absent write nor an in-flight one permits opening again.
                 readback = self.ingress.open_readback(operation)
@@ -267,10 +281,9 @@ class Cutover:
                         and same_serving_container() and routes_ready(),
                         f"open effect {readback['effect']} requires exact settlement or a fresh safety hold")
                 pending["effect"] = None
-                pending["done"].append("open")
+                if "open" not in pending["done"]:
+                    pending["done"].append("open")
             else:
-                require("safety_hold" not in pending or grant["mode"] == "recovery",
-                        "fresh recovery is required after a safety hold")
                 require(int(self.clock()) < grant["expires_at"], "grant expired before ingress open")
                 self.effect(state, "fence", lambda: self.is_fenced(operation, fence),
                             lambda: self.ingress.hold(operation, fence))
@@ -300,7 +313,14 @@ class Cutover:
             require(same_serving_container() and routes_ready(),
                     "host and routes do not name one verified active pair")
             if "open" not in pending["done"]:
-                self.effect(state, "open", admitted, lambda: self.ingress.open(operation, gen, fence, pair))
+                require(int(self.clock()) < grant["expires_at"], "grant expired at publication")
+                pending["effect"] = "open"
+                self.store(state)
+                require(int(self.clock()) < grant["expires_at"], "grant expired before the open write")
+                self.ingress.open(operation, gen, fence, pair, grant["expires_at"])
+                require(admitted(), "open acknowledgement unresolved")
+                pending["effect"] = None
+                pending["done"].append("open")
             state.update(generation=gen, previous=state["active"], active=pair, pending=None, settled=pending)
             self.store(state)
             return state

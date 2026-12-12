@@ -94,11 +94,17 @@ operation, generation, fence, digest and revision with their recorded
 values and recheck both routes before opening either domain.
 A lost reply leaves recorded intent and blocks opposing writes until
 authoritative settlement. After grant expiry, an already-open ingress
-settles only by readback of the exact recorded serving container and both
+settles from both pending and acknowledged-but-uncommitted states by
+readback of the exact recorded serving container and both
 admitted aliases. An unavailable, split or in-flight result requires a
 fresh operator-authorized, higher safety fence to close both destinations.
-The safety fence receives its own persisted intent and readback. A provider
+The safety fence receives its own persisted intent and readback keyed to
+the unresolved release fence. A proved not-applied hold may retry that
+same safety fence under freshly checked operator authority. A provider
 must prove that a delayed old open can no longer land before recovery.
+Check the lease deadline immediately before open and pass the deadline
+to the enforcing adapter. Persist the open acknowledgement and generation
+in one journal write.
 A safety fence can close an ingress that already advanced. The journal
 must reconcile that protected generation before issuing another release. `restore DIGEST REV --operation OP` is
 operator-only under an approved exact recovery grant. Interrupted
@@ -117,7 +123,10 @@ The protected adapter rehearsal writes and reads a private atomic
 `paired-grant.json`, rejects a lower or changed equal-fence grant, and
 checks the distinct coordinator and operator invocation arguments. The grant
 installer takes the same `floor.root/lock` flock as #419 and reads the current
-grant, high-water, revocation and host status under it. The protected
+grant, high-water, revocation, watchdog and host status under it. A
+surviving `tentative.json` means the host is outstanding even if the
+journal says serving. An opposing grant also needs an exact settled
+runtime status from the protected in-lock inspector. The protected
 `paired-generation.json` snapshot supplies the shared generation and fence.
 Bootstrap and restart adopt the maximum fence and require the journal's
 generation to agree with that protected snapshot. The host's
