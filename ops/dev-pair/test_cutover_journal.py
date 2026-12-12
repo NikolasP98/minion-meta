@@ -1,3 +1,9 @@
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -17,6 +23,13 @@ def request(candidate):
 
 
 def attest(subject):
+    if "purpose" in subject:
+        proof = {"subject": identifier(subject), "purpose": subject["purpose"],
+                 "target": "synthetic", "role": "operator", "expires_at": 1250}
+        if subject["purpose"] == "recovery":
+            proof.update({key: subject["retained_pair"][key] for key in ("schema", "data", "effects")})
+            proof["rollback_deadline"] = 1290
+        return proof
     return {"subject": identifier(subject), "target": "synthetic", "maintenance": True,
             "gates": dict.fromkeys(GATES, True)}
 
@@ -32,12 +45,18 @@ class DisposableAdapters:
         self.fence = None
         self.route_mismatch = False
         self.outstanding = False
+        self.open_effect = "not-applied"
+        self.old_open = None
+        self.shared_generation = 0
 
     def reply(self, name):
         self.effects.append(name)
         if self.loss == name:
             self.loss = None
             raise TimeoutError(f"{name} reply lost")
+
+    def authority(self):
+        return {"generation": self.shared_generation, "fence": (self.current_grant or {}).get("fence", 0)}
 
     def grant(self, grant):
         if self.current_grant:
@@ -109,10 +128,19 @@ class DisposableAdapters:
                 and self.current_host["next_generation"] == generation)
 
     def open(self, operation, generation, fence, candidate):
+        if self.loss in ("open-before", "open-ambiguous"):
+            self.open_effect = "in-flight" if self.loss == "open-ambiguous" else "not-applied"
+            self.old_open = (operation, generation, fence, candidate)
+            self.reply(self.loss)
         assert self.fence == (operation, fence) and not self.active
         self.active = {"operation": operation, "generation": generation, "fence": fence,
                        "pair": identifier(candidate), "aliases": dict.fromkeys(ALIASES, "admitted"), "settled": True}
+        self.shared_generation = generation
+        self.open_effect = "applied"
         self.reply("open")
+
+    def open_readback(self, _operation):
+        return {"effect": self.open_effect, "admission": self.active}
 
     def admission(self, _operation):
         return self.active
@@ -206,6 +234,83 @@ class CutoverTest(unittest.TestCase):
             self.assertIsNone(adapters.active)
             self.assertNotIn("open", adapters.effects)
 
+    def test_expired_open_ack_settles_read_only_and_never_opens_again(self):
+        with tempfile.TemporaryDirectory() as root:
+            cutover, adapters = self.fixture(root)
+            candidate = pair("a")
+            operation = cutover.start(request(candidate), candidate, 0)
+            adapters.loss = "open"
+            with self.assertRaises(TimeoutError):
+                cutover.advance(operation)
+            effects = list(adapters.effects)
+            expired = Cutover(root, adapters, adapters, attest, clock=lambda: 1400)
+            self.assertEqual(expired.advance(operation)["active"], candidate)
+            self.assertEqual(adapters.effects, effects)
+
+    def test_open_not_applied_and_in_flight_are_distinct_and_require_a_fresh_hold(self):
+        for failure, expected in (("open-before", "not-applied"), ("open-ambiguous", "in-flight")):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as root:
+                cutover, adapters = self.fixture(root)
+                candidate = pair("a")
+                operation = cutover.start(request(candidate), candidate, 0)
+                adapters.loss = failure
+                with self.assertRaises(TimeoutError):
+                    cutover.advance(operation)
+                with self.assertRaisesRegex(ValueError, expected):
+                    cutover.advance(operation)
+                self.assertEqual(adapters.effects.count("fence"), 1)
+                cutover.fence_uncertain_open(operation)
+                self.assertEqual(adapters.effects.count("fence"), 2)
+                self.assertIsNone(adapters.active)
+                with self.assertRaises(AssertionError):
+                    adapters.open(*adapters.old_open)
+                with self.assertRaisesRegex(ValueError, "fresh recovery"):
+                    cutover.advance(operation)
+
+    def test_fresh_hold_fences_an_advanced_but_ambiguous_ingress(self):
+        with tempfile.TemporaryDirectory() as root:
+            cutover, adapters = self.fixture(root)
+            candidate = pair("a")
+            operation = cutover.start(request(candidate), candidate, 0)
+            adapters.loss = "open"
+            with self.assertRaises(TimeoutError):
+                cutover.advance(operation)
+            adapters.open_effect = "ambiguous"
+            self.assertEqual(adapters.shared_generation, 1)
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                cutover.advance(operation)
+            cutover.fence_uncertain_open(operation)
+            self.assertIsNone(adapters.active)
+            self.assertEqual(adapters.fence, (operation, 2))
+
+    def test_recovery_requires_current_proof_and_pins_restored_container(self):
+        with tempfile.TemporaryDirectory() as root:
+            cutover, adapters = self.fixture(root)
+            a, b = pair("a"), pair("b")
+            cutover.advance(cutover.start(request(a), a, 0))
+            operation = cutover.start(request(b), b, 1)
+            adapters.route_mismatch = True
+            with self.assertRaisesRegex(ValueError, "fenced routes"):
+                cutover.advance(operation)
+            adapters.current_host["disposition"] = "paused"
+            stale = Cutover(root, adapters, adapters, attest, clock=lambda: 1260)
+            with self.assertRaisesRegex(ValueError, "fresh independently authorized"):
+                stale.recover(operation, request(a), a)
+            cutover.recover(operation, request(a), a)
+            with self.assertRaisesRegex(ValueError, "host and routes"):
+                cutover.advance(operation)
+            with cutover.lease() as state:
+                recovery = state["pending"]["recoveries"][0]
+                self.assertEqual(recovery["subject"]["operation"], operation)
+                self.assertEqual(recovery["subject"]["request"], request(a))
+                self.assertEqual(recovery["subject"]["failed_request"], request(b))
+                self.assertEqual(state["pending"]["container"], "6" * 64)
+            adapters.route_mismatch = False
+            adapters.current_host["container_id"] = "9" * 64
+            with self.assertRaisesRegex(ValueError, "restore proof changed"):
+                cutover.advance(operation)
+            self.assertIsNone(adapters.active)
+
     def test_bad_request_or_exact_qualification_cannot_reserve_a_generation(self):
         with tempfile.TemporaryDirectory() as root:
             cutover, adapters = self.fixture(root)
@@ -216,6 +321,12 @@ class CutoverTest(unittest.TestCase):
                 cutover.start(request(pair("b")), candidate, 0)
             self.assertFalse(cutover.state_file.exists())
             self.assertEqual(adapters.effects, [])
+
+
+def protected(root, name, value):
+    path = Path(root) / name
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as data:
+        json.dump(value, data)
 
 
 class ProtectedGrantAdapterTest(unittest.TestCase):
@@ -233,6 +344,7 @@ class ProtectedGrantAdapterTest(unittest.TestCase):
                 calls.append(("operator", args))
 
             host = HostGrant(root, coordinator, operator)
+            protected(root, "paired-generation.json", {"generation": 4, "fence": 13})
             a, b = pair("a"), pair("b")
             tentative = {"operation": "f" * 64, "expected_generation": 4, "next_generation": 5,
                          "fence": 14, "image": b["image"], "revision": b["revision"],
@@ -240,6 +352,7 @@ class ProtectedGrantAdapterTest(unittest.TestCase):
             host.grant(tentative)
             self.assertEqual(host.path.stat().st_mode & 0o777, 0o600)
             self.assertEqual(host.grant_readback(), tentative)
+            self.assertEqual(host.authority(), {"fence": 14, "generation": 4})
             host.release(tentative)
             self.assertEqual(host.status(tentative["operation"])["disposition"], "outstanding")
             host.confirm(tentative, "e" * 32)
@@ -259,3 +372,30 @@ class ProtectedGrantAdapterTest(unittest.TestCase):
                 ("coordinator", ("confirm", b["image"], b["revision"], tentative["operation"], "e" * 32)),
                 ("operator", ("restore", a["image"], a["revision"], "--operation", recovery["operation"])),
             ])
+
+    def test_host_lock_serializes_publish_and_authoritative_floors_win(self):
+        from cutover_host import HostGrant
+
+        with tempfile.TemporaryDirectory() as root:
+            protected(root, "paired-generation.json", {"generation": 2, "fence": 4})
+            protected(root, "paired-revoked.json", {"through_fence": 5})
+            host = HostGrant(root, lambda *_: None, lambda *_: None)
+            payload = {"fence": 6, "expected_generation": 2}
+            with os.fdopen(os.open(Path(root) / "lock", os.O_WRONLY | os.O_CREAT, 0o600), "w") as owner:
+                fcntl.flock(owner, fcntl.LOCK_EX)
+                scope = Path(__file__).resolve().parent
+                child = subprocess.Popen([sys.executable, "-B", "-c",
+                    "from cutover_host import HostGrant; import json, sys;"
+                    "HostGrant(sys.argv[1], None, None).grant(json.loads(sys.argv[2]))",
+                    root, json.dumps(payload)], cwd=scope, stderr=subprocess.PIPE, text=True)
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    child.wait(timeout=.15)
+                self.assertIsNone(host.grant_readback())
+                protected(root, "paired-high-water.json", {"fence": 7})
+            _, diagnostic = child.communicate(timeout=5)
+            self.assertNotEqual(child.returncode, 0)
+            self.assertIn("host fence floor", diagnostic)
+            self.assertEqual(host.authority(), {"fence": 7, "generation": 2})
+            host.grant({**payload, "fence": 8})
+            with self.assertRaisesRegex(ValueError, "protected generation"):
+                host.grant({"expected_generation": 1, "fence": 9})

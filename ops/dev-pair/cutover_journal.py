@@ -89,7 +89,7 @@ class Cutover:
             require(state["active"] is not None or proof["maintenance"] is True,
                     "generation zero requires qualified incumbent or explicit maintenance")
             operation = identifier({"request": request, "pair": pair, "nonce": secrets.token_hex(16)})
-            state["fence"] += 1
+            state["fence"] = self.next_fence(state)
             grant = {"operation": operation, "expected_generation": expected_generation,
                      "next_generation": expected_generation + 1, "fence": state["fence"],
                      "image": pair["image"], "revision": pair["revision"],
@@ -98,6 +98,57 @@ class Cutover:
                                 "prior": state["active"], "attempt": None, "container": None}
             self.store(state)
         return operation
+
+    def next_fence(self, state, alternate_generation=None):
+        authority = self.host.authority()
+        require(authority["generation"] in (state["generation"], alternate_generation),
+                "shared generation requires separately verified bootstrap or reconciliation")
+        return max(state["fence"], authority["fence"]) + 1
+
+    def authorized(self, subject, purpose, *, deadline):
+        proof = self.attest(subject)
+        require(proof["subject"] == identifier(subject) and proof["purpose"] == purpose
+                and proof["target"] == "synthetic" and proof["role"] == "operator"
+                and type(proof["expires_at"]) is int
+                and int(self.clock()) < proof["expires_at"] <= deadline,
+                "fresh independently authorized operator evidence required")
+        return proof
+
+    def fence_uncertain_open(self, operation):
+        with self.lease() as state:
+            pending = state["pending"]
+            require(pending and pending["grant"]["operation"] == operation
+                    and pending["effect"] in ("open", "safety-hold"),
+                    "no unresolved open for this operation")
+            if "safety_hold" not in pending:
+                old = pending["grant"]["fence"]
+                observed = self.ingress.open_readback(operation)
+                require(observed["effect"] in ("not-applied", "in-flight", "ambiguous", "applied"),
+                        "ingress returned no authoritative effect classification")
+                # This is a new safety fence, never an opposing route assignment.
+                subject = {"purpose": "safety-hold", "operation": operation, "old_fence": old,
+                           "fence": self.next_fence(state, pending["grant"]["next_generation"]),
+                           "open_readback": observed}
+                proof = self.authorized(subject, "safety-hold", deadline=int(self.clock()) + 300)
+                state["fence"] = subject["fence"]
+                pending["safety_hold"] = {"subject": subject, "proof": proof}
+                pending["effect"] = "safety-hold"
+                self.store(state)
+                self.ingress.hold(operation, subject["fence"])
+            hold = pending["safety_hold"]["subject"]
+            fence = hold["fence"]
+            require(self.is_fenced(operation, fence) and self.ingress.settled(operation, fence),
+                    "safety hold or the prior open is still outstanding")
+            pending["effect"] = None
+            pending["safety_hold"]["settled"] = True
+            self.store(state)
+
+    def is_fenced(self, operation, fence):
+        return self.ingress.fence_proof(operation, fence) == {
+            "aliases": dict.fromkeys(ALIASES, "closed"), "old_origins": "denied",
+            "gateway": "fenced", "effects": "drained",
+            "operation": operation, "fence": fence, "settled": True,
+        }
 
     def recover(self, operation, request, retained_pair):
         self.qualify(request, retained_pair)
@@ -108,16 +159,27 @@ class Cutover:
                     "recovery requires the retained verified pair from this operation")
             old = pending["grant"]
             observed = self.host.status(operation)
+            hold = pending.get("safety_hold", {})
+            ingress_fence = hold["subject"]["fence"] if hold.get("settled") else old["fence"]
             require(observed.get("disposition") in ("paused", "serving")
                     and {"operation": operation, "next_generation": old["next_generation"],
                          "fence": old["fence"], "digest": old["image"],
                          "revision": old["revision"]}.items() <= observed.items()
-                    and self.ingress.settled(operation, old["fence"]),
+                    and self.ingress.settled(operation, ingress_fence),
                     "the previous effect is outstanding, keep both destinations closed")
-            state["fence"] += 1
+            deadline = int(self.clock()) + 300
+            subject = {"purpose": "recovery", "operation": operation, "failed_request": pending["request"],
+                       "failed_attempt": pending["attempt"], "previous_grant": old, "fence": self.next_fence(state),
+                       "observed_host": observed, "retained_pair": retained_pair, "request": request}
+            proof = self.authorized(subject, "recovery", deadline=deadline)
+            require(proof["schema"] == retained_pair["schema"] and proof["data"] == retained_pair["data"]
+                    and proof["effects"] == retained_pair["effects"]
+                    and type(proof["rollback_deadline"]) is int and proof["rollback_deadline"] >= proof["expires_at"],
+                    "current data, effects or rollback deadline are unqualified")
+            state["fence"] = subject["fence"]
+            pending.setdefault("recoveries", []).append({"subject": subject, "proof": proof})
             grant = {**old, "fence": state["fence"], "image": retained_pair["image"],
-                     "revision": retained_pair["revision"], "mode": "recovery",
-                     "expires_at": int(self.clock()) + 300}
+                     "revision": retained_pair["revision"], "mode": "recovery", "expires_at": proof["expires_at"]}
             pending.update(effect=None, done=[], grant=grant, pair=retained_pair, attempt=None, container=None)
             self.store(state)
 
@@ -145,15 +207,7 @@ class Cutover:
             pending = state["pending"]
             require(pending and pending["grant"]["operation"] == operation, "operation does not own cutover")
             grant, pair = pending["grant"], pending["pair"]
-            require(int(self.clock()) < grant["expires_at"], "grant expired, stay fenced")
             gen, fence = grant["next_generation"], grant["fence"]
-
-            def fenced():
-                return self.ingress.fence_proof(operation, fence) == {
-                    "aliases": dict.fromkeys(ALIASES, "closed"), "old_origins": "denied",
-                    "gateway": "fenced", "effects": "drained",
-                    "operation": operation, "fence": fence, "settled": True,
-                }
 
             def host_proof(disposition):
                 proof = self.host.status(operation)
@@ -172,6 +226,16 @@ class Cutover:
             def same_serving_container():
                 proof = host_proof("serving")
                 return bool(proof and proof["container_id"] == pending["container"])
+
+            def pin_restored_container():
+                proof = host_proof("serving")
+                if not proof:
+                    return False
+                identity = proof["container_id"]
+                if pending["container"] is None:
+                    pending["container"] = identity
+                    self.store(state)
+                return pending["container"] == identity
 
             def routes_ready():
                 proof = self.ingress.probe(operation, gen, fence, pair)
@@ -192,20 +256,31 @@ class Cutover:
                     "aliases": dict.fromkeys(ALIASES, "admitted"), "settled": True,
                 }
 
-            # An acknowledgement lost after ingress open is settled from both
-            # aliases plus the exact host identity, never by reopening blindly.
-            if pending["effect"] != "open":
-                self.effect(state, "fence", fenced, lambda: self.ingress.hold(operation, fence))
+            if pending["effect"] == "open":
+                # Settlement is read-only, including after expiry. Neither an
+                # absent write nor an in-flight one permits opening again.
+                readback = self.ingress.open_readback(operation)
+                pending["open_readback"] = readback
+                self.store(state)
+                require(readback["effect"] == "applied" and readback["admission"] == self.ingress.admission(operation)
+                        and admitted()
+                        and same_serving_container() and routes_ready(),
+                        f"open effect {readback['effect']} requires exact settlement or a fresh safety hold")
+                pending["effect"] = None
+                pending["done"].append("open")
+            else:
+                require("safety_hold" not in pending or grant["mode"] == "recovery",
+                        "fresh recovery is required after a safety hold")
+                require(int(self.clock()) < grant["expires_at"], "grant expired before ingress open")
+                self.effect(state, "fence", lambda: self.is_fenced(operation, fence),
+                            lambda: self.ingress.hold(operation, fence))
                 self.effect(state, "grant", lambda: self.host.grant_readback() == grant,
                             lambda: self.host.grant(grant))
                 for domain in ALIASES:
                     self.effect(state, f"alias/{domain}", lambda domain=domain: alias_ready(domain),
                                 lambda domain=domain: self.ingress.assign(domain, operation, fence, pair["ingress"]))
                 if grant["mode"] == "recovery":
-                    self.effect(state, "restore", lambda: bool(host_proof("serving")),
-                                lambda: self.host.restore(grant))
-                    pending["container"] = host_proof("serving")["container_id"]
-                    self.store(state)
+                    self.effect(state, "restore", pin_restored_container, lambda: self.host.restore(grant))
                 else:
                     if "confirm" not in pending["done"] and pending["effect"] != "confirm":
                         self.effect(state, "release", lambda: bool(prepared_attempt()),
@@ -224,7 +299,8 @@ class Cutover:
                                 lambda: self.host.confirm(grant, attempt))
             require(same_serving_container() and routes_ready(),
                     "host and routes do not name one verified active pair")
-            self.effect(state, "open", admitted, lambda: self.ingress.open(operation, gen, fence, pair))
-            state.update(generation=gen, previous=state["active"], active=pair, pending=None)
+            if "open" not in pending["done"]:
+                self.effect(state, "open", admitted, lambda: self.ingress.open(operation, gen, fence, pair))
+            state.update(generation=gen, previous=state["active"], active=pair, pending=None, settled=pending)
             self.store(state)
             return state

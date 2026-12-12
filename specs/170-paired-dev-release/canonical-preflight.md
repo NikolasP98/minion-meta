@@ -93,10 +93,21 @@ Serving status clears the attempt field. Compare the serving container ID,
 operation, generation, fence, digest and revision with their recorded
 values and recheck both routes before opening either domain.
 A lost reply leaves recorded intent and blocks opposing writes until
-authoritative settlement. `restore DIGEST REV --operation OP` is
+authoritative settlement. After grant expiry, an already-open ingress
+settles only by readback of the exact recorded serving container and both
+admitted aliases. An unavailable, split or in-flight result requires a
+fresh operator-authorized, higher safety fence to close both destinations.
+The safety fence receives its own persisted intent and readback. A provider
+must prove that a delayed old open can no longer land before recovery.
+A safety fence can close an ingress that already advanced. The journal
+must reconcile that protected generation before issuing another release. `restore DIGEST REV --operation OP` is
 operator-only under an approved exact recovery grant. Interrupted
 recovery preserves the operation and next generation and advances the
-fence after settlement of the original attempt.
+fence after settlement of the original attempt. Persist the independent
+recovery authorization, failed request and attempt, current data and
+effects, deadline and selected retained pair before the restore. Pin the
+restored container on the first authoritative readback and reject a
+different container on every retry.
 
 Run `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ops/dev-pair -p 'test_cutover_journal.py' -v`
 for the disposable adapter model. It exercises two alias writes, restart
@@ -104,7 +115,13 @@ after lost acknowledgement at each write, outstanding tentative attempt,
 alias mismatch, one admitted generation and exact retained recovery.
 The protected adapter rehearsal writes and reads a private atomic
 `paired-grant.json`, rejects a lower or changed equal-fence grant, and
-checks the distinct coordinator and operator invocation arguments. The
+checks the distinct coordinator and operator invocation arguments. The grant
+installer takes the same `floor.root/lock` flock as #419 and reads the current
+grant, high-water, revocation and host status under it. The protected
+`paired-generation.json` snapshot supplies the shared generation and fence.
+Bootstrap and restart adopt the maximum fence and require the journal's
+generation to agree with that protected snapshot. The host's
+`next_generation` is release intent or host commit only. The
 model uses injected commands with no SSH authority, Vercel client,
 credentials or ability to admit a real browser request. Real destination adapters, request
 and callback generation enforcement, and externally probed ingress remain
