@@ -53,3 +53,10 @@ and guarded-SQL checks still run.
 | --- | --- |
 | Serving endpoint correlation | The observer verifies the exclusive browser HTTP and slot WebSocket listeners and the relay's registered process start and exact arguments. The HTTP relay and protected readback sockets report the same supervisor peer. The Gateway socket peer must belong to the live exact-image container cgroup. The co-located callback socket must belong to the same relay that owns browser ingress. The observer brackets both actions with these identities and the journal requires a stable bracket. Local tests check HTTP through the measured supervisor socket, refuse a real unrelated TCP listener, and preserve pending state on inconsistent route receipts. A Protopi SSH callback observation cannot settle the journal until the host-side reverse listener is independently bound to the trusted tunnel. |
 | Startup resource boundary | The provisioner verifies the daemon's default parent and actual cgroup membership of a freshly created disposable probe before using the pinned CLI. The parent caps memory at 1,600 MiB, swap at zero and CPU at two cores throughout startup. The worker checks each service's cgroup before accepting startup. Expiry still precedes creation. A real ARM64 systemd timeout drill used the production worker and post-stop command, started a labelled disposable container and verified zero scoped containers after cleanup. See the [native runtime receipt](s1-verification.md#native-arm64-runtime-follow-up). |
+
+The [native replay](evidence/native-runtime-s1.json) confirmed both guards
+with real seeded services. It preserved the pending journal on a wrong route,
+proved cleanup on a provisioning timeout, and completed correlated browser and
+callback checks at every A → B → A settlement. The replay reused the exact
+staged A candidate at generation 3. Protopi still requires its own resource
+boundary and remote callback listener proof before acceptance.

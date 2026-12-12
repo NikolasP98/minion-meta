@@ -192,6 +192,50 @@ confirmed zero scoped containers at 08:55:17.803Z. The full provision command
 then refused the npm installation path before starting the pinned CLI.
 [Parent and timeout readback](https://github.com/NikolasP98/minion-ai/actions/runs/48954284570/job/150568509725)
 
+The next complete provisioning attempt used Supabase CLI 2.101.0 with its
+shim and Go binary co-located at a systemd-safe path. It measured 7,014 MiB
+available at preflight. The real managed provision ran from 09:09:30.985Z to
+09:10:19.660Z (48.673 seconds by systemd), including the pre-creation daemon
+probe, four service cgroup readbacks and per-service caps. The guarded live
+SQL/Auth/LibSQL check, database bootstrap and disjoint synthetic seed finished
+at 09:10:45.004Z. The Hub archive for this VM was
+`82332a7e57e92901efa3e07b53034d7466fab06fe59c4f1ad75407cc35737605`.
+
+With slot A launched and pending, the live observer rejected a relay wired to
+the wrong HTTP socket and a byte comparison confirmed the same pending journal
+at 09:11:24.203Z. Restoring the approved relay passed the independent pre-smoke
+readback and the HTTP sign-in and tenant checks. The browser did not observe
+the WebSocket challenge in the following 40-second window. This attempt left
+A unsettled and stopped before its callback probe, B and rollback. Cleanup
+confirmed zero scoped containers at 09:12:24.410Z.
+[Native run 48955559431](https://github.com/NikolasP98/minion-ai/actions/runs/48955559431/job/150572598160)
+
+The next replay waited for Gateway's listening log and set the synthetic
+public Auth provider and URL during Hub compilation. Both inputs changed
+between attempts, so the missing challenge's cause remains unisolated. This
+replay passed on the same VM class. The [sanitized native receipt](evidence/native-runtime-s1.json)
+records the exact workflow ref, four Supabase cgroups, data and ledger digests,
+Hub launch and archive, and each Gateway container and owned socket identity.
+The runtime uses the same admission, readback and target code as the draft.
+The runner adds browser diagnostics without changing the observed assertions.
+[Successful native run 48956502998](https://github.com/NikolasP98/minion-ai/actions/runs/48956502998/job/150575645986)
+
+| Phase on the disposable VM | UTC on 2026-12-12 | Result |
+| --- | --- | --- |
+| Hub compile | 09:17:28.746–09:19:44.140 | 135.394 s before archiving. |
+| Induced timeout | 09:20:08.530–09:20:18.829 | 10.278 s by systemd, then zero scoped containers. |
+| Actual Supabase provision | 09:20:18.877–09:21:10.703 | 51.825 s by systemd, with 7,030 MiB available at preflight. All four services were in the verified parent cgroup. |
+| Guarded DB bootstrap and seed | 09:21:37.723 | Verified live Auth, SQL and LibSQL identities and two disjoint synthetic actors. |
+| Substituted relay and recovery | 09:22:22.902–09:22:24.336 | Pending A was byte-identical after rejection. Restoring the approved relay passed independent A callback proof, with 200 for the expected projection and 401 for anonymous and mismatched identities. |
+| A, B and restored A | 09:22:32.050, 09:22:49.341, 09:23:00.159 | Generations 1, 2 and 3. Bracketed browser and callback took 6.536, 3.626 and 3.531 s respectively. |
+| Scoped cleanup | 09:23:18.269 | Zero scoped containers, exit 0. |
+
+Each settlement passed authenticated `/en/home`, tenant and token denials,
+protocol 3 challenge/connect with a successful read RPC, and callback projection
+and deny checks. Rollback reused the same staged A candidate, Hub and Gateway
+artifacts and verified data/ledger. It started a fresh A Gateway container and
+applied no database rollback. These are co-located synthetic loopback timings.
+
 The local observer also refused an actual Node relay with a substituted
 destination while a journal attempt was pending. The observer emitted no
 receipt, and a separate CLI read returned the original pending operation and
@@ -204,6 +248,9 @@ dedicated volume inventory and trusted remote callback ownership. Read-only
 inspection at 08:57:42Z showed 1,834 MiB available and zero free swap. The
 same 24 incumbent and unrelated container and image identities were present.
 Shared DEV Gateway `ca5a20ae0773` remained healthy with the same image and
-start time. The prior synthetic volume remains available. Native VM evidence
+start time. A later read at 09:20:07Z showed 2,102 MiB available and zero free
+swap. Four containers from the separate `minion-hub-item136-qa` project were
+absent by that read. The other 20 workload identities, incumbent start time
+and retained S1 volume matched. Both Protopi inspections were read-only. Native VM evidence
 applies only to the disposable VM. Protopi acceptance, the hosted and
 shared-host qualification, item 127 and S3 ownership remain open.

@@ -86,7 +86,8 @@ results separately and pass canonical admission before shared use.
    PostgREST and Kong in a time-bounded systemd job. It applies the per-service
    caps and checks the project ports. Place the pinned Supabase executable at
    an absolute path containing only letters, digits, `.`, `_`, `/` or `-` for
-   systemd's post-stop command. An interrupted or failed provision
+   systemd's post-stop command. Keep `supabase-go` with the `supabase` shim
+   when using the two-binary distribution. An interrupted or failed provision
    triggers project-scoped stop. Retained synthetic volume backups stay intact.
 
    ```bash
