@@ -1,4 +1,12 @@
-# Exercise the pair prototype from a worktree
+# Stage a synthetic pair from a worktree
+
+Use the [S1 worktree CLI and replay](../../ops/dev-pair/README.md) with full
+Hub and Gateway commits and an operator-owned fixture directory. It integrates
+both commits, stages artifacts and rehearses admission and rollback on private
+Protopi endpoints. See the [S1 verification](s1-verification.md) for proofs and
+the open qualification gates.
+
+## Exercise the S0 prototype
 
 Use the isolated meta worktree and Python 3 on Linux.
 
@@ -23,8 +31,8 @@ data on a host where the QA project owns the loopback ports. The worktree pair C
 synthetic-only. The existing operator command `minion run hub --prd` runs against its
 configured backend and cannot grant release authority. The product's PRD-backed DEV
 choice requires a separate reviewed deployment under the [data contract](contracts/data-targets.md). Use the
-[contract](contracts/validation.md) for test scope and evidence of the planned
-worktree promotion CLI. The Protopi staging and activation commands require S1–S3 approval.
+[contract](contracts/validation.md) for each slice's scope and evidence. Shared
+DEV activation requires the S2 and S3 gates.
 
 
 ## Inspect the time-boxed Protopi trial
