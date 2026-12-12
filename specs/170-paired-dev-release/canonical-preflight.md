@@ -49,7 +49,7 @@ Read-only snapshot at 18:12–18:15 UTC on 2026-12-12.
    controller reserves a generation and fence, holds the Gateway and both
    public routes, and performs the #419 grant handshake below. Probe both
    routes and the tentative pairing before confirming. Confirm the host,
-   read the same serving attempt, then open ingress once the two aliases
+   read back the same serving container, then open ingress once the two aliases
    and both runtimes prove one generation. Users get fresh generation
    credentials. Recheck regular external sign-in, authorized browser RPC,
    authenticated callbacks and stale tab/socket/callback denials.
@@ -75,6 +75,9 @@ The protected host adapter writes root-owned `paired-grant.json` with
 `image`, `revision`, `expires_at` (UTC epoch seconds), and `mode`
 (`tentative` or `recovery`). The rehearsal bounds grant life to 300 seconds.
 `next_generation` is exactly one greater than `expected_generation`.
+The per-generation request and effect fence is distinct from #419's
+operator maintenance hold. The hold denies the release command itself.
+Opening a grant never opens the ingress or disables its generation fence.
 The host retains a fence high-water across restart. A lower fence, changed
 equal fence, expired grant, unauthorized role or wrong digest cannot
 mutate. Revocation closes access first and needs an authoritative readback

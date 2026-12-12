@@ -182,10 +182,29 @@ class CutoverTest(unittest.TestCase):
             adapters.current_host["disposition"] = "paused"
             adapters.route_mismatch = False
             cutover.recover(second, request(a), a)
-            state = cutover.advance(second)
+            adapters.loss = "restore"
+            with self.assertRaises(TimeoutError):
+                cutover.advance(second)
+            self.assertIsNone(adapters.active)
+            state = Cutover(root, adapters, adapters, attest, clock=lambda: 1001).advance(second)
+            self.assertEqual(adapters.effects.count("restore"), 1)
             self.assertEqual((state["active"], state["generation"], state["fence"]), (a, 2, 3))
             self.assertEqual(adapters.current_host["operation"], second)
             self.assertEqual(adapters.current_host["digest"], a["image"])
+
+    def test_replaced_host_container_after_confirm_keeps_both_aliases_closed(self):
+        with tempfile.TemporaryDirectory() as root:
+            cutover, adapters = self.fixture(root)
+            candidate = pair("a")
+            operation = cutover.start(request(candidate), candidate, 0)
+            adapters.loss = "confirm"
+            with self.assertRaises(TimeoutError):
+                cutover.advance(operation)
+            adapters.current_host["container_id"] = "9" * 64
+            with self.assertRaisesRegex(ValueError, "confirm acknowledgement unresolved"):
+                cutover.advance(operation)
+            self.assertIsNone(adapters.active)
+            self.assertNotIn("open", adapters.effects)
 
     def test_bad_request_or_exact_qualification_cannot_reserve_a_generation(self):
         with tempfile.TemporaryDirectory() as root:
