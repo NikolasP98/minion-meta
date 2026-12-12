@@ -12,7 +12,8 @@ import stat
 import subprocess
 import time
 
-from fixture_routes import backend, command, record, serving_routes
+from fixture_routes import OPERATOR_UNITS, PROTOPI_BROWSER_PORT, backend, command, record, serving_routes
+from protopi_engine import live_start, retained_volumes_valid, unit_processes, unit_remaining
 
 
 def host(bridge, *args):
@@ -46,10 +47,21 @@ def live(bridge, operation, slot):
 
 
 def empty(bridge, operation):
-    remote = host(bridge, "inventory").splitlines()
+    local = backend(bridge) == "local"
+    if local:
+        inventory = {"containers": host(bridge, "inventory").splitlines(), "networks": [], "units": [],
+                     "processes": [], "sockets": [], "retained_volumes": []}
+    else:
+        inventory = json.loads(host(bridge, "inventory-v2"))
+        expected = {"containers", "networks", "units", "processes", "sockets", "retained_volumes"}
+        if set(inventory) != expected or any(not isinstance(v, list) for v in inventory.values()):
+            raise ValueError("fixture cleanup returned an incomplete host inventory")
+        if not retained_volumes_valid(inventory["retained_volumes"]):
+            raise ValueError("fixture cleanup returned unexpected retained volumes")
     endpoints = sorted(path.name for folder in (bridge, bridge / "live", bridge / "control")
-                       for path in folder.glob("*.sock"))
-    for port in (5199, 54421, 18891, 18892):
+                       for path in folder.iterdir() if path.suffix == ".sock")
+    ports = (5199, 54421, 18891, 18892) if local else (5199, 54421, 18891, 18892, PROTOPI_BROWSER_PORT)
+    for port in ports:
         with socket.socket() as probe:
             probe.settimeout(0.2)
             result = probe.connect_ex(("127.0.0.1", port))
@@ -57,22 +69,17 @@ def empty(bridge, operation):
                 endpoints.append(f"tcp:{port}")
             elif result != errno.ECONNREFUSED:
                 raise ValueError(f"fixture TCP {port} absence uncertain ({errno.errorcode.get(result, result)})")
-    tunnel = (record(bridge / "route.json")["relay"] if backend(bridge) == "local"
-              else record(bridge / "tunnel.json"))
-    pid = tunnel["pid"]
-    if pid is not None:
-        if type(pid) is not int or pid <= 1:
-            raise ValueError("invalid tunnel PID")
-        stat_path = Path(f"/proc/{pid}/stat")
-        try:
-            current_start = stat_path.read_text().rsplit(")", 1)[1].split()[19]
-        except FileNotFoundError:
-            pid = None
-        else:
-            if tunnel["start_ticks"] != current_start:
-                pid = None
+    if local:
+        registrations = [record(bridge / "route.json")["relay"]]
+    else:
+        inventory["units"] += [unit for unit in OPERATOR_UNITS.values() if unit_remaining(unit)]
+        inventory["processes"] += [pid for unit in OPERATOR_UNITS.values() for pid in unit_processes(unit)]
+        registrations = [record(bridge / "tunnel.json"), record(bridge / "route.json")["relay"]]
+    inventory["processes"] += [info["pid"] for info in registrations if info["pid"] is not None
+                               and live_start(info["pid"], info["start_ticks"])]
+    inventory["sockets"] += endpoints
     return {"operation": operation, "observed_at_ns": time.time_ns(), "scope": "synthetic-loopback",
-            "remaining": {"containers": remote, "sockets": endpoints, "tunnel": pid}}
+            "inventory": inventory}
 
 
 def main():

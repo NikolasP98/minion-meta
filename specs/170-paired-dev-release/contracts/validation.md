@@ -60,6 +60,12 @@ matches its Hub HTTP socket to the protected supervisor and its Gateway socket
 to the serving container's cgroup. A wrong or changed route preserves pending
 state. Supabase startup requires a daemon probe already under the hard parent
 cgroup budget. A provisioning timeout must remove its labelled services.
+Protopi uses a separate rootless engine and fresh data root. The selected
+reverse callback socket must belong to the server side of the registered SSH
+master. The workstation smoke listeners and browser must belong to their
+fixture scopes. Cleanup includes both hosts' process, socket and unit readbacks
+and the private engine's labelled inventory. The retained volume stays in the
+closed engine root.
 The [historical S1 trial](../s1-verification.md)
 and [review disposition](../s1-review-disposition.md) describe the prior runtime
 and the new disposable regressions. Before completing S1, replay the guarded

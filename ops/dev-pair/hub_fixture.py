@@ -20,7 +20,7 @@ import tarfile
 import tempfile
 import time
 
-from fixture_guard import checked, private_file, verify
+from fixture_guard import checked, verify
 
 HERE = Path(__file__).resolve().parent
 LIVE = Path("/live")
@@ -211,23 +211,15 @@ def inside(mode):
 
 
 def verify_tunnel(bridge):
-    tunnel = json.loads(private_file(bridge / "tunnel.json").read_text())
-    pid = tunnel["pid"]
-    checked(type(pid) is int and pid > 1, "tunnel PID")
-    proc = Path(f"/proc/{pid}")
-    current_start = (proc / "stat").read_text().rsplit(")", 1)[1].split()[19]
-    checked(current_start == tunnel["start_ticks"], "tunnel start")
-    args = (proc / "cmdline").read_bytes().rstrip(b"\x00").decode().split("\x00")
-    bindings = {f"{bridge}/api.sock:127.0.0.1:55421", f"{bridge}/sql.sock:127.0.0.1:55422"}
-    used = {value for option, value in zip(args, args[1:]) if option == "-L"}
-    checked(Path(args[0]).name == "ssh" and "nikolas@protopi" in args and bindings <= used,
-            "tunnel target peers")
+    from fixture_routes import command, ssh_routes, unix_peer
+
+    pid = ssh_routes(bridge)
+    checked(all(unix_peer(bridge / name)[0] == pid for name in ("api.sock", "sql.sock")),
+            "SSH target sockets")
     host = subprocess.check_output(
-        ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "nikolas@protopi",
-         "~/.local/state/minion-item136-s1/gateway-fixture.sh", "target-peers"],
-        text=True, timeout=15,
+        command(bridge, "control", "target-peers"), text=True, timeout=15,
     )
-    checked(host.strip() == "minion-hub-item136-s1", "host project and ports")
+    checked(host.strip() == "minion-hub-item136-s1" and ssh_routes(bridge) == pid, "host project and ports")
 
 
 def outer(mode, source, bridge, node):

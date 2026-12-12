@@ -266,11 +266,13 @@ def clear_initial(args, path, state):
     )
     require(readback.returncode == 0, readback.stderr.strip() or "fixture cleanup could not be observed")
     receipt = json.loads(readback.stdout)
-    require(set(receipt) == {"operation", "observed_at_ns", "scope", "remaining"}
+    require(set(receipt) == {"operation", "observed_at_ns", "scope", "inventory"}
             and receipt["operation"] == pending["id"] and receipt["scope"] == "synthetic-loopback",
             "cleanup receipt is for another fixture operation")
     observation_is_current(receipt, pending)
-    require(receipt["remaining"] == {"containers": [], "sockets": [], "tunnel": None},
+    inventory = receipt["inventory"]
+    require(set(inventory) == {"containers", "sockets", "processes", "units", "networks", "retained_volumes"}
+            and all(inventory[key] == [] for key in set(inventory) - {"retained_volumes"}),
             "fixture cleanup has active or unknown resources")
     state.update(pending=None, last_operation=pending, last_observation=receipt)
     write(path, state)
@@ -331,14 +333,25 @@ def reconcile(args, path, state):
     gateway = runtime["gateway"]
     hub = runtime["hub"]
     routes = runtime["routes"]
-    # TODO(handoff): Qualify the Protopi callback's remote SSH listener before admitting that route.
-    require(routes["backend"] == "local", "remote callback route ownership is not qualified for admission")
+    require(routes["backend"] in ("local", "protopi"), "unknown fixture route backend")
+    if routes["backend"] == "local":
+        require(type(routes["callback_socket_inode"]) is int and routes["callback_socket_inode"] > 0
+                and routes["hub_http"]["pid"] == routes["browser_ws"]["pid"],
+                "callback and browser do not share the owned fixture relay")
+    else:
+        callback = routes.get("remote_callback", {})
+        require(set(callback) == {"pid", "inode", "start_ticks"}
+                and all(type(callback[key]) is int and callback[key] > 0 for key in ("pid", "inode"))
+                and isinstance(callback["start_ticks"], str) and callback["start_ticks"].isdecimal(),
+                "remote callback route ownership is not qualified for admission")
+        cdp = routes.get("browser_cdp", {})
+        require(set(cdp) == {"pid", "inode"} and all(type(value) is int and value > 0 for value in cdp.values()),
+                "Protopi browser does not have an owned CDP listener")
     require(
         all(type(routes[key]) is int and routes[key] > 0
-            for key in ("hub_supervisor_pid", "hub_socket_inode", "callback_socket_inode"))
+            for key in ("hub_supervisor_pid", "hub_socket_inode"))
         and all(type(routes[listener][key]) is int and routes[listener][key] > 0
-                for listener in ("hub_http", "browser_ws") for key in ("pid", "inode"))
-        and routes["hub_http"]["pid"] == routes["browser_ws"]["pid"],
+                for listener in ("hub_http", "browser_ws") for key in ("pid", "inode")),
         "missing owned fixture smoke route",
     )
     require(ID.fullmatch(gateway["container_id"]) and gateway["platform"] == "linux/arm64"

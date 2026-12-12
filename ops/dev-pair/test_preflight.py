@@ -213,6 +213,17 @@ class WorktreeTest(unittest.TestCase):
             pending["pending"], staged, ok=False, routes={"backend": "protopi"}))
         self.assertEqual(self.run_pair("status"), pending)
 
+    def test_protopi_receipt_needs_the_verified_callback_and_cdp_identities(self):
+        staged = self.stage(self.preflight(), "a")
+        pending = self.run_pair("begin-admit", "--candidate-id", staged["id"], "--generation", "0")
+        routes = {"backend": "protopi", "hub_http": {"pid": 17, "inode": 21},
+                  "browser_ws": {"pid": 23, "inode": 25}, "hub_supervisor_pid": 55, "hub_socket_inode": 30,
+                  "remote_callback": {"pid": 22, "inode": 33, "start_ticks": "12345"}}
+        self.assertIn("owned CDP listener", self.reconcile(pending["pending"], staged, ok=False, routes=routes))
+        self.assertEqual(self.run_pair("status"), pending)
+        routes["browser_cdp"] = {"pid": 41, "inode": 44}
+        self.assertEqual(self.reconcile(pending["pending"], staged, routes=routes)["generation"], 1)
+
     def test_pending_stale_receipt_and_rollback(self):
         plan = self.preflight()
         a, stale_b = self.stage(plan, "a"), self.stage(plan, "b")
@@ -253,12 +264,24 @@ class WorktreeTest(unittest.TestCase):
         tunnel = bridge / "tunnel.json"
         tunnel.touch(mode=0o600)
         tunnel.write_text('{"pid":null}')
+        route = bridge / "route.json"
+        route.touch(mode=0o600)
+        route.write_text('{"backend":"protopi","relay":{"pid":null}}')
         ssh = self.root / "ssh"
         ssh.write_text('#!/bin/sh\nprintf "%s" "$FIXTURE_INVENTORY"\n')
         ssh.chmod(0o700)
-        env = {**os.environ, "PATH": f"{self.root}:{os.environ['PATH']}"}
-        self.assertIn("active or unknown", self.run_pair(
-            "reconcile-empty", "--bridge", str(bridge), ok=False, env={**env, "FIXTURE_INVENTORY": "unknown"}))
+        systemctl = self.root / "systemctl"
+        systemctl.write_text('#!/bin/sh\ncase "$*" in *ActiveState*) printf "%s\\n" "${FIXTURE_UNIT_STATE:-inactive}";; esac\n')
+        systemctl.chmod(0o700)
+        inventory = dict.fromkeys(("containers", "networks", "units", "processes", "sockets", "retained_volumes"), [])
+        env = {**os.environ, "PATH": f"{self.root}:{os.environ['PATH']}", "FIXTURE_INVENTORY": json.dumps(inventory)}
+        for category in ("containers", "networks", "units", "processes", "sockets"):
+            self.assertIn("active or unknown", self.run_pair(
+                "reconcile-empty", "--bridge", str(bridge), ok=False,
+                env={**env, "FIXTURE_INVENTORY": json.dumps({**inventory, category: ["present"]})}))
+        self.assertIn("systemd state could not be verified", self.run_pair(
+            "reconcile-empty", "--bridge", str(bridge), ok=False,
+            env={**env, "FIXTURE_UNIT_STATE": "unknown"}))
         self.assertEqual(self.run_pair("status"), initial)
         (self.root / "sitecustomize.py").write_text(
             "import os\nimport socket\n"
