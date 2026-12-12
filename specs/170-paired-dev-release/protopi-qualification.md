@@ -63,11 +63,17 @@ The sorted inventory SHA-256 was
 `507b9a03f02d8bd148cf5938583ed99b8bf7e2381db1a30c9fd8166b127636b4`.
 Both retained fixture volume names remained, and the new scope was absent.
 APT's installed notification hook activated PackageKit over D-Bus.
-The first post-install service list gained only that unit.
+The first post-install service list gained only that unit. At 16:36:13.815 UTC,
+after it idled out, the service list again matched the pre-install baseline.
+The shared Docker service, all 20 container identities and both retained
+volumes still matched.
 
 Between 16:31:12.796 and 16:31:16.834 UTC, exact engine preflight returned five
 memory samples of 2,031, 2,016, 2,017, 2,019 and 2,026 MiB. Its only blocker
-was memory below the 2,112 MiB floor. The live fixture stayed stopped.
+was memory below the 2,112 MiB floor. The later idle read measured 2,054 MiB.
+After the corrected ARM64 run passed, the 16:41:22.882 UTC host read measured
+2,066 MiB and again matched the incumbent, service list, container and volume
+baseline. The live fixture stayed stopped and the private directory was absent.
 
 ## Independent dispositions
 
@@ -121,6 +127,23 @@ control-container assertion. The unrelated control used `--rm` with
 The revised harness uses a 20-minute control lifetime for its 15-minute job
 and compares the exact ID, image, start timestamp and running state.
 [Failed run](https://github.com/NikolasP98/minion-ai/actions/runs/48959057403/job/150583751577), [Corrected harness](https://github.com/NikolasP98/minion-ai/blob/9400675caecd8ab0d2cc8bc54cea0affda53eb52/run-boundary.sh)
+
+The corrected run passed at workflow commit
+`9400675caecd8ab0d2cc8bc54cea0affda53eb52`. Its engine, route helper, fixture
+launcher and relay matched the follow-up branch byte for byte. It imported the
+same `linux/arm64` Gateway image config by digest at 16:38:45.584 UTC. The
+transfer and import were separate from the 66.358-second provisioning interval.
+
+| UTC on 2026-12-12 | Observed result |
+| --- | --- |
+| 16:39:54.757 | PostgreSQL, GoTrue, Kong and PostgREST all ran under `/user.slice/user-1001.slice/user@1001.service/item136protopi.slice`. The creation probe confirmed 1,677,721,600 bytes, zero swap and two CPUs on that parent. |
+| 16:39:54.970 | The loopback Auth health endpoint returned GoTrue `v2.188.1`. The checked project ports and the dedicated rootless Docker inventory matched. |
+| 16:40:07.216 | Teardown reported zero containers, networks, sockets, units and processes, with only the labelled synthetic database volume retained. |
+| 16:40:07.236 | The separate rootful control was still running with ID `f8830bcd8e7c67d004e4dcd783d56ff7a8a2f1ea41432e7ea12f84ae5cb65367`, image `sha256:b7c873bd97bdc9046fc894e0b216c8aef31e0db4c5b761fb53022e40577ab6c0` and the original start time `16:32:32.605628679Z`. |
+
+This receipt qualifies disposable rootless Supabase startup and cleanup. The
+Protopi-only two-slot replay remains gated by the measured host reserve.
+[Passed run 48997874241, job 150707316287](https://github.com/NikolasP98/minion-ai/actions/runs/48997874241/job/150707316287)
 
 Local checks passed with `python3 -m unittest discover -s ops/dev-pair -v`
 (33 tests), `python3 specs/170-paired-dev-release/prototype/test_pair.py`
