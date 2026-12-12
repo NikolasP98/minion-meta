@@ -45,15 +45,19 @@ issuer and the base, complementary artifact and complete input comparisons above
 
 ## S1 acceptance
 
-Run `python3 ops/dev-pair/test_preflight.py -v` with Python 3.11+ and Git on Linux.
+Run `python3 -m unittest discover -s ops/dev-pair -v` with Python 3.11+, Git and
+Node on Linux. Use Python 3.12+ for the guarded Hub runtime launcher.
 The [S1 CLI](../../../ops/dev-pair/README.md) integrates explicit committed bases
 and revisions into private bare repositories. It stages both artifact digests,
 the slot, synthetic target identities and the observed SQL ledger. It rejects
 dirty worktrees, merge conflicts, stale and corrupt records, incomplete observations
-and data/schema identity changes. Both endpoint probes use the exact artifacts.
-The [S1 trial](../s1-verification.md) records the exercised runtime and the timed
-arm64 build failure. The operator controls the two private slots. The S1 journal
-consumes operator observations and cannot authorize shared destination writes.
+and data/schema identity changes. The readback contract requires independently
+observed Hub process and archive, Gateway image and slot, data identities and
+ledger bound to the runtime operation. The [historical S1 trial](../s1-verification.md)
+and [review disposition](../s1-review-disposition.md) describe the prior runtime
+and the new disposable regressions. Before completing S1, replay the guarded
+launcher and readback as an integrated private pair on Protopi. The S1 journal
+uses operator-owned evidence and cannot authorize shared destination writes.
 
 ## Canonical admission
 

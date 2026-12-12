@@ -60,5 +60,9 @@ proof. Report cold/full compile, changed/repeat and exact reuse as separate clai
   resource-qualified isolated arm64 builder, and replace S1 operator evidence
   with trusted destination receipts for shared DEV. See the
   [S1 verification](../specs/170-paired-dev-release/s1-verification.md).
+- S1 now checks synthetic endpoints and measures the actual runtime identities.
+  Replay the guarded launcher and exact dependency closure in a fresh Protopi
+  fixture before closing S1. See the
+  [S1 review disposition](../specs/170-paired-dev-release/s1-review-disposition.md).
 - The [review disposition](../specs/170-paired-dev-release/review-disposition.md) tracks the
   fixes and outstanding independent re-review. PRD operations and customer data are outside scope.

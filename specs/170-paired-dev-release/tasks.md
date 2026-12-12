@@ -10,7 +10,7 @@
 - [ ] T004a Before activation, finish the successful arm64 cold and warm build matrix and exact paired admission budget. S1 measured same-archive OCI transfer, bounded build failures and fixture smoke timing.
 - [x] T005 Start a time-boxed, private Protopi Supabase instance with the Hub QA bootstrap and synthetic seed. Record loopback binds, repeated migration receipt and paired runtime smoke.
 - [ ] T005a Before activation, extend S1's two-Gateway loopback replay to hosted browser access, FACES denials, generation fences and the full migration-effect contract.
-- [x] T006 Implement S1 exact source/artifact staging and the synthetic journal. Pass the worktree non-mutation, conflict, stale-receipt and scoped replay tests. See [S1 verification](s1-verification.md).
+- [ ] T006 Exact source/artifact staging, target guards, independent readback and the scoped journal pass local regression checks. Replay the revised guarded launcher end to end against a fresh two-slot Protopi fixture before closing S1. See [S1 verification](s1-verification.md) and the [review disposition](s1-review-disposition.md).
 - [ ] T007 Confirm item 127's intake and owner and bind the S2 guard, schema invariants and frontend to its approved result. Prove hosted synthetic fallback and independent data-target identities. Qualify the immutable PRD-backed reader separately against synthetic targets.
 - [ ] T008 Implement and rehearse destination ownership, old-writer denials, per-generation HTTP/token/socket/callback fences and the external write journal on disposable targets.
 - [ ] T009 Obtain owner approval against the exact-candidate admission bundle. Establish a qualified generation zero or maintenance, then verify promotion and recovery before reopening canonical DEV.

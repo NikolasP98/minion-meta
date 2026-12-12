@@ -2,13 +2,15 @@
 # Run from the workstation after the private tunnels and one synthetic slot are live.
 set -eu
 
-if [ "$#" -ne 3 ]; then
-  echo "usage: $0 BRIDGE_DIR SEED_RECEIPT SLOT" >&2
+if [ "$#" -ne 4 ]; then
+  echo "usage: $0 BRIDGE_DIR SEED_RECEIPT SLOT OPERATION" >&2
   exit 2
 fi
 bridge=$(realpath "$1")
 seed=$2
 slot=$3
+operation=$4
+printf '%s\n' "$operation" | grep -Eq '^[0-9a-f]{64}$'
 case "$slot" in a|b) ;; *) exit 2 ;; esac
 test "$(stat -c '%u:%a' "$bridge")" = "$(id -u):700"
 origin=http://127.0.0.1:5199
@@ -30,8 +32,8 @@ request() {
     --header 'Content-Type: application/json' --data-binary "$1" "$origin/$2"
 }
 
-test "$(stat -c '%u:%a' "$bridge/login-$slot.json")" = "$(id -u):600"
-signed_in=$(request "@$bridge/login-$slot.json" api/auth/password-login)
+test "$(stat -c '%u:%a' "$bridge/live/login-$slot.json")" = "$(id -u):600"
+signed_in=$(request "@$bridge/live/login-$slot.json" api/auth/password-login)
 test "$signed_in" = 200
 denied=$(request "$(jq -nc --arg id "$other" '{orgId:$id}')" api/active-org)
 test "$denied" = 403
@@ -39,8 +41,8 @@ allowed=$(request "$(jq -nc --arg id "$org" '{orgId:$id}')" api/active-org)
 test "$allowed" = 200
 denied_token=$(request '{}' "api/servers/$other_gateway/token")
 test "$denied_token" = 404
-printf '{"slot":"%s","signin":%s,"ownOrg":%s,"otherOrg":%s,"otherGatewayToken":%s}\n' \
-  "$slot" "$signed_in" "$allowed" "$denied" "$denied_token"
+printf '{"operation":"%s","slot":"%s","signin":%s,"ownOrg":%s,"otherOrg":%s,"otherGatewayToken":%s}\n' \
+  "$operation" "$slot" "$signed_in" "$allowed" "$denied" "$denied_token"
 
 ITEM136_BROWSER_COOKIE="$cookie" ITEM136_GATEWAY_PORT="$port" \
   browser-harness <"$here/browser-smoke.py"

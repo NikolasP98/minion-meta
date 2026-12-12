@@ -1,9 +1,11 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 CLI = Path(__file__).with_name("pair.py")
@@ -36,19 +38,19 @@ class WorktreeTest(unittest.TestCase):
             git(root, "commit", "-qam", "candidate")
             self.repos[role] = (root, base, git(root, "rev-parse", "HEAD"))
 
-    def run_pair(self, *args, ok=True):
+    def run_pair(self, *args, ok=True, state=None, env=None):
         result = subprocess.run(
-            [sys.executable, str(CLI), "--state-dir", str(self.state), *args],
-            text=True, capture_output=True,
+            [sys.executable, str(CLI), "--state-dir", str(state or self.state), *args],
+            text=True, capture_output=True, env=env,
         )
         self.assertEqual(result.returncode == 0, ok, result.stderr)
         return json.loads(result.stdout) if ok else result.stderr
 
-    def preflight(self, ok=True):
+    def preflight(self, ok=True, state=None):
         flags = []
         for role, (root, base, rev) in self.repos.items():
             flags += [f"--{role}-worktree", str(root), f"--{role}-revision", rev, f"--{role}-base", base]
-        return self.run_pair("preflight", *flags, ok=ok)
+        return self.run_pair("preflight", *flags, ok=ok, state=state)
 
     def test_exact_commits_and_original_worktrees(self):
         gateway, base, _ = self.repos["gateway"]
@@ -92,10 +94,14 @@ class WorktreeTest(unittest.TestCase):
         flags = []
         for role, source in plan["sources"].items():
             payload = f"synthetic {role} {slot}".encode()
+            if role == "gateway":
+                payload = json.dumps({"imageId": "sha256:" + "e" * 64, "platform": "linux/arm64",
+                                      "revision": source["integrated"]}).encode()
             artifact = self.root / f"{role}-artifact"
             artifact.write_bytes(payload)
             builds[role] = {"revision": source["integrated"],
-                            "sha256": hashlib.sha256(payload).hexdigest(), "mode": "node-output"}
+                            "sha256": hashlib.sha256(payload).hexdigest(),
+                            "mode": "node-output" if role == "hub" else "oci-identity"}
             flags += [f"--{role}-artifact", str(artifact)]
         inputs.write_text(json.dumps({"target": "synthetic", "slot": slot, "builds": builds,
                                       "schema": {"version": schema_version, "ledger_sha256": "a" * 64},
@@ -109,12 +115,28 @@ class WorktreeTest(unittest.TestCase):
         self.assertIn("worktree HEAD changed", self.stage(plan, "a", ok=False))
         self.assertEqual(list(self.state.glob("staged/*")), [])
 
-    def reconcile(self, pending, staged, *, slot=None, ok=True):
+    def test_state_inside_source_or_git_is_refused_before_writes(self):
+        for root, _, _ in self.repos.values():
+            for location in (root, root / ".git"):
+                state = location / "must-not-exist"
+                self.assertIn("keep state outside", self.preflight(False, state))
+                self.assertFalse(state.exists())
+                self.assertEqual(git(root, "status", "--porcelain"), "")
+
+    def reconcile(self, pending, staged, *, slot=None, ok=True, **overrides):
+        runtime = {
+            "operation": pending["id"], "slot": staged["slot"], "observed_at_ns": time.time_ns(),
+            "gateway": {"container_id": "d" * 64, "image_id": "sha256:" + "e" * 64,
+                        "platform": "linux/arm64", "revision": staged["builds"]["gateway"]["revision"]},
+            "hub": {"archive_sha256": staged["builds"]["hub"]["sha256"], "tree_sha256": "f" * 64,
+                    "revision": staged["builds"]["hub"]["revision"], "pid": 42},
+            "data": staged["data"], "schema": staged["schema"],
+        }
         observation = self.root / "observation.json"
         observation.write_text(json.dumps({
             "operation": pending["id"], "candidate": staged["id"],
             "slot": slot or staged["slot"], "scope": "synthetic-loopback",
-            "artifacts": {role: build["sha256"] for role, build in staged["builds"].items()},
+            "runtime": {**runtime, **overrides},
             "checks": dict.fromkeys(("browser_rpc", "callback_allow", "callback_deny"), True),
         }))
         return self.run_pair("reconcile", "--observation", str(observation), ok=ok)
@@ -128,17 +150,56 @@ class WorktreeTest(unittest.TestCase):
         self.assertEqual(self.reconcile(first["pending"], a)["generation"], 1)
         self.assertIn("requires new", self.run_pair(
             "begin-admit", "--candidate-id", stale_b["id"], "--generation", "1", ok=False))
+        self.assertIn("preflight generation", self.stage(plan, "b", ok=False))
+        plan = self.preflight()
         different_schema = self.stage(plan, "b", schema_version="20261212130000")
         self.assertIn("same data and schema", self.run_pair(
             "begin-admit", "--candidate-id", different_schema["id"], "--generation", "1", ok=False))
         b = self.stage(plan, "b")
         second = self.run_pair("begin-admit", "--candidate-id", b["id"], "--generation", "1")
         self.assertIn("another operation", self.reconcile(first["pending"], a, ok=False))
+        self.assertIn("data or schema", self.reconcile(second["pending"], b, ok=False, data={}))
+        self.assertIn("stale", self.reconcile(second["pending"], b, ok=False, observed_at_ns=0))
+        self.assertIn("running artifact", self.reconcile(second["pending"], b, ok=False, hub={
+            "archive_sha256": "0" * 64, "revision": b["builds"]["hub"]["revision"],
+            "tree_sha256": "f" * 64, "pid": 42,
+        }))
+        self.assertEqual(self.run_pair("status"), second)
         self.assertEqual(self.reconcile(second["pending"], b)["generation"], 2)
         rollback = self.run_pair("begin-rollback", "--generation", "2")
         restored = self.reconcile(rollback["pending"], a)
         self.assertEqual((restored["current"], restored["previous"], restored["generation"]),
                          (a["id"], b["id"], 3))
+
+    def test_first_failure_needs_empty_readback_and_releases_journal(self):
+        a = self.stage(self.preflight(), "a")
+        initial = self.run_pair("begin-admit", "--candidate-id", a["id"], "--generation", "0")
+        bridge = self.root / "bridge"
+        bridge.mkdir(mode=0o700)
+        (bridge / "live").mkdir()
+        tunnel = bridge / "tunnel.json"
+        tunnel.touch(mode=0o600)
+        tunnel.write_text('{"pid":null}')
+        ssh = self.root / "ssh"
+        ssh.write_text('#!/bin/sh\nprintf "%s" "$FIXTURE_INVENTORY"\n')
+        ssh.chmod(0o700)
+        env = {**os.environ, "PATH": f"{self.root}:{os.environ['PATH']}"}
+        self.assertIn("active or unknown", self.run_pair(
+            "reconcile-empty", "--bridge", str(bridge), ok=False, env={**env, "FIXTURE_INVENTORY": "unknown"}))
+        self.assertEqual(self.run_pair("status"), initial)
+        settled = self.run_pair("reconcile-empty", "--bridge", str(bridge), env=env)
+        self.assertEqual((settled["generation"], settled["current"], settled["pending"]), (0, None, None))
+        self.assertEqual(self.run_pair("status"), settled)
+        self.stage(self.preflight(), "b")
+
+    def test_verified_incumbent_can_settle_failed_replacement(self):
+        a = self.stage(self.preflight(), "a")
+        attempt = self.run_pair("begin-admit", "--candidate-id", a["id"], "--generation", "0")
+        self.reconcile(attempt["pending"], a)
+        b = self.stage(self.preflight(), "b")
+        second = self.run_pair("begin-admit", "--candidate-id", b["id"], "--generation", "1")
+        held = self.reconcile(second["pending"], a)
+        self.assertEqual((held["generation"], held["current"], held["pending"]), (1, a["id"], None))
 
     def test_artifact_mutation_refused_before_journal_write(self):
         a = self.stage(self.preflight(), "a")

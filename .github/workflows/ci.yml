@@ -52,7 +52,10 @@ jobs:
       - name: Test the DEV pair fixture
         env:
           PYTHONDONTWRITEBYTECODE: 1
-        run: python3 ops/dev-pair/test_preflight.py -v
+        run: |
+          python3 -m unittest discover -s ops/dev-pair -v
+          for launcher in ops/dev-pair/*.sh; do sh -n "$launcher"; done
+          for helper in ops/dev-pair/*.mjs; do node --check "$helper"; done
 
       - name: Spec index gate self-test
         run: pnpm run test:scripts

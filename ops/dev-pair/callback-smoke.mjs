@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const [slot, org] = process.argv.slice(2);
+const [slot, org, operation] = process.argv.slice(2);
 assert.match(slot, /^[ab]$/);
+assert.match(operation, /^[a-f0-9]{64}$/);
 assert.match(org, /^[a-f0-9-]{36}$/);
 const serverId = `item136-s1-${slot}`;
 const { gateway: { hubMetrics } } = JSON.parse(readFileSync('/tmp/minion-state/minion.json', 'utf8'));
@@ -25,6 +26,6 @@ const result = await allow.json();
 const projections = result.channels.map(({ accountId, type, orgId }) => ({ accountId, type, orgId }));
 assert.deepEqual(projections, [{ accountId: serverId, type: 'telegram', orgId: org }]);
 console.log(JSON.stringify({
-	slot, path: '/api/internal/channels/resolved', authorized: allow.status,
+	operation, slot, path: '/api/internal/channels/resolved', authorized: allow.status,
 	anonymous: anonymous.status, mismatchedIdentity: wrongIdentity.status, projections,
 }));

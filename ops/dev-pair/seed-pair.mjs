@@ -16,7 +16,7 @@ assert.equal(db.hostname, '127.0.0.1');
 assert.equal(db.port, '54422');
 assert.equal(db.pathname, '/postgres');
 assert.equal(process.env.PUBLIC_SUPABASE_URL, 'http://127.0.0.1:54421');
-assert.equal(process.env.TURSO_DB_URL, 'file:./data/qa/minion_hub.db');
+assert.equal(process.env.TURSO_DB_URL, 'file:/fixture-data/legacy.db');
 
 const sql = postgres(db.href, { max: 1 });
 try {
@@ -28,7 +28,7 @@ try {
 	];
 	const fixtures = await sql.begin(async (tx) => {
 		const [identity] = await tx`select system_identifier::text as id from pg_control_system()`;
-		assert.equal(identity.id, target.sqlSystemIdentifier);
+		assert.equal(identity.id, target.sql.system_id);
 		const result = [];
 		for (const { slot, port, slug, other, id } of slots) {
 			const [member] = await tx`
@@ -71,7 +71,7 @@ try {
 		return result;
 	});
 	for (const { slot, email } of fixtures) {
-		const path = `/bridge/login-${slot}.json`;
+		const path = `/live/login-${slot}.json`;
 		fs.rmSync(path, { force: true });
 		fs.writeFileSync(path, JSON.stringify({ identifier: email, password: QA_PASSWORD }), {
 			flag: 'wx', mode: 0o600,

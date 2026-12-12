@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 
 ROLES = ("gateway", "hub")
@@ -69,6 +70,7 @@ def git(root, *args, check=True):
         "GIT_CONFIG_GLOBAL": "/dev/null",
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_TERMINAL_PROMPT": "0",
+        "GIT_OPTIONAL_LOCKS": "0",
         "GIT_ALLOW_PROTOCOL": "file",
         "GIT_AUTHOR_NAME": "Minion DEV pair",
         "GIT_AUTHOR_EMAIL": "dev-pair@example.invalid",
@@ -119,32 +121,44 @@ def integrate(role, root, base, revision, target):
     }
 
 
-def preflight(args, directory):
+def guarded_roots(args, directory):
+    roots = {}
+    for role in ROLES:
+        root = getattr(args, f"{role}_worktree").resolve(strict=True)
+        require(Path(git(root, "rev-parse", "--show-toplevel").stdout.strip()) == root,
+                f"expected a worktree root: {root}")
+        git_directories = [
+            Path(git(root, "rev-parse", "--path-format=absolute", flag).stdout.strip()).resolve()
+            for flag in ("--git-dir", "--git-common-dir")
+        ]
+        for location in (root, *git_directories):
+            require(not directory.is_relative_to(location), "keep state outside worktrees and Git directories")
+        roots[role] = str(root)
+    return roots
+
+
+def preflight(args, directory, state, origins):
+    require(state["pending"] is None, "reconcile pending fixture operation first")
     plans = directory / "plans"
     plans.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=directory) as tmp:
         plan_dir = Path(tmp) / "plan"
         plan_dir.mkdir()
         sources = {}
-        origins = {}
         for role in ROLES:
-            root = getattr(args, f"{role}_worktree").resolve(strict=True)
+            root = Path(origins[role])
             base = getattr(args, f"{role}_base")
             revision = getattr(args, f"{role}_revision")
             require(all(SHA.fullmatch(sha) for sha in (base, revision)), "expect full Git commit IDs")
-            require(not directory.is_relative_to(root), "keep state outside both worktrees")
             sources[role] = integrate(role, root, base, revision, plan_dir / f"{role}.git")
-            origins[role] = str(root)
         for role in ROLES:
             validate_worktree(Path(origins[role]), sources[role]["requested"])
-        payload = {"target": "synthetic", "sources": sources}
+        payload = {"target": "synthetic", "sources": sources, "origins": origins,
+                   "generation": state["generation"], "incumbent": state["current"]}
         plan = {"id": identity(payload), **payload}
         write(plan_dir / "preflight.json", plan)
         destination = plans / plan["id"]
-        if destination.exists():
-            write(destination / "origins.json", origins)
-        else:
-            write(plan_dir / "origins.json", origins)
+        if not destination.exists():
             os.rename(plan_dir, destination)
         return plan
 
@@ -159,15 +173,30 @@ def state_at(directory):
     return read(path) if path.exists() else {"generation": 0, "current": None, "previous": None, "pending": None}
 
 
+def check_record(record, key, description):
+    require(record.get("id") == key and identity({k: v for k, v in record.items() if k != "id"}) == key,
+            f"{description} record digest mismatch")
+
+
 def stage(args, directory, state):
     require(state["pending"] is None, "reconcile pending fixture operation first")
     plan_dir = entry(directory, "plans", args.preflight_id)
     plan = read(plan_dir / "preflight.json")
-    require(identity({k: v for k, v in plan.items() if k != "id"}) == args.preflight_id,
-            "preflight record digest mismatch")
-    origins = read(plan_dir / "origins.json")
+    check_record(plan, args.preflight_id, "preflight")
+    require((plan["generation"], plan["incumbent"]) == (state["generation"], state["current"]),
+            "preflight generation or incumbent changed")
+    if state["current"] is not None:
+        candidate(directory, state["current"])
     for role in ROLES:
-        validate_worktree(Path(origins[role]), plan["sources"][role]["requested"])
+        source = plan["sources"][role]
+        root = Path(plan["origins"][role])
+        validate_worktree(root, source["requested"])
+        require(git(root, "cat-file", "-t", source["base"]).stdout.strip() == "commit",
+                "preflight base is unavailable")
+        repository = plan_dir / f"{role}.git"
+        require(git(repository, "rev-parse", "refs/dev-pair/integrated").stdout.strip() == source["integrated"]
+                and git(repository, "rev-parse", f"{source['integrated']}^{{tree}}").stdout.strip() == source["tree"],
+                "integrated preflight inputs changed")
     receipt = read(args.inputs)
     require(set(receipt) == {"target", "slot", "builds", "data", "schema"}, "unexpected input record fields")
     require(receipt["target"] == "synthetic", "only synthetic data is admissible")
@@ -191,11 +220,17 @@ def stage(args, directory, state):
             build = receipt["builds"][role]
             require(set(build) == {"revision", "sha256", "mode"}, "unexpected build record fields")
             require(build["revision"] == plan["sources"][role]["integrated"], "artifact revision does not match integrated input")
-            require(build["mode"] in ("oci-identity", "oci-archive", "node-output", "vite-source"),
-                    "unknown fixture artifact format")
+            require(build["mode"] == {"gateway": "oci-identity", "hub": "node-output"}[role],
+                    "fixture requires an OCI identity and a complete Hub runtime archive")
             shutil.copyfile(artifact, target / role)
             require(digest(target / role) == build["sha256"], f"{role} artifact digest mismatch")
-        staged = {"preflight": plan["id"], "generation": state["generation"], **receipt}
+        image = read(target / "gateway")
+        require(re.fullmatch(r"sha256:[0-9a-f]{64}", image["imageId"])
+                and image["platform"] == "linux/arm64"
+                and image["revision"] == receipt["builds"]["gateway"]["revision"],
+                "OCI descriptor identity mismatch")
+        staged = {"preflight": plan["id"], "generation": plan["generation"],
+                  "incumbent": plan["incumbent"], "qualification": "unqualified-fixture-input", **receipt}
         result = {"id": identity(staged), **staged}
         write(target / "candidate.json", result)
         destination = records / result["id"]
@@ -207,10 +242,39 @@ def stage(args, directory, state):
 def candidate(directory, key):
     root = entry(directory, "staged", key)
     result = read(root / "candidate.json")
-    require(identity({k: v for k, v in result.items() if k != "id"}) == key, "staged record digest mismatch")
+    check_record(result, key, "staged")
     for role in ROLES:
         require(digest(root / role) == result["builds"][role]["sha256"], f"stored {role} artifact digest mismatch")
     return result
+
+
+def observation_is_current(observation, pending):
+    at = observation["observed_at_ns"]
+    require(type(at) is int and pending["started_ns"] <= at <= time.time_ns()
+            and time.time_ns() - at < 300_000_000_000, "missing, stale or future runtime readback")
+
+
+def clear_initial(args, path, state):
+    pending = state["pending"]
+    require(pending is not None and pending["kind"] == "begin-admit"
+            and pending["from"] is None and state["current"] is None,
+            "only an unsettled first admission can reconcile to empty")
+    readback = subprocess.run(
+        [sys.executable, "-B", str(Path(__file__).with_name("runtime-readback.py")),
+         str(args.bridge), pending["id"], "empty"],
+        check=False, capture_output=True, text=True, timeout=25,
+    )
+    require(readback.returncode == 0, readback.stderr.strip() or "fixture cleanup could not be observed")
+    receipt = json.loads(readback.stdout)
+    require(set(receipt) == {"operation", "observed_at_ns", "scope", "remaining"}
+            and receipt["operation"] == pending["id"] and receipt["scope"] == "synthetic-loopback",
+            "cleanup receipt is for another fixture operation")
+    observation_is_current(receipt, pending)
+    require(receipt["remaining"] == {"containers": [], "sockets": [], "tunnel": None},
+            "fixture cleanup has active or unknown resources")
+    state.update(pending=None, last_operation=pending, last_observation=receipt)
+    write(path, state)
+    return state
 
 
 def begin(args, path, state):
@@ -220,7 +284,8 @@ def begin(args, path, state):
     target = state["previous"] if rollback else args.candidate_id
     require(target is not None and target != state["current"], "no different prior fixture candidate")
     approved = candidate(path.parent, target)
-    require(rollback or approved["generation"] == state["generation"], "candidate requires new preflight and staging")
+    require(rollback or (approved["generation"], approved["incumbent"]) ==
+            (state["generation"], state["current"]), "candidate requires new preflight and staging")
     if state["current"] is not None:
         current = candidate(path.parent, state["current"])
         require(all(approved[key] == current[key] for key in ("data", "schema")),
@@ -229,6 +294,7 @@ def begin(args, path, state):
     operation = {
         "kind": args.command, "generation": state["generation"], "from": state["current"],
         "to": target, "attempt": secrets.token_hex(16), "operator_uid": os.getuid(),
+        "started_ns": time.time_ns(),
     }
     state["pending"] = {"id": identity(operation), **operation}
     write(path, state)
@@ -239,7 +305,7 @@ def reconcile(args, path, state):
     pending = state["pending"]
     require(pending is not None, "no pending fixture operation")
     receipt = read(args.observation)
-    require(set(receipt) == {"operation", "candidate", "slot", "artifacts", "checks", "scope"},
+    require(set(receipt) == {"operation", "candidate", "slot", "runtime", "checks", "scope"},
             "unexpected observation fields")
     require(receipt["operation"] == pending["id"], "observation is for another operation")
     require(receipt["scope"] == "synthetic-loopback", "observation has an unexpected scope")
@@ -248,8 +314,23 @@ def reconcile(args, path, state):
             "unrecognized runtime observation; operation remains pending")
     approved = candidate(path.parent, observed)
     require(receipt["slot"] == approved["slot"], "observed fixture slot mismatch")
-    artifacts = {role: approved["builds"][role]["sha256"] for role in ROLES}
-    require(artifacts == receipt["artifacts"], "observed artifact identity mismatch")
+    runtime = receipt["runtime"]
+    require(set(runtime) == {"operation", "slot", "observed_at_ns", "gateway", "hub", "data", "schema"}
+            and runtime["operation"] == pending["id"] and runtime["slot"] == approved["slot"],
+            "running identity is for another fixture operation or slot")
+    observation_is_current(runtime, pending)
+    gateway_artifact = read(entry(path.parent, "staged", observed) / "gateway")
+    gateway = runtime["gateway"]
+    hub = runtime["hub"]
+    require(ID.fullmatch(gateway["container_id"]) and gateway["platform"] == "linux/arm64"
+            and gateway["revision"] == approved["builds"]["gateway"]["revision"]
+            and gateway["image_id"] == gateway_artifact["imageId"]
+            and hub["archive_sha256"] == approved["builds"]["hub"]["sha256"]
+            and hub["revision"] == approved["builds"]["hub"]["revision"]
+            and ID.fullmatch(hub["tree_sha256"]) and type(hub["pid"]) is int and hub["pid"] > 0,
+            "observed running artifact identity mismatch")
+    require(runtime["data"] == approved["data"] and runtime["schema"] == approved["schema"],
+            "observed running data or schema identity mismatch")
     require(receipt["checks"] == {"browser_rpc": True, "callback_allow": True, "callback_deny": True},
             "incomplete fixture observations")
     # TODO(handoff): Replace operator-provided observations with authenticated destination
@@ -280,23 +361,33 @@ def main():
     for command in (admit, rollback):
         command.add_argument("--generation", required=True, type=int)
     commands.add_parser("reconcile").add_argument("--observation", required=True, type=Path)
+    commands.add_parser("reconcile-empty").add_argument("--bridge", required=True, type=Path)
     commands.add_parser("status")
     args = parser.parse_args()
     directory = args.state_dir.resolve()
+    require(sys.version_info >= (3, 11), "Python 3.11 or newer is required")
+    origins = guarded_roots(args, directory) if args.command == "preflight" else None
+    marker = directory / ".item136-state-v2"
+    if args.command != "preflight":
+        require(marker.is_file(), "run preflight to initialize this fixture directory")
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(directory.stat().st_uid == os.getuid() and not directory.stat().st_mode & 0o077,
             "state directory must be owned by the invoking user and private")
     with (directory / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if not marker.exists():
+            write(marker, {"scope": "synthetic-loopback"})
         state = state_at(directory)
         if args.command == "preflight":
-            result = preflight(args, directory)
+            result = preflight(args, directory, state, origins)
         elif args.command == "stage":
             result = stage(args, directory, state)
         elif args.command in ("begin-admit", "begin-rollback"):
             result = begin(args, directory / "state.json", state)
         elif args.command == "reconcile":
             result = reconcile(args, directory / "state.json", state)
+        elif args.command == "reconcile-empty":
+            result = clear_initial(args, directory / "state.json", state)
         else:
             result = state
     print(json.dumps(result, sort_keys=True))
@@ -305,6 +396,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, TypeError, KeyError, OSError) as error:
+    except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as error:
         print(f"DEV pair refused: {error}", file=sys.stderr)
         sys.exit(1)

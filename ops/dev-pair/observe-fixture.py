@@ -12,7 +12,7 @@ def read(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("pending", "staged", "seed", "browser", "callback"):
+    for name in ("pending", "staged", "seed", "browser", "callback", "runtime"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
     pending = read(args.pending)["pending"]
@@ -20,12 +20,13 @@ def main():
     seed = read(args.seed)
     browser_api, browser_ws = map(json.loads, args.browser.read_text().splitlines())
     callback = read(args.callback)
+    runtime = read(args.runtime)
     slot = candidate["slot"]
     fixture, = (item for item in seed["fixtures"] if item["slot"] == slot)
 
     if candidate["id"] not in (pending["to"], pending["from"]):
         raise SystemExit("candidate is outside the pending operation")
-    if browser_api != {"slot": slot, "signin": 200, "ownOrg": 200,
+    if browser_api != {"operation": pending["id"], "slot": slot, "signin": 200, "ownOrg": 200,
                        "otherOrg": 403, "otherGatewayToken": 404}:
         raise SystemExit("fixture user and tenant checks did not pass")
     trace = browser_ws["trace"]
@@ -38,16 +39,18 @@ def main():
                        and row.get("ok") is True for row in trace)):
         raise SystemExit("browser did not verify the requested slot and RPC")
     if callback != {
-        "slot": slot, "path": "/api/internal/channels/resolved",
+        "operation": pending["id"], "slot": slot, "path": "/api/internal/channels/resolved",
         "authorized": 200, "anonymous": 401, "mismatchedIdentity": 401,
         "projections": [{"accountId": fixture["account"], "orgId": fixture["org"], "type": "telegram"}],
     }:
         raise SystemExit("callback did not verify the expected isolated projection")
+    if runtime.get("operation") != pending["id"] or runtime.get("slot") != slot:
+        raise SystemExit("runtime readback did not verify the expected operation and slot")
 
     print(json.dumps({
         "operation": pending["id"], "candidate": candidate["id"], "slot": slot,
         "scope": "synthetic-loopback",
-        "artifacts": {role: build["sha256"] for role, build in candidate["builds"].items()},
+        "runtime": runtime,
         "checks": dict.fromkeys(("browser_rpc", "callback_allow", "callback_deny"), True),
     }, sort_keys=True))
 

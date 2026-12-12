@@ -1,5 +1,13 @@
 # S1 Protopi fixture qualification
 
+The live trial below is historical evidence for
+`465e0976d0c89e0285d800d67fe53e1c1768cdaf`. Independent review matched the retained
+archives, browser/callback traces, original journal, schema ledger and phase
+timestamps. These observations predate the guarded launcher, dependency archive,
+and independent running-slot readback. Initial A logged a boot hydration failure
+and later passed its callback probe. See the
+[S1 review disposition](s1-review-disposition.md) for the revised proof and open gates.
+
 S1 uses the [worktree entry point](../../ops/dev-pair/README.md) from Spec 170
 at merged meta commit `0348a007aa8475c18dcb6b457de72b6707b966d5`. This trial covers
 the private two-slot fixture. The PR targets `minion-meta:dev` and adds no writer

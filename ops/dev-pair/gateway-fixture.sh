@@ -2,8 +2,89 @@
 # Run one exact, already present arm64 image as a loopback-only synthetic Gateway.
 set -eu
 
+work="$HOME/.local/state/minion-item136-s1"
+test "$(stat -c '%u:%a' "$work")" = "$(id -u):700"
+scoped_gateway() {
+  test "$(docker inspect --format '{{index .Config.Labels "minion.item"}}' "$1")" = 136-s1
+}
+
+project=minion-hub-item136-s1
+case "${1:-}" in
+  target-peers)
+    for entry in 'kong 8000 55421' 'db 5432 55422'; do
+      set -- $entry
+      name="supabase_${1}_$project"
+      test "$(docker inspect -f '{{index .Config.Labels "com.supabase.cli.project"}} {{.State.Running}}' "$name")" = "$project true"
+      format="{{range index .NetworkSettings.Ports \"$2/tcp\"}}{{.HostIp}}:{{.HostPort}}{{end}}"
+      test "$(docker inspect -f "$format" "$name")" = "127.0.0.1:$3"
+    done
+    printf '%s\n' "$project"
+    exit
+    ;;
+  inventory)
+    docker ps -a --filter label=minion.item=136-s1 --format '{{.Names}}'
+    docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}'
+    for slot in a b; do
+      for endpoint in gateway callback; do
+        path="$work/$slot/$endpoint.sock"
+        if [ -e "$path" ] || [ -L "$path" ]; then printf '%s\n' "$slot/$endpoint.sock"; fi
+      done
+    done
+    exit
+    ;;
+  budget-supabase|expire-supabase)
+    if [ "$1" = budget-supabase ]; then
+      for service in db auth kong rest; do
+        name="supabase_${service}_$project"
+        test "$(docker inspect -f '{{index .Config.Labels "com.supabase.cli.project"}}' "$name")" = "$project"
+        case "$service" in
+          db) cap=384; cpu=0.35 ;;
+          kong) cap=192; cpu=0.20 ;;
+          *) cap=128; cpu=0.20 ;;
+        esac
+        docker update --memory="${cap}m" --memory-swap="${cap}m" --cpus="$cpu" "$name"
+      done
+    else
+      test "$#" -eq 2
+      cli=$(realpath "$2")
+      test -x "$cli"
+      test -f "$work/supabase/config.toml"
+      grep -Fxq 'project_id = "minion-hub-item136-s1"' "$work/supabase/config.toml"
+      "$cli" stop --workdir "$work" --network-id item136-s1-qa
+      test -z "$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')"
+    fi
+    exit
+    ;;
+  stop|proof)
+    case "${2:-}" in a|b) ;; *) exit 2 ;; esac
+    container="item136-s1-gateway-$2"
+    if [ "$1" = stop ] && ! docker inspect "$container" >/dev/null 2>&1; then
+      docker info --format '{{.ServerVersion}}' >/dev/null
+      path="$work/$2/gateway.sock"
+      if [ -S "$path" ]; then unlink "$path"; fi
+      exit
+    fi
+    scoped_gateway "$container"
+    if [ "$1" = stop ]; then
+      docker stop --timeout 40 "$container"
+      path="$work/$2/gateway.sock"
+      if [ -S "$path" ]; then unlink "$path"; fi
+    else
+      test "$(docker inspect -f '{{.State.Running}} {{.HostConfig.NetworkMode}}' "$container")" = 'true none'
+      test "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/bridge"}}{{.Source}}{{end}}{{end}}' "$container")" = "$work/$2"
+      running=$(docker inspect -f '{{.Id}} {{.Image}}' "$container")
+      image_id=${running#* }
+      set -- "${running% *}" "$image_id" "$(docker image inspect -f '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$image_id")"
+      platform=${3% *}
+      revision=${3#* }
+      printf '{"container_id":"%s","image_id":"%s","platform":"%s","revision":"%s"}\n' "$1" "$2" "$platform" "$revision"
+    fi
+    exit
+    ;;
+esac
+
 if [ "$#" -ne 3 ]; then
-  echo "usage: $0 a|b LOCAL_IMAGE_ID SOURCE_COMMIT" >&2
+  echo "usage: $0 a|b LOCAL_IMAGE_ID SOURCE_COMMIT, stop|proof a|b, or inventory" >&2
   exit 2
 fi
 slot=$1
@@ -12,20 +93,51 @@ revision=$3
 case "$slot" in a|b) ;; *) exit 2 ;; esac
 printf '%s\n' "$image" | grep -Eq '^sha256:[a-f0-9]{64}$'
 printf '%s\n' "$revision" | grep -Eq '^[a-f0-9]{40}$'
-
-work="$HOME/.local/state/minion-item136-s1"
 state="$work/$slot"
-test "$(stat -c '%u:%a' "$work")" = "$(id -u):700"
 test "$(stat -c '%u:%a' "$state")" = "$(id -u):700"
 test "$(stat -c '%u:%a' "$state/token")" = "$(id -u):600"
 test ! -L "$state/token"
 test "$(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" = "$image linux/arm64 $revision"
 
+# Hold a cross-slot lease and also check daemon state if an earlier caller disconnected.
+exec 9>"$work/gateway.lock"
+flock -n 9
+test -z "$(docker ps -a --filter label=minion.item=136-s1 --format '{{.Names}}')"
+limit=768
+sum=$((limit * 1048576))
+cpu_total=1000000000
+test "$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}' | wc -l)" -eq 4
+for service in db auth kong rest; do
+  name="supabase_${service}_$project"
+  test "$(docker inspect -f '{{index .Config.Labels "com.supabase.cli.project"}} {{.State.Running}}' "$name")" = "$project true"
+  cap=$(docker inspect -f '{{.HostConfig.Memory}}' "$name")
+  test "$cap" -gt 0
+  test "$(docker inspect -f '{{.HostConfig.MemorySwap}}' "$name")" = "$cap"
+  cpu=$(docker inspect -f '{{.HostConfig.NanoCpus}}' "$name")
+  test "$cpu" -gt 0
+  sum=$((sum + cap))
+  cpu_total=$((cpu_total + cpu))
+done
+test "$sum" -le $((1600 * 1048576))
+test "$cpu_total" -le 2000000000
+systemctl --user is-active --quiet item136-s1-supabase-expire.timer
+available=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)
+test "$available" -ge $((limit + 512))
+printf 'fixture host budget: aggregate cap=%s bytes, available=%s MiB\n' "$sum" "$available"
+test ! -e "$state/gateway.sock"
+timer="item136-s1-gateway-$slot-expire"
+systemd-run --user --quiet --unit "$timer" --on-active=20m \
+  "$(realpath "$0")" stop "$slot"
+trap 'if ! docker inspect "item136-s1-gateway-$slot" >/dev/null 2>&1; then
+  if [ -S "$state/gateway.sock" ]; then unlink "$state/gateway.sock"; fi
+  systemctl --user stop "$timer.timer" || true
+fi' EXIT
+
 # Only relay sockets and a synthetic token are exposed to the isolated process.
-exec timeout --signal=TERM --kill-after=15s 1200 docker run --rm --init --pull=never \
+docker run --rm --init --pull=never \
   --name "item136-s1-gateway-$slot" --label minion.item=136-s1 \
   --network=none --no-healthcheck --cap-drop=ALL --security-opt=no-new-privileges \
-  --memory=1024m --memory-swap=1024m --cpus=1 --pids-limit=150 --stop-timeout=40 \
+  --memory="${limit}m" --memory-swap="${limit}m" --cpus=1 --pids-limit=150 --stop-timeout=40 \
   --read-only --tmpfs /tmp:rw,mode=1777,size=256m --user=node \
   --env NODE_OPTIONS=--max-old-space-size=640 --env MINION_SKIP_CHANNELS=1 --env CI=true \
   --mount "type=bind,src=$work/relay.mjs,dst=/fixture-relay.mjs,readonly" \
