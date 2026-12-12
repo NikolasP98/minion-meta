@@ -250,6 +250,24 @@ class HostLeaseTest(unittest.TestCase):
             fast_host.handle("end", (scope, a, nonce), root)
             fast_host.handle("check", (other,), root)
 
+    def test_cancel_before_begin_and_replay_across_completed_leases(self):
+        with tempfile.TemporaryDirectory() as stage, patch.object(fast_host, "private_work"), \
+                patch.object(fast_host, "verify"), redirect_stdout(io.StringIO()):
+            root = Path(stage)
+            scope, a, b, c, journal = (item * 32 for item in "1abcd")
+            journal *= 2
+            a, b, c = a * 2, b * 2, c * 2
+            fast_host.persist(root / "engine-scope.json", {"id": scope})
+            fast_host.handle("end", (scope, journal, a), root)
+            for nonce in (b, c):
+                fast_host.handle("begin", (scope, journal, nonce), root)
+                fast_host.handle("end", (scope, journal, nonce), root)
+            for nonce in (a, b, c):
+                with self.assertRaisesRegex(ValueError, "already settled"):
+                    fast_host.handle("begin", (scope, journal, nonce), root)
+                fast_host.handle("end", (scope, journal, nonce), root)
+            fast_host.handle("check", ("",), root)
+
     def test_exact_deadline_fences_slot_independently_of_stranded_lease(self):
         with tempfile.TemporaryDirectory() as stage, patch.object(fast_host, "private_work"), \
                 patch.object(fast_host, "verify"), redirect_stdout(io.StringIO()):
@@ -264,3 +282,36 @@ class HostLeaseTest(unittest.TestCase):
                 fast_host.handle("expired", ("b", "5" * 64, "0"), root, clock=lambda: 10**11)
             fast_host.handle("expired", ("b", container, "0"), root, clock=lambda: 10**11)
             fast_host.handle("check", (nonce,), root)
+
+
+class AuthenticatedReadinessTest(unittest.TestCase):
+    def test_relay_readiness_without_gateway_retries_only_recognized_startup(self):
+        image = "sha256:" + "d" * 64
+        gateway = {"container_id": "a" * 64, "image_id": image, "revision": "2" * 40}
+        candidate = {"slot": "b", "builds": {"gateway": {"revision": gateway["revision"]}}}
+        calls = []
+
+        def remote(*args, **_kwargs):
+            if args[0] == "systemd-run":
+                return ""
+            if args[1] == "proof":
+                return json.dumps(gateway)
+            self.assertEqual(args[1:], ("fast-ready", "b", gateway["container_id"]))
+            calls.append(args[1])
+            if len(calls) == 1:
+                return '{"status":"starting"}'
+            return '{"status":"authenticated","version":"fixture"}'
+
+        with patch.object(FAST, "host", side_effect=remote), patch.object(FAST.time, "sleep"):
+            self.assertEqual(FAST.start(candidate, image, "owned"), gateway)
+        self.assertEqual(calls, ["fast-ready", "fast-ready"])
+
+    def test_failed_authentication_does_not_turn_into_a_startup_retry(self):
+        image = "sha256:" + "d" * 64
+        gateway = {"container_id": "a" * 64, "image_id": image, "revision": "2" * 40}
+        candidate = {"slot": "a", "builds": {"gateway": {"revision": gateway["revision"]}}}
+        failure = subprocess.CalledProcessError(1, "fast-ready")
+        with patch.object(FAST, "host", side_effect=["", json.dumps(gateway), failure]) as remote:
+            with self.assertRaises(subprocess.CalledProcessError):
+                FAST.start(candidate, image, "owned")
+        self.assertEqual(remote.call_count, 3)

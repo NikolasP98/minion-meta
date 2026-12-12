@@ -31,7 +31,7 @@ independently reviewed [approval](fast-artifact-approval.json) pins the
 runner, source tree, base, candidate ID, layer and compressed and
 uncompressed archive identities and sizes. A changed candidate needs a new
 reviewed approval. A same-directory checksum carries no import authority.
-Install the exact `fast_host.py`, `fast_artifact.py` and approval alongside
+Install the exact `fast_host.py`, `fast_artifact.py` and approval and `gateway-readiness.mjs` alongside
 the existing host fixture helpers in the owned disposable root before
 bootstrap. Use the matching combined checkout for `fast` and `pair_tools`.
 
@@ -54,7 +54,9 @@ synthetic data identities before preparing a stop. It verifies the
 integrated version-only Git tree and archive lineage before sending a byte.
 The owned host import repeats the bounded verification against its own
 resident base and loads the verified file handle. An already-loaded exact
-image is reused. Admission requires fresh bracketed browser and callback
+image is reused. Startup waits for authenticated loopback Gateway health
+and rechecks the exact running container before browser smoke. Admission
+requires fresh bracketed browser and callback
 observations. Pass `--expect-version` to require a named authenticated
 Gateway version in addition to the image identity.
 
@@ -78,6 +80,8 @@ python3 "$fast/fast-private.py" recover \
 
 A pre-acquire nonce persists before the first SSH command. The same
 scope, journal and nonce can obtain the same lease after a lost reply.
+The engine keeps a closure record for every cancelled or released nonce
+for the whole scope. A delayed begin cannot revive a cancelled intent.
 If a reply was lost before admission or after settlement, run
 `recover` with the journal's current generation to close just that intent.
 Recovery of an actual pending transition restores and re-observes the

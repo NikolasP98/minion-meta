@@ -129,7 +129,8 @@ def start(candidate, image, token):
         host("systemd-run", "--user", "--quiet", "--collect", f"--unit=item136-fast-slot-{slot}",
              "--slice=item136protopi.slice", "--property=RuntimeMaxSec=1200s",
              f"--setenv=MINION_FIXTURE_TRANSITION={token}", HELPER, slot, image, revision)
-        for _ in range(36):
+        deadline = time.monotonic() + 32
+        while time.monotonic() < deadline:
             try:
                 proof = json.loads(host(HELPER, "proof", slot, timeout=6, stderr=subprocess.DEVNULL))
             except subprocess.CalledProcessError:
@@ -137,8 +138,15 @@ def start(candidate, image, token):
                 continue
             require((proof["image_id"], proof["revision"]) == (image, revision),
                     "Gateway readiness came from another artifact")
+            result = json.loads(host(HELPER, "fast-ready", slot, proof["container_id"], timeout=10))
+            if result == {"status": "starting"}:
+                time.sleep(.5)
+                continue
+            require(result["status"] == "authenticated" and result.get("version")
+                    and json.loads(host(HELPER, "proof", slot, timeout=6)) == proof,
+                    "Gateway changed during authenticated readiness")
             return proof
-        raise ValueError("Gateway did not expose its own socket in time")
+        raise ValueError("Gateway did not prove authenticated health before its readiness deadline")
 
 
 def stop(slot, runtime, token):

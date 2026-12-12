@@ -10,6 +10,8 @@ import sys
 import tempfile
 import time
 
+from contextlib import ExitStack
+
 from protopi_engine import WORK, private_work, record, verify
 from fast_artifact import APPROVAL, verified_archive
 
@@ -55,37 +57,49 @@ def handle(action, supplied, work=WORK, clock=time.monotonic_ns):
                     and clock() >= receipt["deadline_ns"], "slot expiry is early or belongs to another launch")
         return
 
-    lease, ended = work / "fast-lease.json", work / "fast-lease-ended.json"
-    # Manual start/stop and begin serialize through the same mutation mutex.
-    mutex_path = "fast-mutation.lock" if action == "begin" else "fast-lease.lock"
-    with (work / mutex_path).open("a") as mutex:
+    lease = work / "fast-lease.json"
+    with ExitStack() as held:
+        # Acquisition also excludes slot mutations. All lease-state reads
+        # and writes use the same second lock, in this order.
+        if action == "begin":
+            mutation = held.enter_context((work / "fast-mutation.lock").open("a"))
+            fcntl.flock(mutation, fcntl.LOCK_EX)
+        mutex = held.enter_context((work / "fast-lease.lock").open("a"))
         fcntl.flock(mutex, fcntl.LOCK_EX)
         active = record(lease) if lease.exists() else None
+        closed = work / "fast-closed-nonces"
+        if not closed.exists():
+            closed.mkdir(mode=0o700)
+            sync_dir(work)
         if action == "check":
             (token,) = supplied
             require((active is None and token == "") or
-                    (active and active["nonce"] == token and active["scope"] == scope),
+                    (active and active["nonce"] == token and active["scope"] == scope
+                     and not (closed / active["nonce"]).exists()),
                     "private engine is owned by another transition")
             return
         expected, journal, nonce = supplied
         require(scope == expected and all(re.fullmatch(r"[0-9a-f]{64}", item) for item in (journal, nonce)),
                 "transition is for a different engine or journal")
         intent = {"scope": scope, "journal": journal, "nonce": nonce}
-        finished = record(ended) if ended.exists() else None
+        terminal = closed / nonce
         if action == "begin":
-            require(finished != intent, "private transition already settled")
+            require(not terminal.exists(), "private transition already settled")
             require(active in (None, intent), "private engine already has a transition")
             if active is None:
                 persist(lease, intent)
             print(json.dumps(intent))
         elif action == "assert":
-            require(active == intent, "private engine transition identity changed")
+            require(active == intent and not terminal.exists(), "private engine transition identity changed")
         elif action == "end":
-            if finished == intent:
-                return
-            require(active in (None, intent), "private engine transition identity changed")
+            prior = record(terminal) if terminal.exists() else None
+            require(prior in (None, intent)
+                    and (active is None or active["nonce"] != nonce or active == intent),
+                    "private engine transition identity changed")
+            if prior is None:
+                persist(terminal, intent)
             if active == intent:
-                os.replace(lease, ended)
+                lease.unlink()
                 sync_dir(work)
         else:
             raise ValueError("unknown private engine transition action")

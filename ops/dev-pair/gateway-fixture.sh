@@ -189,6 +189,15 @@ case "${1:-}" in
     printf '%s\n' "$2" | grep -Eq '^[a-f0-9]{64}$'
     exec python3 -B "$work/fast_host.py" load "$2"
     ;;
+  fast-ready)
+    test "$protopi:$#" = yes:3
+    case "$2" in a|b) ;; *) exit 2 ;; esac
+    printf '%s\n' "$3" | grep -Eq '^[a-f0-9]{64}$'
+    name="item136-s1-gateway-$2"
+    scoped_gateway "$name"
+    test "$(docker inspect -f '{{.Id}} {{.State.Running}}' "$name")" = "$3 true"
+    exec docker exec -i --workdir /app "$3" node --input-type=module - <"$work/gateway-readiness.mjs"
+    ;;
   fast-slot-status)
     test "$protopi:$#" = yes:2
     case "$2" in a|b) ;; *) exit 2 ;; esac
