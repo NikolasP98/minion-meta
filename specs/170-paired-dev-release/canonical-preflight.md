@@ -96,8 +96,11 @@ Run `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ops/dev-pair -p '
 for the disposable adapter model. It exercises two alias writes, restart
 after lost acknowledgement at each write, outstanding tentative attempt,
 alias mismatch, one admitted generation and exact retained recovery.
-The model has no SSH authority, no Vercel client, no credentials and no
-ability to admit a real browser request. Real destination adapters, request
+The protected adapter rehearsal writes and reads a private atomic
+`paired-grant.json`, rejects a lower or changed equal-fence grant, and
+checks the distinct coordinator and operator invocation arguments. The
+model uses injected commands with no SSH authority, Vercel client,
+credentials or ability to admit a real browser request. Real destination adapters, request
 and callback generation enforcement, and externally probed ingress remain
 before activation.
 

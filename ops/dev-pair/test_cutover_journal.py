@@ -196,3 +196,46 @@ class CutoverTest(unittest.TestCase):
                 cutover.start(request(pair("b")), candidate, 0)
             self.assertFalse(cutover.state_file.exists())
             self.assertEqual(adapters.effects, [])
+
+
+class ProtectedGrantAdapterTest(unittest.TestCase):
+    def test_exact_grant_file_and_separate_operator_restore(self):
+        from cutover_host import HostGrant
+
+        with tempfile.TemporaryDirectory() as root:
+            calls = []
+
+            def coordinator(*args):
+                calls.append(("coordinator", args))
+                return '{"disposition":"outstanding"}'
+
+            def operator(*args):
+                calls.append(("operator", args))
+
+            host = HostGrant(root, coordinator, operator)
+            a, b = pair("a"), pair("b")
+            tentative = {"operation": "f" * 64, "expected_generation": 4, "next_generation": 5,
+                         "fence": 14, "image": b["image"], "revision": b["revision"],
+                         "expires_at": 1200, "mode": "tentative"}
+            host.grant(tentative)
+            self.assertEqual(host.path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(host.grant_readback(), tentative)
+            host.release(tentative)
+            self.assertEqual(host.status(tentative["operation"])["disposition"], "outstanding")
+            host.confirm(tentative, "e" * 64)
+            with self.assertRaisesRegex(ValueError, "equal-fence"):
+                host.grant({**tentative, "image": a["image"]})
+            with self.assertRaisesRegex(ValueError, "outside the active"):
+                host.restore(tentative)
+            recovery = {**tentative, "mode": "recovery", "image": a["image"], "revision": a["revision"],
+                        "fence": 15, "expires_at": 1300}
+            host.grant(recovery)
+            with self.assertRaisesRegex(ValueError, "outside the active"):
+                host.release(tentative)
+            host.restore(recovery)
+            self.assertEqual(calls, [
+                ("coordinator", ("release", b["image"], b["revision"], tentative["operation"])),
+                ("coordinator", ("status", tentative["operation"])),
+                ("coordinator", ("confirm", b["image"], b["revision"], tentative["operation"], "e" * 64)),
+                ("operator", ("restore", a["image"], a["revision"], "--operation", recovery["operation"])),
+            ])
