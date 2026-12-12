@@ -37,11 +37,14 @@ def fixture(char):
     }
 
 
-def receipt(pair):
-    encoded = json.dumps(pair, sort_keys=True, separators=(",", ":")).encode()
+def receipt(pair, generation):
+    encoded = json.dumps(
+        {"pair": pair, "prior_generation": generation}, sort_keys=True, separators=(",", ":")
+    ).encode()
     return {
         "mode": "synthetic",
-        "pair": "sha256:" + hashlib.sha256(encoded).hexdigest(),
+        "candidate": "sha256:" + hashlib.sha256(encoded).hexdigest(),
+        "prior_generation": generation,
         "checks": ["schema", "ws_rpc", "hub_callback", "browser"],
     }
 
@@ -60,16 +63,16 @@ class PairTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, result.stderr)
         return json.loads(result.stdout) if success else result.stderr
 
-    def stage(self, pair, proof=None):
+    def stage(self, pair, generation=0, proof=None):
         candidate = self.root / f"pair-{pair['hub']['commit']}.json"
         evidence = candidate.with_suffix(".proof.json")
         candidate.write_text(json.dumps(pair))
-        evidence.write_text(json.dumps(receipt(pair) if proof is None else proof))
+        evidence.write_text(json.dumps(receipt(pair, generation) if proof is None else proof))
         return ["promote-fixture", str(candidate), str(evidence), "--owner", "test"]
 
     def promote(self, pair, generation, *, success=True, proof=None):
         return self.invoke(
-            *self.stage(pair, proof), "--generation", str(generation), success=success
+            *self.stage(pair, generation, proof), "--generation", str(generation), success=success
         )
 
     def test_switch_and_rollback_increment_generation(self):
@@ -115,9 +118,25 @@ class PairTests(unittest.TestCase):
                 self.assertIn("incompatible", self.promote(pair, 0, success=False))
         self.assertEqual(self.invoke("status")["generation"], 0)
 
+    def test_retry_cannot_refresh_an_existing_candidate_receipt(self):
+        staged = self.stage(fixture("b"))
+        promoted = self.promote(fixture("a"), 0)
+        before = (self.root / "fixture-state.json").read_bytes()
+        self.assertIn(
+            "stale candidate receipt",
+            self.invoke(*staged, "--generation", "1", success=False),
+        )
+        self.assertEqual((self.root / "fixture-state.json").read_bytes(), before)
+        self.assertEqual(self.invoke("status"), promoted)
+        old_proof = receipt(fixture("b"), 0)
+        old_proof["prior_generation"] = 1
+        self.assertIn("receipt", self.promote(fixture("b"), 1, success=False, proof=old_proof))
+        self.assertEqual((self.root / "fixture-state.json").read_bytes(), before)
+        self.assertEqual(self.promote(fixture("b"), 1)["generation"], 2)
+
     def test_proof_is_bound_to_both_revisions(self):
         pair = fixture("a")
-        proof = receipt(pair)
+        proof = receipt(pair, 0)
         pair["gateway"]["commit"] = "b" * 40
         self.assertIn("receipt", self.promote(pair, 0, success=False, proof=proof))
 

@@ -32,9 +32,13 @@ def require_fields(value, names):
     require(isinstance(value, dict) and value.keys() == names, "missing or unexpected fields")
 
 
-def validate_pair(pair, receipt):
+def validate_pair(pair, receipt, generation):
     require_fields(pair, {"channel", "hub", "gateway", "database"})
-    require_fields(receipt, {"mode", "pair", "checks"})
+    require_fields(receipt, {"mode", "candidate", "prior_generation", "checks"})
+    require(
+        type(receipt["prior_generation"]) is int and receipt["prior_generation"] == generation,
+        "stale candidate receipt",
+    )
     require(pair["channel"] == "dev", "fixture channel must be DEV")
     hub, gateway, database = pair["hub"], pair["gateway"], pair["database"]
     require_fields(
@@ -56,15 +60,16 @@ def validate_pair(pair, receipt):
     require(hub["callback_protocol"] in gateway["hub_callback_protocols"], "callback incompatible")
     require(set(hub["required_methods"]) <= set(gateway["methods"]), "gateway methods incompatible")
 
-    encoded = json.dumps(pair, sort_keys=True, separators=(",", ":")).encode()
+    envelope = {"pair": pair, "prior_generation": generation}
+    encoded = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode()
     digest = "sha256:" + hashlib.sha256(encoded).hexdigest()
     # TODO(handoff): Use runtime adapters and authenticated evidence before any live promotion.
     # This fixture receipt binds test inputs only. See proposals/2026-12-12-paired-dev-release.md.
     require(
         receipt["mode"] == "synthetic"
-        and receipt["pair"] == digest
+        and receipt["candidate"] == digest
         and set(receipt["checks"]) == CHECKS,
-        "synthetic receipt does not cover the exact pair and required checks",
+        "synthetic receipt does not cover the exact pair, generation and required checks",
     )
 
 
@@ -110,7 +115,7 @@ def transition(args, state_file):
             )
         else:
             pair = read_json(args.pair)
-            validate_pair(pair, read_json(args.receipt))
+            validate_pair(pair, read_json(args.receipt), state["generation"])
 
         if pair == current:
             return state

@@ -27,9 +27,11 @@ and its gateway channel control describes the gateway only. See the
 ## TO-BE
 
 An agent runs an explicit command from a worktree to preflight, stage, promote, inspect or roll
-back a pair. Local synthetic data is the default. The canonical DEV alias and runtime have one
-promoter shared by CI and agents. DEV shows the actual DB target and a safe escape path on
-confirmed schema lag. PRD deploy and existing auth/RLS including FACES stay in force.
+back a synthetic pair. The controller is the only routine writer at Protopi and both Vercel
+DEV aliases. Browser/API, Gateway RPC and callbacks share a generation and are fenced during
+cutover. DEV shows the actual DB target and may link to a qualified synthetic target on
+confirmed schema lag. The PRD-backed choice uses a separately trusted immutable reader.
+PRD deploy and existing auth/RLS including FACES stay in force.
 
 ## DELTA
 
@@ -42,12 +44,15 @@ proof. Report cold/full compile, changed/repeat and exact reuse as separate clai
 
 ## Open ends and owner decisions
 
-- S0 fixture proof covers the atomic file transition. Live receipts, host/CI interlock, Git
-  integration, real runtime stage/activation, external reconciliation, auth and schema
-  retention remain S1–S3. See the in-code handoff at `prototype/pair.py`.
-- Identify the authoritative item 127 proposal before implementing the schema result and
-  agree on the guard owner and interface.
-- Decide the private HTTPS topology and trusted activation identity. Exercise a test alias and
-  confirm canonical ownership before any cutover.
-- Run the controlled build and resource matrix before selecting the native Protopi strategy.
-  PRD sampling uses existing release metadata. PRD operations and customer data are outside scope.
+- S0 binds a fixture receipt to a pair digest and generation and proves atomic file transitions.
+  Live trusted receipts, Git integration, external reconciliation, tenant scope and schema
+  retention require S1–S3 proof. See the in-code handoff at `prototype/pair.py`.
+- Locate item 127's authoritative intake and owner before S2 guard implementation. Confirm
+  the typed result and evidence for required schema effects.
+- Before enabling canonical DEV, prove destination ownership, generation fences, partial
+  writes and rollback on disposable aliases, and complete the scoped runtime replay.
+- Before enabling canonical DEV, complete the cold/warm qualification and real artifact
+  transfer on the selected build path. The historical one-hundredth comparisons do not
+  establish a paired admission budget.
+- The [review disposition](../specs/170-paired-dev-release/review-disposition.md) tracks the
+  fixes and outstanding independent re-review. PRD operations and customer data are outside scope.

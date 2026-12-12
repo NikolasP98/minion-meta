@@ -23,11 +23,12 @@ See [research](research.md) for the current migration runner, QA stack, and comp
 
 ### US1. Push an exact worktree pair to DEV (P1)
 
-An agent explicitly chooses to stage or promote two committed revisions. The CLI explains
+An agent explicitly chooses to stage or promote two committed revisions using synthetic data. The CLI explains
 the affected tests, builds, compatibility, DB target, current owner, and observed generation.
 The agent can cancel before promotion. The canonical DEV URL and gateway remain a usable pair
-through every successful transition, with a bounded maintenance response during any required
-single-writer cutover. An isolated preview can exercise incompatible revisions.
+through every successful transition. Both aliases serve maintenance during cutover while
+the controller fences and drains the incumbent. Failed recovery keeps maintenance in effect
+until an operator proves a safe disposition. An isolated preview can exercise incompatible revisions.
 
 **Independent test**: Stage two candidates from different worktrees based on the same generation.
 Confirm both can produce staging evidence and exactly one can promote. Probe the canonical
@@ -37,9 +38,11 @@ prove recovery to the last verified pair or a fenced maintenance state.
 ### US2. Use synthetic local data by default (P1)
 
 A DEV Hub deployment shows the database target independently of the gateway channel and
-version. An authorized operator may explicitly select a DEV build that targets PRD using
-existing credentials, access controls, and release policy. A confirmed missing required
-migration surfaces a specific message and a link to the compatible seeded DEV Hub. The link
+version. The local choice opens a synthetic deployment. An authorized operator may explicitly
+select a separately reviewed, immutable, read-only PRD-backed DEV Hub on its own origin.
+The worktree CLI always stages synthetic targets. The PRD-backed reader issues no DEV gateway
+credentials. A confirmed missing required migration surfaces a specific message and a link
+to the compatible seeded DEV Hub when the user and destination qualify. The link
 preserves a supported logical route where possible and lets the user sign in with the
 destination's own session. Existing FACES isolation and PRD behavior remain required.
 
@@ -66,13 +69,13 @@ and reject a stale result before promotion.
 | Change | Required transition and evidence |
 | --- | --- |
 | FR-01 Worktree input | Accept clean, committed full object IDs from an explicitly named worktree plus the current complementary ref. In a dedicated integration clone, pin base refs and create a separate candidate ref. If integration changes a head, record both source and resulting refs. Conflict or base divergence stops with the worktrees untouched. |
-| FR-02 Affected tests | Map source paths to repository-local, bounded tests including protocol/package consumers where affected. Lock, config, shared, and migration changes extend the set. Unknown ownership takes the broader lane. Failure stops staging. A missing check is recorded as failure to qualify. |
-| FR-03 Compatibility | Bind declarations to built artifact identity. Require actual gateway protocol within the Hub's accepted set, Hub callback contract within gateway acceptance, all required methods and capabilities, compatible schema, and valid candidate endpoints. Unsupported or missing evidence prevents canonical promotion. |
-| FR-04 Candidate | Stage on private origin/slot, separate ports, state and container identities. Validate authenticated Hub→gateway WS connect and RPC, gateway→Hub callback in the proper org, browser protected-route and connection UX, and exact runtime identities. Keep the incumbent serving during stage. |
-| FR-05 Promotion | All writers including CI and alias automation enter the same host-controlled lock and compare-and-swap generation. Pin alias, gateway URL and data state to one release manifest. Verify actual serving mapping and probes before recording success. Return immutable evidence, owner, generation, status, failed phase and recovery status. |
-| FR-06 Rollback | Keep the last verified pair and a retained schema/data target. Validate current observations and the rollback target under the same lock. If an old build cannot tolerate the current schema or state, use its retained isolated data generation or stay fenced. Re-run probes. Never down-migrate on rollback. |
-| FR-07 Data target | New experiments default to synthetic local DB. Require explicit, deployment-scoped PRD selection and authorized access. Keep Supabase credentials server-side where private, preserve Supabase Auth, RLS and application authorization. Never infer DB target from branch or gateway channel. |
-| FR-08 Migration guard | Reuse the item 127 result contract after linkage is confirmed. Compare the build's required migration identities to an allowlisted, read-only ledger check. A confirmed deficit returns a distinct typed result. Unknown, permission, connectivity, and arbitrary SQL failures retain their current error paths. |
+| FR-02 Affected tests | Map source paths to bounded iteration tests. Failure stops staging. Canonical admission additionally requires repository qualification of the exact integrated pair and its artifacts, or an owner-approved equivalent. Apply the [admission checklist](contracts/validation.md#canonical-admission). |
+| FR-03 Compatibility | Bind actual protocol, callback contracts, methods, capabilities and verified schema effects to each built artifact. Unsupported or missing evidence prevents canonical promotion. |
+| FR-04 Candidate | Stage privately with separate synthetic identities, credentials and state. Bind the staged record to both base and integrated refs, complementary artifact, all inputs, prior generation and receipts. Re-preflight and requalify after any bound value advances. Verify exact runtime identities and both traffic directions. |
+| FR-05 Promotion | Enforce controller ownership at Protopi and Vercel before first enablement. Fence both aliases and every ingress during transition. Bind browser HTTP/API, token issuance, open sockets and Gateway callbacks to the admitted generation. Journal and reconcile each external write. Follow the [live cutover contract](contracts/cutover.md). |
+| FR-06 Rollback | Fence and drain writes and queued effects before state changes. Keep a verified recovery record for SQL, GoTrue, legacy data and Gateway queues. An in-place rollback requires evidence the old pair accepts current state and effects. A disposable rollback reports discarded fixture writes. Ambiguous effects or non-disposable write loss require fenced forward recovery. Never down-migrate. |
+| FR-07 Data target | Worktree code receives synthetic targets and credentials only. A separately trusted PRD-backed reader requires explicit authorization, independently verified Auth/SQL/legacy targets and enforced read-only access. Database target is independent of branch and gateway channel. Preserve user, role, org and FACES boundaries. |
+| FR-08 Migration guard | Confirm item 127's authoritative contract and owner before S2 guard integration. Require a verified target and a proven required-version deficit for `SCHEMA_BEHIND`. Check ambiguous historical versions through named schema invariants or authoritative repair markers. Unknown schema shape and endpoint, permission, connectivity and SQL failures have separate outcomes. |
 | FR-09 Fallback | Only a server-owned configured HTTPS destination with a qualified running pair can produce a link. Keep an allowlisted route and safe parameters. Never forward auth cookies/tokens, identifiers from PRD, write intent, request bodies, or arbitrary `returnTo` destinations. |
 | FR-10 Release accounting | Report exact refs and artifact hashes, native/build environment and cache scopes plus sample sizes and phase timestamps. Report 100× separately for changed-source compile, exact-artifact reuse, and whole promotion. Keep the PRD deploy path and permissions intact during DEV qualification. |
 
@@ -81,9 +84,9 @@ and reject a stale result before promotion.
 - Missing alias mapping, route mismatches, stale owner lease, build resource pressure, stale
   generation, moving CI head, canceled process, failed callback and missing browser proof
   all have explicit failure states. Uncertain external writes enter reconciliation before retry.
-- Existing browser tabs may retain assets or a WebSocket from the prior generation. The old
-  pair has a drain window, or it returns the documented maintenance response and forces
-  a controlled reconnect to the complete new generation.
+- Existing browser tabs may retain assets or a WebSocket from the prior generation. Closing
+  old sockets and rejecting old request or callback credentials is required before admitting
+  the next generation. A stale tab reloads and reauthenticates as required before retrying.
 - Migration additions that cannot coexist with the incumbent schema require separate DEV
   state. Preserve rollback state until the rollback window closes and record when it expires.
 - The contract distinguishes the minimum tested transport from real module health. A basic

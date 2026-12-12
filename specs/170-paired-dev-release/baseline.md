@@ -101,16 +101,44 @@ in the latest Gateway and Hub samples.
   They do not establish a compile speedup. A 100× equivalent for each is 2.99s, 4.29s
   and 5.17s. The fastest observed times remain 3.34×, 1.86× and 15.5× above those targets.
 - From latest DEV's 109s arm64 `pnpm build`, 100× changed-source throughput requires
-  1.09s with the same output and test contract. 100× for its full 403s arm64 image
-  phase would require 4.03s. The 10s PRD style of reuse would still be 2.48× above
-  that threshold, and reuses all compiled layers.
-- Worst observed Gateway DEV wall was 788s. Its arm64-only image phase and even the
-  18s WS smoke alone exceed the 7.88s whole-promotion threshold. Eliminate amd64
-  and registry work for native local DEV first, retain smoke, and report its budget
-  separately. Worst observed matched PRD overall was 1,008s. Worst sampled Hub
+  1.09s with the same output and test contract. 100× for its full 403s arm64
+  build-and-publish phase would require 4.03s under the same output contract. The
+  historical 10s PRD cache-hit step has a different input and reuse scope.
+- Worst observed Gateway DEV wall was 788s. The 7.88s one-hundredth comparison applies
+  to that historical Gateway-only workflow. Its image phase and its 18s WS probe each
+  exceed that figure. A paired-promotion budget requires a new measurement. Worst
+  observed matched PRD overall was 1,008s. Worst sampled Hub
   branch check-to-build CI wall was 2,655s, with QA starting 24 minutes after run
   creation. Worst Vercel ready duration was 294.6s, yielding a 2.95s same-denominator
-  target. No end-to-end paired 100× result was established.
+  target.
+
+## Paired promotion measurement
+
+The admission rehearsal uses disposable DEV aliases and two synthetic targets. Start
+the wall clock at controller receipt of the exact pair's submitted request, before
+queueing and preflight. Finish when both aliases externally read back the same admitted
+generation and an authenticated browser HTTP/API, WebSocket RPC and Gateway callback
+prove the final pair. Include any queue dwell, fencing, retries and verification in wall
+time. Record phase timestamps for saturated or parallel work without summing overlapping
+phases as wall time. The paired denominator is currently pending.
+
+Compare like-for-like runs with the same scope, output and required evidence per input
+class. Record the exact pair, target architecture/ABI, fixture state and schema effects,
+effective flags, pinned images/toolchain, runtime package closure, output/transfer
+digests and tests. A clean build, identical-input reuse and alternate adapter are
+separate result classes. Cold means empty build and package cache roots for the named
+inputs, with any unavoidable platform cache labeled. Warm means the populated,
+enumerated cache from that input class, with a verified artifact check for reuse.
+Record queue/preflight, build, publication or explicit zero publication, transfer,
+staging, activation/rollback and paired smoke as separate phases. Capture failures
+with the observed destination and final disposition. Run this qualification before
+canonical activation.
+
+| Qualification cell | Status |
+| --- | --- |
+| Full chosen arm64 artifact cold and warm for base, source, dependency and migration changes | Pending. Local and single-module timings below cover narrower outputs. |
+| Exact OCI/prebuilt transfer and verified same-output reuse | Pending. Historical BuildKit hits and cached-image startup do not measure this transfer. |
+| End-to-end paired admission and authenticated final proof, cold and warm | Pending. A Gateway-only rollout does not supply this denominator. |
 
 ## Controlled build matrix
 
@@ -175,15 +203,16 @@ created 11 orgs and 26 GoTrue users in roughly 5.69s. The Hub gateway bootstrap 
 `agents.create` calls.
 
 A scoped SSH tunnel carried the local Hub's private DB/API traffic to Protopi and the
-browser's WSS-equivalent loopback transport to the test Gateway. The synthetic browser
+browser's loopback WebSocket traffic to the test Gateway. The synthetic browser
 session mounted `/en/home` (“My Agent · MINION”), received the challenge, authenticated
 the socket, and completed `health`, `agents.list`, `sessions.list` and other RPCs listed
 in the manifest. The gateway container reached Hub via the reverse SSH tunnel.
 `/api/internal/channels/resolved` returned 200 with the fixture identity and 401 for an
-unauthenticated request. The candidate gateway service was temporary. Supabase is
-scheduled to stop at 09:13Z. The run does not establish canonical alias activation,
-internet WSS, production schema access, hosted browser fallback or a verified migration
-rollback on the real host.
+unauthenticated request. The receipt records HTTP status without a parsed projection
+or a second Gateway trace. The candidate service was temporary and Supabase had a
+09:13Z expiry. The [replay contract](contracts/replay.md) gives reproducible source checks
+and makes fresh scoped runtime evidence an activation gate. This receipt establishes
+loopback smoke only.
 
 ### Additional local build evidence
 
@@ -233,7 +262,7 @@ migrations, 11 organizations and 26 users after a second seed. Organization RLS 
 and the anonymous database role could see zero organizations.
 
 Gateway general CI at the latest DEV SHA took 1,171s in parallel with Docker release.
-The artifact job ran 147s and the longest test shard ran 969s. It was still active when
-the Gateway deploy finished. This is another independent gate and an upper bound on
-claims about a fully qualified release rather than just image rollout.
+The artifact job ran 147s and the longest test shard ran 969s. General CI was still
+active when the Gateway deploy finished. Its result is separate evidence required for
+canonical candidate qualification.
 [Gateway DEV CI](https://github.com/NikolasP98/minion-ai/actions/runs/48943782963)
