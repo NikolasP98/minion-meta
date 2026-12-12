@@ -1,33 +1,36 @@
 # Specification quality checklist: Agent Builder schedules, fail-closed store then one owner
 
 **Purpose**: Check that the specification is complete and good enough to plan from. It records what the documents contain, not what has been proven: no test has run yet.
-**Created**: 2026-12-12 · **Revised**: 2026-12-12 (pass 2)
+**Created**: 2026-12-12 · **Revised**: 2026-12-12 (pass 3)
 **Feature**: [spec.md](../spec.md)
 
 ## Content quality
 
 - [x] The top section says what a person sees after slice 1 and slice 2, and lists every behaviour change (B-1 to B-8).
-- [x] Implementation detail is limited to slice 1. Slice 2 is requirements and outcomes only.
-- [x] No heading or success criterion claims no-loss delivery. The send guarantee is stated with its loss and unknown-outcome cases (S1-FR-07).
+- [x] Implementation detail is limited to slice 1. Slice 2 is requirements only; the release floor is a separate gate (R-1).
+- [x] No heading or success criterion claims no-loss delivery or one wire request. The guarantee is one scheduler dispatch per saved claim, with loss, unknown-outcome and transport-redispatch cases stated (S1-FR-07).
 
 ## Requirement completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain. Open choices are D-1 to D-8, each with a recommended default, held until re-review.
-- [x] S1-FR-01 to S1-FR-09 each map to at least one of T-1 to T-11.
-- [x] Success criteria SC-1 to SC-6 are measurable (bytes and `lstat`, request counts, error codes, fresh-read contents).
-- [x] Edge cases are listed: missing, unreadable, invalid, repeated, symlink, non-regular and foreign-owned files; refused and uncertain saves on a method and on a check; a method before start; a start that throws; a redirect; a held response; shutdown; both restart kinds; crash; automatic rollback; manual downgrade.
+- [x] The remaining owner decisions are the first-cutover policy (D-7) and the scheduler dispatch contract (D-9). Slice 2 choices belong to its own approval.
+- [x] S1-FR-01 to S1-FR-09 and R-1 each map to at least one test or release receipt (T-1 to T-14; R-1 rehearsal).
+- [x] The register truth table distinguishes omitted required keys from present invalid values, including explicit `null` on required fields.
+- [x] The writer's outcomes, descriptor handling, mode, durability scope and platform behaviour are stated.
+- [x] Readiness and the uncertain fence say when they are published, held and cleared.
+- [x] Success criteria SC-1 to SC-6 are measurable (identity, type, mode and bytes; dispatch counts; error codes; fresh-read contents; exit status).
 - [x] Scope is bounded: slice 1 touches only the extension and test support.
-- [x] Assumptions are listed. Production file contents are unverified; the preflight is a rollout gate.
+- [x] Assumptions are listed. Production file contents are unverified; the preflight and R-1 are rollout gates.
 
 ## Feature readiness
 
-- [x] The rollback floor and the guarded downgrade are stated (S1-FR-09).
+- [x] R-1 requires the release receipt to prove which routes enforce the digest allowlist or are disabled before the first hardened process touches state.
 - [x] Hub promises are limited to the gateway's WS answer, and the existing divergence paths are named.
-- [x] Execution identity and permission are preserved (S1-FR-08, T-10).
-- [x] Tests that must fail on `DEV` first are named with their expected cause. Guards and new-function tests are labelled.
+- [x] Execution identity and permission are preserved (S1-FR-08, T-10 E2E and GW).
+- [x] Each test names its lane, its steps and its red, new or guard status. The exact-head commands list every test file.
 - [ ] Red receipts on `775811576a4` recorded (implementation PR, task A006).
-- [ ] Green runs, gates and full shards on the implementation SHA recorded (task A010).
+- [ ] Green runs, packed preflight, gates and full partitions on the implementation SHA recorded (task A011).
+- [ ] R-1 release receipt recorded (separate release task).
 
 ## Notes
 
-- Pass 1's D-3 (leave the legacy store unchanged) was rejected by the independent review; pass 2 reverses it. The [dispositions table](../spec.md#review-dispositions-pass-2) maps each finding to its change.
+- The [pass 3 dispositions](../spec.md#review-dispositions-pass-3) map each re-review finding to its change; the pass 2 table is kept for history.

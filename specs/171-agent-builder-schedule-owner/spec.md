@@ -1,6 +1,6 @@
 # Feature specification: Agent Builder schedules get a fail-closed store, then one owner
 
-**Feature branch** `NikolasP98/cordis-agent-builder-next` · **Created** 2026-12-12 · **Revised** 2026-12-12 (pass 2, after the independent review of `f85fd2f8`) · **Status** Draft for re-review · **Follows** [spec 162](../162-cordis-gateway-pilot/spec.md) (data methods, minion-ai #401/#402, switched on in production by #410) and [spec 169](../169-cron-settings-in-place/spec.md) (minion-ai #417)
+**Feature branch** `NikolasP98/cordis-agent-builder-next` · **Created** 2026-12-12 · **Revised** 2026-12-12 (pass 3, after the re-review of `e502347f`) · **Status** Draft for re-review · **Follows** [spec 162](../162-cordis-gateway-pilot/spec.md) (data methods, minion-ai #401/#402, switched on in production by #410) and [spec 169](../169-cron-settings-in-place/spec.md) (minion-ai #417)
 
 All gateway citations are pinned to minion-ai `DEV` [`775811576a4`](https://github.com/NikolasP98/minion-ai/tree/775811576a46df3d946cde00bcd71e129c8dd086), the merge of #417. Paths are relative to that repository and use `file:line` or `file:first-last`. `scheduler.ts` means `extensions/flows/src/scheduler.ts`; `relay/index.ts` means `extensions/flows/src/relay/index.ts`. Hub citations are pinned to minion_hub `master` [`4c940acffc7`](https://github.com/NikolasP98/minion_hub/tree/4c940acffc7a12b50e117d4a478b587dee076df8). The runner is `langgraph-server/` in minion-meta at `f85fd2f8`.
 
@@ -15,10 +15,10 @@ An admin activates a flow whose entry is a **Schedule** node in Hub's flow edito
 **After slice 1** (no switch; every gateway that runs the new image):
 
 - If the file cannot be read at boot, or is not a plain file, the gateway leaves it untouched and fires no schedule. Activating, deactivating and listing fail with *"Agent Builder schedules are unavailable. Repair the schedule file and restart the gateway."*
-- A save writes a new file and swaps it in, so a crash cannot leave a file cut short. A save that is refused leaves the file and the schedule the gateway holds as they were, and the Hub activation fails.
+- A save writes a complete new file and swaps it in. A refusal before rename preserves the previous snapshot. If sync fails after rename, the gateway reports an unknown outcome and refuses schedule operations for the rest of that boot.
 - A registration with a value the gateway cannot run (an unknown `unit`, a non-text `atTime`, a non-text `flowId`) is refused at once with `INVALID_REQUEST`. Nothing is saved.
-- A due schedule is recorded on disk before its flow is sent. If the gateway cannot record it, that check sends nothing and the next check tries again a minute later.
-- Each recorded due time gets at most one send from the gateway. The gateway does not follow a redirect from the runner, so one send is one request.
+- A check dispatches only after saving the due time on disk. A refusal before rename leaves it due for the next check. An unknown save fences the store.
+- Each saved claim gets at most one scheduler dispatch. The gateway declines runner redirects. Node's HTTP client can still resend a request ([S1-FR-07](#s1-fr-07--what-one-dispatch-guarantees)).
 
 **After slice 2** (switch on, after its own approval): nothing visible changes. Schedules get one owner per gateway process, and shutdown, rollback and in-process restart retire exactly that owner. The admin status (`plugins.config.get`) shows the schedule state.
 
@@ -29,17 +29,17 @@ These are deliberate. Each is tested in the [DELTA](#delta-and-verification).
 | # | Today | After slice 1 |
 | --- | --- | --- |
 | B-1 | An unreadable file is read as "no schedules" and overwritten by the next save | The file is kept; all three methods answer `UNAVAILABLE`; no check fires |
-| B-2 | A failed save answers `{ ok: true }` and the schedule lives only in memory | The call answers `UNAVAILABLE`; memory and file are unchanged |
-| B-3 | `register` accepts any truthy `flowId`, any `unit` and any `atTime` | Present but malformed fields answer `INVALID_REQUEST`; missing fields keep today's `{ ok: false, reply }` |
+| B-2 | A failed save answers `{ ok: true }` and the schedule lives only in memory | The call answers `UNAVAILABLE`. A refusal preserves the snapshot. An uncertain save adopts the renamed snapshot and fences the store |
+| B-3 | `register` gives an envelope for some wrong values (`flowId: 0`, `every: "1"`) and saves others (`unit: "weeks"`, `atTime: 2`) | Present invalid fields answer `INVALID_REQUEST`. Omitted required keys keep today's `{ ok: false, reply }` when supplied fields are valid ([truth table](#s1-fr-01--one-entry-validator-and-the-register-truth-table)) |
 | B-4 | A check sends due flows even when it cannot save their claim | A check sends only after its claim is saved |
-| B-5 | A send follows HTTP redirects and may POST the same body twice | A redirect is logged as a failed send and not followed |
+| B-5 | A dispatch follows HTTP redirects and may POST the same body twice | A redirect is logged as a failed dispatch and not followed; transport redispatch is not covered |
 | B-6 | Methods called before the `flows-scheduler` service starts use `MINION_STATE_DIR` or `~/.minion`, which can be a different file | Methods answer `UNAVAILABLE` (*"Agent Builder schedules are starting."*) until the service has started |
 | B-7 | A symlink or other non-regular file at the schedule path is followed or replaced | It is refused at boot like an unreadable file |
-| B-8 | A file the legacy code wrote with a malformed entry (B-3) boots as if valid | It is refused at boot; the [preflight](#s1-fr-09--legacy-file-preflight-and-rollback-floor) finds it before rollout |
+| B-8 | A file the legacy code wrote with a malformed entry (B-3) boots as if valid | It is refused at boot; the [installed preflight](#s1-fr-09--installed-preflight) finds it before rollout |
 
 ## Terms
 
-The **gateway** is the minion-ai Node process that serves RPC and sockets. **Hub** is its management app. **Agent Builder** is the bundled `flows` extension (`extensions/flows/index.ts:7-28`). A **schedule** is one entry `{ flowId, every, unit, atTime?, lastFired }` (`scheduler.ts:18-26`). The **schedule file** is `<STATE_DIR>/plugins/flows/schedules.json` (`scheduler.ts:176`). A **check** is one run of `tick` (`scheduler.ts:111-124`), every 60 s (`scheduler.ts:30`). A **send** posts `{ flowId, prompt: "", eventPayload: { scheduled: true } }` to `${FLOWS_RUNNER_URL ?? "http://localhost:2025"}/flows/run-triggered` (`scheduler.ts:95-109`). A **claim** is the saved write of `lastFired = now` that marks a due time as taken. **Armed** means the `flows-scheduler` service has started, the store has been read and the check interval exists. A **generation** is one published value in a Cordis generation slot, with the synchronous disposers that release it (`src/plugins/lifecycle/adapter.ts:3-12`). An **in-process restart** shuts the server down and boots a new one in the same Node process (`src/cli/gateway-cli/run-loop.ts:163-191`). The **rollback floor** is the oldest image an automatic rollback may return to.
+The **gateway** is the minion-ai Node process that serves RPC and sockets. **Hub** is its management app. **Agent Builder** is the bundled `flows` extension (`extensions/flows/index.ts:7-28`). A **schedule** is one entry `{ flowId, every, unit, atTime?, lastFired }` (`scheduler.ts:18-26`). The **schedule file** is `<STATE_DIR>/plugins/flows/schedules.json` (`scheduler.ts:176`). A **check** is one run of `tick` (`scheduler.ts:111-124`), every 60 s (`scheduler.ts:30`). A **dispatch** (or send) is one `fetch` invocation that posts `{ flowId, prompt: "", eventPayload: { scheduled: true } }` to `${FLOWS_RUNNER_URL ?? "http://localhost:2025"}/flows/run-triggered` (`scheduler.ts:95-109`). A **claim** is the saved write of `lastFired = now` that marks a due time as taken. **Armed** means the `flows-scheduler` service has started, the store has been read and the check interval exists. A **generation** is one published value in a Cordis generation slot, with the synchronous disposers that release it (`src/plugins/lifecycle/adapter.ts:3-12`). An **in-process restart** shuts the server down and boots a new one in the same Node process (`src/cli/gateway-cli/run-loop.ts:163-191`). The **rollback floor** restricts each enabled route to digests that can safely use the schedule volume.
 
 ## Decisions already made
 
@@ -47,7 +47,8 @@ The **gateway** is the minion-ai Node process that serves RPC and sockets. **Hub
 - **11 December, owner ("yes to all your picks").** Cron stays out of Cordis until cron moves into a plugin. The next Cordis work is Agent Builder: message checking and its own schedules ([spec 169, Decisions](../169-cron-settings-in-place/spec.md#decisions-already-made)). Spec 169's core cron scheduler is not part of this spec.
 - **12 December, owner (dispatch).** Finish Agent Builder (message checking and schedules) after the gateway scheduler fix (#417, merged). Cordis stays behind the existing gateway-facing plugin API. Crash handling and a minimal core are first-class requirements.
 - **[Spec 162 direction](../162-cordis-gateway-pilot/plugin-direction.md#later-agent-builder-work)** (`plugin-direction.md:79`, `:84`). Before any scheduler replacement, harden both paths: save atomically with writes in order, tell a missing file from an unreadable one, and never erase a bad file by treating it as new.
-- **12 December, independent review of `f85fd2f8`.** Pass 1's D-3 (leave the legacy store unchanged) is rejected: Swarm rolls back automatically on failure (`deploy/swarm/stack.yml:85-93`, `:182-190`), so an operator cannot guarantee a repair before rollback to the erasing code. Pass 2 therefore stages the hardened store on the legacy path first (slice 1) and makes the slice 2 switch change ownership alone. D-1, D-2, D-4 and D-5 are accepted with conditions, recorded in [Owner decisions](#owner-decisions-with-recommended-defaults) for after re-review.
+- **12 December, independent review of `f85fd2f8`.** Pass 1's D-3 (leave the legacy store unchanged) is rejected: Swarm rolls back automatically on failure (`deploy/swarm/stack.yml:85-93`, `:182-190`), so an operator cannot guarantee a repair before rollback to the erasing code. Pass 2 therefore stages the hardened store on the legacy path first (slice 1) and makes the slice 2 switch change ownership alone. D-1, D-2, D-4 and D-5 are accepted with conditions, recorded in [Owner decisions](#owner-decisions).
+- **12 December, re-review of `e502347f`.** Product scope and the extension-only persistence-first slice are clean. Seven corrections followed (pass 3): the first-cutover floor became release gate R-1, the dispatch guarantee was narrowed to one scheduler dispatch, and the writer, readiness, validation, tests and preflight were made exact. D-1, D-3, D-4, D-5 and D-8 are settled direction.
 
 ## Why schedules first, not message checking
 
@@ -65,7 +66,7 @@ Message checking does not fit. Its hook awaits sends and polls for up to `screen
 
 ### Schedule state is a process global
 
-`installScheduler` keeps `{ schedules, timer, loaded, storePath }` on `globalThis["__minion_flows_scheduler_state__"]` (`scheduler.ts:32-48`). Before the service starts, handlers use `storePathDefault()`, which reads only `MINION_STATE_DIR` or `~/.minion` (`scheduler.ts:50-55`). The service uses `STATE_DIR`, which also honours `OPENCLAW_STATE_DIR`, `CLAWDBOT_STATE_DIR` and legacy directories (`src/config/paths.ts:67-118`). When they differ, an early registration goes to the other file. The stack mounts `/home/node/.minion` (`stack.yml:42-46`), but a mount does not prove which path the secret-fed runtime environment resolves.
+`installScheduler` keeps `{ schedules, timer, loaded, storePath }` on `globalThis["__minion_flows_scheduler_state__"]` (`scheduler.ts:32-48`). Before the service starts, handlers use `storePathDefault()`, which reads only `MINION_STATE_DIR` or `~/.minion` (`scheduler.ts:50-55`). The service uses `STATE_DIR`, which also honours `OPENCLAW_STATE_DIR`, `CLAWDBOT_STATE_DIR` and legacy directories (`src/config/paths.ts:67-118`). When they differ, an early registration goes to the other file. In production the Swarm entrypoint exports `MINION_STATE_DIR=/home/node/.minion` (`deploy/swarm/gateway-entrypoint.sh:38-43`), which both resolvers prefer, so the two paths match there; the running config was not inspected.
 
 ### Faults in the store and the send
 
@@ -122,9 +123,9 @@ These paths can already leave Hub and the gateway disagreeing, and slice 1 does 
 
 ## Slice 1 · A fail-closed store and claim before send (no switch)
 
-Slice 1 changes only `extensions/flows/src/scheduler.ts` (plus one new store module next to it) and the e2e fixture. It adds no core module, no switch and no new method.
+Slice 1 changes only `extensions/flows/src/scheduler.ts`, one new dependency-free store module next to it, one preflight script, and test support. It adds no core module, no switch and no new method. Its release is gated separately by [R-1](#r-1--first-cutover-rollback-floor-separate-release-gate).
 
-### S1-FR-01 · One entry validator
+### S1-FR-01 · One entry validator and the register truth table
 
 One function validates an entry for both `register` and boot. An entry is valid when:
 
@@ -135,162 +136,239 @@ One function validates an entry for both `register` and boot. An entry is valid 
 - `lastFired` is a finite number (boot only; `register` computes it);
 - it has no other keys (the legacy writer never writes others).
 
-`register` keeps today's missing-fields check and envelope exactly: `!flowId || typeof every !== "number" || !unit` answers `respond(true, { ok: false, reply: "schedule.register: missing flowId/every/unit" })`. Any other entry the validator refuses answers a failed RPC response, code `INVALID_REQUEST`, *"Agent Builder schedule is invalid: <field>."* It touches neither disk nor memory. `unregister` with a non-string `flowId` answers `{ ok: true }` with no save, as today.
+A field is **absent** when the request object has no own key for it. An explicit `null` is present. `register` validates the supplied schedule fields, using the following rows in order. The stored entry uses only those fields plus the scheduler's `lastFired`, as before. Extra request keys never become stored entry keys.
+
+| Input to `register` | Answer | Disk and memory |
+| --- | --- | --- |
+| store starting or unavailable | `UNAVAILABLE` with the store's reason | unchanged |
+| any supplied schedule field invalid, even if another required key is absent (for example `flowId: ""` or `0`, `every: "1"`, `unit: null` or `"weeks"`, `atTime: 2`) | failed RPC response, `INVALID_REQUEST`, *"Agent Builder schedule is invalid: <field>."* | unchanged |
+| supplied fields valid and `flowId`, `every` or `unit` absent | `respond(true, { ok: false, reply: "schedule.register: missing flowId/every/unit" })`, today's envelope | unchanged |
+| all required fields present and valid, with `atTime` omitted, `null` or text | save (S1-FR-03), then see S1-FR-05 | per save outcome |
+
+Today's predicate `!flowId || typeof every !== "number" || !unit` (`scheduler.ts:135-138`) gave the envelope for `flowId: ""` or `0`, `every: "1"`, and `unit: ""` or `null`. It gave outer success with a saved entry for `flowId: 5`, `unit: "weeks"` and `atTime: 2`. Each now answers `INVALID_REQUEST` (B-3). Hub still treats the omitted-key envelope as success (`gateway-rpc.ts:92-99`). `unregister` with an absent or non-string `flowId` answers `{ ok: true }` without a save while the store serves, as today.
 
 ### S1-FR-02 · Read contract
 
-The store path is `<ctx.stateDir>/plugins/flows/schedules.json`, resolved by the service at start. Supported state: a regular file, written only by this gateway process (trusted single writer). Edits made while the gateway runs are outside the contract.
+The store path is `<ctx.stateDir>/plugins/flows/schedules.json`, resolved by the service at start. The pinned Swarm entrypoint exports `MINION_STATE_DIR=/home/node/.minion` (`deploy/swarm/gateway-entrypoint.sh:38-43`), which `resolveStateDir` prefers (`src/config/paths.ts:67-118`). That source gives the path `/home/node/.minion/plugins/flows/schedules.json`. The running config was not inspected. One gateway process writes the regular file on each state volume. External edits require stopping the writer.
 
 | `lstat` of the path at service start | Store state | Methods | Check |
 | --- | --- | --- | --- |
 | `ENOENT` | serving, no schedules | serve | armed |
-| regular file, owned by the process user, JSON array of valid entries with no repeated `flowId` | serving | serve | armed |
-| regular file that fails to read or parse, is not an array, has an invalid or repeated entry, or is owned by another user | unavailable | `UNAVAILABLE` | never sends |
-| symlink (valid or dangling), directory or other non-regular file | unavailable | `UNAVAILABLE` | never sends |
-| any other `lstat` error (for example `EACCES`) | unavailable | `UNAVAILABLE` | never sends |
+| regular file, owned by the effective UID, JSON array of valid entries with no repeated `flowId` | serving | serve | armed |
+| regular file that fails to read or parse, is not an array, has an invalid or repeated entry, or is owned by another UID | unavailable | `UNAVAILABLE` | not armed |
+| symlink (valid or dangling), directory or other non-regular file | unavailable | `UNAVAILABLE` | not armed |
+| any other `lstat` error (for example `EACCES`) | unavailable | `UNAVAILABLE` | not armed |
 
-The store never writes, renames, moves, chmods or deletes a path it refused. A reason names the class only (`unreadable`, `invalid entry`, `not a regular file`, `owner mismatch`), never the path or contents. Recovery is offline: the operator replaces the path with a valid regular file, or removes it, then restarts. There is no live re-read (D-4).
+The store never writes, renames, moves, chmods or deletes a path it refused. Reading a refused regular file may update its access time; nothing else changes. A reason names the class only (`unreadable`, `invalid entry`, `not a regular file`, `owner mismatch`), never the path or contents. Recovery is offline: replace the path with a valid regular file, or remove it, then restart. There is no live re-read (D-4).
 
 ### S1-FR-03 · Write contract
 
-A save is synchronous and completes in one event-loop turn:
+A save is synchronous, runs in one event-loop turn, and returns `saved`, `refused` or `uncertain`.
 
-1. `mkdir -p` the parent directory with mode `0700` if it is missing.
-2. Create `schedules.json.<pid>.<random>.tmp` in the same directory with flags `wx` (exclusive) and the mode of the current file, or `0600` when there is none.
-3. Write the whole list in today's format: `JSON.stringify(list, null, 2)`, same fields in the same order.
-4. `fsync` the temporary file, then close it.
-5. `rename` it over the schedule path.
-6. `fsync` the directory.
+1. **Prepare.** Create missing containing directories with requested mode `0700`. Use `lstat` to obtain the destination's regular-file mode and owner. An absent destination uses `0600`. Refuse a non-regular or foreign-owned destination.
+2. **Exclusive temp.** Open `schedules.json.<pid>.<random>.tmp` in that same directory with flags `wx` and initial mode `0600`. Record temp ownership only after open succeeds.
+3. **Complete write.** Encode `JSON.stringify(list, null, 2)` as UTF-8. Loop on `writeSync`, advancing by the returned byte count until the whole buffer is written. A zero-progress or failed write is a refusal.
+4. **Mode and flush.** Apply the destination's permission bits (`mode & 0o777`, or `0600` for a new file) with `fchmod` after writing. This preserves the mode under a restrictive umask. `fsync` the file descriptor and close it before rename.
+5. **Rename.** Rename the temp over the schedule path.
+6. **Directory sync.** Open the containing directory, `fsync` it, and close it.
 
-A failure in steps 1 to 5 is a **refused save**. The store removes the temporary file (best effort), keeps its in-memory map and returns the failure. A failure in step 6 is an **uncertain save**: the rename happened, so the file probably holds the new list but may not survive host loss. The store adopts the new list in memory, then moves to `unavailable` with reason `save outcome unknown`. It sends nothing more and refuses every method until a restart re-reads the file. Ownership after a save is the process user (step 2), the reason S1-FR-02 refuses a file owned by another user. The mode is kept.
+Attempt to close each successfully opened descriptor exactly once, including when a write or sync throws. A close failure before rename is `refused`. A close failure after rename is `uncertain`. An error during cleanup must preserve the primary outcome.
 
-The existing helper `writeJsonAtomic` (`src/infra/json-files.ts:15-36`) is async, does no `fsync` and swallows `chmod` errors, so slice 1 does not use it. A narrow synchronous writer in the extension keeps every step inside one turn, which preserves write order on the gateway's single thread without a lock.
+Outcomes:
 
-### S1-FR-04 · Armed readiness
+- A failure through step 5 is **refused**. Close the temp descriptor if acquired and still awaiting its first close attempt. Unlink the temp only if this transaction created it. If unlink fails, log the cleanup failure without paths or contents and leave the orphan out of subsequent reads. The old snapshot, including an absent destination, stays intact.
+- A failure in step 6 is **uncertain**. The rename published the new list at the destination. Its survival after host loss is unknown. Apply the fence in S1-FR-04. The temp name was consumed by rename.
+- **Saved** means all six steps succeeded.
 
-Until `flows-scheduler.start` has read the store, all three methods answer `UNAVAILABLE` with *"Agent Builder schedules are starting."* The legacy `storePathDefault()` is no longer used for reads or writes (B-6). If `start` never completes (it throws, or the sidecars never start), the store stays *starting* and the methods keep refusing. A `start` that throws is left out of the stop list (`services.ts:49-60`), so it clears any interval it armed before rethrowing. `start` arms at most one interval: a second `start` clears the previous one first, as today (`scheduler.ts:179-180`). `stop` clears it and returns the store to *starting*, so a call during shutdown is refused rather than served from a stale map.
+Durability scope:
+
+- **Process crash.** The destination is either the previous snapshot (possibly absent) or the new complete file. A crash may leave an orphan temp file.
+- **Host loss.** A `saved` result is durable on the qualified filesystem when the containing directory and its ancestors were already durable before the save. Saves that rely on directories newly created by this writer carry the process-crash guarantee. Syncing the leaf alone gives no proof about newly created ancestor entries.
+- **Platforms.** Qualify this release on Linux with a local filesystem that supports same-directory atomic rename and directory `fsync`. Refuse before writing if ownership cannot be verified. Return `uncertain` and fence if directory open or sync fails after rename, including when the filesystem does not support it.
+
+The existing helper `writeJsonAtomic` (`src/infra/json-files.ts:15-36`) is async, does no `fsync` and swallows `chmod` errors, so slice 1 does not use it.
+
+### S1-FR-04 · Readiness and the uncertain fence
+
+The store has four states: *starting*, *serving*, *degraded* and *unavailable*.
+
+- **Start publishes readiness atomically.** `flows-scheduler.start` reads the store into a local result, then obtains the interval handle. It publishes the map, path, handle and *serving* together after setup succeeds. If the read refuses, it publishes *unavailable* and arms nothing. If setup throws, including in the existing startup log after a handle is obtained, it clears that provisional handle and rethrows without publishing readiness. `startPluginServices` logs the error and leaves the service out of the stop list (`services.ts:49-60`).
+- **Before readiness** all three methods answer `UNAVAILABLE` *"Agent Builder schedules are starting."* The legacy `storePathDefault()` is no longer used for reads or writes (B-6).
+- **Uncertain fence.** An `uncertain` save on a method or a check adopts the renamed snapshot in memory and sets *unavailable* with reason `save outcome unknown`. All methods refuse and no check dispatches for the rest of that boot. Use the actual service context object as the boot marker. `startPluginServices` creates one context per boot's sidecars start and passes the same object to start and stop (`services.ts:21-29,35-57`, `server-startup.ts:387-405`). The plugin registry can be reused by the loader (`loader.ts:205-221`), so registration and cache rebuild never reset the fence. A repeat or late call with the same context has no effect, including after stop. A fresh process or a clean same-PID gateway boot reconciles from a fresh read and a successful arm. A refused read or failed arm on that boot leaves methods unavailable.
+- **Stop** clears the interval and returns the store to *starting*, or leaves it *unavailable* when it is fenced. The service remembers its attempted boot context through stop. A newer context can start after the clean shutdown.
+- **Copies.** A method or check builds its next map by cloning each entry it changes. It never mutates an entry the committed map still holds.
+
+**Window kept until slice 2.** The service still stops in the sidecars finalizer behind other services, and a late `start` can run while that queue drains (`services.ts:49-75`, `server-startup.ts:387-405`, `server-post-listen-lifecycle.ts:167-189`). In that window a last check may run. It still saves its claim before it sends, so the window can delay a stop but cannot cause a second dispatch for a saved claim. Admission-time fencing, stale-generation callbacks and dirty-close enforcement are slice 2 (S2-FR-04 to S2-FR-06). A dirty shutdown already prevents in-process restart (`run-loop.ts:163-191`).
 
 ### S1-FR-05 · The three methods
 
 Names, parameters and successful payloads do not change.
 
-- `register`: validate (S1-FR-01), build the next map with today's `lastFired` rule (`scheduler.ts:147-149`), save (S1-FR-03), and only then commit the map and answer `{ ok: true }`. A refused save answers `UNAVAILABLE` *"Agent Builder could not save the schedule."* An uncertain save answers `UNAVAILABLE` *"Agent Builder schedule save outcome is unknown. Restart the gateway."*
-- `unregister`: an absent or unknown `flowId` answers `{ ok: true }` with no save. A known one is saved without that entry, with the same failure answers.
+- `register`: S1-FR-01, then build the next map with today's `lastFired` rule (`scheduler.ts:147-149`), save, and answer by outcome: `saved` commits the map and answers `{ ok: true }`; `refused` answers `UNAVAILABLE` *"Agent Builder could not save the schedule."* with memory unchanged; `uncertain` answers `UNAVAILABLE` *"Agent Builder schedule save outcome is unknown. Restart the gateway."* and fences (S1-FR-04).
+- `unregister`: an absent, non-string or unknown `flowId` answers `{ ok: true }` with no save. A known one is saved without that entry, with the same three outcomes.
 - `list`: `{ schedules }` from memory while serving or degraded.
 - While starting or unavailable, all three answer `UNAVAILABLE` with the store's reason.
 
 ### S1-FR-06 · Claim before send
 
-A check takes `now` once, finds due entries with today's `isDue`, builds the next map with `lastFired = now` for each, and saves it.
+A check runs only while serving or degraded. It takes `now` once, finds due entries with today's `isDue`, builds the next map with cloned entries whose `lastFired = now`, and saves it.
 
-- **Saved.** Commit the map, mark the store serving, then call `fire` for each due entry.
-- **Refused.** Commit nothing, send nothing, mark the store *degraded*. The next check retries. A later check that saves returns it to serving.
-- **Uncertain.** Send nothing (S1-FR-03). Those due times are consumed without a send.
+- **saved:** commit the map, set serving, then dispatch each due entry.
+- **refused:** commit nothing, dispatch nothing, set degraded. The next check retries; a later saved check returns to serving.
+- **uncertain:** dispatch nothing and fence (S1-FR-04). A later boot uses whichever complete file survived.
 
-A send's continuation may only log. It never touches the store or the map.
+A dispatch's continuation may only log. It never touches the store or the map.
 
-### S1-FR-07 · What one send guarantees
+### S1-FR-07 · What one dispatch guarantees
 
 Within one gateway process and one state volume (the single-writer, process-crash domain):
 
-- **At most one admission attempt per durably advanced interval.** A send starts only after its claim is on disk, and no later check finds that due time due again.
-- **One attempt is one request.** `fire` passes `redirect: "manual"`. A 3xx answer is logged like any non-2xx answer and not followed. `fire` takes a narrow `{ logger, runnerUrl }` boundary instead of the whole plugin API.
-- **The outcome after a claim is unknown.** A crash, a graceful exit or a forced exit between the claim and the request leaving the process loses that due time, with no replay. The request may also be sent and its run never acknowledged: the receiver replies only after the run ends and has no admission key. A slow run can overlap the next interval's send.
-- **No timeout is added.** Today's `fetch` has none. If one is added later, it must not imply that the run was cancelled downstream.
-- **Host loss.** Step 6 makes the claim durable on a local filesystem. When it fails, the store fences itself (S1-FR-03) instead of continuing on an unknown disk state.
+- **At most one scheduler dispatch per persisted claim.** A dispatch is one `fetch` invocation. It starts only after its claim is saved, and no later check finds that due time due again.
+- **No redirect follow.** `fire` passes `redirect: "manual"`. A 3xx answer is logged like any non-2xx answer and not followed. `fire` takes a narrow `{ logger, runnerUrl }` boundary instead of the whole plugin API.
+- **Transport redispatch is excluded.** Node's `fetch` can resend the same request on its own, for example after a `421 Misdirected Request` (the review observed two identical POSTs on Node v22.21.0 and v26.13.1 with manual redirect). Slice 1 does not prevent that. One wire request per claim would need a one-shot HTTP client (D-9).
+- **The outcome after a claim is unknown.** A crash, graceful exit or forced exit between the claim and the request leaving the process loses that due time, with no replay. A sent request may also never be acknowledged: the receiver replies only after the run ends and has no admission key (`langgraph-server/src/flow/server.ts:142-185`). A slow run can overlap the next interval's dispatch.
+- **No application deadline** is added. If one is added later, it must not imply the run was cancelled downstream.
 
-Slice 1 adds no runner receipt, retry, lease or replay. Those belong to [durable due occurrences](#direction-after-slice-2).
+Slice 1 adds no runner receipt, retry, lease or replay.
 
 ### S1-FR-08 · Identity and permission unchanged
 
-Sends keep today's URL, environment lookup and body, and add no organisation, user or credential. Method permission stays with `authorizeGatewayMethod` at dispatch: `operator.admin` plus the base-plan prefix.
+Dispatches keep today's URL, environment lookup and body, and add no organisation, user or credential. Method permission stays with `authorizeGatewayMethod` at dispatch (`server-methods.ts:279-393`): `operator.admin`, and the `flows.` base-plan prefix lets an admin whose `features` lack `ai` through.
 
-### S1-FR-09 · Legacy file preflight and rollback floor
+### S1-FR-09 · Installed preflight
 
-- **Preflight.** Slice 1 ships a read-only preflight entry point that runs the same `lstat` classification and validator (S1-FR-01, S1-FR-02) without writing. The [plan](plan.md) fixes its location; the PR body records the exact command. It prints the state class and the count of entries, never contents. Running it against every gateway's file before rollout is a rollout gate, not part of this spec's work. A file it refuses is a cutover refusal: the operator repairs it from a backup copy before the image is rolled out.
-- **Rollback floor.** Once slice 1 runs on a gateway, its image is that gateway's rollback floor. An older image may erase a file slice 1 refused (B-1) and send claims it could not save (B-4). Returning to an older image is a guarded manual downgrade, not an automatic rollback: copy the schedule file aside, run the preflight, and accept the older behaviour in writing. The Swarm rollback target is pinned to the slice 1 image or newer.
-- **Read compatibility.** Slice 1 writes the same format as `775811576a4`. A file it writes is read by the legacy `load` without loss of any field, including `lastFired` (T-8).
+- **Artifact.** `extensions/flows/scripts/check-schedule-file.ts` imports `../src/schedule-store.ts` (the repository allows `.ts` import extensions). `schedule-store.ts` imports only `node:` built-ins and uses only erasable TypeScript, so Node can run both from source. The package ships `extensions/` (`package.json` `files`) and the image copies the source tree (`Dockerfile:101`); the extension bundler builds only each extension's `index.ts` (`scripts/build-extensions.ts`), so the preflight runs from source, not from `dist`.
+- **Command.** For the pinned Swarm layout, set `schedule_image` to the candidate image by digest and `schedule_volume` to the existing state volume. Run the following before starting its gateway. The base entrypoint runs the gateway as `node` (`docker/entrypoint.sh:90-105`). The Swarm entrypoint and volume mount give the absolute path below (`gateway-entrypoint.sh:38-43`, `stack.yml:42-46`).
+
+  ```sh
+  docker run --rm --network none --user node --entrypoint node \
+    --mount "type=volume,src=${schedule_volume},dst=/home/node/.minion,readonly,volume-nocopy" \
+    "$schedule_image" --experimental-strip-types \
+    /app/extensions/flows/scripts/check-schedule-file.ts \
+    /home/node/.minion/plugins/flows/schedules.json
+  ```
+
+  Pass the service's resolved absolute path. The script classifies that path with the same `lstat` and entry validator as the service, including when parent directories are absent. It writes nothing and prints only the state class and, for a valid file, its entry count.
+- **Exit status.** `0` missing or valid; `2` refused (with the class); `64` usage error; `1` internal error.
+- **Use.** Verify the existing volume, effective gateway UID and resolved path for the chosen route before running the command. Quiesce every schedule writer, including the interval, and back up the file or record its absence. Keep the writer quiesced through qualification and cutover so the backup and preflight describe the same state. An exit other than `0` blocks cutover. Repair a refused file offline and rerun the preflight.
+- **Read compatibility.** Slice 1 writes the same format as `775811576a4`. T-8 (e) proves a frozen copy of the legacy reader reads a slice 1 file with every field. That is a format test only; it does not exercise a runtime or release rollback, which is R-1's job.
+
+### R-1 · First-cutover rollback floor (separate release gate)
+
+Slice 1 depends on release controls to enforce the rollback floor. On a first cutover from an unpatched image, both the running predecessor and Swarm's `PreviousSpec` can be incompatible. The pinned release paths that can start an older image on a schedule volume are:
+
+- Swarm automatic rollback on a failed update (`stack.yml:85-93`, `:182-190`);
+- the update controller's delivery-recovery restore, which pauses on its own delivery floor and can explicitly restore an older delivery-compatible digest (`deploy/swarm/update-controller.sh:207-259`, `:339-385`, `:410-445`, `:460-482`); its label is unrelated to schedule hardening;
+- the slot switch, which restarts the parked digest on a failed health check and whose rollback verb can start it after a successful flip (`deploy/swarm/slot-switch.sh:267-308`).
+
+Before the first slice 1 process can read or write a schedule file, a separately authorized release task must:
+
+1. Record the controlling route for each gateway and volume, and the other enabled start paths. Identify the current digest, Swarm `PreviousSpec` where applicable, and any parked digest that could start.
+2. Arm an allowlist of digest-pinned images with verified schedule hardening on every enabled route. Cover failed first boot, explicit fleet restore and any slot that could start. Disable any start path that cannot enforce the floor and record how. A delivery-compatible image or a newer tag alone gives no schedule compatibility evidence.
+3. If no compatible predecessor exists, configure failure to pause the rollout and repair forward. Keep the predecessor and parked digests fenced from the volume.
+4. Run the S1-FR-09 preflight with a backup copy.
+5. Rehearse the named route on a synthetic volume. Start from unpatched predecessors, let the candidate persist a known schedule change or claim, then fail health on first cutover. Capture pause and the retained post-write bytes. Exercise the explicit restore and parked-slot paths, or show they are disabled. Record the commands, outcomes and digests showing that no unqualified process starts on the volume.
+
+The release receipt records the exact enforcing controls, candidate digests, route coverage and rehearsal results before rollout. Controller, slot and Swarm changes require this separate release task. Recovery below the floor stays offline, backed up and separately authorized.
 
 ### Slice 1 failure, restart and rollback
 
 | Event | Behaviour | Recovery |
 | --- | --- | --- |
-| File unreadable, invalid or non-regular at start | unavailable; path untouched; methods `UNAVAILABLE`; no send | repair offline, restart |
-| Malformed `register` | `INVALID_REQUEST`; nothing saved | caller fixes the value |
+| File unreadable, invalid or non-regular at start | unavailable; path unchanged; methods `UNAVAILABLE`; no interval | repair offline, restart |
+| `register` with an absent field | today's envelope; nothing saved | caller fixes the call |
+| `register` with an invalid present field | `INVALID_REQUEST`; nothing saved | caller fixes the value |
 | Refused save on a method | `UNAVAILABLE`; memory and file unchanged | caller retries |
-| Refused save on a check | no send; degraded | next check that saves |
-| Uncertain save | memory adopts the new list; unavailable; no send | restart re-reads the file |
-| Method before service start | `UNAVAILABLE` starting | wait for readiness |
-| `start` throws or never runs | stays starting; methods refuse; no interval | restart |
-| Shutdown | service `stop` clears the interval when the sidecars finalizer reaches it; methods refuse after `stop` | next boot re-reads the file |
-| Same-PID in-process restart | `start` re-reads the file; old interval cleared | none |
-| Crash | no drain; claims already saved hold | Swarm restart; boot re-reads |
-| Automatic rollback | returns to the floor (slice 1 or newer) | none |
-| Manual downgrade below the floor | guarded, see S1-FR-09 | backup copy |
-
-The shutdown stop still waits behind other services in the sidecars finalizer, as today. A check that runs during that window saves its claim before it sends, so the window can delay a stop but cannot cause a repeat send. Slice 2 moves the fence out of that queue.
+| Refused save on a check | no dispatch; degraded | next check that saves |
+| Uncertain save on a method or check | memory adopts the renamed list; unavailable; no dispatch; fence held for this boot | new boot re-reads the file |
+| Method before readiness | `UNAVAILABLE` starting | wait for readiness |
+| `start` throws (read, arm or the proxy) | nothing published; any partial interval cleared; methods refuse | restart |
+| Repeated `start` with the same service context | keep the existing state and interval, including a fence or completed stop | none |
+| Shutdown | `stop` clears the interval when the sidecars finalizer reaches it. An initial late start or one last check can run in the existing queue window | next boot re-reads |
+| Clean same-PID restart | new service context, including on a registry cache hit. Fresh read and successful arm restore serving | none |
+| Crash | no drain; saved claims hold | Swarm restart; boot re-reads |
+| Failed first cutover | per R-1: pause and forward repair | R-1 receipt |
+| Any downgrade below the floor | offline, backed up, separately authorized | backup copy |
 
 ### Slice 1 success criteria
 
-- **SC-1.** With an unreadable, invalid or non-regular schedule path at start, every `flows.schedule.*` call answers `UNAVAILABLE`, and the path is byte-for-byte and `lstat`-for-`lstat` unchanged after any number of calls and checks.
-- **SC-2.** Every acknowledged `register` and `unregister` is present after a fresh process reads the file. Every refused one is absent.
-- **SC-3.** A check whose claim cannot be saved makes no request. The receiver gets at most one request per saved claim, including across a 307, a held response, a shutdown and both restart kinds.
-- **SC-4.** A malformed `register` answers `INVALID_REQUEST` and changes neither file nor memory. A file containing that entry is refused at start and by the preflight.
-- **SC-5.** A file written by slice 1 reads back through the legacy reader with the same entries and `lastFired`.
-- **SC-6.** A caller without `operator.admin` is refused all three methods with today's error, and an admin of an organisation without the AI plan is allowed.
+- **SC-1.** With an unreadable, invalid or non-regular schedule path at start, every `flows.schedule.*` call answers `UNAVAILABLE`, no interval is armed, and the path keeps its identity (device and inode), type, mode and contents after any number of calls and attempted checks. Access time may change.
+- **SC-2.** An acknowledged valid `register` produces the expected entry, and an acknowledged `unregister` of a known entry removes it. A fresh process sees both changes. An omitted-key envelope, `INVALID_REQUEST` or refused save preserves the previous snapshot in memory and on disk. An unknown save answers `UNAVAILABLE` after rename. Its in-memory snapshot is fenced and its survival after host loss is unknown. A new boot reads the surviving file.
+- **SC-3.** A check whose claim is not saved makes no dispatch. Each saved claim gets at most one dispatch and no redirect follow, across a 307, a held response, a shutdown and both restart kinds. Transport redispatch is outside this criterion (S1-FR-07).
+- **SC-4.** Every row of the S1-FR-01 truth table answers as stated and changes neither file nor memory when it refuses. A file with an invalid entry is refused at start and by the installed preflight with exit status `2`.
+- **SC-5.** A file written by slice 1 reads back through the frozen legacy reader with the same entries and `lastFired`.
+- **SC-6.** A caller without `operator.admin` is refused all three methods with today's error. An admin whose `features` lack `ai` is authorized for all three.
 
-For Hub, SC-1 to SC-4 promise only the gateway's WS answer. Hub's own state is unchanged only when that answer is a definitive refusal. The divergence paths in [Hub callers](#hub-callers) stay as they are.
+SC-1 to SC-4 specify the gateway's WS answer. Hub skips its `active` write when that answer is an outer error, including `UNAVAILABLE` for an unknown save. It treats the omitted-key outer-success envelope as success. The [Hub caller divergence cases](#hub-callers) still apply. The runner's Hub lookup still ignores `active`.
 
 ## DELTA and verification
 
-All tests use temporary state directories, made-up flow ids (`flow-a`, `flow-b`), a loopback receiver (`FLOWS_RUNNER_URL`) and no production host, Hub database or real channel. **Fails first** means the test is committed on `775811576a4` with only fixture and test changes, run, and its failing assertion and cause recorded. **Guard** means it passes before and after. **New** means it covers a function that does not exist on `DEV`.
+All tests use temporary state directories, made-up flow ids (`flow-a`, `flow-b`), a loopback receiver (`FLOWS_RUNNER_URL`) and no production host, Hub database or real channel. **Fails first** means the test is committed on `775811576a4` with only fixture and test changes, run, and its failing assertion and cause recorded. **Guard** means it passes before and after. **New** means it covers a function that does not exist on `DEV`. A directory placed at the schedule path is a **synthetic storage fault** the test injects to force a refused save; it is outside the trusted-writer contract on purpose.
 
 ### Fixture (test-only, valid on `DEV`)
 
 The child fixture imports nothing that `DEV` lacks.
 
-- **Captured check timer.** The fixture already wraps `registerService` (`server.flows-lifecycle.e2e.test.ts:58-86`). For `flows-scheduler` only, it swaps `globalThis.setInterval` and `clearInterval` during the synchronous body of `start`, records each 60 s callback and handle, and restores both before returning. No other service's timer is touched.
-- **Scoped clock.** IPC `schedule-check { at }` sets `Date.now` to `at`, invokes the captured callback synchronously, and restores `Date.now` before returning. The check and the start of each send run inside that call, so nothing else sees the fixed clock.
-- **Receiver.** The parent runs a loopback HTTP server that records method, path and body for each request. Modes: `ok` (200), `hold` (keep the first response open until the test releases it), `redirect` (307 to `/flows/run-triggered-2` on the same server).
-- **Stop and restart.** IPC `stop` returns the shutdown summary, the captured interval and clear counts and the store state before the child exits. `restart: "fresh"` starts a new child on the same state directory. `restart: "same-pid"` closes the gateway and calls `startGatewayServer` again in the same child, as `run-loop.ts:163-191` does after a clean shutdown.
+- **Environment.** The child accepts a state directory from `MINION_STATE_DIR` or `OPENCLAW_STATE_DIR`. Today it refuses to start without `MINION_STATE_DIR` (`flows-lifecycle-child.ts:118-132`); that guard changes to accept either. `HOME` always points at a temporary directory.
+- **Barriers.** Keep the existing fully ready helper for existing tests. Add an admission-only path for T-8(d), using a successful WS connect as proof that admission is open. The child reports scheduler start attempted and scheduler start settled (returned or threw) separately. Register IPC and start-gate handling before boot, so the parent can release a held start while startup is pending.
+- **Start gate.** The proxied `flows-scheduler.start` (the existing `registerService` proxy, `:58-86`) can await a test-controlled gate before calling the real `start`, or throw instead of calling it. Services start in sequence and each `start` is awaited (`services.ts:49-60`), so the gate holds the scheduler while WS admission is open.
+- **Captured timer, per lifetime.** During the synchronous body of the real `start`, intercept `setInterval` and `clearInterval` and restore both in `finally`. Register an inert timer for the captured 60 s callback so elapsed wall time cannot run an extra check. Intercept `clearInterval` again during the synchronous body of the real `stop`. Count arms and matching clears per gateway lifetime and mark each cleared handle inactive.
+- **Scoped clock and dispatch count.** IPC `schedule-check { at }` scopes `Date.now` and a delegating wrapper around real `fetch` to the synchronous callback. It restores both in `finally` and returns whether the callback ran and its dispatch count. The wrapper forwards requests unchanged and records settlement of the real promise. Tests that reason about wire requests await a bounded fetch-settlement barrier and record the receiver's requests before asserting their final count.
+- **Receiver.** The parent runs a loopback HTTP server that records method, path, body and, on each request, the bytes of the schedule file at that moment. Modes: `ok` (200), `hold` (keep the first response open until released), `redirect` (307 to `/flows/run-triggered-2`). An `afterEach` releases every held response and closes the server, even after a failed assertion.
+- **Logger tap.** The child forwards the scheduler's 307 failure log over IPC for T-5.
+- **Stop and restart.** IPC `stop` awaits shutdown and returns the summary and per-lifetime timer counters before the parent exits the child. `restart: "fresh"` starts a new child on the same state directory after exit. `restart: "same-pid"` awaits shutdown without exiting, requires `safeForInProcessRestart: true`, and calls `startGatewayServer` again in the same child. Both wait for the next lifetime's start-settled signal before schedule calls. T-7 exercises same-PID with the data pilot off, allowing a cached registry.
 - **Seed data.** `flow-a`: `every: 1, unit: "minutes", lastFired: T0 - 2 days` (overdue). `flow-b`: `every: 1, unit: "days", lastFired: T0` (future).
 
 ### Tests
 
-| Test | Proves | Steps | On `775811576a4` |
-| --- | --- | --- | --- |
-| T-1 | S1-FR-02, SC-1, B-1 | write `[{` to the path; boot; call all three methods as admin; `schedule-check` at `T0 + 1 day` | **Fails first:** `register` answers `{ ok: true }` and the file is overwritten |
-| T-2 | S1-FR-03/05, SC-2, B-2 | boot with no file; wait until `flows-scheduler` started and one `list` answered (both boot readers done); make the schedule path a directory; `register flow-a`; `list`; remove the directory; `restart: "fresh"`; `list` | **Fails first:** `register` answers `{ ok: true }`, `list` shows `flow-a`, the fresh child does not |
-| T-3 | S1-FR-03 | extensions lane, store unit test with an injected `fs` boundary: fail at write, at file `fsync` and at rename; then fail at directory `fsync` | **New:** old bytes intact and no temporary file after the first three; the fourth leaves the store unavailable with the new list in memory |
-| T-4 | S1-FR-06, SC-3, B-4 | seed both; boot; replace the file with a directory; `schedule-check` at `T0`; remove the directory; `schedule-check` at `T0 + 30 s` | **Fails first:** one request for `flow-a` at `T0`. Expected: none at `T0`, store degraded; exactly one at the second check; none for `flow-b` |
-| T-5 | S1-FR-07, SC-3, B-5 | receiver `redirect`; seed `flow-a`; `schedule-check` at `T0` | **Fails first:** two requests. Expected: one, to `/flows/run-triggered`, and a logged 307 |
-| T-6 | S1-FR-01, SC-2, SC-4, B-3, B-8 | `register` with `unit: "weeks"`, then `atTime: 2`, then `flowId: 5`; then missing `unit`; then a valid `flow-a`; `restart: "fresh"`; `list`. Separately boot a file holding a legacy-written `unit: "weeks"` entry and run the preflight on it | **Fails first:** `unit: "weeks"` answers `{ ok: true }` and is saved; the file boots as valid. Expected: three `INVALID_REQUEST`, today's missing-fields envelope, only `flow-a` after restart; the legacy file and the preflight both refuse |
-| T-7 | S1-FR-06/07, SC-3 | receiver `hold`; seed both; `schedule-check` at `T0` (one held request); `stop` with the response held; `restart: "fresh"`; `schedule-check` at `T0 + 30 s` (observation); `schedule-check` at `T0 + 61 s` (next interval); release. Repeat with `restart: "same-pid"` | **Guard:** exactly one request before the restart, none at the observation check, exactly one at the next interval, none for `flow-b`; the summary shows the interval cleared once |
-| T-8 | S1-FR-02/03/09, SC-1, SC-5, B-6, B-7 | (a) valid symlink and (b) dangling symlink at the path: boot, call `register`, check `lstat` and target bytes; (c) file mode `0640`: `register`, check the mode; (d) set `OPENCLAW_STATE_DIR` with `MINION_STATE_DIR` unset and `HOME` pointed at a second temporary directory, call `register` before `flows-scheduler` starts, then after; (e) a file written by the legacy code → slice 1 `register flow-b` → read with a frozen copy of the legacy reader (`scheduler.ts:57-67` at `775811576a4`, kept in test support) | **Fails first** for (a), (b), (d): the link is followed or replaced, and the early call writes under the other directory. Expected: (a), (b) unavailable with the link and target unchanged; (c) mode kept; (d) `UNAVAILABLE` starting, then the file under the `OPENCLAW_STATE_DIR` path only; (e) all entries and `lastFired` read back. (c) and (e) are guards |
-| T-9 | S1-FR-04 | fixture makes the proxied `flows-scheduler.start` throw instead of starting; call all three methods; check the captured interval count | **Fails first:** `register` answers `{ ok: true }` while no check is armed. Expected: `UNAVAILABLE` starting for all three and no interval |
-| T-10 | S1-FR-08, SC-6 | call all three methods as `operator.read`; call them as an admin of an organisation without the AI plan; check the receiver body | **Guard:** `missing scope: operator.admin` for all three; the admin is allowed; body is exactly today's |
-| T-11 | read compatibility, no regressions | existing `scheduler.test.ts` (`isDue`), the existing e2e tests, `src/plugins/lifecycle/*.test.ts` | **Guard** |
+Lanes: **E2E** is `vitest.e2e.config.ts`, file `src/gateway/server.flows-lifecycle.e2e.test.ts`. **Ext** is `vitest.extensions.config.ts`, files `extensions/flows/src/schedule-store.test.ts` and `extensions/flows/src/scheduler.test.ts`. **GW** is `vitest.gateway.config.ts`, file `src/gateway/server-core/server-methods.test.ts`. Ext tests of `installScheduler` use a fake plugin API that captures the real handlers and service, and inject only the store's `fs` boundary and a `setInterval` seam.
 
-T-1, T-2, T-4, T-5, T-6, T-8 (a, b, d) and T-9 must be recorded failing on `DEV` for the stated cause before any implementation commit. The PR body lists each red test with its assertion and each green run with its exit status.
+| Test | Lane | Proves | Steps | On `775811576a4` |
+| --- | --- | --- | --- | --- |
+| T-1 | E2E | S1-FR-02, SC-1, B-1 | write `[{` to the path; boot; wait for start settled; call all three methods as admin; `schedule-check` at `T0 + 1 day` | **Fails first:** `register` answers `{ ok: true }` and the file is overwritten. Expected: three `UNAVAILABLE`; the check reports no armed callback and the arm count is 0; identity, type, mode and bytes unchanged |
+| T-2 | E2E | S1-FR-03/05, SC-2, B-2 | boot with no file; wait for start settled and one `list` answer (both boot readers done); put a directory at the path; `register flow-a`; `list`; remove the directory; `restart: "fresh"`; `list` | **Fails first:** `register` answers `{ ok: true }` and `list` shows `flow-a`. Expected: `UNAVAILABLE` could not save; `list` without `flow-a`; no file after the directory is removed; the fresh child lists nothing |
+| T-3 | Ext | S1-FR-02/03 | classify missing, unreadable, invalid and non-regular paths and owner mismatch. Exercise first creation, a short write followed by completion, zero-progress and failed writes, temp collision, fchmod, file and directory open/sync/close faults, rename and cleanup failure. Use a real temp directory with umask `0077` and an existing `0640` file | **New:** exact outcome per S1-FR-03. Complete bytes after partial progress, old bytes after refusal and new bytes after uncertainty. No unlink on collision. One close attempt per acquired descriptor. A cleanup failure leaves an irrelevant orphan. New file mode is `0640` |
+| T-4 | E2E | S1-FR-06, SC-3, B-4 | seed both; boot; park the file and substitute a directory (synthetic fault); `schedule-check` at `T0`; remove the directory and restore the exact parked file; `schedule-check` at `T0 + 30 s` | **Fails first:** the first callback initiates a dispatch. Expected: zero dispatches at `T0`; one at the second check. The receiver sees `lastFired = T0 + 30 s` for `flow-a` when the POST arrives. No request for `flow-b` |
+| T-5 | E2E | S1-FR-07, SC-3, B-5 | receiver `redirect`; seed `flow-a`; check at `T0`; await real fetch settlement with a 5 s bound, with both receiver routes recording before replying | **Fails first:** the receiver records the redirected POST to `/flows/run-triggered-2`. Expected: one fetch invocation, one POST to `/flows/run-triggered` and the 307 failure log |
+| T-6 | E2E | S1-FR-01, SC-2, SC-4, B-3 | start with a known valid snapshot. Try `unit: "weeks"` first, then the old predicate exceptions (`flowId: ""`, `0`, `5`; `every: "1"`; `unit: ""`, `null`; `atTime: 2`) and a combined missing `flowId` plus `every: "1"`. Then omit each required key in turn with the others valid. Compare memory and bytes after each response. Register a valid entry and check stored bytes and a fresh boot's read | **Fails first:** `unit: "weeks"` gives outer success and replaces the expected snapshot. Expected: each malformed request gives outer `INVALID_REQUEST`; each omitted-only request gives the envelope; valid registration produces the expected disk and reloaded entry |
+| T-7 | E2E | S1-FR-04/06/07, SC-3 | receiver `hold`; seed both; check at `T0` and wait for the first request; await shutdown with its response held; restart; check at `T0 + 30 s`, then at `T0 + 61 s`. Run once with a fresh PID and once with the same PID. Obtain both shutdown receipts and release all held responses in teardown | **Guard:** first callback dispatches once; no dispatch at the observation check; exactly one at the next interval. No request for `flow-b`. Each lifetime shows one arm and one clear, with a matching handle |
+| T-8 | E2E | S1-FR-02/09, SC-1, SC-5, B-6, B-7 | (a) a valid symlink and (b) a dangling symlink whose target's parent exists: boot, call `register`, check the link and target; (c) an existing `0640` file: `register`, check the mode; (d) `OPENCLAW_STATE_DIR` set, `MINION_STATE_DIR` unset, start gate closed: connect after admission ready, `register flow-a`, release the gate, wait for start settled, `register flow-a` again, check both directories; (e) a file written by the legacy code, then slice 1 `register flow-b`, then read with the frozen legacy reader | **Fails first** for (a), (b), (d): the link is followed or replaced, and the early call writes under `HOME/.minion`. Expected: (a), (b) unavailable with link and target unchanged; (d) `UNAVAILABLE` starting, then the file under the `OPENCLAW_STATE_DIR` path only. (c) mode kept and (e) all entries and `lastFired` read back are guards |
+| T-9 | E2E, Ext | S1-FR-04 | E2E: the proxy throws instead of starting. Observe attempt and settlement before calling all three methods and attempting a check. Ext: throw once in `setInterval` before it returns and once in the startup logger after a real captured handle is obtained | **Fails first** (E2E): `register` answers `{ ok: true }` with no interval armed. Expected: E2E three `UNAVAILABLE` starting and no callback. Ext rethrows and never serves. The provisional handle in the post-arm case is cleared once (**New**) |
+| T-10 | E2E, GW | S1-FR-08, SC-6 | E2E: all three methods as `operator.read`. GW: `authorizeGatewayMethod` for all three with an `operator.admin` client whose `features: []` | **Guard:** `missing scope: operator.admin` for all three; the GW authorizer returns no error for all three |
+| T-11 | Ext | S1-FR-04/06, SC-2/3 | Capture real handlers and timer. Fail only the directory sync once, after a real rename, for a registered `register`, a registered `unregister`, and a due check in separate cases. Read the file and test-only snapshot of the existing shared scheduler state. Invoke the captured check again and all three methods. Repeat `start` with the same context before and after `stop`. Simulate clean same-PID boot using a new service context on the same registration, with a fresh read of the actual file | **New:** both mutations return outer `UNAVAILABLE` outcome unknown. The shared snapshot adopts the renamed entries or claim. No check dispatches once the save is uncertain, no RPC changes either snapshot, and same-context starts leave it fenced. New-context start serves the actual bytes. For the claim case, check again within one interval of the persisted `lastFired` and observe zero dispatches |
+| T-12 | E2E | S1-FR-05, SC-2 | Save and remove a known entry, then restart fresh and list. In a separate case, park the saved file, substitute a directory (synthetic fault), call `unregister`, list, and restore the parked file before fresh boot. Also call `unregister` for an unknown id on a valid store and compare bytes | **Fails first** (refused case): legacy answers `{ ok: true }` and removes the entry from memory while the parked bytes still hold it. Expected: successful removal survives restart, refusal answers `UNAVAILABLE` with the prior entry still in memory and after restart, and unknown id is a no-op |
+| T-13 | Ext, packed | S1-FR-09, SC-4 | spawn the source preflight command from the worktree and the extracted package. Cases: absent file with absent parents, valid legacy file, `[{`, a `unit: "weeks"` entry, a symlink, a directory, and no path argument | **New:** exit `0` for missing and valid. Exit `2` with the class for the refused paths and `64` for missing arguments. No state changes |
+| T-14 | Ext, E2E, Unit | no regressions | existing `isDue` tests, the existing e2e tests, `src/plugins/lifecycle/*.test.ts` (Unit lane) | **Guard** |
+
+T-1, T-2, T-4, T-5, T-6, T-8 (a, b, d), T-9 (E2E) and T-12 (E2E refused case) must be recorded failing on `DEV` for the stated cause before any implementation commit. The PR body lists each red test with its assertion and each green run with its exit status.
 
 ### Exact-head gates (slice 1 implementation PR)
 
-1. **Red receipt.** On a branch at `775811576a4` with only fixture and test changes: `pnpm exec vitest run --config vitest.e2e.config.ts src/gateway/server.flows-lifecycle.e2e.test.ts` and `pnpm exec vitest run --config vitest.extensions.config.ts extensions/flows/src/scheduler.test.ts`. Record the commit SHA, the test ids and each failure cause.
-2. **Focused lanes on the implementation SHA**, one at a time: the extensions lane above (T-3, T-11); the e2e command above with explicit test names and exit status (T-1, T-2, T-4 to T-10); `pnpm exec vitest run --config vitest.unit.config.ts src/plugins/lifecycle/` (T-11).
-3. **Build gates, in this order, never in parallel:** `pnpm baml:generate`, `pnpm tsgo`, `pnpm exec oxlint <touched files>`, `pnpm exec oxfmt --check <touched files>`, `pnpm build`, `pnpm release:check`. Spec 169 saw false `release:check` failures from overlapping builds.
-4. **CI.** PR CI on the head, plus both full Linux Node test shards from `workflow_dispatch` on the same SHA. The PR run uses smoke groups for the `test` matrix entries (`.github/workflows/ci.yml:408-425`, `:460-491`), so it does not qualify the full suite on its own. Record the checkout SHA, run ids, attempt numbers and both shard commands with results. E2E is confirmed separately in step 2.
-5. A new source head needs new receipts for steps 2 to 4.
+1. **Red receipt.** On a branch at `775811576a4` with only fixture and test changes, run:
+   `pnpm exec vitest run --config vitest.e2e.config.ts src/gateway/server.flows-lifecycle.e2e.test.ts`.
+   Record the commit SHA, the test ids and each failure cause.
+2. **Focused lanes on the implementation SHA**, one at a time, each with its exit status:
+   - `pnpm exec vitest run --config vitest.extensions.config.ts extensions/flows/src/schedule-store.test.ts extensions/flows/src/scheduler.test.ts` (T-3, T-9 Ext, T-11, T-13 worktree, T-14);
+   - `pnpm exec vitest run --config vitest.gateway.config.ts src/gateway/server-core/server-methods.test.ts` (T-10 GW);
+   - `pnpm exec vitest run --config vitest.unit.config.ts src/plugins/lifecycle/` (T-14);
+   - `pnpm exec vitest run --config vitest.e2e.config.ts src/gateway/server.flows-lifecycle.e2e.test.ts` (T-1, T-2, T-4 to T-10, T-12, T-14).
+3. **Build gates, in this order, never in parallel:** `pnpm baml:generate`, `pnpm tsgo`, `pnpm exec oxlint <touched files>`, `pnpm exec oxfmt --check <touched files>`, `pnpm build`, `pnpm release:check`.
+4. **Packed preflight (T-13).** Set `schedule_pack_dir` to a new temporary directory. Run `pnpm pack --pack-destination "$schedule_pack_dir"` and extract the resulting archive there with `tar -xzf <archive> -C "$schedule_pack_dir"`. From outside `node_modules`, run `node --experimental-strip-types "$schedule_pack_dir/package/extensions/flows/scripts/check-schedule-file.ts" <file>` for each T-13 path and once without a path. Record each exit status and verify the fixture state. This uses the package's own ESM metadata and source files.
+5. **CI.** Record PR CI for the implementation head. Set `schedule_branch` to the pushed implementation branch. Compare `git ls-remote origin "refs/heads/$schedule_branch"` with the implementation SHA, then run `gh workflow run ci.yml --repo NikolasP98/minion-ai --ref "$schedule_branch"`. Check the dispatched run's checkout SHA as well as its run ID and attempt. A `workflow_dispatch` run has no PR base and reaches both full Node test partitions (`scripts/ci-diff-base.mjs:22-29`, `.github/workflows/ci.yml:116-131`, `:408-432`, `:479-491`). Record that each of these commands ran and passed on that SHA.
+   - `pnpm baml:generate && pnpm canvas:a2ui:bundle && OPENCLAW_TEST_SHARD=1/2 pnpm test`
+   - `pnpm baml:generate && pnpm canvas:a2ui:bundle && OPENCLAW_TEST_SHARD=2/2 pnpm test`
+6. **New head, new receipts.** Any new implementation head reruns steps 2 to 5.
 
 Never run root `pnpm test` on the development machine; it runs the full suite and has crashed it.
 
-Slice 1 is accepted on T-1 to T-11, the gates above, and both review axes (standards and spec). It is tagged `data` because it changes how the schedule file is written. The owner approves the spec before code and merges the PR.
+Slice 1 is accepted on T-1 to T-14, the gates above, and both review axes (standards and spec). It is tagged `data` because it changes how the schedule file is written. The owner approves the spec before code and merges the PR. Rollout additionally needs the R-1 receipt.
 
 ## Slice 2 · One owner in the generation slot (requirements only)
 
 Slice 2 starts after slice 1 is merged and running. It moves ownership and adds no store behaviour: the store, validator, write contract, claim rule and send contract are slice 1's, shared by both modes. It gets its own plan and tasks.
 
 - **S2-FR-01 · Switch.** `MINION_FLOWS_SCHEDULE_PILOT`, default off, read once at boot, ignored in the minimal test gateway. Independent of `MINION_FLOWS_LIFECYCLE_PILOT`. Off means slice 1's path exactly. Both combinations (schedule only, both on) are tested.
-- **S2-FR-02 · Effective enablement.** When `flows` is disabled, denied or not allowlisted (`src/plugins/config-state.ts:165-194`, `loader.ts:343-369`), the switch is a no-op. The gateway logs that once, starts no owner and runs no registration assertion. Boot never fails because of an optional plugin's absence (D-6).
+- **S2-FR-02 · Effective enablement.** When `flows` is disabled, denied, not allowlisted, missing or incompatible (`src/plugins/config-state.ts:165-194`, `loader.ts:343-369`), the switch is a no-op. The gateway logs that once, starts no owner and runs no registration assertion. Boot never fails because of an optional plugin's absence (D-6).
 - **S2-FR-03 · One owner.** One schedule owner per process, under a `Symbol.for` key, with a second owner refused and an uncertain-close fence that lasts until a fresh PID, as `flows-data-runtime.ts:132-165` does. After plugins load, the registry must hold the owner's own handlers (`:168-176` pattern). The registry refuses the three names from any other owner. The loader cache key includes the schedule owner's identity and `validateOnly` in both switch states.
 - **S2-FR-04 · Slot outcomes.** Every `slot.replace()` outcome and every `slot.close()` result is handled (`adapter.ts:59-84`, `:92-116`):
 
@@ -318,26 +396,51 @@ Each item gets its own spec. None is a gate for slices 1 or 2.
 
 ## Assumptions
 
-- Production schedule files were written by the legacy code and probably pass S1-FR-01 and S1-FR-02. This is unverified, because this spec uses no production access. The S1-FR-09 preflight on each gateway's file is a rollout gate.
+- Production schedule files were written by the legacy code and probably pass S1-FR-01 and S1-FR-02. This is unverified, because this spec uses no production access. The S1-FR-09 preflight and the R-1 receipt are rollout gates.
 - One gateway process owns each state volume (`stop-first`).
-- The state volume is a local filesystem on which `rename` within a directory is atomic and directory `fsync` is supported.
+- The release envelope is Linux with a local state filesystem that supports same-directory atomic rename and directory `fsync`. A release to a different environment needs its own durability qualification.
 
-## Owner decisions, with recommended defaults
+## Owner decisions
 
-These stay open until re-review passes.
+### Settled by review (no owner choice needed unless the owner wants to reopen one)
+
+| # | Direction | Basis |
+| --- | --- | --- |
+| D-1 | Schedules first; message checking is slice 3 | They fit the synchronous slot (review passes 1 and 2) |
+| D-3 | Harden the legacy store in slice 1, with no switch | Pass 1's "leave unchanged" rejected; pass 2 accepted |
+| D-4 | Offline repair and restart; no live re-read method | Accepted in passes 1 and 2 |
+| D-5 | Refuse the whole invalid file; never repair or skip silently | Accepted with the shared validator and preflight |
+| D-8 | Methods refuse until the scheduler has started | Re-review: the small safe boundary for slice 1 |
+
+### Still open, with recommended defaults
 
 | # | Decision | Recommended default |
 | --- | --- | --- |
-| D-1 | Start with schedules or with message checking | **Schedules** (review: accept). They fit the synchronous slot |
-| D-2 | A separate switch for slice 2, or reuse `MINION_FLOWS_LIFECYCLE_PILOT` | **Separate, default off** (review: accept on a safe shared baseline, which slice 1 now is; test both combinations) |
-| D-3 | Harden the legacy path too, or leave it unchanged | **Harden it in slice 1.** Pass 1's "leave unchanged" was rejected by the review; this is the new default |
-| D-4 | After a refused file, recover by restart only, or add a "re-read" method | **Restart only** (review: accept). No new method or permission surface |
-| D-5 | A file with one bad or repeated entry: refuse the whole file, or skip bad entries | **Refuse the whole file** (review: accept with the shared validator and the preflight). Never repair or skip silently |
-| D-6 | Slice 2 with `flows` disabled, denied or not allowlisted: no-op, or a boot precondition | **No-op, logged once.** An optional plugin's absence never blocks boot |
-| D-7 | Slice 1 behind a kill switch, or none | **None.** A switch back to the old store would bring back the erasing path the review rejected; the guarded downgrade in S1-FR-09 covers emergencies |
-| D-8 | Methods before the service starts: refuse (B-6), or serve from the boot path | **Refuse until started.** Serving from a second path is how early registrations reach the wrong file |
+| D-7 | First-cutover and downgrade policy for slice 1, which has no store-off switch | **Approve R-1.** Arm a verified schedule-compatible digest allowlist on every enabled route before the hardened process touches state. Pause and repair forward if first cutover fails without a compatible predecessor. Require separate authorization and an offline backup for recovery below the floor |
+| D-9 | Contract: one scheduler dispatch per saved claim, or one wire POST | **One scheduler dispatch, no redirect follow** (S1-FR-07). One wire POST needs a one-shot HTTP client that never redispatches, tested for 307 and 421; that is a small client change but is not needed for the store fix |
 
-## Review dispositions (pass 2)
+### Deferred to slice 2's own approval
+
+| # | Decision | Recommended default |
+| --- | --- | --- |
+| D-2 | Separate default-off switch for slice 2, or reuse `MINION_FLOWS_LIFECYCLE_PILOT` | **Separate, default off**; test both combinations |
+| D-6 | Slice 2 with `flows` disabled, denied, not allowlisted, missing or incompatible | **No-op, logged once**; never block boot |
+
+## Review dispositions (pass 3)
+
+Re-review of `e502347f`: product scope clean; seven findings.
+
+| Finding | Disposition | Where |
+| --- | --- | --- |
+| 1 · rollback floor at the wrong control point, first cutover missed | Accepted. The floor is now a separate release gate armed before the first hardened process touches state, covering Swarm rollback, the update-controller restore and the slot switch, with pause and forward repair when no compatible predecessor exists and a synthetic failed-cutover rehearsal. Controller and slot changes stay out of slice 1's PR | R-1, D-7, failure table |
+| 2 · one fetch is enforceable, one POST is not | Accepted by narrowing: at most one scheduler dispatch (one `fetch` invocation) per persisted claim and no redirect follow; transport redispatch (421) explicitly excluded; "no application deadline" wording. The one-wire-POST alternative is D-9 | S1-FR-07, SC-3, B-5, T-5, D-9 |
+| 3 · writer durability and cleanup incomplete | Exclusive temp ownership, complete write, mode application and one close attempt per descriptor. Preserve refusal before rename and uncertainty after rename. Bound host-loss durability to established directories on the qualified Linux filesystem. SC-1 tracks identity, type, mode and contents | S1-FR-03, SC-1, T-3 |
+| 4 · readiness and uncertain fence need causal evidence | Publish after read and arm, clear a provisional handle on failure, clone edited entries, and hold the fence across repeated starts. A new service context renews the read even when registration is cached. The fixture exercises real handlers and checks. Slice 1's late start and stop window remains explicit | S1-FR-04, T-9 Ext, T-11 |
+| 5 · absent vs malformed and Hub wording | Omitted required keys alone keep the legacy envelope. Present invalid values, including required `null`, return outer `INVALID_REQUEST`. SC-2 specifies each operation and the unknown outcome. Preflight uses the service's UID and resolved path | S1-FR-01, B-3, SC-2, S1-FR-09 |
+| 6 · several red/green receipts not executable | Accepted. Fixture gains state-dir choice, admission/start-attempted/start-settled barriers, a start gate, stop-scoped clear capture per lifetime, receiver file snapshots and teardown, a logger tap and a safe same-PID restart. T-1, T-4, T-5, T-6, T-7, T-8 (d), T-9 rewritten; T-10 split into WS scope denials and a GW authorizer guard with `features: []`; unregister covered (T-12) | Fixture, T-1 to T-12 |
+| 7 · preflight lacks a runnable artifact contract | Specify the candidate-image invocation, source module resolution, refusal exit code and the worktree and packed-artifact cases. The extensions command lists both test files | S1-FR-09, T-13, gates 2 and 4 |
+
+## Review dispositions (pass 2, kept for history)
 
 | Finding | Disposition | Where |
 | --- | --- | --- |
