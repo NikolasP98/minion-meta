@@ -1,9 +1,9 @@
 ---
 id: 2026-12-12-agent-builder-schedule-owner-spec
-title: Agent Builder schedules get one owner and stop losing schedules
+title: Agent Builder schedules get a fail-closed store, then one owner
 stage: spec
 status: draft
-pass: 1
+pass: 2
 created: 2026-12-12
 updated: 2026-12-12
 repos: [minion, minion-meta]
@@ -14,22 +14,24 @@ related: [2026-12-09-cordis-gateway-pilot-spec, 2026-12-10-cron-settings-in-plac
 verdict: pending
 ---
 
-# Agent Builder schedules get one owner and stop losing schedules
+# Agent Builder schedules get a fail-closed store, then one owner
 
 ## 0. Product
 
-This is the next Cordis step for Agent Builder. Its schedules get one process owner with the generation slot that already owns the data methods, behind a new startup switch. The [Spec Kit feature](171-agent-builder-schedule-owner/spec.md) holds the line-pinned AS-IS, the requirements, the ownership proof, the owner decisions, the [plan](171-agent-builder-schedule-owner/plan.md) and the [slice 1 tasks](171-agent-builder-schedule-owner/tasks.md). Message checking (the relay) is slice 2.
+This is the next Cordis step for Agent Builder, revised after the independent review of pass 1. The [Spec Kit feature](171-agent-builder-schedule-owner/spec.md) holds the line-pinned AS-IS, the requirements, the behaviour changes, the review dispositions and the owner decisions, with the [slice 1 plan](171-agent-builder-schedule-owner/plan.md) and [tasks](171-agent-builder-schedule-owner/tasks.md).
 
-**AS-IS.** At minion-ai `DEV` `775811576a4`, an unreadable `schedules.json` is read as "no schedules". The next activation overwrites it, and every other scheduled flow on that gateway stops firing while Hub still shows it active. A failed save is reported to Hub as success. The timer, map and store path are process globals owned by no one.
+**AS-IS.** At minion-ai `DEV` `775811576a4`, an unreadable `schedules.json` is read as "no schedules" and overwritten by the next save, so other scheduled flows stop firing while Hub still shows them active. A failed save is reported as success. `register` saves values boot cannot use. A check sends even when it cannot save its claim, and a send follows redirects.
 
-**TO-BE.** An unreadable file is kept and reported, and activation fails visibly. Saves are atomic and change memory only when they succeed. A due time is saved before its flow fires, so each due time fires at most once across restarts and failed saves. Shutdown and in-process restart close exactly one owner. Method names, payloads, permissions and the run request do not change.
+**TO-BE, slice 1 (no switch).** One validator for `register` and boot. A refused file is kept and every schedule method fails visibly. Saves are exclusive-temp, `fsync`, rename and directory `fsync`, and change memory only after the rename. A due time is saved before its send, and one send is one request. The slice 1 image becomes the rollback floor, and a legacy-file preflight gates rollout.
 
-**DELTA.** One minion-ai PR to `DEV`, behind `MINION_FLOWS_SCHEDULE_PILOT` (default off). Three e2e tests fail on `DEV` first. The legacy path stays as it is for rollback.
+**TO-BE, slice 2 (switch, requirements only).** One owner in the Cordis generation slot, with every slot outcome handled and a shutdown fence outside the services queue. The switch changes ownership only.
+
+**DELTA.** Slice 1 is one minion-ai PR to `DEV` that touches only the Agent Builder extension and test support. Seven e2e tests must be recorded failing on `DEV` first. Slice 2 gets its own plan after slice 1 runs. Message checking is slice 3.
 
 ## Out of scope
 
-No code, production access, rollout or merge in this PR. No change to the relay, reactions, data methods, event triggers, core cron or Hub.
+No code, production access, rollout or merge in this PR. No change to the relay, reactions, data methods, event triggers, core cron, Hub or the runner. No runner receipt, retry, lease or replay.
 
 ## Verification
 
-The [feature's DELTA table](171-agent-builder-schedule-owner/spec.md#delta-and-verification) defines T-1 to T-10. Fixtures are temporary state directories, made-up flow ids and a fake runner on loopback. A human approves this spec before code and merges the PR, because the slice changes how the schedule file is written. This draft claims no runtime result.
+The [feature's DELTA](171-agent-builder-schedule-owner/spec.md#delta-and-verification) defines T-1 to T-11, the test-only fixture and the exact-head gates. Fixtures are temporary state directories, made-up flow ids and a loopback receiver. A human approves this spec before code and merges the implementation PR, because slice 1 changes how the schedule file is written. This draft claims no runtime result.
