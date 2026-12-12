@@ -36,6 +36,7 @@ An informational notice is emitted at most once per number and production holder
   copy in a separate, gateway-scoped relation unique by normalized number. Require
   an incumbent production row for new admission. A confirmed copy stays isolated
   if that row disappears. Do not authorize another dev gateway or slot.
+- **FR-002a**: A dev copy is admitted, checked and allowed to send only while no gateway of another organisation holds the number's production claim: same organisation only, decided by the owner on 10 Dec 2026 (hub #848).
 - **FR-003**: Persist dev-copy intent and a restrictive marker before credential
   promotion. A missing/denied reply cannot promote a candidate to a production
   role. On restart validate the same account/identity through the Hub. Fence
