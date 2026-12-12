@@ -30,7 +30,7 @@ manifest inputs, compile, and final runtime packaging. Use a persistent per-arch
 with disjoint trust scopes for untrusted previews. Bind reusable exact artifacts to the
 full input fingerprint including platform ABI, base digest, workspace manifests and lock,
 native tool versions, generated inputs, source trees, build flags and expected output
-hash. Feature PR cache writes must be isolated from canonical release trusts. Cache solely
+hash. Feature PR cache writes must be isolated from caches trusted for canonical releases. Cache solely
 by its input identity. Verify the registry source and content digest before reuse. Run
 reproducibility checks on two clean builders. [Gateway Dockerfile](https://github.com/NikolasP98/minion-ai/blob/775811576a46df3d946cde00bcd71e129c8dd086/Dockerfile), [GHA pnpm cache](https://github.com/NikolasP98/minion-ai/blob/775811576a46df3d946cde00bcd71e129c8dd086/.github/actions/setup-pnpm-store-cache/action.yml)
 
@@ -45,7 +45,7 @@ and migration behavior before any release use. Existing PRD migration ownership 
 ## Data selection, browser origin and item 127
 
 The S2 frontend reads a target marker from server-owned deployment configuration and
-validates it against the resolved target class. The picker or link navigates to a separate,
+validates it against the resolved target class. Bind the synthetic database identity to a provisioned instance marker and expected Auth issuer. The existing loopback/port predicate identifies QA mode for local use and is insufficient as the deployment identity on a shared host. The picker or link navigates to a separate,
 explicitly named deployment that already has the intended target. It never changes a
 live session's database. User-visible copy shows `Database: Local fixtures` or
 `Database: Production` separately from gateway version/channel.

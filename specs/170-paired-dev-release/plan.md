@@ -1,7 +1,7 @@
 # Implementation plan
 
-**Branch**: `docs/item-136-paired-dev-release`  
-**Spec**: [Faster releases and paired Protopi DEV](spec.md)  
+**Branch**: `docs/item-136-paired-dev-release`
+**Spec**: [Faster releases and paired Protopi DEV](spec.md)
 **Status**: Draft. This pass implements only a synthetic fixture.
 
 ## Summary

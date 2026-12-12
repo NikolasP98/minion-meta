@@ -1,8 +1,8 @@
 # Faster releases and paired Protopi DEV
 
-**Feature**: 170  
-**Created**: 2026-12-12  
-**Status**: Draft, pending independent review and owner approval  
+**Feature**: 170
+**Created**: 2026-12-12
+**Status**: Draft, pending independent review and owner approval
 **Source**: Owner request, item 136
 
 ## AS-IS

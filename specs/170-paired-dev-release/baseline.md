@@ -38,7 +38,11 @@ with image-layer push/export still recorded. This is compiled-layer reuse and fr
 publication. There is no changed-source compile timing in those 8–10s. The older PRD
 arm64 path reused dependency install (and materialized its cached layers) but executed
 `pnpm build` in 110.3s. The logs prove cache hits and misses, without proving which prior
-deployment first produced the cached bytes.
+deployment first produced the cached bytes. The sampled PRD workflow and Dockerfile at
+`929722e` did not pass or declare a `GIT_COMMIT` build argument. The later DEV workflow
+at `7758115` passed it into the compile layer for runtime identity. This input difference
+also prevents treating the historic cross-run cache result as a controlled DEV comparison.
+[PRD workflow at the sampled head](https://github.com/NikolasP98/minion-ai/blob/929722ec91e9a797a4a98579cbee56726dd059f5/.github/workflows/docker-release.yml)
 [DEV arm64](https://github.com/NikolasP98/minion-ai/actions/runs/48943782678/job/150534736586),
 [DEV amd64](https://github.com/NikolasP98/minion-ai/actions/runs/48943782678/job/150534736569),
 [cached PRD arm64](https://github.com/NikolasP98/minion-ai/actions/runs/47748127518/job/146394625111),
@@ -187,7 +191,11 @@ rollback on the real host.
 | --- | ---: | ---: | --- |
 | Gateway base | 143.75s | 92.72s | Full `pnpm build`, clean outputs on both runs, no container/export |
 | Gateway source-only | 94.74s | 93.69s | Same command and pinned lock, changed health handler message |
+| Gateway dependency-only | 123.33s | 89.41s | Full clean-output `pnpm build`. Adding direct dev dependency `is-number@7.0.0` took 5.84s with a populated package store. |
 | Hub base | 101.39s | 98.39s | Full `bun run build`, Node 22, adapter-node via `DESKTOP=1`, includes client boundary checks |
+| Hub source-only | 117.68s | 154.04s | Same adapter-node build, one visible login translation changed with the same lock. |
+| Hub dependency-only | 84.17s | 81.91s | Same adapter-node build. Adding direct dev dependency `is-number@7.0.0` took 0.777s with a populated package store. |
+| Gateway main entry watch, source-only | 7.057s | 7.379s | File write to group B rebuild. Cold group B start through first output was 8.298s including process startup. Verified the final output carries the new message. |
 | Hub migration runner | 3.43s | 0.36s | Protopi synthetic DB bootstrap. The repeat was a no-op. |
 | Hub migration-only | 0.111s | 0.114s | One additive synthetic schema/table fixture applied once, repeated as a no-op, then removed with its ledger row. Original fixture schema and ledger restored. |
 | Hub HMR | 1.605s | 0.899s | File write to changed DOM marker in the same loaded browser document. Two edits on a running Vite server with hot dependency cache. |
@@ -195,10 +203,34 @@ rollback on the real host.
 
 The HMR and single-file rows cover narrower outputs than a build or OCI receipt. The Protopi transpile uses no app bundle or native dependency linking. The successful local Hub build targets adapter-node. The Vercel adapter local run on Node 26
 was interrupted at 473.81s with tracing incomplete. The node build figures therefore cover
-a deployment alternative and have a different packaging denominator. The two Gateway
+a deployment alternative and have a different packaging denominator. The changed dependency was
+used to invalidate inputs without changing application behavior. All full x86_64 runs used
+installed dependencies, and some overlapped in the same workstation. These are single-machine
+first/repeat timings, with no claim of an empty OS page cache or statistically independent
+samples. The isolated stores used for baseline installs were cold. The source, dependency and
+migration edit timings use populated stores. Full-input, cold/repeat arm64 and external artifact
+transfer remain open once a builder with enough sustained headroom is assigned. During paired
+smoke Protopi had 1,610 MiB available and no free swap. The Docker build sets a 12 GiB heap
+ceiling. A fixture runtime, single-file benchmark or light local dev build cannot set a
+safe full-bundle limit for the host.
+
+The two Gateway
 source-only full builds differ by 1.01× and take about 94s. The base cold-to-repeat
 Gateway full-build observation was 1.55×. No changed-source incremental result is
-implied by either ratio.
+implied by either ratio. On the watch path, the same main-entry scope
+showed 1.18× and 1.12× relative to cold start. Its 100× threshold would be 0.083s, so
+the fastest observed changed rebuild remains about 85× above that partial-build threshold.
+
+For this round the source fixtures changed the Gateway health-handler log message and prefixed
+`login_title` with “Fixture” in Hub's English messages. The dependency fixtures ran
+`pnpm add -Dw --save-exact is-number@7.0.0` and
+`bun add --dev --exact is-number@7.0.0`, respectively, then timed their named build script.
+The Gateway watch repo used `pnpm baml:generate` followed by
+`TSDOWN_GROUP=b pnpm exec tsdown --watch` with a 4 GiB V8 heap. The migration-only fixture
+used the existing Hub runner against the isolated Protopi QA project, applied once and was
+removed after verifying the repeat was a no-op. The clean exact fixture still reported 151
+migrations, 11 organizations and 26 users after a second seed. Organization RLS was enabled
+and the anonymous database role could see zero organizations.
 
 Gateway general CI at the latest DEV SHA took 1,171s in parallel with Docker release.
 The artifact job ran 147s and the longest test shard ran 969s. It was still active when

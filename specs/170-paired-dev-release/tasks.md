@@ -4,7 +4,8 @@
 - [x] T002 Draft spec.md, plan.md, this task list, and contracts/validation.md.
 - [x] T003 Run the fixture CLI red/green in prototype/test_pair.py. Record the first-pass checks.
 - [ ] T003a Obtain independent Standards and Spec review before adopting the contract.
-- [ ] T004 Measure controlled builds and exact reuse with the matrix in baseline.md. Capture failures and constraints explicitly.
+- [x] T004 Measure local base/source/dependency builds, isolated migration apply and repeat, watch/HMR, native single-file compile and exact-image runtime reuse. Record denominators and failures in baseline.md.
+- [ ] T004a Repeat the full cold-input matrix on a resource-qualified arm64 builder and time exact OCI/prebuilt transfer with verified runtime bytes.
 - [x] T005 Start a time-boxed, private Protopi Supabase instance with the Hub QA bootstrap and synthetic seed. Record loopback binds, repeated migration receipt and paired runtime smoke.
 - [ ] T005a Qualify persistent DEV hosting, migration-aware retained schema/DB generations and authorized browser access.
 - [ ] T006 Implement S1 staging adapter and exact artifact receipts. Add an agent preflight command and test contract, including Git conflicts and unrelated worktree non-mutation.

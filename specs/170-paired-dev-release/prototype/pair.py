@@ -37,7 +37,9 @@ def validate_pair(pair, receipt):
     require_fields(receipt, {"mode", "pair", "checks"})
     require(pair["channel"] == "dev", "fixture channel must be DEV")
     hub, gateway, database = pair["hub"], pair["gateway"], pair["database"]
-    require_fields(hub, {"commit", "build", "gateway_protocols", "required_methods", "callback_protocol"})
+    require_fields(
+        hub, {"commit", "build", "gateway_protocols", "required_methods", "callback_protocol"}
+    )
     require_fields(gateway, {"commit", "build", "protocol", "methods", "hub_callback_protocols"})
     require_fields(database, {"target", "instance", "schema"})
     require(database["target"] == "local", "fixture database target must be local")
@@ -57,7 +59,7 @@ def validate_pair(pair, receipt):
     encoded = json.dumps(pair, sort_keys=True, separators=(",", ":")).encode()
     digest = "sha256:" + hashlib.sha256(encoded).hexdigest()
     # TODO(handoff): Use runtime adapters and authenticated evidence before any live promotion.
-    # This fixture receipt binds test inputs only. See the item 136 proposal.
+    # This fixture receipt binds test inputs only. See proposals/2026-12-12-paired-dev-release.md.
     require(
         receipt["mode"] == "synthetic"
         and receipt["pair"] == digest
