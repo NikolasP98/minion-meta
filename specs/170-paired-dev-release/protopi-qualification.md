@@ -302,7 +302,7 @@ volume, all 19 unrelated container and service snapshots and the shared
 Docker daemon's identity matched. After restoration, the operator verified
 the two containerd sockets and the two former callback sockets were inert,
 preserved them in the quarantined scope, and acknowledged the inode-bound
-verified drain. The final inventory at 17:42:07 UTC showed zero fixture
+verified drain. The final inventory at 17:41:56 UTC showed zero fixture
 containers, networks, units, processes, sockets and TCP listeners, with
 only the deliberately retained synthetic volume. This run exercises the
 private maintenance route and its recovery path. Coexistence and shared
