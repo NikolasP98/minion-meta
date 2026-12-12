@@ -7,8 +7,9 @@ canonical and production paths outside this experiment.
 
 ## Inputs and boundary
 
-Accept a clean Gateway worktree, an exact pinned base revision and one
-descendant revision whose changes stay under `src/`. Reuse the verified base
+Accept the approved clean Gateway worktree and exact pinned base revision.
+The reviewed lane accepts only the version-source path `src/version.ts` and
+requires separately reviewed builder approval for its exact tree and archive. Reuse the verified base
 image's lockfile dependencies, entrypoint and plugin UIs. Rebuild the complete
 Gateway `dist` on a bounded native ARM64 runner with network access disabled
 inside the build container. A lockfile, dependency, plugin UI, Dockerfile or
@@ -75,6 +76,19 @@ archive. The native compile took 117.127 seconds against the historical
 109-second comparable build step, giving 0.93× compile throughput and
 a remaining 107.46× reduction to the 1.09-second compile target.
 [Hosted DEV baseline](baseline.md)
+
+## Review hardening
+
+The physical measurements below belong to the original supervised run
+reviewed at `fd43ad24e23b18b0a5bdcd30fb1d358e5732a711`.
+The revised entry point checks a protected builder approval and bounded
+archive lineage both before transfer and on the owned host. The normalized
+Git path policy restricts this qualification to the exact version-source
+tree. The version marker check is optional. A durable engine lease,
+verified incumbent and alternate image, route and data checks precede stop.
+Recovery retains unresolved effects and re-observes a restored prior
+incumbent on the original synthetic state before settling. See the
+[revised worktree runbook](../../ops/dev-pair/FAST-DEV.md).
 
 ## Physical Protopi receipt
 

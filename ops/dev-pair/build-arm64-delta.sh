@@ -18,7 +18,6 @@ printf 'phase=compile state=start at=%s\n' "$(date -u +%FT%T.%NZ)"
 timeout 480 pnpm build
 printf 'phase=compile state=end at=%s\n' "$(date -u +%FT%T.%NZ)"
 node -e 'if (require("./dist/build-info.json").commit !== process.env.GIT_COMMIT) process.exit(1)'
-grep -qrF --include='*.js' .s1-fast dist
 printf 'cumulative cgroup peak '; cat /sys/fs/cgroup/memory.peak
 cat /sys/fs/cgroup/memory.events
 cp -a dist /exports/

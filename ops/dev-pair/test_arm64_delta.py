@@ -63,3 +63,81 @@ class Arm64DeltaTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("another source revision", result.stderr)
         self.assertFalse(self.archive.exists())
+
+    def test_bounded_reviewed_bytes_and_exact_manifest(self):
+        from fast_artifact import verified_archive
+
+        result = self.build(REVISION)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        approval = json.loads(result.stdout)
+        approval["sourceTree"] = "4" * 40
+        base, = json.loads(self.base.read_text())
+        compressed = self.root / "candidate.tar.zst"
+
+        def compress(data, record):
+            compressed.write_bytes(subprocess.check_output(["zstd", "-q", "-c"], input=data))
+            return {**record, "compressedBytes": compressed.stat().st_size,
+                    "compressedSha256": hashlib.sha256(compressed.read_bytes()).hexdigest()}
+
+        original = self.archive.read_bytes()
+        approval = compress(original, approval)
+        with verified_archive(compressed, approval, base) as prepared:
+            self.assertEqual(prepared.read(), compressed.read_bytes())
+
+        # Updating caller-side checksum achieves no authorization.
+        compressed.write_bytes(b"x" * approval["compressedBytes"])
+        with self.assertRaisesRegex(ValueError, "compressed archive digest"):
+            with verified_archive(compressed, approval, base):
+                self.fail("unapproved bytes passed validation")
+        approval = compress(original, approval)
+        with self.assertRaisesRegex(ValueError, "approved size"):
+            with verified_archive(compressed, {**approval, "archiveBytes": 2}, base):
+                self.fail("decoded beyond the approved budget")
+
+        with tarfile.open(fileobj=io.BytesIO(original)) as contents:
+            corrupted = io.BytesIO()
+            with tarfile.open(fileobj=corrupted, mode="w") as writer:
+                for member in contents:
+                    data = contents.extractfile(member).read()
+                    if member.name == "manifest.json":
+                        manifest = json.loads(data)
+                        manifest[0]["RepoTags"] = ["unapproved:tag"]
+                        data = json.dumps(manifest).encode()
+                        member.size = len(data)
+                    writer.addfile(member, io.BytesIO(data))
+        raw = corrupted.getvalue()
+        malicious = compress(raw, {**approval, "archiveBytes": len(raw),
+                                   "archiveSha256": hashlib.sha256(raw).hexdigest()})
+        with self.assertRaisesRegex(ValueError, "unexpected Docker manifest"):
+            with verified_archive(compressed, malicious, base):
+                self.fail("re-signed archive with extra tags passed independent validation")
+
+    def test_policy_rejects_migration_or_newline_paths(self):
+        from fast_artifact import source_tree
+
+        repo = self.root / "git"
+        repo.mkdir()
+
+        def commit(*inputs):
+            return subprocess.check_output(["git", "-C", str(repo), *inputs], text=True).strip()
+
+        commit("init", "-q")
+        commit("config", "user.name", "fixture")
+        commit("config", "user.email", "fixture@example.invalid")
+        (repo / "src").mkdir()
+        version = repo / "src/version.ts"
+        version.write_text("const VERSION = 'a';\n")
+        commit("add", ".")
+        commit("commit", "-qm", "base")
+        base = commit("rev-parse", "HEAD")
+        version.write_text("const VERSION = 'b';\n")
+        commit("add", ".")
+        commit("commit", "-qm", "eligible version")
+        self.assertEqual(source_tree(repo, base, commit("rev-parse", "HEAD")), commit("rev-parse", "HEAD^{tree}"))
+        (repo / "src/db/migrations").mkdir(parents=True)
+        (repo / "src/db/migrations/004.sql").write_text("select 1;\n")
+        (repo / "src/version.ts\nsuffix").touch()
+        commit("add", ".")
+        commit("commit", "-qm", "ineligible content")
+        with self.assertRaisesRegex(ValueError, "only a version-source change"):
+            source_tree(repo, base, commit("rev-parse", "HEAD"))

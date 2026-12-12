@@ -28,75 +28,190 @@ class TransferTest(unittest.TestCase):
             self.assertEqual(target.read_bytes(), payload)
 
 
+from argparse import Namespace
+from contextlib import nullcontext, redirect_stdout
+import io
+import json
+from unittest.mock import patch
+from uuid import uuid4
+
+import fast_host
+
+
 class PrivateApplyTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.current_id, self.next_id = "a" * 64, "b" * 64
+        self.base, self.revision, self.tree = "1" * 40, "2" * 40, "3" * 40
+        self.image = "sha256:" + "c" * 64
+        self.other_image = "sha256:" + "d" * 64
+        self.runtime = {"gateway": {"container_id": "e" * 64}, "hub": {},
+                        "data": {}, "schema": {}, "routes": {}}
+        self.new_runtime = {**self.runtime, "gateway": {"container_id": "f" * 64}}
+        self.seed = self.root / "seed.json"
+        FAST.write(self.seed, {"project": "minion-hub-item136-s1", "fixtures": [
+            {"slot": slot, "port": port, **{key: str(uuid4()) for key in ("org", "actor", "gateway")}}
+            for slot, port in (("a", 18891), ("b", 18892))
+        ]})
+        self.approval = dict.fromkeys(FAST.BUILD_KEYS, "unused")
+        self.approval.update(sourceTree=self.tree, revision=self.revision, baseRevision=self.base,
+                             platform="linux/arm64", imageId=self.other_image)
+        self.approve_path = self.root / "approval.json"
+        FAST.write(self.approve_path, self.approval)
+        FAST.write(self.root / "provenance.json", {key: self.approval[key] for key in FAST.BUILD_KEYS})
+        self.args = Namespace(
+            action="apply", generation=1, state_dir=self.root, evidence=self.root / "evidence",
+            pair_tools=MODULE.parent, bridge=self.root, seed=self.seed, artifact=self.root,
+            hub_worktree=self.root, hub_artifact=self.root / "hub.tar", expect_version="expected",
+        )
+        self.args.evidence.mkdir()
+        FAST.write(self.root / "route.json", {"backend": "protopi", "scope_id": "scope"})
+        self.state = {"generation": 1, "current": self.current_id, "previous": self.next_id, "pending": None,
+                      "last_observation": {"candidate": self.current_id, "runtime": {"after": self.runtime}}}
+        self.candidates = {}
+        for name, slot, image, rev in ((self.current_id, "a", self.image, self.base),
+                                       (self.next_id, "b", self.other_image, self.revision)):
+            path = self.root / "staged" / name
+            path.mkdir(parents=True)
+            FAST.write(path / "gateway", {"imageId": image, "revision": rev, "platform": "linux/arm64"})
+            self.candidates[name] = {"id": name, "slot": slot, "data": {}, "schema": {},
+                                     "builds": {"gateway": {"sha256": FAST.hash_file(path / "gateway")},
+                                                "hub": {"revision": self.base}}}
+            FAST.write(path / "candidate.json", self.candidates[name])
+        self.ops = []
+        self.peer = {"a": self.runtime, "b": None}
+        self.fail_image = None
+        self.fail_smoke = False
+
+    def remote(self, tool, verb, *args, **_kwargs):
+        if tool == "docker":
+            return "[{}]"
+        if tool == "env":
+            self.assertEqual(args[:3], (FAST.HELPER, "stop", args[2]))
+            slot, identity = args[2:]
+            self.assertEqual(self.peer[slot]["gateway"]["container_id"], identity)
+            self.peer[slot] = None
+            self.ops.append(("stop", slot))
+            return ""
+        if verb == "fast-slot-status":
+            peer = self.peer[args[0]]
+            return json.dumps({"container": peer["gateway"]["container_id"] if peer else None,
+                               "settled": peer is None})
+        if verb == "fast-lease":
+            if args[0] == "begin":
+                return json.dumps({"scope": args[1], "journal": args[2], "token": "owned"})
+            return ""
+        return {"engine-scope": "scope", "target-peers": "minion-hub-item136-s1"}[verb]
+
+    def command(self, binary, *args, **_kwargs):
+        name = Path(binary).name
+        if name == "runtime-readback.py":
+            slot = args[-1]
+            return json.dumps(self.peer[slot])
+        if name == "verify-slot.sh":
+            return '{}\n{"trace":[{"method":"connect","ok":true,"version":"expected"}]}'
+        if name == "observe-fixture.py":
+            if self.fail_smoke:
+                raise subprocess.CalledProcessError(1, "fixture smoke")
+            observed = FAST.read(Path(args[1]))
+            runtime = self.peer[observed["slot"]]
+            return json.dumps({"candidate": observed["id"], "runtime": {"before": runtime, "after": runtime}})
+        self.assertEqual(name, "pair.py")
+        op = args[2]
+        if op == "status":
+            return json.dumps(self.state)
+        if op == "preflight":
+            return json.dumps({"id": "plan", "sources": {"gateway": {
+                "integrated": self.revision, "tree": self.tree, "paths": ["src/version.ts"]}}})
+        if op == "stage":
+            return json.dumps(self.candidates[self.next_id])
+        if op in ("begin-admit", "begin-rollback"):
+            self.state["pending"] = {"id": "9" * 64, "from": self.current_id, "to": self.next_id}
+            self.ops.append(("pending", op))
+        if op == "reconcile":
+            observed = FAST.read(Path(args[-1]))
+            if observed["candidate"] != self.current_id:
+                self.state.update(current=observed["candidate"], generation=2)
+            self.state["pending"] = None
+        return json.dumps(self.state)
+
+    def image_present(self, descriptor):
+        if descriptor["imageId"] == self.fail_image:
+            raise ValueError("required exact image is missing")
+        return descriptor["imageId"]
+
+    def start_slot(self, candidate, image, _token):
+        slot = candidate["slot"]
+        runtime = self.runtime if slot == "a" else self.new_runtime
+        self.peer[slot] = {**runtime, "gateway": {**runtime["gateway"], "image_id": image}}
+        self.ops.append(("start", slot))
+        return self.peer[slot]["gateway"]
+
+    def invoke(self):
+        with patch.object(FAST, "run", side_effect=self.command), patch.object(FAST, "host", side_effect=self.remote), \
+             patch.object(FAST, "start", side_effect=self.start_slot), patch.object(FAST, "cache_image"), \
+             patch.object(FAST, "source_tree", return_value=self.tree), patch.object(FAST, "remote_callback"), \
+             patch.object(FAST, "verified_image", side_effect=self.image_present), \
+             patch.object(FAST, "verified_archive", side_effect=lambda *_: nullcontext(None)), \
+             patch.object(FAST, "APPROVAL", self.approve_path), redirect_stdout(io.StringIO()):
+            FAST.main(self.args)
+
     def test_apply_reaches_admission_with_correlated_version(self):
-        from argparse import Namespace
-        import json
-        from unittest.mock import patch
+        self.invoke()
+        self.assertEqual(self.ops, [("pending", "begin-admit"), ("stop", "a"), ("start", "b")])
+        self.assertEqual(self.state["current"], self.next_id)
+        self.assertFalse((self.root / "fast-transition.json").exists())
+        self.assertEqual(FAST.read(self.args.evidence / "version.json")["authenticatedVersion"], "expected")
 
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            evidence = root / "evidence"
-            evidence.mkdir(mode=0o700)
-            bridge = root / "bridge"
-            bridge.mkdir(mode=0o700)
-            FAST.write(bridge / "route.json", {"backend": "protopi", "scope_id": "scope"})
-            current_id, next_id = "a" * 64, "b" * 64
-            image = "sha256:" + "c" * 64
-            revision = "d" * 40
-            base = "e" * 40
-            prior = root / "staged" / current_id
-            prior.mkdir(parents=True)
-            FAST.write(prior / "candidate.json", {
-                "slot": "a", "builds": {"hub": {"revision": base}},
-                "schema": {}, "data": {},
-            })
-            new = root / "staged" / next_id
-            new.mkdir()
-            FAST.write(new / "gateway", {"imageId": image})
-            approved = {"id": next_id, "slot": "b"}
-            gateway = {"container_id": "verified"}
-            seen = []
-            args = Namespace(
-                action="apply", generation=1, state_dir=root, evidence=evidence, pair_tools=root,
-                bridge=bridge, seed=root / "seed.json", artifact=root,
-                hub_worktree=root, hub_artifact=root / "hub.bundle", expect_version="fixture-version",
-            )
+    def test_missing_rollback_image_leaves_incumbent_running(self):
+        self.args.action = "rollback"
+        self.fail_image = self.other_image
+        with self.assertRaisesRegex(ValueError, "exact image"):
+            self.invoke()
+        self.assertEqual(self.ops, [])
+        self.assertEqual(self.peer["a"], self.runtime)
+        self.assertIsNone(self.state["pending"])
 
-            def run(*args, **_kwargs):
-                binary = Path(args[0]).name
-                if binary == "git":
-                    if args[1] == "diff":
-                        return "src/version.ts"
-                    return {"--show-toplevel": str(Path.cwd()), "HEAD": revision}[args[-1]]
-                if binary == "observe-fixture.py":
-                    self.assertTrue(Path(args[1]).exists())
-                    return json.dumps({"runtime": {"before": {"gateway": gateway}}})
-                if binary == "verify-slot.sh":
-                    return '{}\n{"trace":[{"method":"connect","ok":true,"version":"fixture-version"}]}'
-                self.assertEqual(binary, "pair.py")
-                operation = args[3]
-                seen.append(operation)
-                result = {
-                    "status": {"generation": 1, "current": current_id, "pending": None},
-                    "preflight": {"id": "plan"},
-                    "stage": approved,
-                    "begin-admit": {"pending": {"id": "attempt"}},
-                    "reconcile": {"generation": 2, "current": next_id},
-                }
-                if operation == "stage":
-                    self.assertEqual(FAST.read(Path(args[args.index("--gateway-artifact") + 1]))["imageId"], image)
-                return json.dumps(result[operation])
+    def test_changed_running_identity_blocks_stop(self):
+        self.peer["a"] = {**self.runtime, "gateway": {"container_id": "f" * 64}}
+        with self.assertRaisesRegex(ValueError, "incumbent launch"):
+            self.invoke()
+        self.assertEqual(self.ops, [])
 
-            def host(_helper, method, *_args, **_kwargs):
-                return {"engine-scope": "scope", "target-peers": "minion-hub-item136-s1",
-                        "stop": "", "proof": json.dumps(gateway)}[method]
+    def test_failed_smoke_requires_recovery_of_same_incumbent(self):
+        self.fail_smoke = True
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.invoke()
+        self.assertIsNotNone(self.state["pending"])
+        self.assertTrue((self.root / "fast-transition.json").exists())
+        self.args.action = "recover"
+        self.args.expect_version = None
+        self.fail_smoke = False
+        self.invoke()
+        self.assertEqual(self.ops[-2:], [("stop", "b"), ("start", "a")])
+        self.assertIsNone(self.state["pending"])
+        self.assertEqual((self.state["generation"], self.state["current"]), (1, self.current_id))
 
-            with patch.object(FAST, "run", side_effect=run), patch.object(FAST, "host", side_effect=host), \
-                    patch.object(FAST, "start", return_value=gateway), patch.object(FAST, "cache_image"), \
-                    patch.object(FAST, "artifact", return_value=({
-                        "revision": revision, "baseRevision": base, "platform": "linux/arm64", "imageId": image,
-                    }, root / "delta.tar.zst", "digest")):
-                FAST.main(args)
-            self.assertEqual(seen, ["status", "preflight", "stage", "begin-admit", "reconcile"])
-            self.assertEqual(FAST.read(evidence / "version.json")["authenticatedVersion"], "fixture-version")
+
+class HostLeaseTest(unittest.TestCase):
+    def test_two_journals_cannot_own_one_engine(self):
+        with tempfile.TemporaryDirectory() as stage, patch.object(fast_host, "private_work"), \
+                patch.object(fast_host, "verify"), redirect_stdout(io.StringIO()):
+            root = Path(stage)
+            scope = "1" * 32
+            a, b = "a" * 64, "b" * 64
+            FAST.write(root / "engine-scope.json", {"id": scope})
+            (root / "engine-scope.json").chmod(0o600)
+            fast_host.handle("begin", (scope, a), root)
+            lease = FAST.read(root / "fast-lease.json")
+            with self.assertRaisesRegex(ValueError, "already has a transition"):
+                fast_host.handle("begin", (scope, b), root)
+            with self.assertRaisesRegex(ValueError, "another transition"):
+                fast_host.handle("check", ("",), root)
+            with self.assertRaisesRegex(ValueError, "identity changed"):
+                fast_host.handle("end", (lease["token"], b), root)
+            fast_host.handle("check", (lease["token"],), root)
+            fast_host.handle("end", (lease["token"], a), root)
+            fast_host.handle("begin", (scope, b), root)

@@ -18,6 +18,10 @@ if [ "$self" = "$remote/gateway-fixture.sh" ]; then
     engine-preflight|engine-start|engine-scope|engine-stop|engine-recover|engine-quarantine|inventory-v2|register-tunnel)
       exec python3 -B "$engine" "$1"
       ;;
+    fast-lease)
+      shift
+      exec python3 -B "$work/fast_host.py" "$@"
+      ;;
     callback-proof)
       exec python3 -B "$work/fixture_routes.py" "$@"
       ;;
@@ -30,10 +34,11 @@ if [ "$self" = "$remote/gateway-fixture.sh" ]; then
     provision-worker|provision-post)
       test "$bounded" = yes
       ;;
-    expire-supabase|stop)
+    expire-supabase|stop|fast-import)
       if [ "$bounded" = no ]; then
         exec systemd-run --user --quiet --wait --collect "$slice_option" \
-          --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s "$self" "$@"
+          --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
+          --setenv="MINION_FIXTURE_TRANSITION=${MINION_FIXTURE_TRANSITION:-}" "$self" "$@"
       fi
       ;;
   esac
@@ -48,6 +53,16 @@ fi
 test "$(stat -c '%u:%a' "$work")" = "$(id -u):700"
 scoped_gateway() {
   test "$(docker inspect --format '{{index .Config.Labels "minion.item"}}' "$1")" = 136-s1
+}
+
+# Serialize the ownership check with a launch or exact stop. The bounded
+# engine expiry may fence the fixture independently of candidate admission.
+guard_mutation() {
+  if [ "$protopi" = yes ]; then
+    exec 8>"$work/fast-mutation.lock"
+    flock 8
+    python3 -B "$work/fast_host.py" check "${MINION_FIXTURE_TRANSITION:-}"
+  fi
 }
 
 project=minion-hub-item136-s1
@@ -167,6 +182,31 @@ case "${1:-}" in
     "$self" budget-supabase
     exit
     ;;
+  fast-import)
+    test "$protopi:$#:$bounded" = yes:2:yes
+    guard_mutation
+    test -n "${MINION_FIXTURE_TRANSITION:-}"
+    printf '%s\n' "$2" | grep -Eq '^[a-f0-9]{64}$'
+    exec python3 -B "$work/fast_host.py" load "$2"
+    ;;
+  fast-slot-status)
+    test "$protopi:$#" = yes:2
+    case "$2" in a|b) ;; *) exit 2 ;; esac
+    docker info -f '{{.ServerVersion}}' >/dev/null
+    name="item136-s1-gateway-$2"
+    state=$(systemctl --user show "item136-fast-slot-$2.service" -p ActiveState --value)
+    if docker inspect "$name" >/dev/null 2>&1; then
+      scoped_gateway "$name"
+      id=$(docker inspect -f '{{.Id}}' "$name")
+      printf '{"container":"%s","settled":false}\n' "$id"
+    else
+      case "$state" in
+        inactive|failed) printf '{"container":null,"settled":true}\n' ;;
+        *) printf '{"container":null,"settled":false}\n' ;;
+      esac
+    fi
+    exit
+    ;;
   target-peers)
     for entry in 'kong 8000 55421' 'db 5432 55422'; do
       set -- $entry
@@ -216,7 +256,9 @@ case "${1:-}" in
     case "${2:-}" in a|b) ;; *) exit 2 ;; esac
     slot=$2
     container="item136-s1-gateway-$2"
+    if [ "$1" = stop ]; then guard_mutation; fi
     if [ "$1" = stop ] && ! docker inspect "$container" >/dev/null 2>&1; then
+      test "$#" -eq 2 || exit 1
       docker info --format '{{.ServerVersion}}' >/dev/null
       path="$work/$2/gateway.sock"
       if [ -S "$path" ]; then unlink "$path"; fi
@@ -224,6 +266,13 @@ case "${1:-}" in
     fi
     scoped_gateway "$container"
     if [ "$1" = stop ]; then
+      if [ "$#" -eq 3 ]; then
+        printf '%s\n' "$3" | grep -Eq '^[a-f0-9]{64}$'
+        test "$(docker inspect -f '{{.Id}}' "$container")" = "$3"
+        container=$3
+      else
+        test -z "${MINION_FIXTURE_TRANSITION:-}"
+      fi
       docker stop --timeout 40 "$container"
       path="$work/$2/gateway.sock"
       if [ -S "$path" ]; then unlink "$path"; fi
@@ -245,6 +294,7 @@ if [ "$#" -ne 3 ]; then
   echo "usage: $0 a|b LOCAL_IMAGE_ID SOURCE_COMMIT, stop|proof a|b, or inventory" >&2
   exit 2
 fi
+guard_mutation
 slot=$1
 image=$2
 revision=$3
@@ -300,7 +350,7 @@ trap 'if ! docker inspect "item136-s1-gateway-$slot" >/dev/null 2>&1; then
 fi' EXIT
 
 # Only relay sockets and a synthetic token are exposed to the isolated process.
-docker run --rm --init --pull=never \
+container=$(docker run --detach --rm --init --pull=never \
   --name "item136-s1-gateway-$slot" --label minion.item=136-s1 \
   --network=none --no-healthcheck --cap-drop=ALL --security-opt=no-new-privileges \
   --memory="${limit}m" --memory-swap="${limit}m" --cpus=1 --pids-limit=150 --stop-timeout=40 \
@@ -330,4 +380,10 @@ docker run --rm --init --pull=never \
     '\''
     node /fixture-relay.mjs unix:/bridge/gateway.sock tcp:18891 tcp:5199 unix:/bridge/callback.sock &
     exec node /app/minion.mjs gateway run --bind loopback --port 18891
-  ' sh "$slot"
+  ' sh "$slot")
+if [ "$protopi" = yes ]; then exec 8>&-; fi
+docker logs --follow "$container" &
+logs=$!
+status=$(docker wait "$container")
+wait "$logs" || true
+exit "$status"
