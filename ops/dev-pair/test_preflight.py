@@ -13,7 +13,10 @@ CLI = Path(__file__).with_name("pair.py")
 
 def git(root, *args):
     return subprocess.check_output(
-        ["git", "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL
+        ["git", "-C", str(root), "-c", "core.hooksPath=/dev/null", *args],
+        text=True, stderr=subprocess.DEVNULL, env={
+            "PATH": os.environ["PATH"], "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+        },
     ).strip()
 
 
@@ -30,7 +33,7 @@ class WorktreeTest(unittest.TestCase):
             git(root, "init", "-q")
             git(root, "config", "user.email", "fixture@example.invalid")
             git(root, "config", "user.name", "Pair Fixture")
-            (root / "a.txt").write_text("base\n")
+            (root / "a.txt").write_text(f"{role} base\n")
             git(root, "add", ".")
             git(root, "commit", "-qm", "base")
             base = git(root, "rev-parse", "HEAD")
@@ -53,9 +56,10 @@ class WorktreeTest(unittest.TestCase):
         return self.run_pair("preflight", *flags, ok=ok, state=state)
 
     def test_exact_commits_and_original_worktrees(self):
-        gateway, base, _ = self.repos["gateway"]
+        gateway, gateway_base, _ = self.repos["gateway"]
         sibling = self.root / "unrelated-worktree"
-        git(gateway, "worktree", "add", "--detach", str(sibling), base)
+        git(gateway, "worktree", "add", "--detach", str(sibling), gateway_base)
+        self.assertEqual(git(sibling, "rev-parse", "HEAD"), gateway_base)
         unrelated = sibling / "unrelated.txt"
         unrelated.write_text("preserve this work\n")
         plan = self.preflight()
@@ -67,7 +71,7 @@ class WorktreeTest(unittest.TestCase):
             self.assertEqual(git(root, "rev-parse", "HEAD"), revision)
             self.assertEqual(git(root, "status", "--porcelain"), "")
         self.assertEqual(self.preflight()["id"], plan["id"])
-        self.assertEqual(git(sibling, "rev-parse", "HEAD"), base)
+        self.assertEqual(git(sibling, "rev-parse", "HEAD"), gateway_base)
         self.assertEqual(unrelated.read_text(), "preserve this work\n")
         self.assertEqual(git(sibling, "status", "--porcelain"), "?? unrelated.txt")
 
