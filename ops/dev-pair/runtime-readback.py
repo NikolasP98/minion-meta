@@ -50,10 +50,13 @@ def empty(bridge, operation):
     local = backend(bridge) == "local"
     if local:
         inventory = {"containers": host(bridge, "inventory").splitlines(), "networks": [], "units": [],
-                     "processes": [], "sockets": [], "retained_volumes": []}
+                     "processes": [], "sockets": [], "retained_volumes": [], "tcp_listeners": []}
     else:
         inventory = json.loads(host(bridge, "inventory-v2"))
-        expected = {"containers", "networks", "units", "processes", "sockets", "retained_volumes"}
+        scope = record(bridge / "route.json")["scope_id"]
+        if not re.fullmatch(r"[0-9a-f]{32}", scope) or inventory.pop("scope_id", None) != scope:
+            raise ValueError("fixture cleanup belongs to another engine scope")
+        expected = {"containers", "networks", "units", "processes", "sockets", "retained_volumes", "tcp_listeners"}
         if set(inventory) != expected or any(not isinstance(v, list) for v in inventory.values()):
             raise ValueError("fixture cleanup returned an incomplete host inventory")
         if not retained_volumes_valid(inventory["retained_volumes"]):

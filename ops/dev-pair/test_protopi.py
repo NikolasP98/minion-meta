@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import protopi_engine as engine
 
@@ -130,7 +130,9 @@ class EngineBoundaryTest(unittest.TestCase):
 
             def make_unit(*args):
                 operations.append(args)
-                if "--on-active=120m" not in args:
+                if f"unix://{self.socket}" in args:
+                    network_runtime = self.work / "engine-exec/libnetwork"
+                    self.assertEqual(network_runtime.stat().st_mode & 0o777, 0o700)
                     listener.bind(str(self.socket))
 
             with patch.object(engine, "idle_unit", return_value=True), \
@@ -138,15 +140,18 @@ class EngineBoundaryTest(unittest.TestCase):
                     patch.object(engine, "slice_group", side_effect=lambda: operations.append(("checked-slice",))), \
                     patch.object(engine.shutil, "which", side_effect=lambda name: f"/usr/bin/{name}"), \
                     patch.object(engine, "user", side_effect=user), patch.object(engine, "run", side_effect=make_unit), \
-                    patch.object(engine, "verify", return_value="/fixture"):
+                    patch.object(engine, "verify", return_value="/fixture"), \
+                    patch.object(engine, "reserved_listeners", return_value=[]):
                 engine.start_locked()
         self.assertEqual(operations[0][:3], ("set-property", "--runtime", engine.SLICE))
         self.assertIn("MemorySwapMax=0", operations[0])
         self.assertEqual(operations[2], ("checked-slice",))
         self.assertIn("--on-active=120m", operations[3])
-        self.assertIn(f"unix://{self.socket}", operations[4])
-        self.assertIn(str(self.data), operations[4])
-        self.assertIn(engine.SLICE, operations[4])
+        self.assertIn("--on-active=110m", operations[4])
+        self.assertIn(f"--slice={engine.SLICE}", operations[4])
+        self.assertIn(f"unix://{self.socket}", operations[5])
+        self.assertIn(str(self.data), operations[5])
+        self.assertIn(engine.SLICE, operations[5])
         self.assertEqual(self.socket.stat().st_mode & 0o777, 0o600)
 
     def test_unrelated_engine_cannot_pass_before_docker_request(self):
@@ -159,11 +164,14 @@ class EngineBoundaryTest(unittest.TestCase):
             run.assert_not_called()
 
     def test_closed_engine_requires_fresh_inventory_for_its_private_volume(self):
-        self.data.mkdir()
         with patch.object(engine, "manager_group", return_value=self.work), \
                 patch.object(engine, "unit_remaining", return_value=False), \
                 patch.object(engine, "unit_processes", return_value=[]):
-            with self.assertRaises(FileNotFoundError):
+            engine.write_private(self.work / "engine-scope.json", {"id": "a" * 32})
+            with self.assertRaisesRegex(ValueError, "inventory is unknown"):
+                engine.host_inventory()
+            self.data.mkdir()
+            with self.assertRaisesRegex(ValueError, "inventory is unknown"):
                 engine.host_inventory()
             volume = {"name": f"supabase_db_{engine.PROJECT}",
                       "labels": f"com.supabase.cli.project={engine.PROJECT}"}
@@ -178,6 +186,11 @@ class EngineBoundaryTest(unittest.TestCase):
     def test_engine_runtime_sockets_remain_visible_in_host_inventory(self):
         rootless = self.work / "rootlesskit"
         rootless.mkdir()
+        self.data.mkdir()
+        engine.write_private(self.work / "engine-scope.json", {"id": "a" * 32})
+        engine.write_private(self.work / "engine-closed.json", {
+            "data_inode": self.data.stat().st_ino, "containers": [], "networks": [], "retained_volumes": [],
+        })
         with socket.socket(socket.AF_UNIX) as listener, \
                 patch.object(engine, "manager_group", return_value=self.work), \
                 patch.object(engine, "unit_remaining", return_value=False), \
@@ -186,6 +199,82 @@ class EngineBoundaryTest(unittest.TestCase):
             self.assertIn("rootlesskit/api.sock", engine.host_inventory()["sockets"])
             with self.assertRaisesRegex(ValueError, "owns a socket"):
                 engine.require_stopped_engine()
+
+    def test_slot_headroom_charges_remaining_parent_growth(self):
+        (self.work / "memory.max").write_text(str(1600 * engine.MIB))
+        (self.work / "memory.current").write_text(str(500 * engine.MIB))
+        with patch.object(engine, "slice_group", return_value=self.work), \
+                patch.object(engine, "available_memory", return_value=1280 * engine.MIB):
+            with self.assertRaisesRegex(ValueError, "remaining aggregate parent growth"):
+                engine.slot_reserve()
+        with patch.object(engine, "slice_group", return_value=self.work), \
+                patch.object(engine, "available_memory", return_value=1612 * engine.MIB):
+            engine.slot_reserve()
+
+    def test_host_port_scan_refuses_wildcard_and_ipv6_listeners(self):
+        for family, host in ((socket.AF_INET, "0.0.0.0"), (socket.AF_INET6, "::")):
+            with self.subTest(family=family), socket.socket(family) as listener:
+                listener.bind((host, 0))
+                listener.listen()
+                with patch.object(engine, "PORTS", (listener.getsockname()[1],)):
+                    self.assertEqual(len(engine.reserved_listeners()), 1)
+                    with self.assertRaisesRegex(ValueError, "reserved host TCP listeners"):
+                        engine.require_ports_free()
+
+    def test_dead_engine_recovery_requires_a_verified_drain(self):
+        self.data.mkdir()
+        with patch.object(engine, "require_stopped_engine"), patch.object(engine, "unit_remaining", return_value=False), \
+                patch.object(engine, "require_ports_free"):
+            with self.assertRaisesRegex(ValueError, "no verified drain"):
+                engine.recover_engine()
+            self.assertFalse((self.work / "engine-closed.json").exists())
+            engine.write_private(self.work / "engine-drained.json", {
+                "data_inode": self.data.stat().st_ino, "containers": [], "networks": [], "retained_volumes": [],
+            })
+            engine.recover_engine()
+        self.assertTrue((self.work / "engine-closed.json").is_file())
+
+    def test_graceful_expiry_matches_immutable_ids_with_reordered_labels(self):
+        name = f"supabase_db_{engine.PROJECT}"
+        label = f"com.supabase.cli.project={engine.PROJECT}"
+        before = {"id": "a" * 64, "name": name, "labels": f"{label},other=1"}
+        after = {**before, "labels": f"other=1,{label}"}
+        with patch.object(engine, "daemon_inventory", return_value={"containers": [after]}), \
+                patch.object(engine, "docker") as docker:
+            engine.drain_owned_containers([before])
+            self.assertEqual(docker.call_args_list, [
+                call("stop", "--timeout", "35", before["id"], timeout=55), call("rm", before["id"]),
+            ])
+        with patch.object(engine, "daemon_inventory", return_value={"containers": [{**after, "id": "b" * 64}]}), \
+                patch.object(engine, "docker") as docker:
+            with self.assertRaisesRegex(ValueError, "inventory changed"):
+                engine.drain_owned_containers([before])
+            docker.assert_called_once_with("stop", "--timeout", "35", before["id"], timeout=55)
+
+    def test_dead_engine_quarantine_preserves_data_and_never_settles(self):
+        self.data.mkdir()
+        payload = self.data / "retained-db"
+        payload.write_text("synthetic data")
+        before = set(self.work.parent.iterdir())
+        with patch.object(engine, "owned_processes", return_value=[]), \
+                patch.object(engine, "unit_remaining", return_value=False), patch.object(engine, "require_ports_free"):
+            engine.quarantine_engine()
+        archived, = set(self.work.parent.iterdir()) - before
+        self.assertFalse(self.work.exists())
+        self.assertEqual((archived / "scope/engine-data/retained-db").read_text(), "synthetic data")
+        self.assertFalse((archived / "scope/engine-closed.json").exists())
+        self.assertFalse(json.loads((archived / "quarantine.json").read_text())["settles_pending"])
+
+    def test_failed_post_stop_readback_keeps_the_hard_fallback(self):
+        with patch.object(engine, "require_parent_member"), patch.object(engine, "verify"), \
+                patch.object(engine, "daemon_inventory", return_value={"containers": []}), \
+                patch.object(engine, "verified_drain", return_value={}), patch.object(engine, "user") as user, \
+                patch.object(engine, "stop_active") as cancel, patch.object(engine, "finish_close",
+                            side_effect=ValueError("reserved host TCP listeners")):
+            with self.assertRaisesRegex(ValueError, "reserved host TCP listeners"):
+                engine.close_worker(expire=False)
+        user.assert_called_once_with("stop", engine.ENGINE, timeout=55)
+        cancel.assert_not_called()
 
 
 if __name__ == "__main__":

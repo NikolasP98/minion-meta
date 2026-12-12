@@ -266,19 +266,25 @@ class WorktreeTest(unittest.TestCase):
         tunnel.write_text('{"pid":null}')
         route = bridge / "route.json"
         route.touch(mode=0o600)
-        route.write_text('{"backend":"protopi","relay":{"pid":null}}')
+        scope = "a" * 32
+        route.write_text(json.dumps({"backend": "protopi", "relay": {"pid": None}, "scope_id": scope}))
         ssh = self.root / "ssh"
         ssh.write_text('#!/bin/sh\nprintf "%s" "$FIXTURE_INVENTORY"\n')
         ssh.chmod(0o700)
         systemctl = self.root / "systemctl"
         systemctl.write_text('#!/bin/sh\ncase "$*" in *ActiveState*) printf "%s\\n" "${FIXTURE_UNIT_STATE:-inactive}";; esac\n')
         systemctl.chmod(0o700)
-        inventory = dict.fromkeys(("containers", "networks", "units", "processes", "sockets", "retained_volumes"), [])
+        inventory = dict.fromkeys(("containers", "networks", "units", "processes", "sockets", "retained_volumes",
+                                   "tcp_listeners"), [])
+        inventory["scope_id"] = scope
         env = {**os.environ, "PATH": f"{self.root}:{os.environ['PATH']}", "FIXTURE_INVENTORY": json.dumps(inventory)}
-        for category in ("containers", "networks", "units", "processes", "sockets"):
+        for category in ("containers", "networks", "units", "processes", "sockets", "tcp_listeners"):
             self.assertIn("active or unknown", self.run_pair(
                 "reconcile-empty", "--bridge", str(bridge), ok=False,
                 env={**env, "FIXTURE_INVENTORY": json.dumps({**inventory, category: ["present"]})}))
+        self.assertIn("another engine scope", self.run_pair(
+            "reconcile-empty", "--bridge", str(bridge), ok=False,
+            env={**env, "FIXTURE_INVENTORY": json.dumps({**inventory, "scope_id": "b" * 32})}))
         self.assertIn("systemd state could not be verified", self.run_pair(
             "reconcile-empty", "--bridge", str(bridge), ok=False,
             env={**env, "FIXTURE_UNIT_STATE": "unknown"}))

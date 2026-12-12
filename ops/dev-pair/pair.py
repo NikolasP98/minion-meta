@@ -271,7 +271,7 @@ def clear_initial(args, path, state):
             "cleanup receipt is for another fixture operation")
     observation_is_current(receipt, pending)
     inventory = receipt["inventory"]
-    require(set(inventory) == {"containers", "sockets", "processes", "units", "networks", "retained_volumes"}
+    require(set(inventory) == {"containers", "sockets", "processes", "units", "networks", "retained_volumes", "tcp_listeners"}
             and all(inventory[key] == [] for key in set(inventory) - {"retained_volumes"}),
             "fixture cleanup has active or unknown resources")
     state.update(pending=None, last_operation=pending, last_observation=receipt)

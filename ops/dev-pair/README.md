@@ -84,6 +84,10 @@ results separately and pass canonical admission before shared use.
    the daemon starts. The daemon's socket, rootless identity and volume root
    are checked before commands run. A fresh labelled probe verifies default
    placement before the pinned Supabase CLI runs on the private network.
+   The provisioning worker, its `ExecStopPost`, and the fixture's stop and
+   expiry services are charged to that same parent. Port checks read the
+   host's IPv4 and IPv6 listener tables, including wildcard binds. The
+   running project needs one owned IPv4 loopback listener per reserved port.
 
    ```bash
    helper="$HOME/.local/state/minion-item136-s1-protopi/gateway-fixture.sh"
@@ -96,8 +100,9 @@ results separately and pass canonical admission before shared use.
 
    Put the pinned Supabase executable in a systemd-safe path using letters,
    digits, `.`, `_`, `/` and `-`. Keep the shim and `supabase-go` together.
-   The private daemon has independent expiry. The checked startup applies four
-   service caps inside the existing parent and requires loopback binds.
+   The engine schedules graceful expiry at 110 minutes. Its slice has an
+   independent hard-stop timer at 120 minutes. The checked startup applies
+   four service caps inside the existing parent and requires loopback binds.
 
 2. Create mode-0700 bridge, `bridge/live`, `bridge/control` and `bridge/legacy`
    on the workstation. Start the exact SSH master and HTTP relay in dedicated
@@ -115,8 +120,9 @@ results separately and pass canonical admission before shared use.
 
    Write mode-0600 `tunnel.json` with the master's actual `pid` and
    `start_ticks` (field 22 of `/proc/PID/stat`, recorded as a string). Write
-   mode-0600 `route.json` as `{"backend":"protopi","relay":{"pid":123,"start_ticks":"456"}}`
-   using the actual relay values. Register both remote callback listeners
+   mode-0600 `route.json` with `backend: "protopi"`, `relay` containing the
+   actual `pid` and `start_ticks`, and `scope_id` from `gateway-fixture.sh
+   engine-scope` on Protopi. Register both remote callback listeners
    through the same master. The proxy command makes a dead master fail
    instead of opening another connection.
 
@@ -170,13 +176,33 @@ results separately and pass canonical admission before shared use.
    staged `hub` archive via `hub-fixture.sh serve-built HUB_ARCHIVE BRIDGE_DIR
    NODE_ROOT` under `systemd-run --user --scope --unit=item136-protopi-hub`. Start the exact image with `gateway-fixture.sh a IMAGE_ID
    GATEWAY_REVISION` on Protopi. The launcher requires a cross-slot lease, four
-   bounded project containers, at most 1600 MiB and 2 CPUs aggregate, 512 MiB
-   headroom beyond the 768 MiB Gateway cap, and an independent 20-minute expiry.
+   bounded project containers, a hard parent of 1,600 MiB and two CPUs, and
+   an independent 20-minute expiry. It preserves 512 MiB of host reserve
+   beyond the larger of the 768 MiB Gateway cap and the remaining growth of
+   the entire parent (`memory.max - memory.current`). Measure parent peak and
+   OOM events during qualification. Per-service caps alone cannot establish
+   capacity for the engine and all services at their simultaneous maxima.
 6. Start a dedicated fixture browser under
    `systemd-run --user --scope --unit=item136-protopi-browser`. Bind CDP to
-   `127.0.0.1:9229` with a private fixture profile. Set
-   `BU_CDP_URL=http://127.0.0.1:9229` for the named Browser Harness. Its
-   listener must belong to this scope. Run `observe-fixture.py PENDING STAGED
+   `127.0.0.1:9229` with a private fixture profile. On the workstation, the
+   desktop Chromium launcher can move itself into a desktop app scope. Use
+   the Chromium executable directly with the session bus disabled for this
+   disposable profile. For the tested workstation:
+
+   ```bash
+   systemd-run --user --scope --unit=item136-protopi-browser \
+     env -u CHROME_DESKTOP -u CHROME_WRAPPER -u CHROMIUM_USER_FLAGS \
+     DBUS_SESSION_BUS_ADDRESS=unix:path=/dev/null /usr/lib/chromium/chromium \
+     --headless --ozone-platform=headless --disable-background-networking --no-first-run \
+     --remote-debugging-address=127.0.0.1 --remote-debugging-port=9229 \
+     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1' \
+     --user-data-dir="$bridge/browser" about:blank
+   ```
+
+   Set `BU_CDP_URL=http://127.0.0.1:9229` for the named Browser Harness and
+   verify the listener belongs to this scope before opening a maintenance
+   window or beginning admission.
+   Run `observe-fixture.py PENDING STAGED
    SEED BRIDGE >observation.json`, followed by `reconcile --observation
    observation.json`. The observer brackets both browser and Gateway callback
    smoke with independently measured launch IDs, exact running artifacts,
@@ -195,8 +221,11 @@ results separately and pass canonical admission before shared use.
    fixture slot and Supabase expiry timers before `engine-stop`. It reads
    the private daemon's entire inventory while available, removes only the
    labelled fixture network after confirming it has no attached endpoints,
-   and verifies the stopped engine. It preserves the newly created synthetic
-   DB volume and records its identity against the retained private root.
+   and writes verified drain evidence before stopping the engine. It checks
+   engine and TCP listener absence before writing the closed receipt. The
+   synthetic DB volume remains intact. The graceful timer first stops only
+   the exact labelled project containers, then uses the same verified drain
+   path. The hard fallback stays armed until closure is verified.
 
    Stop the named operator browser, Hub, relay and tunnel scopes. Check the
    host with `gateway-fixture.sh inventory-v2` over a regular verified SSH
@@ -205,7 +234,14 @@ results separately and pass canonical admission before shared use.
    inventory. Unknown results stay pending. After a failed first apply,
    `reconcile-empty --bridge BRIDGE` requires this readback before clearing
    generation zero. Later failed operations require fresh incumbent proof.
-   Keep the closed fixture root intact. A later replay requires a fresh root.
+   If the daemon stopped after verified drain and before the final receipt,
+   `engine-recover` can certify the same stopped root. If no verified drain
+   exists, `engine-quarantine` requires the private processes and live
+   endpoints to be absent, then moves the entire scope into a private sibling
+   archive, including its data. Its inventory remains unknown and the old
+   journal remains pending. A later replay uses a fresh root, bridge and
+   journal. A new engine's scope ID cannot settle the previous bridge's
+   pending admission. Keep all retained roots intact.
 
 The slots share one synthetic database and preserve its rows in rollback.
 A different data or ledger identity is refused before transition. Migration

@@ -149,11 +149,122 @@ Local checks passed with `python3 -m unittest discover -s ops/dev-pair -v`
 (33 tests), `python3 specs/170-paired-dev-release/prototype/test_pair.py`
 (nine tests), `pnpm run ci`, shell syntax and the index and instruction checks.
 
+## Review corrections for draft #1283
+
+| Finding | Revision |
+| --- | --- |
+| Provisioning and slot accounting | The provisioning worker, its `ExecStopPost` hook, and the project and slot expiry commands run in the verified 1,600 MiB parent. The launcher checks the worker cgroup before executing. Slot launch requires 512 MiB plus the greater of 768 MiB and the parent's remaining charge. The initial floor is still 2,112 MiB. The regression rejects 1,280 MiB available when the parent is charged 500 MiB. |
+| Expiry and dead-daemon recovery | The scoped graceful worker validates fixture labels and stops and removes only the observed immutable container IDs. It records an inode-bound drain while the engine is available and checks daemon, process, socket and TCP readback after shutdown. The independent 120-minute hard stop remains armed until closure is verified. Recovery can acknowledge a verified drain after the engine stops. Quarantine retains an unverified root and its volume and leaves the original pending journal unsettled. Missing data alone provides no closure evidence. A new engine scope cannot reconcile that journal. |
+| Host TCP inventory | Kernel reads include both reserved ports in `/proc/net/tcp` and `/proc/net/tcp6`. Launch refuses occupied ports, target verification requires exact loopback listeners in the engine cgroup, and teardown checks the kernel again. An unexpected listener keeps reconciliation pending even if the Docker inventory is empty. |
+
+Between 16:49:47 and 16:49:51 UTC, five read-only host samples measured
+2,041, 2,038, 2,038, 2,040 and 2,048 MiB. At 16:51:31.623 UTC the revised
+preflight read 2,051 MiB and found no reserved listeners. The initial floor
+blocked replay at each sample. This checks live headroom with the incumbent
+running. A private maintenance replay, if qualified by the same floor after
+pausing only the named DEV Gateway, establishes a maintenance-mode result.
+Live coexistence needs sustained capacity with the incumbent serving.
+
+The first revised ARM64 runs passed the induced provisioning timeout and
+then exposed two failures in the expiry drill. Run `49000717531` timed out
+in the harness at 30 seconds while Docker was still inside its 35-second
+container stop deadline. With that observation window corrected,
+run `49001207076` reached the stop and refused the post-stop inventory
+comparison. The readback still listed the four expected Supabase containers.
+The worker now tracks immutable container IDs across the stop and gives each
+scoped client wait time to observe its systemd deadline. The focused test
+accepts reordered labels for the same ID and refuses a same-name replacement.
+[First diagnostics](https://github.com/NikolasP98/minion-ai/actions/runs/49000717531/job/150716559310), [Stop readback](https://github.com/NikolasP98/minion-ai/actions/runs/49001207076/job/150718132942)
+
+Run `49001842405` exercised the revised code with the exact ARM64 Gateway
+image and all four Supabase services. The intentionally timed-out worker
+and its hook both ran inside the verified parent. The induced timeout
+cleaned up in 9.766 seconds, the real project provisioned in 64.579 seconds,
+and graceful expiry from a running Gateway and data stack took about 37
+seconds. At 17:13:16.583 UTC, the kernel and daemon readback showed no scoped
+containers, networks, units, processes, sockets or listeners. The sole
+retained volume was `supabase_db_minion-hub-item136-s1`. At Gateway startup,
+parent peak was 1,718,546,432 bytes against a `memory.max` of 1,677,721,600
+bytes, with 28,619 `max` events and zero OOM events or kills. The overall job
+failed when the test attempted an immediate new wildcard bind after closure
+and got `EADDRINUSE`. The readback had already confirmed zero listeners. A
+separate exact-code lane tests the deliberate post-close collision without
+the previous Auth connection.
+[Graceful expiry and provisioning log](https://github.com/NikolasP98/minion-ai/actions/runs/49001842405/job/150720194717)
+
+The clean lane passed at workflow commit
+`f0b01c0d69f914eb6f2677485e3949f176c1b3ed`. Both lanes match the fixture
+launcher, engine, route helper, relay and unit test blobs. On the clean
+ARM64 host, wildcard IPv4 and IPv6 listeners appeared in direct kernel
+readback on the two reserved ports before engine creation and after a
+verified close. The lane recovered a closed receipt from a previously
+verified drain. A second fresh scope refused graceful expiry with an
+unknown container. The actual hard-stop unit ended that scope, and both
+inventory and recovery then refused to certify it. Quarantine preserved
+the volume with `settles_pending: false`. The rootful control matched its
+original container ID, image, start timestamp and running state.
+[Hard-stop, TCP and recovery log](https://github.com/NikolasP98/minion-ai/actions/runs/49002423590/job/150722055091)
+
+## Protopi replay
+
+The first attempt kept shared DEV serving. Five preflight readings after
+artifact verification were 2,133, 2,134, 2,133, 2,137 and 2,135 MiB, with no
+reserved listeners. The private engine started at 17:15:55 UTC, verified its
+limits, and imported the pinned archive between 17:16:00 and 17:17:20 UTC. Provisioning
+refused 1,804 MiB against the unchanged 2,112 MiB floor before starting
+any services. The private scope was stopped and quarantined with no live
+fixture units or listeners. The incumbent's ID, image, start timestamp,
+health, restart policy and named volume matched. Shared Docker and the 19
+unrelated container and service snapshots matched. Docker varied the order
+of the same mount records on consecutive reads, so the maintenance replay
+compares a canonical mount ordering without exposing configuration values.
+
+For the authorized maintenance replay, the original container's exact
+identity, restart policy, canonical config fingerprint and `minion_dev_state`
+volume were captured. The operator checked DEV Docker Release and manual
+deploy runs, checked that no current fixture owned the scope, and armed a
+separate 14-minute host restoration timer. At 17:18:34.328 UTC the operator
+stopped only `minion_dev_protopi_gw`. The last idle readings were 2,178–2,190
+MiB and the five post-stop readings were 2,611–2,637 MiB. The known failed
+coexistence provisioning gate justified the maintenance window even though
+an idle-only reading passed. The resource limits and the provisioning floor
+were kept in force.
+
+| UTC on 2026-12-12 | Maintenance observation |
+| --- | --- |
+| 17:18:46–17:20:07 | A fresh private ARM64 engine imported the existing archive, SHA-256 `0738c5e5073d1c034245f12e2ed5f5c275dfb7471759440e99250e4d54aaad87`, and verified config image `sha256:10c300461caa86085aa698f7ce5c29639e0def2caf9ccd59a473badf039b8d34`, Gateway revision `775811576a46df3d946cde00bcd71e129c8dd086`. This measures local import of an exact artifact. |
+| 17:20:07–17:21:36 | Provisioning passed at 2,371 MiB and the service completed in 79.921 seconds, with a 166.4 MiB peak charged to the private parent. PostgreSQL, GoTrue, Kong and PostgREST all ran below `/user.slice/user-1000.slice/user@1000.service/item136protopi.slice`. The host refused callback ownership from a separate authenticated SSH connection. |
+| 17:21:36–17:22:34 | The guarded bootstrap applied only to the private synthetic database and seeded two tenants. The verified ledger was `20261212120000`, SHA-256 `a1c15df108a5e96fd361b5e1e8d2bc5262bb6477598f5f568f6e9632b44920d6`. |
+| 17:23:04–17:23:19 | Gateway A started. An actual wrong relay route produced a refusal and the journal matched the original pending receipt byte for byte. The corrected relay then reached the CDP ownership gate. The workstation launcher had moved Chromium into `app-org.chromium.Chromium-1707668.scope`. The gate refused the foreign scope before authenticated browser or callback smoke. No A, B or rollback observation was admitted. |
+| 17:23:44.976–17:24:01.739 | The exact original DEV Gateway restarted and became healthy. Its local `/health` returned HTTP 200 and its WebSocket sent `connect.challenge` on port 18789. The canonical config fingerprint, restart policy and state volume matched. All 19 unrelated container identities, start times and health, system service identities, and the shared Docker daemon's PID `908` and zero restarts matched. |
+
+The restoration watchdog was cancelled after the healthy readback. The
+replay left the original synthetic admission pending. The workstation's
+escaped disposable browser was stopped by its exact profile, executable,
+PID and CDP listener. On Protopi, the operator verified that the private
+engine, its slice and reserved TCP listeners had stopped, then cancelled
+the three leftover fixture timers. Docker 29.3 had created the private
+`engine-exec/libnetwork` directory with mode `0600`, blocking socket
+inspection. The operator enabled owner-only search on that retired runtime
+directory and quarantined the whole scope, keeping the synthetic database
+volume at `minion-item136-s1-protopi-quarantine-bngsio3h/scope` with
+`settles_pending: false`. The final read verified the volume was present and
+found no active fixture units or reserved listeners. This is a quiescent
+quarantine receipt, with full active inventory and a successful Protopi
+A→B→A still open.
+
+The [runbook](../../ops/dev-pair/README.md#private-protopi-replay) uses the
+direct Chromium binary with desktop session-bus access disabled for the
+disposable profile. The workstation test verified the actual CDP inode in
+the expected cgroup and listener disappearance on scoped stop. Engine startup
+precreates only the private network runtime directory with mode `0700` so
+normal inventory can read it on the affected Docker version.
+
 ## Gates
 
-Before a live Protopi replay, require the measured 2,112 MiB host reserve,
-inventory the incumbent and unrelated workloads, and prove the private
-engine/volume and both host-side reverse sockets before staging. The UID/GID
-helper installation is complete.
+Before a live Protopi replay, require 2,112 MiB available for the 1,600 MiB
+fixture budget and 512 MiB host reserve. Inventory the incumbent and unrelated
+workloads, then prove the private engine, fresh volume and both host-side
+reverse sockets before staging. The UID/GID helper installation is complete.
 This follow-up does not qualify hosted HTTPS/WSS, the exact-pair repository
 gates, item 127, S3 or any shared DEV activation.
