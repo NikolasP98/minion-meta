@@ -36,7 +36,7 @@ if [ "$self" = "$remote/gateway-fixture.sh" ]; then
       ;;
     expire-supabase|stop|fast-import)
       if [ "$bounded" = no ]; then
-        exec systemd-run --user --quiet --wait --collect "$slice_option" \
+        exec systemd-run --user --quiet --wait --pipe --collect "$slice_option" \
           --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
           --setenv="MINION_FIXTURE_TRANSITION=${MINION_FIXTURE_TRANSITION:-}" "$self" "$@"
       fi
