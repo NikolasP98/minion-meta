@@ -1,0 +1,76 @@
+{
+  "scope": "synthetic-only, no alias activation",
+  "observedAt": "2026-12-12T07:22:27Z",
+  "channel": "dev",
+  "owner": "item 136 scoped fixture",
+  "hub": {
+    "revision": "4c940acffc7a12b50e117d4a478b587dee076df8",
+    "sourceTree": "639e7d6e20adbfee17581aec8b390c826f82db8b",
+    "buildMode": "Vite dev server (Vite 8.1.3, Node 22.23.1)",
+    "bunLockSha256": "d30f88525f6976e23e3608b85ef54f70b000ddf655c9d0e90ca78d8b44691c00",
+    "fixtureHarnessChange": "scripts/qa/gateway.ts changed fixture port 18789 to 18891",
+    "fixtureHarnessFileSha256": "41411aa4ddf37f2d9df13af00af194bcf0fc9197d958d69e4198ec92d70e851b"
+  },
+  "gateway": {
+    "revision": "775811576a46df3d946cde00bcd71e129c8dd086",
+    "platform": "linux/arm64",
+    "imageId": "sha256:10c300461caa86085aa698f7ce5c29639e0def2caf9ccd59a473badf039b8d34",
+    "releaseDigest": "sha256:06c0282f76b6103625c493bccd767f2c0049602c2537ef40feaa3dd7a438ad20",
+    "source": "existing local image, pulled zero bytes",
+    "isolatedPort": 18891
+  },
+  "database": {
+    "target": "local",
+    "instance": "minion-hub-item136-qa",
+    "engine": "PostgreSQL 17",
+    "ledgerVersions": 151,
+    "latestVersion": "20261212120000",
+    "newlineDelimitedOrderedLedgerSha256": "a1c15df108a5e96fd361b5e1e8d2bc5262bb6477598f5f568f6e9632b44920d6",
+    "pendingVersions": 0,
+    "syntheticOrganizations": 11,
+    "syntheticAuthUsers": 26,
+    "authorizedGatewayAssignments": 39,
+    "provisionedSyntheticAgents": 25,
+    "expiresAt": "2026-12-12T09:13:27Z"
+  },
+  "checks": {
+    "gatewayFromBrowser": {
+      "route": "/en/home",
+      "title": "My Agent \u00b7 MINION",
+      "challenge": true,
+      "successfulMethods": [
+        "agents.list",
+        "channels.plugins.list",
+        "channels.status",
+        "chat.history",
+        "connect",
+        "cron.list",
+        "health",
+        "myAgent.feedToday",
+        "sessions.list",
+        "skills.status",
+        "system-presence"
+      ]
+    },
+    "gatewayToHub": {
+      "path": "/api/internal/channels/resolved",
+      "authenticatedHttp": 200,
+      "anonymousHttp": 401
+    },
+    "controlledArm64Boot": {
+      "httpHealthSeconds": 8,
+      "authenticatedHealthRpcSeconds": 15,
+      "cgroupPeakBytes": 649822208
+    },
+    "afterCandidateTeardown": {
+      "seedRepeat": {
+        "organizations": 11,
+        "authUsers": 26,
+        "appliedVersions": 151
+      },
+      "organizationsRlsEnabled": true,
+      "anonymousOrganizationsVisible": 0,
+      "incumbentStillHealthy": true
+    }
+  }
+}
