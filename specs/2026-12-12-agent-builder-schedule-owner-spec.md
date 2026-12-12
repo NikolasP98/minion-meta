@@ -2,7 +2,7 @@
 id: 2026-12-12-agent-builder-schedule-owner-spec
 title: Agent Builder schedules get a fail-closed store, then one owner
 stage: spec
-status: draft
+status: approved
 pass: 3
 created: 2026-12-12
 updated: 2026-12-12
@@ -11,7 +11,7 @@ tags: [infra, logic, data, test]
 type: infra
 proposal: 2026-12-09-gateway-plugin-changes-without-restart
 related: [2026-12-09-cordis-gateway-pilot-spec, 2026-12-10-cron-settings-in-place-spec]
-verdict: pending
+verdict: approved
 ---
 
 # Agent Builder schedules get a fail-closed store, then one owner
@@ -24,11 +24,13 @@ This is the next Cordis step for Agent Builder, revised after two independent re
 
 **TO-BE, slice 1 (no switch).** Registration and boot share one validator. A refused file is preserved and every schedule method fails visibly. Saves write a complete exclusive temp file, apply the mode, flush, rename and sync the containing directory. Uncertainty after rename fences the service for that boot. Readiness follows a successful read and interval arm. The scheduler invokes fetch at most once per saved claim and declines redirects. The HTTP transport can redispatch. Preflight runs from source in the candidate image.
 
-**R-1 (separate release gate).** Before the first hardened process touches state, a schedule-compatible digest floor is armed on every route that can start an older image, with pause and forward repair on a failed first cutover.
+**R-1 (separate release gate).** Before the first hardened process touches state, each enabled start route must enforce a schedule-compatible digest allowlist. A failed cutover pauses for forward repair when no verified safe fallback exists.
 
 **TO-BE, slice 2 (switch, requirements only).** One owner in the Cordis generation slot. The switch changes ownership only.
 
-**DELTA.** Slice 1 is one minion-ai PR to `DEV` that touches only the Agent Builder extension and test support. The [baseline receipt](171-agent-builder-schedule-owner/spec.md#exact-head-gates-slice-1-implementation-pr) records eight failing test IDs on the pinned `DEV`, including three distinct T-8 cases. Slice 2 gets its own plan after slice 1 runs. Message checking is slice 3.
+**DELTA.** Slice 1 is one minion-ai PR to `DEV` that touches only the Agent Builder extension and test support. The [baseline gate](171-agent-builder-schedule-owner/spec.md#exact-head-gates-slice-1-implementation-pr) requires eight failing test IDs on the pinned `DEV`. T-8 contributes three separate failing subcases and has two separate guards. Slice 2 gets its own plan after slice 1 runs. Message checking is slice 3.
+
+On item 130 the owner approved safe rollback as policy (D-7), one scheduler dispatch (D-9), and implementation after this spec merges. Release qualification and recovery below the floor require separate authorization. [Owner decisions](171-agent-builder-schedule-owner/spec.md#approved-on-item-130)
 
 ## Out of scope
 
@@ -36,4 +38,4 @@ No code, production access, rollout or merge in this PR. No change to the relay,
 
 ## Verification
 
-The [feature's DELTA](171-agent-builder-schedule-owner/spec.md#delta-and-verification) defines T-1 to T-14, the test-only fixture and the exact-head gates. Fixtures are temporary state directories, made-up flow ids and a loopback receiver. A human approves this spec before code and merges the implementation PR, because slice 1 changes how the schedule file is written. This draft claims no runtime result.
+The [feature's DELTA](171-agent-builder-schedule-owner/spec.md#delta-and-verification) defines T-1 to T-14, the test-only fixture and the exact-head gates. Fixtures are temporary state directories, made-up flow ids and a loopback receiver. The implementation and release receipts remain pending. The owner merges the data-tagged implementation PR.

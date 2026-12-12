@@ -33,7 +33,7 @@ Harden Agent Builder's schedule store on the path that runs today, with no switc
 | II. AS-IS, TO-BE, DELTA with evidence | AS-IS pinned to `775811576a4`. The DELTA lists the failing baseline cases, guards and implementation-only tests |
 | III. Slice-scoped delivery | Slice 1 is one minion-ai PR to `DEV`. R-1 is a separate release task; slice 2 is a later PR with its own plan |
 | IV. Required build steps | No UI, route or Hub string. The new texts are gateway RPC messages like `flows-data-runtime.ts:51-53`. RBAC unchanged |
-| V. Security and data gates | Tagged `data`. Owner approval before code, owner merge, preflight and the R-1 receipt before rollout |
+| V. Security and data gates | Tagged `data`. Item 130 approves starting after spec merge. The implementation PR requires owner merge. Rollout requires the preflight and separate R-1 receipt |
 
 No violations.
 
@@ -113,8 +113,10 @@ start(ctx):
   obtain a provisional interval handle and log startup
   setup throws → clear the provisional handle if acquired; rethrow
   publish { map, path, phase: serving, interval: handle, context: ctx, fence: none } together
-stop():
-  clear the interval; phase = fence ? unavailable : starting
+stop(ctx):
+  if context != ctx or interval is absent: return
+  clear the interval and drop its handle
+  phase = fence ? unavailable : starting
 ```
 
 No data model change, so no `data-model.md`. The [spec's DELTA](spec.md#delta-and-verification) is the verification, so there is no separate quickstart.

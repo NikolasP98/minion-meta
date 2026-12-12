@@ -12,9 +12,9 @@
 
 ## Requirement completeness
 
-- [x] The remaining owner decisions are the first-cutover policy (D-7) and the scheduler dispatch contract (D-9). Slice 2 choices belong to its own approval.
+- [x] The [item 130 selections](../spec.md#approved-on-item-130) approve the first-cutover policy (D-7), the scheduler dispatch contract (D-9) and starting slice 1 after spec merge. Slice 2 choices belong to its own approval.
 - [x] S1-FR-01 to S1-FR-09 and R-1 each map to at least one test or release receipt (T-1 to T-14; R-1 rehearsal).
-- [x] The register truth table distinguishes omitted required keys from present invalid values, including explicit `null` on required fields.
+- [x] The register truth table distinguishes missing keys, including non-record containers, from present invalid field values such as `unit: null`.
 - [x] The writer's outcomes, descriptor handling, mode, durability scope and platform behaviour are stated.
 - [x] Readiness and the uncertain fence say when they are published, held and cleared.
 - [x] Success criteria SC-1 to SC-6 are measurable (identity, type, mode and bytes; dispatch counts; error codes; fresh-read contents; exit status).
