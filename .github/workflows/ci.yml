@@ -49,6 +49,11 @@ jobs:
       - name: Test
         run: pnpm run test-all
 
+      - name: Test the DEV pair fixture
+        env:
+          PYTHONDONTWRITEBYTECODE: 1
+        run: python3 ops/dev-pair/test_preflight.py -v
+
       - name: Spec index gate self-test
         run: pnpm run test:scripts
 

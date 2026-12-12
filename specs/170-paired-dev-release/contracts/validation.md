@@ -43,6 +43,18 @@ This proof covers local compare-and-swap, exact fixture digest/generation bindin
 atomic state replacement. Live freshness additionally requires a trusted staged-record
 issuer and the base, complementary artifact and complete input comparisons above.
 
+## S1 acceptance
+
+Run `python3 ops/dev-pair/test_preflight.py -v` with Python 3.11+ and Git on Linux.
+The [S1 CLI](../../../ops/dev-pair/README.md) integrates explicit committed bases
+and revisions into private bare repositories. It stages both artifact digests,
+the slot, synthetic target identities and the observed SQL ledger. It rejects
+dirty worktrees, merge conflicts, stale and corrupt records, incomplete observations
+and data/schema identity changes. Both endpoint probes use the exact artifacts.
+The [S1 trial](../s1-verification.md) records the exercised runtime and the timed
+arm64 build failure. The operator controls the two private slots. The S1 journal
+consumes operator observations and cannot authorize shared destination writes.
+
 ## Canonical admission
 
 All gates apply to the exact pair of integrated commits and deployed artifacts. Record

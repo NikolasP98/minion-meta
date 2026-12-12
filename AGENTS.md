@@ -62,7 +62,8 @@ Use these when the user asks about prior-session context, durable memory, projec
 ### Paired Protopi DEV
 
 For item 136, use the [paired DEV quickstart](specs/170-paired-dev-release/quickstart.md)
-to run the synthetic pair prototype from an isolated worktree. The
+to find the [S1 worktree CLI](ops/dev-pair/README.md) and its isolated synthetic
+Protopi replay. The
 [validation contract](specs/170-paired-dev-release/contracts/validation.md) defines staging,
 proof, activation and rollback for the proposed CLI. For current Hub experiments, default
 to the repo's scoped synthetic QA stack.

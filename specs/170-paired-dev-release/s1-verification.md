@@ -1,0 +1,127 @@
+# S1 Protopi fixture qualification
+
+S1 uses the [worktree entry point](../../ops/dev-pair/README.md) from Spec 170
+at merged meta commit `0348a007aa8475c18dcb6b457de72b6707b966d5`. This trial covers
+the private two-slot fixture. The PR targets `minion-meta:dev` and adds no writer
+to the incumbent, CI deploy path, or Vercel.
+
+## Exact inputs
+
+| Role | Base, requested and integrated | Git tree | Executed artifact |
+| --- | --- | --- | --- |
+| Gateway | `775811576a46df3d946cde00bcd71e129c8dd086` | `748e1603ee9b5637bff2fe75b98f393e9fde5546` | Cached Protopi OCI image `sha256:10c300461caa86085aa698f7ce5c29639e0def2caf9ccd59a473badf039b8d34`, verified embedded config and revision label. |
+| Hub | `4c940acffc7a12b50e117d4a478b587dee076df8` | `639e7d6e20adbfee17581aec8b390c826f82db8b` | Adapter-node output from `DESKTOP=1 bun --env-file=.env.s1 run build`, Node 22.23.1 and Bun 1.3.4. Packaged `build/` archive SHA-256 `7ca7d633dd4372e6885cdfa1a76a2bee6dab1c413a242053bfa1985755755311` (32,290,899 bytes). |
+
+The source preflight ID was
+`2c70fc1c8e10b21a37ff6550ce98555c92c18b6d8d55280aefb518b4c65d784d`.
+These inputs are a no-change control. The Git tests separately exercise a
+changed committed worktree, a dirty tree and a merge conflict. The workspace
+preflight and artifact stage perform no changes to either repository.
+
+The Hub build passed its bundled client boundary and canary checks. An initial
+empty-environment build failed because two pinned static public PostHog keys
+were absent. The successful run supplied the Hub's synthetic QA environment
+in an unshared network namespace. The Vercel adapter was outside this trial.
+
+The focused exact-source checks ran in offline namespaces. Gateway Vitest
+passed 25 channel hydration and channel health monitor tests. Hub Vitest passed
+44 tests for the DEV backend guard, identity authority and password login.
+These checks cover the scoped fixture trial. The full exact-pair repository
+checks remain part of canonical admission.
+
+## Build and transfer
+
+UTC on 2026-12-12. Each build start was taken immediately before invoking the
+build entry point. Transfer timing covers `scp` of the same archive on the same
+tunnel direction and does not include archive creation or hash verification.
+
+| Phase | Start | End | Seconds | Result |
+| --- | --- | --- | ---: | --- |
+| Gateway arm64 clean output, populated dependencies | 07:50:58.426831 | 07:51:48.874056 | 50.447 | V8 heap exhausted in tsdown group A. |
+| Gateway arm64 repeat in same workspace | 07:51:48.883299 | 07:52:35.297146 | 46.414 | Same failure before a complete artifact. |
+| Hub adapter-node build and client gates | 07:59:30.229121 | 08:02:02.666541 | 152.437 | Passed, synthetic environment. |
+| Protopi OCI export and zstd compression | 07:54:49.758841 | 07:56:16.774361 | 87.016 | 1,918,926,337-byte archive. |
+| First OCI transfer | 07:56:20.709103 | 08:01:10.656162 | 289.947 | Archive verified. |
+| Repeat OCI transfer | 08:01:14.746633 | 08:04:24.545654 | 189.799 | Same bytes and SHA-256. |
+| B fixture admission with operator smoke | 08:04:49.755526 | 08:05:53.522252 | 63.767 | Browser and callback observed, journal at 2. |
+| Restore and recheck A | 08:05:53.638482 | 08:06:29.509541 | 35.871 | Browser and callback observed, journal at 3. |
+
+The native trial used a prepopulated dependency tree, arm64 Node 22.22.2, pnpm
+10.29.3, one CPU, a 768 MiB Node heap, and a 1,180 MiB cgroup limit with no
+additional swap. The cgroup peaked at 1,237,319,680 bytes. The 1.087× ratio is
+time-to-failure only. Successful build throughput and a 100× speedup remain
+unmeasured. A dependency-empty cold build, healthy output-cache reuse, the
+source/dependency/migration change matrix, and the native candidate rerun need
+an isolated arm64 builder with a larger measured memory budget.
+
+The trial's cached image can be instantiated without publishing it. Archive
+transfer and artifact verification measure exact reuse. Both copies matched
+`0738c5e5073d1c034245f12e2ed5f5c275dfb7471759440e99250e4d54aaad87`, and the
+archive's embedded arm64 OCI config recomputed the image ID. The repeat transfer
+was 1.528× as fast by duration (6.62 vs. 10.11 MB/s, decimal), with no cache flush
+or throughput attribution. B admission and A recovery include operator time
+after readiness and use the already built local artifacts. The registry
+pipeline and Vercel remain separate measurements.
+
+The Protopi build used `docker run --network=none --cpus=1 --memory=1180m
+--memory-swap=1180m` with the exact cached image and read-only mounts for a
+`git archive` from the pinned Gateway revision and the pnpm 10.29.3 npm tarball.
+Inside the container the workspace started with no `dist`. It linked the image's
+populated `/app/node_modules`, unpacked pnpm in a temporary directory, set
+`NODE_OPTIONS=--max-old-space-size=768` and ran `timeout 360 pnpm build` twice in
+the same workspace. Artifact transfer used `docker image save` piped into
+`zstd -T1` on Protopi and two workstation `scp` reads of the same archive.
+
+## Synthetic runtime and rollback
+
+The [sanitized receipt](evidence/s1-protopi.json) binds both staged artifact
+hashes and source inputs to the private runtime observations. A and B reused
+the same Hub and arm64 binaries with separate Gateway containers, independent
+synthetic principals and disjoint org/token/Telegram records. Both callbacks
+returned one exact expected projection. Anonymous and mismatched Gateway
+identities returned 401. The Gateway boot log also reported the expected
+single hydration account for B and for the restored A.
+
+The workstation browser used Hub password authentication over an SSH loopback
+fixture and loaded the regular `/en/home` route. It observed each slot's challenge,
+protocol 3 connection, Gateway version `2026.8.7+7758115` and successful `health`,
+`agents.list` and `sessions.list` RPCs. Each user could select their own org (200)
+and was refused the other org (403) and its Gateway token (404). The synthetic
+personal agent is absent from the Gateway container and the incidental
+`skills.status` RPC returned an error. Hosted HTTPS/WSS is outside this proof.
+
+The journal refused a mismatched slot and preserved pending state. Its local
+generation advanced from 0 to 1 for A, 2 for B and 3 for restored A after the
+operator applied and observed each slot. The fixture's one-Gateway-at-a-time
+rehearsal kept shared DEV running throughout. Local recovery tested the previous
+artifact pair with the same data and ledger identity. External route changes,
+concurrent open socket fencing and crash recovery after distributed writes
+remain S3 work.
+
+The dedicated project `minion-hub-item136-s1` ran Auth/SQL on Protopi loopback
+55421/55422 and LibSQL inside the Hub worktree. The pinned QA bootstrap restored
+its baseline, applied 64 newer PostgreSQL migrations and seeded its fixture
+matrix. Repeat PostgreSQL migration applied zero; the 151-version ordered
+ledger digest stayed identical at `20261212120000`. The named effects checked
+were both Gateway and owner columns on `channels` and enabled RLS on
+`channels` and `organization_members`. Repeating seed kept the same two
+principal-to-Gateway assignments, and both rows remained after rollback.
+The two historical migration-version collisions and legacy LibSQL missing-table
+warnings remain visible. Item 127 needs to supply the authoritative
+schema-effect and repair-marker contract for S2. The trial applied no schema
+rollback.
+
+Protopi had 1,864 MiB available and no free swap at baseline. During the A
+fixture, the Gateway used about 315 MiB, the new PostgreSQL and Auth containers
+used about 100 and 19 MiB, and 1,374 MiB remained available. Before and after
+inspection found the same 24 running incumbent/unrelated containers and
+images. Shared DEV Gateway `ca5a20ae0773` stayed healthy with the same image and
+start time `2026-12-12T07:03:32.850309823Z`. The trial's Gateway, Supabase, Hub,
+and tunnels were stopped, and Supabase kept only its disposable synthetic
+volume backup.
+
+S1 keeps the hosted runtime, successful full arm64 matrix and complete
+exact-pair repository gates open. S2 is gated on item 127, including the
+separate reviewed reader, schema incompatibility and safe fallback proofs.
+S3 requires disposable proof of single writer, generation fences, recovery
+and rollback, followed by approval for any shared DEV or Vercel activation.
