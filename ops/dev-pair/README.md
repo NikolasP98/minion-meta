@@ -73,19 +73,21 @@ results separately and pass canonical admission before shared use.
 1. Reserve a private `~/.local/state/minion-item136-s1` host directory with
    mode-0700 `a` and `b` subdirectories. Install the reviewed `relay.mjs` and
    `gateway-fixture.sh` there, and generate one mode-0600 synthetic `token` per
-   slot. Start the Hub-pinned Supabase CLI in the dedicated workdir with project
+   slot. Prepare a fresh pinned Supabase config in the dedicated workdir with project
    ID `minion-hub-item136-s1`, network `item136-s1-qa` and Auth API / SQL binds
-   `127.0.0.1:55421` and `127.0.0.1:55422`. Check headroom first and use only
-   the four Auth, database, PostgREST and Kong services. Apply per-service caps
-   with `gateway-fixture.sh budget-supabase`. Verify `gateway-fixture.sh
-   target-peers`. Register the host-owned expiry before opening the tunnels.
+   `127.0.0.1:55421` and `127.0.0.1:55422`. The managed provisioner requires
+   2,112 MiB available before service creation (1,600 MiB for the pair plus
+   512 MiB reserve) and an empty fixture container and volume inventory. It
+   installs host-owned expiry first, then starts only Auth, PostgreSQL,
+   PostgREST and Kong in a time-bounded systemd job. It applies the per-service
+   caps and checks the project ports. An interrupted or failed provision
+   triggers project-scoped stop. Retained synthetic volume backups stay intact.
 
    ```bash
-   systemd-run --user --unit item136-s1-supabase-expire --on-active=90m \
-     "$HOME/.local/state/minion-item136-s1/gateway-fixture.sh" expire-supabase "$SUPABASE_CLI"
+   "$HOME/.local/state/minion-item136-s1/gateway-fixture.sh" provision-supabase "$SUPABASE_CLI"
    ```
 
-2. Create mode-0700 bridge, `bridge/live` and `bridge/legacy` directories on
+2. Create mode-0700 bridge, `bridge/live`, `bridge/control` and `bridge/legacy` directories on
    the workstation. Start the named SSH client with strict host key checking
    and `ExitOnForwardFailure=yes`. Forward `-L
    "$bridge/api.sock:127.0.0.1:55421"` and `-L
@@ -118,7 +120,9 @@ results separately and pass canonical admission before shared use.
    host labels and binds, actual GoTrue probe user and signed issuer, SQL
    cluster/database, and the resolved private LibSQL file and marker. It derives
    the scoped application environment after verification. Keep the target JSON,
-   tokens and app credentials out of archives and evidence.
+   tokens and app credentials out of archives and evidence. Bootstrap and
+   migrate require the pinned script's stock disposable SQL connection. A
+   different guarded password is refused before either script launches.
 4. Use `hub-fixture.sh bootstrap HUB_TREE BRIDGE_DIR NODE_ROOT` on the
    disposable Hub source and repeat the same command with `seed-pair`.
    Save the JSON seed line as the seed receipt. Use `hub-fixture.sh probe`
@@ -133,16 +137,15 @@ results separately and pass canonical admission before shared use.
    GATEWAY_REVISION` on Protopi. The launcher requires a cross-slot lease, four
    bounded project containers, at most 1600 MiB and 2 CPUs aggregate, 512 MiB
    headroom beyond the 768 MiB Gateway cap, and an independent 20-minute expiry.
-6. Use the named Browser Harness to run `verify-slot.sh BRIDGE SEED SLOT
-   OPERATION`. Run `callback-smoke.mjs` inside the slot with `docker exec -i
-   item136-s1-gateway-a node --input-type=module - a ORG_ID OPERATION` and the
-   script on stdin. Run `runtime-readback.py BRIDGE OPERATION SLOT` to measure
-   the active Hub digest and process, actual Gateway container and OCI config,
-   and live Auth/SQL/legacy and ledger identities independently of the candidate.
-   Save these three sanitized outputs. Run `observe-fixture.py PENDING STAGED
-   SEED BROWSER CALLBACK RUNTIME >observation.json` and `reconcile --observation
-   observation.json`. An old, wrong or unknown result leaves the pending lease
-   intact. After A, re-preflight at the new generation, then stage and verify B.
+6. Configure the named Browser Harness and run `observe-fixture.py PENDING STAGED
+   SEED BRIDGE >observation.json`, followed by `reconcile --observation
+   observation.json`. The observer brackets both browser and Gateway callback
+   smoke with independently measured launch IDs, exact running artifacts,
+   and verified launch and live data tuples. The Hub candidate shares fixture
+   loopback but runs with its own PID and mount boundaries, without the
+   supervisor's control socket. An old, wrong, restarted, or unknown result
+   leaves pending state intact. After A, re-preflight at the new generation,
+   then stage and verify B.
    Use `begin-rollback --generation N` and verify the prior slot with fresh
    readback. These are private operator observations, with no shared writers.
 7. Use `gateway-fixture.sh stop a` or `stop b` on Protopi to stop only the scoped
@@ -152,8 +155,8 @@ results separately and pass canonical admission before shared use.
    apply only, run `reconcile-empty --bridge BRIDGE`; it actively verifies an
    empty host inventory, sockets, loopback ports and the registered SSH process
    before clearing pending state at generation zero. Later failed operations
-   require fresh proof that the incumbent still serves. Unknown results stay
-   pending across CLI restarts.
+   require fresh proof that the incumbent still serves. TCP absence requires a
+   confirmed connection refusal. Unknown results stay pending across CLI restarts.
 
 The slots share one synthetic database and preserve its rows in rollback.
 A different data or ledger identity is refused before transition. Migration

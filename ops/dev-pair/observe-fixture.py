@@ -4,6 +4,12 @@
 import argparse
 import json
 from pathlib import Path
+import re
+import subprocess
+import time
+import uuid
+
+HERE = Path(__file__).resolve().parent
 
 
 def read(path):
@@ -12,20 +18,37 @@ def read(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("pending", "staged", "seed", "browser", "callback", "runtime"):
+    for name in ("pending", "staged", "seed", "bridge"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
     pending = read(args.pending)["pending"]
     candidate = read(args.staged)
     seed = read(args.seed)
-    browser_api, browser_ws = map(json.loads, args.browser.read_text().splitlines())
-    callback = read(args.callback)
-    runtime = read(args.runtime)
     slot = candidate["slot"]
     fixture, = (item for item in seed["fixtures"] if item["slot"] == slot)
 
     if candidate["id"] not in (pending["to"], pending["from"]):
         raise SystemExit("candidate is outside the pending operation")
+    operation = pending["id"]
+    if slot not in ("a", "b") or not re.fullmatch(r"[0-9a-f]{64}", operation):
+        raise SystemExit("invalid fixture operation or slot")
+    org = str(uuid.UUID(fixture["org"]))
+    readback = [str(HERE / "runtime-readback.py"), str(args.bridge), operation, slot]
+    before = json.loads(subprocess.check_output(readback, text=True, timeout=45))
+    started = time.time_ns()
+    browser = subprocess.check_output(
+        [str(HERE / "verify-slot.sh"), str(args.bridge), str(args.seed), slot, operation],
+        text=True, timeout=120,
+    )
+    browser_api, browser_ws = map(json.loads, browser.splitlines())
+    callback = json.loads(subprocess.check_output(
+        ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "nikolas@protopi",
+         "docker", "exec", "-i", f"item136-s1-gateway-{slot}", "node", "--input-type=module",
+         "-", slot, org, operation],
+        input=(HERE / "callback-smoke.mjs").read_text(), text=True, timeout=30,
+    ))
+    finished = time.time_ns()
+    after = json.loads(subprocess.check_output(readback, text=True, timeout=45))
     if browser_api != {"operation": pending["id"], "slot": slot, "signin": 200, "ownOrg": 200,
                        "otherOrg": 403, "otherGatewayToken": 404}:
         raise SystemExit("fixture user and tenant checks did not pass")
@@ -44,16 +67,22 @@ def main():
         "projections": [{"accountId": fixture["account"], "orgId": fixture["org"], "type": "telegram"}],
     }:
         raise SystemExit("callback did not verify the expected isolated projection")
-    if runtime.get("operation") != pending["id"] or runtime.get("slot") != slot:
-        raise SystemExit("runtime readback did not verify the expected operation and slot")
+    if (before.get("operation") != operation or before.get("slot") != slot
+            or {k: v for k, v in before.items() if k != "observed_at_ns"} !=
+            {k: v for k, v in after.items() if k != "observed_at_ns"}):
+        raise SystemExit("fixture launch or data changed during smoke")
 
     print(json.dumps({
         "operation": pending["id"], "candidate": candidate["id"], "slot": slot,
         "scope": "synthetic-loopback",
-        "runtime": runtime,
+        "runtime": {"before": before, "after": after,
+                    "smoke_started_ns": started, "smoke_finished_ns": finished},
         "checks": dict.fromkeys(("browser_rpc", "callback_allow", "callback_deny"), True),
     }, sort_keys=True))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+        raise SystemExit(f"fixture smoke refused: {error}") from None

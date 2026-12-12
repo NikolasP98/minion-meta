@@ -23,3 +23,22 @@ usable within the recorded scope. Hosted HTTPS/WSS, complete arm64 and
 exact-pair qualification, FACES denials, item 127 and its trusted reader,
 authoritative schema effects, S3 ownership and distributed fences remain
 separate from local journal admission.
+
+## Re-review corrections
+
+The re-review assessed `41ef07cf6e8dd216fc91db83a3649db90ea7fdc6`.
+
+| Finding | Correction and proof |
+| --- | --- |
+| Protected supervisor and stable smoke bracket | The candidate runs in a nested PID and mount namespace with fixture loopback access. A real local nested sandbox drill attempted to read and unlink the supervisor socket and checked that its original inode stayed bound. The trusted observer now reads launch identity, exact runtime artifacts and verified launch/live data before and after both probes. The journal rejects either launch or data changing in that interval. A disposable process replacement test preserved pending state. |
+| Uncertain TCP absence | Empty readback treats only connection refusal as absence. Tests inject timeout and would-block results into the CLI readback and verify pending state is unchanged. |
+| Guarded bootstrap connection | The pinned Hub bootstrap defaults to the stock loopback SQL connection. The launcher compares the guarded connection to that exact URL before launching bootstrap or migrate. Tests cover stock acceptance and alternate-password refusal. The exact pinned script connected to disposable local PostgreSQL and created its three expected fixture roles. That credential drill stopped at the missing vector extension on the plain PostgreSQL image. |
+| Managed Supabase startup | The project requires an empty disposable inventory and measured headroom. Host-owned expiry precedes service creation. A time-bounded systemd job owns caps and cleanup, with a post-stop fallback for interrupted provisioning. A local signal test used disposable service stubs and proved expiry registration precedes startup and an interrupted startup triggers only the scoped project stop. A separate real local systemd timeout invoked its post-stop helper with `SERVICE_RESULT=timeout`. |
+
+The revised live replay stopped at the host check. Protopi samples were
+1,841–1,844 MiB available, with zero free swap, below the 2,112 MiB
+provisioning requirement. The historical synthetic database backup also
+remains in the original fixture scope. A fresh scope needs adequate host
+headroom and an empty volume inventory. This follow-up made no Protopi
+writes. The [native ARM64 receipt](evidence/native-arm64-s1.json)
+records the separate full-compile and historical OCI transfer measurements.

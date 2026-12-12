@@ -156,6 +156,32 @@ class TargetBoundaryTest(unittest.TestCase):
                 (output / "node_modules/module/main.js").write_bytes(b"changed")
                 self.assertNotEqual(hub_fixture.fingerprint(output), before)
 
+    def test_bootstrap_uses_only_the_guarded_stock_connection(self):
+        @contextmanager
+        def fake_managed(*_):
+            yield object()
+
+        # The pinned Hub bootstrap defaults to this exact disposable URI when no URI argument is supplied.
+        with patch.object(hub_fixture, "managed", fake_managed), patch.object(hub_fixture, "wait_relays"), \
+                patch.object(hub_fixture, "verify") as verify, patch.object(hub_fixture.subprocess, "run") as run:
+            verify.return_value = ({"SUPABASE_DB_URL": "postgresql://postgres:other@127.0.0.1:54422/postgres"}, {})
+            for mode in ("bootstrap", "migrate"):
+                with self.assertRaisesRegex(ValueError, "bootstrap stock SQL"):
+                    hub_fixture.inside(mode)
+            run.assert_not_called()
+            verify.return_value = ({"SUPABASE_DB_URL": hub_fixture.STOCK_SQL}, {})
+            hub_fixture.inside("bootstrap")
+            bootstrap = run.call_args_list[0]
+            self.assertEqual(bootstrap.args[0], ["bun", "--no-env-file", "scripts/qa/db-bootstrap.ts"])
+            self.assertEqual(bootstrap.kwargs["env"]["SUPABASE_DB_URL"], hub_fixture.STOCK_SQL)
+
+    def test_candidate_command_has_no_supervisor_mount_or_parent_process_namespace(self):
+        command = hub_fixture.candidate_command(Path("/runtime"))
+        self.assertIn("--unshare-pid", command)
+        self.assertIn("--unshare-user", command)
+        for private in ("/control", "/bridge", "/live", "/fixture-archive"):
+            self.assertNotIn(private, command)
+
     def test_running_hub_proof_measures_its_launched_archive(self):
         runtime = self.root / "runtime"
         runtime.mkdir()
@@ -177,9 +203,11 @@ class TargetBoundaryTest(unittest.TestCase):
             def interrupt(*_):
                 raise KeyboardInterrupt
             signal.signal(signal.SIGTERM, interrupt)
-            with patch.object(hub_fixture, "verify", return_value=({}, {"data": {}, "schema": {}})):
+            targets = {"data": {}, "schema": {}}
+            with patch.object(hub_fixture, "verify", return_value=({}, targets)), patch.object(
+                    hub_fixture, "candidate_command", return_value=["node", str(runtime / "build/index.js")]):
                 try:
-                    hub_fixture.serve(os.environ.copy(), runtime, archive, live, port)
+                    hub_fixture.serve(os.environ.copy(), targets, runtime, archive, live, port)
                 except KeyboardInterrupt:
                     pass
 
@@ -201,6 +229,8 @@ class TargetBoundaryTest(unittest.TestCase):
                 with control.makefile("rb") as stream:
                     evidence = json.loads(stream.readline())
             self.assertEqual(evidence["operation"], operation)
+            self.assertRegex(evidence["hub"]["launch_id"], "^[0-9a-f]{64}$")
+            self.assertEqual(evidence["launch_targets"], {"data": {}, "schema": {}})
             self.assertEqual(evidence["hub"]["archive_sha256"], hashlib.sha256(b"running artifact").hexdigest())
             self.assertNotEqual(evidence["hub"]["archive_sha256"], hashlib.sha256(b"staged candidate").hexdigest())
             self.assertEqual(evidence["hub"]["tree_sha256"], hub_fixture.fingerprint(runtime))
@@ -254,6 +284,49 @@ case "$1" in
     esac ;;
 esac
 ''')
+
+    def test_interrupted_provision_registers_expiry_and_stops_only_project(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            work = home / ".local/state/minion-item136-s1"
+            (work / "supabase").mkdir(parents=True, mode=0o700)
+            work.chmod(0o700)
+            (work / "supabase/config.toml").write_text('project_id = "minion-hub-item136-s1"\n')
+            binary = home / "bin"
+            binary.mkdir()
+            fixture = hub_fixture.HERE / "gateway-fixture.sh"
+            scripts = {
+                "awk": 'printf "2300\\n"',
+                "docker": '[ "$1" = ps ] || [ "$1 $2" = "volume ls" ]',
+                "systemctl": 'grep -q "^expiry$" "$HOME/events"',
+                "systemd-run": f'''
+for arg do
+  if [ "$arg" = --on-active=90m ]; then printf 'expiry\\n' >>"$HOME/events"; exit 0; fi
+done
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = '{fixture}' ]; then export INVOCATION_ID=fixture-test; exec "$@"; fi
+  shift
+done
+exit 1
+''',
+                "supabase": '''
+case "$1" in
+  start) printf 'start\\n' >>"$HOME/events"; kill -TERM "$PPID"; exit 143 ;;
+  stop) test "$*" = "stop --workdir $HOME/.local/state/minion-item136-s1 --network-id item136-s1-qa"
+        printf 'scoped-stop\\n' >>"$HOME/events" ;;
+  *) exit 1 ;;
+esac
+''',
+            }
+            for name, body in scripts.items():
+                command = binary / name
+                command.write_text(f"#!/bin/sh\nset -eu\n{body}\n")
+                command.chmod(0o700)
+            result = subprocess.run([str(fixture), "provision-supabase", str(binary / "supabase")],
+                                    env={**os.environ, "HOME": str(home), "PATH": f"{binary}:{os.environ['PATH']}"},
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((home / "events").read_text().splitlines(), ["expiry", "start", "scoped-stop"])
 
 
 if __name__ == "__main__":

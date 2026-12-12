@@ -9,7 +9,68 @@ scoped_gateway() {
 }
 
 project=minion-hub-item136-s1
+project_timer=item136-s1-supabase-expire
+self=$(realpath "$0")
+project_cli() {
+  cli=$(realpath "$1")
+  test -x "$cli"
+  test -f "$work/supabase/config.toml"
+  grep -Fxq 'project_id = "minion-hub-item136-s1"' "$work/supabase/config.toml"
+  test ! -e "$work/supabase/.temp/project-ref"
+}
+
+require_provision_capacity() {
+  # Budget the whole pair and preserve the reserve before any project service starts.
+  available=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)
+  printf 'fixture provisioning preflight: available=%s MiB, required=2112 MiB\n' "$available"
+  test "$available" -ge 2112
+  test -z "$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')"
+  test -z "$(docker volume ls --filter "label=com.supabase.cli.project=$project" --format '{{.Name}}')"
+}
+
 case "${1:-}" in
+  provision-supabase)
+    test "$#" -eq 2
+    project_cli "$2"
+    require_provision_capacity
+    case "$self$cli" in *[!a-zA-Z0-9._/-]*) exit 2 ;; esac
+    systemd-run --user --quiet --unit "$project_timer" --on-active=90m \
+      "$self" expire-supabase "$cli"
+    systemd-run --user --wait --collect --unit item136-s1-supabase-provision \
+      --property=Type=exec --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
+      --property="ExecStopPost=$self provision-post $cli" "$self" provision-worker "$cli"
+    exit
+    ;;
+  provision-worker|provision-post)
+    test "$#" -eq 2
+    project_cli "$2"
+    if [ "$1" = provision-post ]; then
+      if [ "${SERVICE_RESULT:-unknown}" != success ]; then "$self" expire-supabase "$cli"; fi
+      exit
+    fi
+    exec 9>"$work/provision.lock"
+    flock -n 9
+    test -n "${INVOCATION_ID:-}"
+    systemctl --user is-active --quiet "$project_timer.timer"
+    require_provision_capacity
+    cleanup_failed_provision() {
+      code=$?
+      trap - EXIT
+      if [ "$code" -ne 0 ]; then
+        "$self" expire-supabase "$cli" || printf '%s\n' 'fixture cleanup will retry via systemd' >&2
+      fi
+      exit "$code"
+    }
+    trap cleanup_failed_provision EXIT
+    trap 'exit 130' HUP INT TERM
+    "$cli" start --workdir "$work" --network-id item136-s1-qa \
+      -x studio,inbucket,storage,imgproxy,meta,realtime,edge-runtime,functions,analytics,vector
+    "$self" target-peers >/dev/null
+    services=$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')
+    test "$(printf '%s\n' "$services" | wc -l)" -eq 4
+    "$self" budget-supabase
+    exit
+    ;;
   target-peers)
     for entry in 'kong 8000 55421' 'db 5432 55422'; do
       set -- $entry
@@ -46,10 +107,7 @@ case "${1:-}" in
       done
     else
       test "$#" -eq 2
-      cli=$(realpath "$2")
-      test -x "$cli"
-      test -f "$work/supabase/config.toml"
-      grep -Fxq 'project_id = "minion-hub-item136-s1"' "$work/supabase/config.toml"
+      project_cli "$2"
       "$cli" stop --workdir "$work" --network-id item136-s1-qa
       test -z "$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')"
     fi
@@ -72,12 +130,11 @@ case "${1:-}" in
     else
       test "$(docker inspect -f '{{.State.Running}} {{.HostConfig.NetworkMode}}' "$container")" = 'true none'
       test "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/bridge"}}{{.Source}}{{end}}{{end}}' "$container")" = "$work/$2"
-      running=$(docker inspect -f '{{.Id}} {{.Image}}' "$container")
-      image_id=${running#* }
-      set -- "${running% *}" "$image_id" "$(docker image inspect -f '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$image_id")"
-      platform=${3% *}
-      revision=${3#* }
-      printf '{"container_id":"%s","image_id":"%s","platform":"%s","revision":"%s"}\n' "$1" "$2" "$platform" "$revision"
+      running=$(docker inspect -f '{{.Id}} {{.Image}} {{.State.StartedAt}} {{.RestartCount}}' "$container")
+      set -- $running
+      identity=$(docker image inspect -f '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$2")
+      printf '{"container_id":"%s","image_id":"%s","started_at":"%s","restart_count":%s,"platform":"%s","revision":"%s"}\n' \
+        "$1" "$2" "$3" "$4" "${identity% *}" "${identity#* }"
     fi
     exit
     ;;

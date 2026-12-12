@@ -2,6 +2,7 @@
 """Read independent runtime identities and scoped cleanup evidence from the operator host."""
 
 import argparse
+import errno
 import json
 import os
 from pathlib import Path
@@ -31,9 +32,13 @@ def working_bridge(path):
 
 def live(bridge, operation, slot):
     before = json.loads(host("proof", slot))
+    endpoint = bridge / "control/hub-identity.sock"
+    info = endpoint.lstat()
+    if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise ValueError("expected protected Hub supervisor endpoint")
     with socket.socket(socket.AF_UNIX) as control:
         control.settimeout(25)
-        control.connect(str(bridge / "live/hub-identity.sock"))
+        control.connect(str(endpoint))
         control.sendall(operation.encode() + b"\n")
         hub = json.loads(control.makefile("rb").readline(8192))
     if hub.get("operation") != operation or json.loads(host("proof", slot)) != before:
@@ -43,13 +48,16 @@ def live(bridge, operation, slot):
 
 def empty(bridge, operation):
     remote = host("inventory").splitlines()
-    endpoints = sorted(path.name for folder in (bridge, bridge / "live")
+    endpoints = sorted(path.name for folder in (bridge, bridge / "live", bridge / "control")
                        for path in folder.glob("*.sock"))
     for port in (5199, 54421, 18891, 18892):
         with socket.socket() as probe:
             probe.settimeout(0.2)
-            if probe.connect_ex(("127.0.0.1", port)) == 0:
+            result = probe.connect_ex(("127.0.0.1", port))
+            if result == 0:
                 endpoints.append(f"tcp:{port}")
+            elif result != errno.ECONNREFUSED:
+                raise ValueError(f"fixture TCP {port} absence uncertain ({errno.errorcode.get(result, result)})")
     tunnel_file = bridge / "tunnel.json"
     tunnel_stat = tunnel_file.lstat()
     if not stat.S_ISREG(tunnel_stat.st_mode) or tunnel_stat.st_uid != os.getuid() or tunnel_stat.st_mode & 0o077:

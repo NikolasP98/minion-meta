@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import secrets
 import signal
 import socket
 import socketserver
@@ -21,7 +22,9 @@ from fixture_guard import checked, private_file, verify
 
 HERE = Path(__file__).resolve().parent
 LIVE = Path("/live")
+CONTROL = Path("/control")
 ARCHIVE = Path("/fixture-archive")
+STOCK_SQL = "postgresql://postgres:postgres@127.0.0.1:54422/postgres"
 MODES = {"bootstrap", "migrate", "build", "seed-pair", "probe", "serve-built"}
 
 
@@ -87,7 +90,20 @@ def wait_relays(process):
     raise ValueError("fixture relay did not start")
 
 
-def serve(env, runtime=Path("/app"), archive=ARCHIVE, live=LIVE, port=5199):
+def candidate_command(runtime):
+    # Share only the fixture loopback network. Neither supervisor mount nor its
+    # PID namespace is visible to the application.
+    return [
+        "bwrap", "--unshare-user", "--unshare-pid", "--die-with-parent",
+        "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64",
+        "--symlink", "usr/bin", "/bin", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+        "--ro-bind", str(runtime), "/app", "--ro-bind", "/tools/node", "/tools/node",
+        "--bind", "/fixture-data", "/fixture-data", "--chdir", "/app",
+        "--", "/tools/node/bin/node", "/app/build/index.js",
+    ]
+
+
+def serve(env, launch_targets, runtime=Path("/app"), archive=ARCHIVE, control=CONTROL, port=5199):
     release = json.loads((runtime / "release.json").read_text())
     revision = release["revision"]
     checked(len(revision) == 40 and all(char in "0123456789abcdef" for char in revision), "Hub revision")
@@ -95,7 +111,8 @@ def serve(env, runtime=Path("/app"), archive=ARCHIVE, live=LIVE, port=5199):
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     tree = fingerprint(runtime)
     env.update(HOST="127.0.0.1", PORT=str(port), ORIGIN=f"http://127.0.0.1:{port}")
-    with managed(["node", str(runtime / "build/index.js")], env) as hub:
+    launch_id = secrets.token_hex(32)
+    with managed(candidate_command(runtime), env) as hub:
         class Readback(socketserver.StreamRequestHandler):
             def handle(self):
                 self.connection.settimeout(5)
@@ -106,14 +123,16 @@ def serve(env, runtime=Path("/app"), archive=ARCHIVE, live=LIVE, port=5199):
                 # Check the server responds in the same namespace before sampling its data.
                 with socket.create_connection(("127.0.0.1", port), timeout=2):
                     _, targets = verify(include_schema=True)
+                checked(hub.poll() is None and targets == launch_targets, "running Hub and launch data")
                 receipt = {
                     "operation": operation, "observed_at_ns": time.time_ns(),
                     "hub": {"archive_sha256": digest, "tree_sha256": tree,
-                            "revision": revision, "pid": hub.pid}, **targets,
+                            "revision": revision, "pid": hub.pid, "launch_id": launch_id},
+                    "launch_targets": launch_targets, **targets,
                 }
                 self.wfile.write(json.dumps(receipt).encode() + b"\n")
 
-        path = live / "hub-identity.sock"
+        path = control / "hub-identity.sock"
         old_umask = os.umask(0o077)
         try:
             with socketserver.UnixStreamServer(str(path), Readback) as server:
@@ -134,13 +153,15 @@ def inside(mode):
     with managed(["node", "/tools/relay.mjs", *endpoints]) as transport:
         try:
             wait_relays(transport)
-            synthetic, targets = verify(include_schema=mode == "probe")
+            synthetic, targets = verify(include_schema=mode in ("probe", "serve-built"))
             env = {"HOME": "/tmp", "PATH": os.environ["PATH"], **synthetic}
             if mode == "serve-built":
-                return serve(env)
+                return serve(env, targets)
             if mode == "probe":
                 print(json.dumps(targets))
                 return 0
+            if mode in ("bootstrap", "migrate"):
+                checked(env["SUPABASE_DB_URL"] == STOCK_SQL, "pinned bootstrap stock SQL connection")
             commands = {
                 "bootstrap": (["scripts/qa/db-bootstrap.ts"], ["src/server/run-migrations.ts"],
                               ["scripts/qa/seed/index.ts"]),
@@ -181,7 +202,7 @@ def verify_tunnel(bridge):
 def outer(mode, source, bridge, node):
     checked(mode in MODES, "launcher mode")
     source, bridge, node = [Path(value).resolve(strict=True) for value in (source, bridge, node)]
-    for directory in (bridge, bridge / "legacy", bridge / "live"):
+    for directory in (bridge, bridge / "legacy", bridge / "live", bridge / "control"):
         info = directory.lstat()
         checked(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and not info.st_mode & 0o077,
                 "private bridge directory")
@@ -216,7 +237,8 @@ def outer(mode, source, bridge, node):
         for trusted in ("hub_fixture.py", "fixture_guard.py", "relay.mjs", "seed-pair.mjs"):
             args += ["--ro-bind", str(HERE / trusted), f"/tools/{trusted}"]
         if mode == "serve-built":
-            args += ["--ro-bind", str(runtime), "/app", "--ro-bind", str(stable_archive), str(ARCHIVE)]
+            args += ["--ro-bind", str(runtime), "/app", "--ro-bind", str(stable_archive), str(ARCHIVE),
+                     "--bind", str(bridge / "control"), str(CONTROL)]
         else:
             args += ["--bind", str(source), "/app"]
         args += ["--chdir", "/app", "--setenv", "HOME", "/tmp",

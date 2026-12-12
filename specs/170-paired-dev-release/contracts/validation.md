@@ -52,8 +52,10 @@ and revisions into private bare repositories. It stages both artifact digests,
 the slot, synthetic target identities and the observed SQL ledger. It rejects
 dirty worktrees, merge conflicts, stale and corrupt records, incomplete observations
 and data/schema identity changes. The readback contract requires independently
-observed Hub process and archive, Gateway image and slot, data identities and
-ledger bound to the runtime operation. The [historical S1 trial](../s1-verification.md)
+observed Hub launch and archive, Gateway container start and image, and data
+and ledger identities to bracket both browser and callback smoke. The
+supervisor endpoint stays outside the Hub candidate's PID and mount namespace.
+The [historical S1 trial](../s1-verification.md)
 and [review disposition](../s1-review-disposition.md) describe the prior runtime
 and the new disposable regressions. Before completing S1, replay the guarded
 launcher and readback as an integrated private pair on Protopi. The S1 journal

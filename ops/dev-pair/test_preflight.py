@@ -1,3 +1,4 @@
+import errno
 import hashlib
 import json
 import os
@@ -127,20 +128,30 @@ class WorktreeTest(unittest.TestCase):
                 self.assertFalse(state.exists())
                 self.assertEqual(git(root, "status", "--porcelain"), "")
 
-    def reconcile(self, pending, staged, *, slot=None, ok=True, **overrides):
+    def reconcile(self, pending, staged, *, slot=None, ok=True, launch_replacement=None, **overrides):
+        sampled = time.time_ns()
         runtime = {
-            "operation": pending["id"], "slot": staged["slot"], "observed_at_ns": time.time_ns(),
+            "operation": pending["id"], "slot": staged["slot"], "observed_at_ns": sampled,
             "gateway": {"container_id": "d" * 64, "image_id": "sha256:" + "e" * 64,
-                        "platform": "linux/arm64", "revision": staged["builds"]["gateway"]["revision"]},
+                        "platform": "linux/arm64", "revision": staged["builds"]["gateway"]["revision"],
+                        "started_at": "2026-12-12T08:20:00Z", "restart_count": 0},
             "hub": {"archive_sha256": staged["builds"]["hub"]["sha256"], "tree_sha256": "f" * 64,
-                    "revision": staged["builds"]["hub"]["revision"], "pid": 42},
+                    "revision": staged["builds"]["hub"]["revision"], "pid": 42, "launch_id": "8" * 64},
             "data": staged["data"], "schema": staged["schema"],
+            "launch_targets": {"data": staged["data"], "schema": staged["schema"]},
         }
+        before = {**runtime, **overrides}
+        after = {**before, "observed_at_ns": time.time_ns()}
+        if launch_replacement:
+            previous, current = launch_replacement
+            before["hub"] = {**before["hub"], **previous}
+            after["hub"] = {**after["hub"], **current}
         observation = self.root / "observation.json"
         observation.write_text(json.dumps({
             "operation": pending["id"], "candidate": staged["id"],
             "slot": slot or staged["slot"], "scope": "synthetic-loopback",
-            "runtime": {**runtime, **overrides},
+            "runtime": {"before": before, "after": after,
+                        "smoke_started_ns": sampled, "smoke_finished_ns": sampled},
             "checks": dict.fromkeys(("browser_rpc", "callback_allow", "callback_deny"), True),
         }))
         return self.run_pair("reconcile", "--observation", str(observation), ok=ok)
@@ -166,7 +177,7 @@ class WorktreeTest(unittest.TestCase):
         self.assertIn("stale", self.reconcile(second["pending"], b, ok=False, observed_at_ns=0))
         self.assertIn("running artifact", self.reconcile(second["pending"], b, ok=False, hub={
             "archive_sha256": "0" * 64, "revision": b["builds"]["hub"]["revision"],
-            "tree_sha256": "f" * 64, "pid": 42,
+            "tree_sha256": "f" * 64, "pid": 42, "launch_id": "8" * 64,
         }))
         self.assertEqual(self.run_pair("status"), second)
         self.assertEqual(self.reconcile(second["pending"], b)["generation"], 2)
@@ -181,6 +192,7 @@ class WorktreeTest(unittest.TestCase):
         bridge = self.root / "bridge"
         bridge.mkdir(mode=0o700)
         (bridge / "live").mkdir()
+        (bridge / "control").mkdir()
         tunnel = bridge / "tunnel.json"
         tunnel.touch(mode=0o600)
         tunnel.write_text('{"pid":null}')
@@ -191,10 +203,39 @@ class WorktreeTest(unittest.TestCase):
         self.assertIn("active or unknown", self.run_pair(
             "reconcile-empty", "--bridge", str(bridge), ok=False, env={**env, "FIXTURE_INVENTORY": "unknown"}))
         self.assertEqual(self.run_pair("status"), initial)
+        (self.root / "sitecustomize.py").write_text(
+            "import os\nimport socket\n"
+            "class UncertainSocket(socket.socket):\n"
+            "    def connect_ex(self, address):\n        return int(os.environ['FIXTURE_TCP_RESULT'])\n"
+            "socket.socket = UncertainSocket\n"
+        )
+        for code in (errno.ETIMEDOUT, errno.EAGAIN):
+            self.assertIn("absence uncertain", self.run_pair(
+                "reconcile-empty", "--bridge", str(bridge), ok=False,
+                env={**env, "PYTHONPATH": str(self.root), "FIXTURE_TCP_RESULT": str(code)}))
+            self.assertEqual(self.run_pair("status"), initial)
         settled = self.run_pair("reconcile-empty", "--bridge", str(bridge), env=env)
         self.assertEqual((settled["generation"], settled["current"], settled["pending"]), (0, None, None))
         self.assertEqual(self.run_pair("status"), settled)
         self.stage(self.preflight(), "b")
+
+    def test_replacement_between_smoke_and_readback_preserves_pending(self):
+        a = self.stage(self.preflight(), "a")
+        pending = self.run_pair("begin-admit", "--candidate-id", a["id"], "--generation", "0")
+        command = [sys.executable, "-c", "import time; time.sleep(30)"]
+        old = subprocess.Popen(command)
+        old_proof = {"pid": old.pid, "launch_id": "a" * 64}
+        old.terminate()
+        old.wait(timeout=5)
+        replacement = subprocess.Popen(command)
+        try:
+            new_proof = {"pid": replacement.pid, "launch_id": "b" * 64}
+            self.assertIn("launch or data changed during smoke", self.reconcile(
+                pending["pending"], a, ok=False, launch_replacement=(old_proof, new_proof)))
+            self.assertEqual(self.run_pair("status"), pending)
+        finally:
+            replacement.terminate()
+            replacement.wait(timeout=5)
 
     def test_verified_incumbent_can_settle_failed_replacement(self):
         a = self.stage(self.preflight(), "a")

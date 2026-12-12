@@ -37,7 +37,7 @@ passed 25 channel hydration and channel health monitor tests. Hub Vitest passed
 These checks cover the scoped fixture trial. The full exact-pair repository
 checks remain part of canonical admission.
 
-## Build and transfer
+## Historical Protopi build and transfer
 
 UTC on 2026-12-12. Each build start was taken immediately before invoking the
 build entry point. Transfer timing covers `scp` of the same archive on the same
@@ -57,10 +57,10 @@ tunnel direction and does not include archive creation or hash verification.
 The native trial used a prepopulated dependency tree, arm64 Node 22.22.2, pnpm
 10.29.3, one CPU, a 768 MiB Node heap, and a 1,180 MiB cgroup limit with no
 additional swap. The cgroup peaked at 1,237,319,680 bytes. The 1.087× ratio is
-time-to-failure only. Successful build throughput and a 100× speedup remain
-unmeasured. A dependency-empty cold build, healthy output-cache reuse, the
-source/dependency/migration change matrix, and the native candidate rerun need
-an isolated arm64 builder with a larger measured memory budget.
+time-to-failure only. A follow-up increased the heap to 896 MiB under a
+1,300 MiB cgroup cap. It aborted in group A after 58.624 seconds and recorded
+zero cgroup OOM kills. The host comparison found the same 24 workload
+identities and healthy Gateway incumbent.
 
 The trial's cached image can be instantiated without publishing it. Archive
 transfer and artifact verification measure exact reuse. Both copies matched
@@ -79,6 +79,27 @@ populated `/app/node_modules`, unpacked pnpm in a temporary directory, set
 `NODE_OPTIONS=--max-old-space-size=768` and ran `timeout 360 pnpm build` twice in
 the same workspace. Artifact transfer used `docker image save` piped into
 `zstd -T1` on Protopi and two workstation `scp` reads of the same archive.
+
+## Native ARM64 compile follow-up
+
+The [native receipt](evidence/native-arm64-s1.json) records three successful
+full `pnpm build` runs on a dedicated GitHub-hosted ARM64 runner. The runner
+used two CPUs, a 6,018 MiB container cap, a 4,096 MiB V8 heap and the same
+immutable dependency image. Each run regenerated 2,652 output files with
+preinstalled locked dependencies. [Native runner and output verification](https://github.com/NikolasP98/minion-ai/actions/runs/48951460802)
+
+| Compile scope | Seconds |
+| --- | ---: |
+| First clean-output build | 111.673 |
+| Unchanged repeat | 105.001 |
+| One source-file edit, repeated full build | 105.331 |
+
+The source-only repeat was 1.060× faster than the first compile. Measured
+against the 1.09-second 100× target derived from the historical 109-second
+DEV arm64 compile, it remains 96.6× over target. Each case regenerated
+outputs. Dependency-empty and changed-dependency runs, migration-only effects,
+OCI packaging and publish, and hosted paired smoke have distinct boundaries.
+The 1.528× same-archive transfer ratio remains a transfer measurement.
 
 ## Synthetic runtime and rollback
 
@@ -133,3 +154,11 @@ exact-pair repository gates open. S2 is gated on item 127, including the
 separate reviewed reader, schema incompatibility and safe fallback proofs.
 S3 requires disposable proof of single writer, generation fences, recovery
 and rollback, followed by approval for any shared DEV or Vercel activation.
+
+The re-review guard check at 08:32:45–08:32:47 UTC on December 12, 2026
+measured 1,841–1,844 MiB available on Protopi and zero free swap. The revised
+provisioner reserves 2,112 MiB for the capped pair and host headroom. It also
+requires a fresh fixture volume inventory. The retained synthetic
+`supabase_db_minion-hub-item136-s1` volume remains intact. The revised
+two-slot replay requires adequate headroom and a fresh disposable volume.
+No Protopi service was started or changed for this follow-up.

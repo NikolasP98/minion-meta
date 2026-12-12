@@ -314,22 +314,34 @@ def reconcile(args, path, state):
             "unrecognized runtime observation; operation remains pending")
     approved = candidate(path.parent, observed)
     require(receipt["slot"] == approved["slot"], "observed fixture slot mismatch")
-    runtime = receipt["runtime"]
-    require(set(runtime) == {"operation", "slot", "observed_at_ns", "gateway", "hub", "data", "schema"}
-            and runtime["operation"] == pending["id"] and runtime["slot"] == approved["slot"],
-            "running identity is for another fixture operation or slot")
-    observation_is_current(runtime, pending)
+    bracket = receipt["runtime"]
+    require(set(bracket) == {"before", "after", "smoke_started_ns", "smoke_finished_ns"},
+            "missing runtime smoke bracket")
+    before, runtime = bracket["before"], bracket["after"]
+    keys = {"operation", "slot", "observed_at_ns", "gateway", "hub", "data", "schema", "launch_targets"}
+    for observation in (before, runtime):
+        require(set(observation) == keys and observation["operation"] == pending["id"]
+                and observation["slot"] == approved["slot"], "running identity is for another operation or slot")
+        observation_is_current(observation, pending)
+    require(before["observed_at_ns"] <= bracket["smoke_started_ns"] <= bracket["smoke_finished_ns"]
+            <= runtime["observed_at_ns"], "runtime readback must surround both smoke probes")
+    require(all(before[key] == runtime[key] for key in keys - {"observed_at_ns"}),
+            "fixture launch or data changed during smoke; operation remains pending")
     gateway_artifact = read(entry(path.parent, "staged", observed) / "gateway")
     gateway = runtime["gateway"]
     hub = runtime["hub"]
     require(ID.fullmatch(gateway["container_id"]) and gateway["platform"] == "linux/arm64"
             and gateway["revision"] == approved["builds"]["gateway"]["revision"]
             and gateway["image_id"] == gateway_artifact["imageId"]
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[^ ]+Z", gateway["started_at"])
+            and type(gateway["restart_count"]) is int and gateway["restart_count"] >= 0
             and hub["archive_sha256"] == approved["builds"]["hub"]["sha256"]
             and hub["revision"] == approved["builds"]["hub"]["revision"]
+            and ID.fullmatch(hub["launch_id"])
             and ID.fullmatch(hub["tree_sha256"]) and type(hub["pid"]) is int and hub["pid"] > 0,
             "observed running artifact identity mismatch")
-    require(runtime["data"] == approved["data"] and runtime["schema"] == approved["schema"],
+    require(runtime["data"] == approved["data"] and runtime["schema"] == approved["schema"]
+            and runtime["launch_targets"] == {"data": runtime["data"], "schema": runtime["schema"]},
             "observed running data or schema identity mismatch")
     require(receipt["checks"] == {"browser_rpc": True, "callback_allow": True, "callback_deny": True},
             "incomplete fixture observations")
