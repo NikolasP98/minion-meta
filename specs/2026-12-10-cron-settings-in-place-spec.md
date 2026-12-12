@@ -3,9 +3,9 @@ id: 2026-12-10-cron-settings-in-place-spec
 title: Schedules (cron) apply settings changes in place
 stage: spec
 status: draft
-pass: 4
+pass: 5
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-12
 repos: [minion, minion-meta]
 tags: [infra, logic, data, test]
 type: infra
@@ -24,7 +24,7 @@ Keep one schedule (cron) scheduler for the gateway's whole life, and apply hot-r
 
 **TO-BE.** One scheduler per gateway process. A hot-reloaded settings change never sends a reminder twice, "off" stops new scheduled runs and boot recovery's catch-up straight away, and no job is ever left with a running marker and no result. After an in-process restart the old scheduler no longer keeps running jobs. Two behaviours change: a `cron.store` change (the schedule file path) takes effect at the next restart, with a warning, and a settings change no longer re-reads the schedule file.
 
-**DELTA.** One minion-ai PR to `DEV` with no file format change. The tests that reproduce the faults come first and fail on `DEV`. The faults that exist today and stay out of scope are named in the feature spec: fault 1 after a restart, crash replay, the 2-hour stuck-marker sweep, the unreadable schedule file, the forced-run timeout, and a tick armed before boot's `start()`.
+**DELTA.** One minion-ai PR to `DEV` with no file format change. The tests that reproduce the faults come first and fail on `DEV`. The faults that exist today and stay out of scope are named in the feature spec: fault 1 after a restart, crash replay, the 2-hour stuck-marker sweep, the unreadable schedule file, the forced-run timeout, and a tick armed before boot's `start()` (the feature spec's Direction section).
 
 ## Out of scope
 
