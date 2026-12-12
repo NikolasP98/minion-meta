@@ -9,6 +9,8 @@ import subprocess
 import time
 import uuid
 
+from fixture_routes import command
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -42,9 +44,8 @@ def main():
     )
     browser_api, browser_ws = map(json.loads, browser.splitlines())
     callback = json.loads(subprocess.check_output(
-        ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "nikolas@protopi",
-         "docker", "exec", "-i", f"item136-s1-gateway-{slot}", "node", "--input-type=module",
-         "-", slot, org, operation],
+        command(args.bridge, "docker", "exec", "-i", f"item136-s1-gateway-{slot}",
+                "node", "--input-type=module", "-", slot, org, operation),
         input=(HERE / "callback-smoke.mjs").read_text(), text=True, timeout=30,
     ))
     finished = time.time_ns()

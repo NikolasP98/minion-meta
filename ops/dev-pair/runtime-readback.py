@@ -12,14 +12,11 @@ import stat
 import subprocess
 import time
 
-HOST = "nikolas@protopi"
-CONTROL = '~/.local/state/minion-item136-s1/gateway-fixture.sh'
+from fixture_routes import backend, command, record, serving_routes
 
 
-def host(*command):
-    return subprocess.check_output(
-        ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
-         HOST, CONTROL, *command], timeout=20, text=True)
+def host(bridge, *args):
+    return subprocess.check_output(command(bridge, "control", *args), timeout=20, text=True)
 
 
 def working_bridge(path):
@@ -31,7 +28,8 @@ def working_bridge(path):
 
 
 def live(bridge, operation, slot):
-    before = json.loads(host("proof", slot))
+    before = json.loads(host(bridge, "proof", slot))
+    routes = serving_routes(bridge, slot)
     endpoint = bridge / "control/hub-identity.sock"
     info = endpoint.lstat()
     if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
@@ -41,13 +39,14 @@ def live(bridge, operation, slot):
         control.connect(str(endpoint))
         control.sendall(operation.encode() + b"\n")
         hub = json.loads(control.makefile("rb").readline(8192))
-    if hub.get("operation") != operation or json.loads(host("proof", slot)) != before:
+    if (hub.get("operation") != operation or json.loads(host(bridge, "proof", slot)) != before
+            or serving_routes(bridge, slot) != routes):
         raise ValueError("running Hub operation or Gateway process changed during readback")
-    return {**hub, "slot": slot, "gateway": before}
+    return {**hub, "slot": slot, "gateway": before, "routes": routes}
 
 
 def empty(bridge, operation):
-    remote = host("inventory").splitlines()
+    remote = host(bridge, "inventory").splitlines()
     endpoints = sorted(path.name for folder in (bridge, bridge / "live", bridge / "control")
                        for path in folder.glob("*.sock"))
     for port in (5199, 54421, 18891, 18892):
@@ -58,11 +57,8 @@ def empty(bridge, operation):
                 endpoints.append(f"tcp:{port}")
             elif result != errno.ECONNREFUSED:
                 raise ValueError(f"fixture TCP {port} absence uncertain ({errno.errorcode.get(result, result)})")
-    tunnel_file = bridge / "tunnel.json"
-    tunnel_stat = tunnel_file.lstat()
-    if not stat.S_ISREG(tunnel_stat.st_mode) or tunnel_stat.st_uid != os.getuid() or tunnel_stat.st_mode & 0o077:
-        raise ValueError("expected private tunnel registration")
-    tunnel = json.loads(tunnel_file.read_text())
+    tunnel = (record(bridge / "route.json")["relay"] if backend(bridge) == "local"
+              else record(bridge / "tunnel.json"))
     pid = tunnel["pid"]
     if pid is not None:
         if type(pid) is not int or pid <= 1:

@@ -64,5 +64,9 @@ proof. Report cold/full compile, changed/repeat and exact reuse as separate clai
   Replay the guarded launcher and exact dependency closure in a fresh Protopi
   fixture before closing S1. See the
   [S1 review disposition](../specs/170-paired-dev-release/s1-review-disposition.md).
+- Qualify Protopi's remote callback listener on the exact registered SSH
+  connection and establish sufficient host reserve and a verified daemon
+  parent cgroup before Protopi replay. The co-located runner can exercise
+  the S1 mechanics separately.
 - The [review disposition](../specs/170-paired-dev-release/review-disposition.md) tracks the
   fixes and outstanding independent re-review. PRD operations and customer data are outside scope.

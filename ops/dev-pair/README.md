@@ -71,16 +71,22 @@ results separately and pass canonical admission before shared use.
 ## Private Protopi replay
 
 1. Reserve a private `~/.local/state/minion-item136-s1` host directory with
-   mode-0700 `a` and `b` subdirectories. Install the reviewed `relay.mjs` and
-   `gateway-fixture.sh` there, and generate one mode-0600 synthetic `token` per
+   mode-0700 `a` and `b` subdirectories. Install the reviewed `relay.mjs`,
+   `fixture_routes.py` and `gateway-fixture.sh` there, and generate one mode-0600 synthetic `token` per
    slot. Prepare a fresh pinned Supabase config in the dedicated workdir with project
    ID `minion-hub-item136-s1`, network `item136-s1-qa` and Auth API / SQL binds
    `127.0.0.1:55421` and `127.0.0.1:55422`. The managed provisioner requires
    2,112 MiB available before service creation (1,600 MiB for the pair plus
-   512 MiB reserve) and an empty fixture container and volume inventory. It
+   512 MiB reserve) and an empty fixture container and volume inventory. Supply
+   an already configured fixture daemon whose default parent is
+   `item136fixture.slice` with 1,600 MiB memory, zero swap and two CPUs. The
+   launcher verifies a directly created probe is in that slice before starting
+   Supabase, then checks every fixture service's cgroup. It
    installs host-owned expiry first, then starts only Auth, PostgreSQL,
    PostgREST and Kong in a time-bounded systemd job. It applies the per-service
-   caps and checks the project ports. An interrupted or failed provision
+   caps and checks the project ports. Place the pinned Supabase executable at
+   an absolute path containing only letters, digits, `.`, `_`, `/` or `-` for
+   systemd's post-stop command. An interrupted or failed provision
    triggers project-scoped stop. Retained synthetic volume backups stay intact.
 
    ```bash
@@ -98,6 +104,17 @@ results separately and pass canonical admission before shared use.
    process PID and field 22 from its `/proc/PID/stat` as `pid` and
    `start_ticks` (a string) in mode-0600 `bridge/tunnel.json`.
    On the workstation run `relay.mjs tcp:5199 "unix:$bridge/live/hub.sock"`.
+   Register the relay in a mode-0600 `route.json` as
+   `{"backend":"protopi","relay":{"pid":123,"start_ticks":"456"}}`, using
+   the actual relay PID and process start ticks (field 22 of `/proc/PID/stat`).
+   The smoke observer checks the exclusive local listeners and required SSH
+   forwards. For a disposable co-located operator and runner, set
+   `backend` to `local`, omit SSH, and use the exact ordered
+   `fixture_routes.relay_args(bridge, work, True)` relay arguments. The `local`
+   selector uses only the fixed fixture directory and local daemon.
+   Protopi can collect readback for diagnostics. S1 settlement currently
+   requires the co-located route proof while remote SSH callback ownership
+   and the shared-host replay remain open.
 3. Provision the trusted target record before running candidate code. Obtain
    SQL system ID and PostgreSQL database OID for `postgres` from the labelled
    fixture container. On that verified GoTrue instance create a disposable
@@ -141,7 +158,10 @@ results separately and pass canonical admission before shared use.
    SEED BRIDGE >observation.json`, followed by `reconcile --observation
    observation.json`. The observer brackets both browser and Gateway callback
    smoke with independently measured launch IDs, exact running artifacts,
-   and verified launch and live data tuples. The Hub candidate shares fixture
+   and verified launch and live data tuples. It checks that the Hub HTTP socket
+   and protected identity socket share the same supervisor, and that browser
+   HTTP/WebSocket listeners, Gateway Unix socket and callback forwarding belong to
+   the expected serving routes. The Hub candidate shares fixture
    loopback but runs with its own PID and mount boundaries, without the
    supervisor's control socket. An old, wrong, restarted, or unknown result
    leaves pending state intact. After A, re-preflight at the new generation,

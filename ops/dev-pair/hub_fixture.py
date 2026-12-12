@@ -8,6 +8,8 @@ import os
 from pathlib import Path, PurePosixPath
 import shutil
 import secrets
+import select
+import threading
 import signal
 import socket
 import socketserver
@@ -103,7 +105,9 @@ def candidate_command(runtime):
     ]
 
 
-def serve(env, launch_targets, runtime=Path("/app"), archive=ARCHIVE, control=CONTROL, port=5199):
+def serve(env, launch_targets, runtime=Path("/app"), archive=ARCHIVE, control=CONTROL, port=5199,
+          hub_socket=None):
+    hub_socket = hub_socket or control / "hub.sock"
     release = json.loads((runtime / "release.json").read_text())
     revision = release["revision"]
     checked(len(revision) == 40 and all(char in "0123456789abcdef" for char in revision), "Hub revision")
@@ -117,6 +121,8 @@ def serve(env, launch_targets, runtime=Path("/app"), archive=ARCHIVE, control=CO
             def handle(self):
                 self.connection.settimeout(5)
                 operation = self.rfile.readline(128).strip().decode()
+                if not operation:
+                    return
                 checked(len(operation) == 64 and all(c in "0123456789abcdef" for c in operation),
                         "readback operation")
                 checked(hub.poll() is None, "running Hub child process")
@@ -132,31 +138,56 @@ def serve(env, launch_targets, runtime=Path("/app"), archive=ARCHIVE, control=CO
                 }
                 self.wfile.write(json.dumps(receipt).encode() + b"\n")
 
+        class HubRoute(socketserver.BaseRequestHandler):
+            def handle(self):
+                with socket.create_connection(("127.0.0.1", port), timeout=5) as upstream:
+                    upstream.settimeout(15)
+                    self.request.settimeout(15)
+                    peers = {self.request: upstream, upstream: self.request}
+                    pending = set(peers)
+                    while pending:
+                        ready, _, _ = select.select(pending, [], [], 45)
+                        if not ready:
+                            return
+                        for source in ready:
+                            chunk = source.recv(65536)
+                            if chunk:
+                                peers[source].sendall(chunk)
+                            else:
+                                pending.remove(source)
+                                peers[source].shutdown(socket.SHUT_WR)
+
         path = control / "hub-identity.sock"
         old_umask = os.umask(0o077)
         try:
-            with socketserver.UnixStreamServer(str(path), Readback) as server:
+            with socketserver.UnixStreamServer(str(path), Readback) as server, \
+                    socketserver.ThreadingUnixStreamServer(str(hub_socket), HubRoute) as route:
                 server.timeout = 0.5
-                while hub.poll() is None:
-                    server.handle_request()
+                route.daemon_threads = True
+                worker = threading.Thread(target=route.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    while hub.poll() is None:
+                        server.handle_request()
+                finally:
+                    route.shutdown()
         finally:
             os.umask(old_umask)
             path.unlink(missing_ok=True)
+            hub_socket.unlink(missing_ok=True)
         return hub.returncode
 
 
 def inside(mode):
     endpoints = ["tcp:54421", "unix:/bridge/api.sock", "tcp:54422", "unix:/bridge/sql.sock",
                  "tcp:18891", "unix:/bridge/gateway-a.sock", "tcp:18892", "unix:/bridge/gateway-b.sock"]
-    if mode == "serve-built":
-        endpoints += ["unix:/live/hub.sock", "tcp:5199"]
     with managed(["node", "/tools/relay.mjs", *endpoints]) as transport:
         try:
             wait_relays(transport)
             synthetic, targets = verify(include_schema=mode in ("probe", "serve-built"))
             env = {"HOME": "/tmp", "PATH": os.environ["PATH"], **synthetic}
             if mode == "serve-built":
-                return serve(env, targets)
+                return serve(env, targets, hub_socket=LIVE / "hub.sock")
             if mode == "probe":
                 print(json.dumps(targets))
                 return 0
@@ -200,6 +231,8 @@ def verify_tunnel(bridge):
 
 
 def outer(mode, source, bridge, node):
+    from fixture_routes import backend, command
+
     checked(mode in MODES, "launcher mode")
     source, bridge, node = [Path(value).resolve(strict=True) for value in (source, bridge, node)]
     for directory in (bridge, bridge / "legacy", bridge / "live", bridge / "control"):
@@ -215,7 +248,11 @@ def outer(mode, source, bridge, node):
                     ".env.production", ".env.production.local", ".env.test", ".env.test.local")
         checked(not (source / ".git").exists() and not any((source / item).exists() or
                 (source / item).is_symlink() for item in autoload), "disposable source archive")
-    verify_tunnel(bridge)
+    if backend(bridge) == "protopi":
+        verify_tunnel(bridge)
+    else:
+        observed = subprocess.check_output(command(bridge, "control", "target-peers"), text=True, timeout=15)
+        checked(observed.strip() == "minion-hub-item136-s1", "local project and ports")
     checked(hasattr(tarfile, "data_filter"), "Python tar extraction support")
     bun = Path(shutil.which("bun")).resolve(strict=True)
     with tempfile.TemporaryDirectory(dir=bridge, prefix="hub-runtime-") as temporary:

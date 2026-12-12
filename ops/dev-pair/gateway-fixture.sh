@@ -1,6 +1,7 @@
 #!/bin/sh
 # Run one exact, already present arm64 image as a loopback-only synthetic Gateway.
 set -eu
+umask 077
 
 work="$HOME/.local/state/minion-item136-s1"
 test "$(stat -c '%u:%a' "$work")" = "$(id -u):700"
@@ -10,7 +11,39 @@ scoped_gateway() {
 
 project=minion-hub-item136-s1
 project_timer=item136-s1-supabase-expire
+self_slice=/item136fixture.slice
 self=$(realpath "$0")
+
+require_default_container_limit() {
+  # The daemon must already place new containers under this hard parent limit.
+  # Do not install daemon configuration or adjust shared host cgroups here.
+  # TODO(handoff): Protopi needs an owner-qualified parent and full host replay. See Spec 170 S1.
+  root="/sys/fs/cgroup$self_slice"
+  test "$(cat "$root/memory.max")" = 1677721600
+  test "$(cat "$root/memory.swap.max")" = 0
+  test "$(cat "$root/cpu.max")" = "200000 100000"
+  image=sha256:10c300461caa86085aa698f7ce5c29639e0def2caf9ccd59a473badf039b8d34
+  probe=item136-s1-cgroup-probe
+  docker run --detach --rm --pull=never --name "$probe" --label minion.item=136-s1-budget \
+    --network=none --memory=48m --memory-swap=48m --cpus=0.1 --pids-limit=12 \
+    --entrypoint /bin/sleep "$image" 20 >/dev/null
+  pid=$(docker inspect -f '{{.State.Pid}}' "$probe")
+  group=$(cat "/proc/$pid/cgroup")
+  if [ "$(docker inspect -f '{{index .Config.Labels "minion.item"}}' "$probe")" = 136-s1-budget ]; then
+    docker stop --timeout 2 "$probe" >/dev/null
+  fi
+  case "$group" in "0::$self_slice/"*) ;; *) return 1 ;; esac
+  printf 'fixture startup parent: %s with memory.max=1677721600 memory.swap.max=0 cpu.max=200000/100000\n' "$group"
+}
+
+verify_project_cgroups() {
+  for service in db auth kong rest; do
+    pid=$(docker inspect -f '{{.State.Pid}}' "supabase_${service}_$project")
+    group=$(cat "/proc/$pid/cgroup")
+    case "$group" in "0::$self_slice/"*) ;; *) return 1 ;; esac
+    printf 'fixture service %s cgroup %s\n' "$service" "$group"
+  done
+}
 project_cli() {
   cli=$(realpath "$1")
   test -x "$cli"
@@ -63,11 +96,14 @@ case "${1:-}" in
     }
     trap cleanup_failed_provision EXIT
     trap 'exit 130' HUP INT TERM
+    require_default_container_limit
     "$cli" start --workdir "$work" --network-id item136-s1-qa \
-      -x studio,inbucket,storage,imgproxy,meta,realtime,edge-runtime,functions,analytics,vector
+      -x studio,inbucket,storage,imgproxy,meta,realtime,edge-runtime,functions,analytics,vector \
+      >"$work/provision.log" 2>&1
     "$self" target-peers >/dev/null
     services=$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')
     test "$(printf '%s\n' "$services" | wc -l)" -eq 4
+    verify_project_cgroups
     "$self" budget-supabase
     exit
     ;;
@@ -84,6 +120,7 @@ case "${1:-}" in
     ;;
   inventory)
     docker ps -a --filter label=minion.item=136-s1 --format '{{.Names}}'
+    docker ps -a --filter label=minion.item=136-s1-budget --format '{{.Names}}'
     docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}'
     for slot in a b; do
       for endpoint in gateway callback; do
@@ -115,6 +152,7 @@ case "${1:-}" in
     ;;
   stop|proof)
     case "${2:-}" in a|b) ;; *) exit 2 ;; esac
+    slot=$2
     container="item136-s1-gateway-$2"
     if [ "$1" = stop ] && ! docker inspect "$container" >/dev/null 2>&1; then
       docker info --format '{{.ServerVersion}}' >/dev/null
@@ -130,11 +168,12 @@ case "${1:-}" in
     else
       test "$(docker inspect -f '{{.State.Running}} {{.HostConfig.NetworkMode}}' "$container")" = 'true none'
       test "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/bridge"}}{{.Source}}{{end}}{{end}}' "$container")" = "$work/$2"
-      running=$(docker inspect -f '{{.Id}} {{.Image}} {{.State.StartedAt}} {{.RestartCount}}' "$container")
+      running=$(docker inspect -f '{{.Id}} {{.Image}} {{.State.StartedAt}} {{.RestartCount}} {{.State.Pid}}' "$container")
       set -- $running
       identity=$(docker image inspect -f '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$2")
-      printf '{"container_id":"%s","image_id":"%s","started_at":"%s","restart_count":%s,"platform":"%s","revision":"%s"}\n' \
-        "$1" "$2" "$3" "$4" "${identity% *}" "${identity#* }"
+      socket_inode=$(python3 -B "$(dirname "$self")/fixture_routes.py" "$work/$slot/gateway.sock" "$5")
+      printf '{"container_id":"%s","image_id":"%s","started_at":"%s","restart_count":%s,"platform":"%s","revision":"%s","socket_inode":%s}\n' \
+        "$1" "$2" "$3" "$4" "${identity% *}" "${identity#* }" "$socket_inode"
     fi
     exit
     ;;
@@ -195,8 +234,8 @@ docker run --rm --init --pull=never \
   --name "item136-s1-gateway-$slot" --label minion.item=136-s1 \
   --network=none --no-healthcheck --cap-drop=ALL --security-opt=no-new-privileges \
   --memory="${limit}m" --memory-swap="${limit}m" --cpus=1 --pids-limit=150 --stop-timeout=40 \
-  --read-only --tmpfs /tmp:rw,mode=1777,size=256m --user=node \
-  --env NODE_OPTIONS=--max-old-space-size=640 --env MINION_SKIP_CHANNELS=1 --env CI=true \
+  --read-only --tmpfs /tmp:rw,mode=1777,size=256m --user="$(id -u):$(id -g)" \
+  --env HOME=/tmp --env NODE_OPTIONS=--max-old-space-size=640 --env MINION_SKIP_CHANNELS=1 --env CI=true \
   --mount "type=bind,src=$work/relay.mjs,dst=/fixture-relay.mjs,readonly" \
   --mount "type=bind,src=$state,dst=/bridge" \
   --entrypoint sh "$image" -ec '

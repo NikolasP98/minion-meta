@@ -162,3 +162,48 @@ requires a fresh fixture volume inventory. The retained synthetic
 `supabase_db_minion-hub-item136-s1` volume remains intact. The revised
 two-slot replay requires adequate headroom and a fresh disposable volume.
 No Protopi service was started or changed for this follow-up.
+
+## Native ARM64 runtime follow-up
+
+The isolated replay uses a disposable Ubuntu 24.04 ARM64 GitHub Actions VM
+with two CPUs and 7,905 MiB of RAM. The fresh Docker daemon had no containers
+before the drill. Its operator-configured `item136fixture.slice` set
+`memory.max=1677721600`, `memory.swap.max=0` and `cpu.max=200000 100000` before
+startup. These limits inherit through container creation. The Hub build ran
+separately in a private network namespace before fixture provisioning.
+
+The source inputs were Gateway `775811576a46df3d946cde00bcd71e129c8dd086` and
+Hub `4c940acffc7a12b50e117d4a478b587dee076df8`. Docker verified the exact
+`linux/arm64` Gateway OCI config
+`sha256:10c300461caa86085aa698f7ce5c29639e0def2caf9ccd59a473badf039b8d34`
+and its revision label. Hub used Node 22.23.1 and Bun 1.3.4. The native Hub
+compile from 08:52:38.220Z to 08:54:46.267Z took 128.047 seconds and produced
+archive SHA-256 `8e4ef4865a035a04686298760ccf7ec195c450caab90f8f9482c1c0d22bab0c9`
+after packaging. That is a separate compile measurement from OCI transfer
+and fixture replay. [Native run 48954284570](https://github.com/NikolasP98/minion-ai/actions/runs/48954284570/job/150568509725)
+
+The 08:55:07.398Z–08:55:17.786Z timeout drill used the real provisioning worker
+and its `ExecStopPost` path with an eight-second deadline. Its CLI substitute
+created one real project-labelled container and blocked. Kernel readback
+placed the container in
+`/item136fixture.slice/docker-ffa890170627a25889002cdb1d5b6c4a9e180d2c876bb50202cd37c3217519cc.scope`.
+Systemd recorded `timeout` after 10.386 seconds including stop. Docker inventory
+confirmed zero scoped containers at 08:55:17.803Z. The full provision command
+then refused the npm installation path before starting the pinned CLI.
+[Parent and timeout readback](https://github.com/NikolasP98/minion-ai/actions/runs/48954284570/job/150568509725)
+
+The local observer also refused an actual Node relay with a substituted
+destination while a journal attempt was pending. The observer emitted no
+receipt, and a separate CLI read returned the original pending operation and
+generation. That test stubs only the Gateway control response, and stops
+before browser or callback smoke. The positive local HTTP test sends a real
+request through the socket owned by the same process as Hub readback.
+
+Protopi still requires a host-qualified parent, adequate memory, an empty
+dedicated volume inventory and trusted remote callback ownership. Read-only
+inspection at 08:57:42Z showed 1,834 MiB available and zero free swap. The
+same 24 incumbent and unrelated container and image identities were present.
+Shared DEV Gateway `ca5a20ae0773` remained healthy with the same image and
+start time. The prior synthetic volume remains available. Native VM evidence
+applies only to the disposable VM. Protopi acceptance, the hosted and
+shared-host qualification, item 127 and S3 ownership remain open.

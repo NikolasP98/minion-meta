@@ -128,20 +128,26 @@ class WorktreeTest(unittest.TestCase):
                 self.assertFalse(state.exists())
                 self.assertEqual(git(root, "status", "--porcelain"), "")
 
-    def reconcile(self, pending, staged, *, slot=None, ok=True, launch_replacement=None, **overrides):
+    def reconcile(self, pending, staged, *, slot=None, ok=True, launch_replacement=None,
+                  route_replacement=False, **overrides):
         sampled = time.time_ns()
         runtime = {
             "operation": pending["id"], "slot": staged["slot"], "observed_at_ns": sampled,
             "gateway": {"container_id": "d" * 64, "image_id": "sha256:" + "e" * 64,
                         "platform": "linux/arm64", "revision": staged["builds"]["gateway"]["revision"],
-                        "started_at": "2026-12-12T08:20:00Z", "restart_count": 0},
+                        "started_at": "2026-12-12T08:20:00Z", "restart_count": 0, "socket_inode": 10},
             "hub": {"archive_sha256": staged["builds"]["hub"]["sha256"], "tree_sha256": "f" * 64,
                     "revision": staged["builds"]["hub"]["revision"], "pid": 42, "launch_id": "8" * 64},
             "data": staged["data"], "schema": staged["schema"],
             "launch_targets": {"data": staged["data"], "schema": staged["schema"]},
+            "routes": {"backend": "local", "hub_http": {"pid": 17, "inode": 21},
+                       "browser_ws": {"pid": 17, "inode": 25}, "hub_supervisor_pid": 55,
+                       "hub_socket_inode": 30, "callback_socket_inode": 33},
         }
         before = {**runtime, **overrides}
         after = {**before, "observed_at_ns": time.time_ns()}
+        if route_replacement:
+            after["routes"] = {**after["routes"], "hub_http": {"pid": 19, "inode": 91}}
         if launch_replacement:
             previous, current = launch_replacement
             before["hub"] = {**before["hub"], **previous}
@@ -155,6 +161,57 @@ class WorktreeTest(unittest.TestCase):
             "checks": dict.fromkeys(("browser_rpc", "callback_allow", "callback_deny"), True),
         }))
         return self.run_pair("reconcile", "--observation", str(observation), ok=ok)
+
+    def test_mismatched_route_preserves_pending(self):
+        staged = self.stage(self.preflight(), "a")
+        pending = self.run_pair("begin-admit", "--candidate-id", staged["id"], "--generation", "0")
+        self.assertIn("changed during smoke", self.reconcile(
+            pending["pending"], staged, ok=False, route_replacement=True))
+        self.assertEqual(self.run_pair("status"), pending)
+
+    def test_observer_refuses_running_mismatched_relay_without_settling(self):
+        staged = self.stage(self.preflight(), "a")
+        pending = self.run_pair("begin-admit", "--candidate-id", staged["id"], "--generation", "0")
+        bridge = self.root / "bridge"
+        bridge.mkdir(mode=0o700)
+        control = self.root / ".local/state/minion-item136-s1/gateway-fixture.sh"
+        control.parent.mkdir(parents=True)
+        control.write_text('#!/bin/sh\ntest "$*" = "proof a" && printf "{}\\n"\n')
+        control.chmod(0o700)
+        files = []
+        for name, value in (("pending", pending), ("staged", staged), ("seed", {
+                "fixtures": [{"slot": "a", "org": "ae019a8b-52f5-428e-81b5-0b040e4a4320"}]})):
+            path = self.root / f"{name}.json"
+            path.write_text(json.dumps(value))
+            files.append(str(path))
+        route = bridge / "route.json"
+        route.touch(mode=0o600)
+        listener = bridge / "unexpected.sock"
+        with subprocess.Popen(["node", str(CLI.with_name("relay.mjs")), f"unix:{listener}",
+                               f"unix:{bridge}/wrong.sock"], stdout=subprocess.DEVNULL) as relay:
+            try:
+                deadline = time.monotonic() + 5
+                while not listener.is_socket() and relay.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                self.assertTrue(listener.is_socket())
+                start = Path(f"/proc/{relay.pid}/stat").read_text().rsplit(")", 1)[1].split()[19]
+                route.write_text(json.dumps({"backend": "local", "relay": {"pid": relay.pid, "start_ticks": start}}))
+                result = subprocess.run([str(CLI.with_name("observe-fixture.py")), *files, str(bridge)],
+                                        capture_output=True, text=True, timeout=10,
+                                        env={**os.environ, "HOME": str(self.root)})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("relay arguments do not match owned routes", result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(self.run_pair("status"), pending)
+            finally:
+                relay.terminate()
+
+    def test_unqualified_protopi_callback_does_not_settle(self):
+        staged = self.stage(self.preflight(), "a")
+        pending = self.run_pair("begin-admit", "--candidate-id", staged["id"], "--generation", "0")
+        self.assertIn("remote callback route ownership", self.reconcile(
+            pending["pending"], staged, ok=False, routes={"backend": "protopi"}))
+        self.assertEqual(self.run_pair("status"), pending)
 
     def test_pending_stale_receipt_and_rollback(self):
         plan = self.preflight()

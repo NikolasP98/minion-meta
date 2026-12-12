@@ -318,7 +318,7 @@ def reconcile(args, path, state):
     require(set(bracket) == {"before", "after", "smoke_started_ns", "smoke_finished_ns"},
             "missing runtime smoke bracket")
     before, runtime = bracket["before"], bracket["after"]
-    keys = {"operation", "slot", "observed_at_ns", "gateway", "hub", "data", "schema", "launch_targets"}
+    keys = {"operation", "slot", "observed_at_ns", "gateway", "hub", "data", "schema", "launch_targets", "routes"}
     for observation in (before, runtime):
         require(set(observation) == keys and observation["operation"] == pending["id"]
                 and observation["slot"] == approved["slot"], "running identity is for another operation or slot")
@@ -330,11 +330,23 @@ def reconcile(args, path, state):
     gateway_artifact = read(entry(path.parent, "staged", observed) / "gateway")
     gateway = runtime["gateway"]
     hub = runtime["hub"]
+    routes = runtime["routes"]
+    # TODO(handoff): Qualify the Protopi callback's remote SSH listener before admitting that route.
+    require(routes["backend"] == "local", "remote callback route ownership is not qualified for admission")
+    require(
+        all(type(routes[key]) is int and routes[key] > 0
+            for key in ("hub_supervisor_pid", "hub_socket_inode", "callback_socket_inode"))
+        and all(type(routes[listener][key]) is int and routes[listener][key] > 0
+                for listener in ("hub_http", "browser_ws") for key in ("pid", "inode"))
+        and routes["hub_http"]["pid"] == routes["browser_ws"]["pid"],
+        "missing owned fixture smoke route",
+    )
     require(ID.fullmatch(gateway["container_id"]) and gateway["platform"] == "linux/arm64"
             and gateway["revision"] == approved["builds"]["gateway"]["revision"]
             and gateway["image_id"] == gateway_artifact["imageId"]
             and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[^ ]+Z", gateway["started_at"])
             and type(gateway["restart_count"]) is int and gateway["restart_count"] >= 0
+            and type(gateway["socket_inode"]) is int and gateway["socket_inode"] > 0
             and hub["archive_sha256"] == approved["builds"]["hub"]["sha256"]
             and hub["revision"] == approved["builds"]["hub"]["revision"]
             and ID.fullmatch(hub["launch_id"])

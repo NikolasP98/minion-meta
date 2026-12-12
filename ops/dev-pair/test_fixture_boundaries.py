@@ -21,6 +21,7 @@ import uuid
 
 import fixture_guard as guard
 import hub_fixture
+from fixture_routes import tcp_owner, unix_peer
 
 
 class TargetBoundaryTest(unittest.TestCase):
@@ -221,6 +222,14 @@ class TargetBoundaryTest(unittest.TestCase):
                         break
                 except OSError:
                     time.sleep(0.05)
+            supervisor, _ = unix_peer(live / "hub-identity.sock")
+            self.assertEqual(supervisor, process.pid)
+            self.assertEqual(unix_peer(live / "hub.sock")[0], supervisor)
+            with socket.socket(socket.AF_UNIX) as http:
+                http.settimeout(5)
+                http.connect(str(live / "hub.sock"))
+                http.sendall(b"GET / HTTP/1.0\r\n\r\n")
+                self.assertTrue(http.makefile("rb").read().endswith(b"fixture"))
             operation = "2" * 64
             with socket.socket(socket.AF_UNIX) as control:
                 control.settimeout(5)
@@ -243,6 +252,19 @@ class TargetBoundaryTest(unittest.TestCase):
 
 
 class HostBudgetTest(unittest.TestCase):
+    def test_unrelated_tcp_listener_is_not_the_owned_route(self):
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            self.assertEqual(tcp_owner(port, os.getpid())["pid"], os.getpid())
+            with subprocess.Popen(["sleep", "5"]) as registered:
+                try:
+                    with self.assertRaisesRegex(ValueError, "registered owner"):
+                        tcp_owner(port, registered.pid)
+                finally:
+                    registered.terminate()
+
     def assert_no_start(self, responses):
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
@@ -297,7 +319,23 @@ esac
             fixture = hub_fixture.HERE / "gateway-fixture.sh"
             scripts = {
                 "awk": 'printf "2300\\n"',
-                "docker": '[ "$1" = ps ] || [ "$1 $2" = "volume ls" ]',
+                "cat": '''
+case "$1" in
+  */memory.max) echo 1677721600 ;;
+  */memory.swap.max) echo 0 ;;
+  */cpu.max) echo "200000 100000" ;;
+  /proc/123/cgroup) echo "0::/item136fixture.slice/docker-sentinel.scope" ;;
+  *) /usr/bin/cat "$@" ;;
+esac
+''',
+                "docker": '''
+case "$1" in
+  ps|volume|run|stop) exit 0 ;;
+  inspect)
+    case "$3" in *State.Pid*) echo 123 ;; *) echo 136-s1-budget ;; esac ;;
+  *) exit 1 ;;
+esac
+''',
                 "systemctl": 'grep -q "^expiry$" "$HOME/events"',
                 "systemd-run": f'''
 for arg do
