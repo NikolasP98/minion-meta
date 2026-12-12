@@ -260,6 +260,54 @@ the expected cgroup and listener disappearance on scoped stop. Engine startup
 precreates only the private network runtime directory with mode `0700` so
 normal inventory can read it on the affected Docker version.
 
+## Completed private replay
+
+The native hard and full teardown jobs passed against fixture blob-identical
+workflow commit `6f2fbd4550ecd7d926fd954e686ed154b272d250`.
+[Full stack](https://github.com/NikolasP98/minion-ai/actions/runs/49003845545/job/150726637719), [TCP and hard recovery](https://github.com/NikolasP98/minion-ai/actions/runs/49003845545/job/150726637994)
+
+The next Protopi preparation refused a stale failed transient engine unit
+before the incumbent was paused. The operator confirmed the unit belonged
+to the private fixture, cleared its failed state, and archived the unstarted
+scope after verifying there was no daemon or data root. The corrected
+browser then passed CDP ownership before any host fixture work. The
+successful maintenance run stopped the named DEV Gateway at 17:35:20.377 UTC.
+Available memory rose from failing readings of 2,101–2,104 MiB to
+2,593–2,625 MiB. The trusted native archive imported from 17:35:32.091 to
+17:36:52.372 UTC. Provisioning started at 2,155 MiB, finished in 57.195
+seconds, and stayed within the existing limit. The active inventory
+included all four labelled services, the project network, eight sockets,
+29 cgroup processes and the two owned loopback TCP listeners. The corrected
+private network runtime directory was mode `0700` on Docker 29.3.
+
+The Gateway was revision `775811576a46df3d946cde00bcd71e129c8dd086` from
+image `sha256:10c300461caa86085aa698f7ce5c29639e0def2caf9ccd59a473badf039b8d34`.
+The Hub was revision `4c940acffc7a12b50e117d4a478b587dee076df8` from archive
+SHA-256 `8906af9a1e4747a86de9539f312dc155f22592f3a1e066ba4ce46635979a5418`.
+Both the foreign SSH session and wrong relay were refused. The wrong relay
+left the pending journal byte for byte unchanged. A, B and restored A then
+settled at generations 1, 2 and 3 with authenticated browser RPC and
+callback allow and deny evidence. Bracketed smoke took 5.454, 4.172 and
+4.168 seconds. The restored A reused candidate
+`8dec97525776d3a10cbe27ccf6a8d56e6cec23c09b931a029365c1094bd4fc19`
+with a fresh Gateway container and the same Hub, artifact, Auth, SQL,
+LibSQL and schema identities. Rollback applied no database changes.
+
+Graceful expiry began at 17:40:04.527 UTC and recorded a verified drain.
+Two inactive containerd sockets prevented the automatic final receipt.
+The original shared container started at 17:41:01.673 UTC and was healthy
+by 17:41:17.845 UTC. HTTP `/health` returned 200 and WebSocket returned
+`connect.challenge`. The exact config fingerprint, restart policy, state
+volume, all 19 unrelated container and service snapshots and the shared
+Docker daemon's identity matched. After restoration, the operator verified
+the two containerd sockets and the two former callback sockets were inert,
+preserved them in the quarantined scope, and acknowledged the inode-bound
+verified drain. The final inventory at 17:42:07 UTC showed zero fixture
+containers, networks, units, processes, sockets and TCP listeners, with
+only the deliberately retained synthetic volume. This run exercises the
+private maintenance route and its recovery path. Coexistence and shared
+activation remain separate gates.
+
 ## Gates
 
 Before a live Protopi replay, require 2,112 MiB available for the 1,600 MiB
