@@ -75,3 +75,84 @@ archive. The native compile took 117.127 seconds against the historical
 109-second comparable build step, giving 0.93× compile throughput and
 a remaining 107.46× reduction to the 1.09-second compile target.
 [Hosted DEV baseline](baseline.md)
+
+## Physical Protopi receipt
+
+The same agent worktree ran `fast-private.py apply` against Protopi on
+2026-12-12 UTC. The command started at generation 1 on the synthetic A pair.
+The changed B admitted at generation 2, rollback restored A at 3, the exact
+same B admitted at 4, and its rollback restored the same A digest at 5.
+Both B runs observed `2026.8.7+4efd50e.s1-fast` on the authenticated
+Gateway connection from the exact Hub build. The observed ARM64 image,
+serving container and Hub launch identity were stable through each smoke.
+Browser RPC, accepted callback and denied callback passed in all four runs.
+The guarded wrong-route probe before the baseline admission left pending
+unchanged. Both rollbacks used the same synthetic SQL, GoTrue and LibSQL
+identities and schema ledger `20261212120000`.
+[Raw phase timestamps and runtime observations](evidence/private-fast-arm64.json)
+
+| Worktree CLI phase | Changed apply (s) | Exact repeat (s) | First rollback (s) | Repeat rollback (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Preflight | 2.309 | 2.675 | 0.903 | 0.889 |
+| Inspect exact resident image and base | 0.423 | 0.481 | — | — |
+| Transfer the compressed layer | 1.662 | Reused on host | — | — |
+| Load and verify image | 1.496 | 0.789 | — | — |
+| Stage | 1.309 | 1.726 | 0.515 | 0.777 |
+| Stop old private slot | 1.978 | 2.174 | 1.994 | 1.538 |
+| Start Gateway and wait for the owned socket | 1.838 | 1.800 | 1.794 | 1.422 |
+| Authenticated pair smoke | 16.086 | 15.564 | 11.911 | 13.144 |
+| CLI entry before preflight through journal admission | **27.320** | **25.455** | **17.118** | **17.771** |
+
+| Operation | Start UTC | End UTC |
+| --- | --- | --- |
+| Changed apply | 17:59:45.398262 | 18:00:12.718510 |
+| Changed rollback | 18:00:15.616036 | 18:00:32.733796 |
+| Exact repeat apply | 18:00:36.212994 | 18:01:01.667755 |
+| Repeat rollback | 18:01:04.566765 | 18:01:22.338025 |
+
+The repeat reused the resident checksum-verified compressed layer with zero
+uploaded bytes and reloaded it after rollback. Both applies reused the same
+built Hub and the baseline image layers. The 1.07× difference in paired
+admission time includes browser and callback timing variation. The initial
+changed apply used a completed build, so its 27.320 seconds begins after
+compilation, packaging and workstation download.
+
+The cold runner needed 333.564 seconds from native build submission to the
+workstation artifact. The changed Gateway's owned socket was observed at
+17:59:56.632089 UTC, 1,009.634 seconds after submission, including fixture
+setup and a recovered first import attempt. This observed Gateway
+submission-to-socket interval was 0.77× as fast as the hosted 782-second
+workflow. The workflows have different completion points. Hosted DEV
+builds and publishes both architectures, then deploys through GHCR. The
+native fixture builds only ARM64, transfers one dist layer to a warmed
+private image store, and separately proves the authenticated pair. The
+hosted ARM64 build-and-push step alone took 403 seconds. The independent
+Gateway compile comparison above uses the matched `pnpm build` step.
+
+The 1.662-second changed transfer was 114.2× faster than the earlier
+189.799-second repeat transfer of the full archive. This compares two
+different payloads and transfer conditions. The measured improvement is
+transport, and the full source compile still needs a 107.46× reduction
+to reach the 100× build target. [Full archive transfer receipt](s1-verification.md)
+
+Protopi's five pre-pause admission measurements were 1,768–1,870 MiB
+available against a 2,112 MiB minimum. After pausing only the named shared
+DEV Gateway, five checks returned 2,385–2,432 MiB. The fixture used a
+1,600 MiB parent cap, two CPUs, 1,024 PIDs and no swap. The cgroup reached
+its memory cap during the run and reported zero OOM kills. The successful
+profile includes downtime for the shared Gateway. Coexistence remains
+unqualified.
+
+The shared Gateway was paused at 17:57:16.122 UTC and healthy again at
+18:02:34.261 UTC, an interval of 318.139 seconds. Its original container,
+configuration, image, restart policy and volume identities matched. HTTP
+health returned 200 and the WebSocket emitted `connect.challenge`.
+The 19 unrelated workloads and rootful Docker daemon identities and health
+matched their snapshots. The private drain and recovery cleared all owned
+containers, networks, processes, live sockets, TCP listeners and active
+units. One labelled synthetic DB volume was retained.
+
+The native build and physical receipt qualify this source-only private
+path. Dependency and migration changes still use the normal full build
+path. Canonical and shared DEV activation remain subject to repository
+ownership, compatibility and item 127 schema gates in Spec 170.
