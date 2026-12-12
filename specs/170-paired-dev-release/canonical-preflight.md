@@ -103,8 +103,10 @@ the unresolved release fence. A proved not-applied hold may retry that
 same safety fence under freshly checked operator authority. A provider
 must prove that a delayed old open can no longer land before recovery.
 Check the lease deadline immediately before open and pass the deadline
-to the enforcing adapter. Persist the open acknowledgement and generation
-in one journal write.
+to the enforcing adapter. A normal open acknowledgement uses the same fresh authoritative
+post-open container, route and ingress evidence as a recovered
+acknowledgement. A mismatch stays pending for a fresh safety fence.
+Persist the verified acknowledgement and generation in one journal write.
 A safety fence can close an ingress that already advanced. The journal
 must reconcile that protected generation before issuing another release. `restore DIGEST REV --operation OP` is
 operator-only under an approved exact recovery grant. Interrupted

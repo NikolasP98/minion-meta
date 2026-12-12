@@ -268,21 +268,22 @@ class Cutover:
                     "aliases": dict.fromkeys(ALIASES, "admitted"), "settled": True,
                 }
 
-            hold = pending.get("safety_holds", {}).get(str(fence))
-            require(hold is None, "fresh recovery is required after a safety hold")
-            if pending["effect"] == "open" or "open" in pending["done"]:
-                # Settlement is read-only, including after expiry. Neither an
-                # absent write nor an in-flight one permits opening again.
+            def settle_open():
                 readback = self.ingress.open_readback(operation)
                 pending["open_readback"] = readback
                 self.store(state)
                 require(readback["effect"] == "applied" and readback["admission"] == self.ingress.admission(operation)
-                        and admitted()
-                        and same_serving_container() and routes_ready(),
+                        and admitted() and same_serving_container() and routes_ready(),
                         f"open effect {readback['effect']} requires exact settlement or a fresh safety hold")
                 pending["effect"] = None
                 if "open" not in pending["done"]:
                     pending["done"].append("open")
+
+            hold = pending.get("safety_holds", {}).get(str(fence))
+            require(hold is None, "fresh recovery is required after a safety hold")
+            if pending["effect"] == "open" or "open" in pending["done"]:
+                # Settlement is read-only, including after expiry.
+                settle_open()
             else:
                 require(int(self.clock()) < grant["expires_at"], "grant expired before ingress open")
                 self.effect(state, "fence", lambda: self.is_fenced(operation, fence),
@@ -318,9 +319,7 @@ class Cutover:
                 self.store(state)
                 require(int(self.clock()) < grant["expires_at"], "grant expired before the open write")
                 self.ingress.open(operation, gen, fence, pair, grant["expires_at"])
-                require(admitted(), "open acknowledgement unresolved")
-                pending["effect"] = None
-                pending["done"].append("open")
+                settle_open()
             state.update(generation=gen, previous=state["active"], active=pair, pending=None, settled=pending)
             self.store(state)
             return state

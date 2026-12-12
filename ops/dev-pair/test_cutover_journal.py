@@ -384,6 +384,31 @@ class CutoverTest(unittest.TestCase):
             self.assertEqual(adapters.fence, (operation, 2))
             self.assertIsNone(adapters.active)
 
+    def test_normal_open_ack_requires_fresh_container_and_route_settlement(self):
+        for fault in ("container", "routes"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as root:
+                cutover, adapters = self.fixture(root)
+                candidate = pair("a")
+                operation = cutover.start(request(candidate), candidate, 0)
+                real_open = adapters.open
+
+                def changed_while_opening(*args):
+                    real_open(*args)
+                    if fault == "container":
+                        adapters.current_host["container_id"] = "9" * 64
+                    else:
+                        adapters.route_mismatch = True
+
+                adapters.open = changed_while_opening
+                with self.assertRaisesRegex(ValueError, "fresh safety hold"):
+                    cutover.advance(operation)
+                with cutover.lease() as state:
+                    self.assertEqual(state["generation"], 0)
+                    self.assertEqual(state["pending"]["effect"], "open")
+                cutover.fence_uncertain_open(operation)
+                self.assertIsNone(adapters.active)
+                self.assertEqual(adapters.fence, (operation, 2))
+
     def test_bad_request_or_exact_qualification_cannot_reserve_a_generation(self):
         with tempfile.TemporaryDirectory() as root:
             cutover, adapters = self.fixture(root)
