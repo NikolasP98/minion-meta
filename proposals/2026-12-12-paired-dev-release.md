@@ -47,8 +47,9 @@ proof. Report cold/full compile, changed/repeat and exact reuse as separate clai
 - S0 binds a fixture receipt to a pair digest and generation and proves atomic file transitions.
   Live trusted receipts, Git integration, external reconciliation, tenant scope and schema
   retention require S1–S3 proof. See the in-code handoff at `prototype/pair.py`.
-- Locate item 127's authoritative intake and owner before S2 guard implementation. Confirm
-  the typed result and evidence for required schema effects.
+- Kip owns the [item 127 intake](item:127). It awaits the schema-first and
+  backwards-compatibility CI decision. Confirm the typed result and evidence
+  for required schema effects before S2 guard implementation.
 - Before enabling canonical DEV, prove destination ownership, generation fences, partial
   writes and rollback on disposable aliases, and complete the scoped runtime replay.
 - Before enabling canonical DEV, complete the cold/warm qualification and real artifact
@@ -73,3 +74,8 @@ proof. Report cold/full compile, changed/repeat and exact reuse as separate clai
   See the [Protopi qualification receipt](../specs/170-paired-dev-release/protopi-qualification.md).
 - The [review disposition](../specs/170-paired-dev-release/review-disposition.md) tracks the
   fixes and outstanding independent re-review. PRD operations and customer data are outside scope.
+- The [canonical activation handoff](../specs/170-paired-dev-release/canonical-preflight.md)
+  records current writers and the disposable #419 grant/receipt rehearsal.
+  Wire and separately review the DEV-only provider and host adapters,
+  generation enforcement on real runtime surfaces, and the immutable
+  published artifact adapter before a live cutover.
