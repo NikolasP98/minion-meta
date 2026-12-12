@@ -87,7 +87,9 @@ Git path policy restricts this qualification to the exact version-source
 tree. The version marker check is optional. A durable engine lease,
 verified incumbent and alternate image, route and data checks precede stop.
 Recovery retains unresolved effects and re-observes a restored prior
-incumbent on the original synthetic state before settling. See the
+incumbent on the original synthetic state before settling. Lost acquire
+or release replies use the same durable client nonce. A separate deadline
+can stop the exact recorded slot despite a stranded transition lease. See the
 [revised worktree runbook](../../ops/dev-pair/FAST-DEV.md).
 
 ## Physical Protopi receipt

@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shlex
 import subprocess
 import sys
@@ -17,7 +18,8 @@ import tempfile
 import time
 from uuid import UUID
 
-from fast_artifact import APPROVAL, BUILD_KEYS, source_tree, verified_archive
+from fast_artifact import APPROVAL, source_tree, verified_archive
+from fast_host import persist
 from fixture_routes import remote_callback
 
 HOST = "nikolas@protopi"
@@ -227,17 +229,33 @@ def main(args):
             info = state_dir.stat()
             journal = sha256(f"{state_dir}:{info.st_dev}:{info.st_ino}".encode()).hexdigest()
             if args.action == "recover":
-                require(before["pending"] and lease_file.exists(), "no recoverable private transition")
+                require(lease_file.exists(), "no recoverable private transition")
                 lease = read(lease_file)
                 require(lease["scope"] == scope and lease["journal"] == journal,
                         "lease is for a different engine or journal")
-                host(HELPER, "fast-lease", "assert", lease["token"], journal)
+                receipt_args = scope, journal, lease["nonce"]
+                if before["pending"] is None:
+                    # A lost acquire or end reply creates no pending runtime
+                    # transition. Reconcile the exact recorded client intent.
+                    host(HELPER, "fast-lease", "end", *receipt_args)
+                    lease_file.unlink()
+                    print(json.dumps({"generation": before["generation"], "current": before["current"],
+                                      "image": current_image}))
+                    return
+                host(HELPER, "fast-lease", "assert", *receipt_args)
             else:
-                require(before["pending"] is None and not lease_file.exists(),
-                        "reconcile the existing private transition first")
-                lease = json.loads(host(HELPER, "fast-lease", "begin", scope, journal))
-                write(lease_file, lease)
-        token = lease["token"]
+                require(before["pending"] is None, "reconcile the existing private transition first")
+                if lease_file.exists():
+                    lease = read(lease_file)
+                    require(lease["scope"] == scope and lease["journal"] == journal,
+                            "lease is for a different engine or journal")
+                else:
+                    lease = {"scope": scope, "journal": journal, "nonce": secrets.token_hex(32)}
+                    persist(lease_file, lease)
+                receipt_args = scope, journal, lease["nonce"]
+                acquired = json.loads(host(HELPER, "fast-lease", "begin", *receipt_args))
+                require(acquired == lease, "private engine lease differs from client intent")
+        token = lease["nonce"]
         pending = before if args.action == "recover" else None
         try:
             if args.action == "recover":
@@ -297,9 +315,6 @@ def main(args):
                             "integrated source differs from the approved version tree")
                     base, = json.loads(host(*DOCKER, "image", "inspect", approved["baseImageId"]))
                     with phase("artifact-validation"):
-                        provenance = read(args.artifact / "provenance.json")
-                        require(provenance == {key: approved[key] for key in BUILD_KEYS},
-                                "caller metadata differs from reviewed builder record")
                         with verified_archive(args.artifact / "candidate.tar.zst", approved, base) as archive:
                             cache_image(approved, archive, token)
                     with phase("stage"):
@@ -334,7 +349,7 @@ def main(args):
             # Read the durable journal even if the reply to begin/reconcile was lost.
             state = pair("status")
             if state["pending"] is None:
-                host(HELPER, "fast-lease", "end", token, journal)
+                host(HELPER, "fast-lease", "end", *receipt_args)
                 lease_file.unlink()
             else:
                 print("Private transition is pending. Run recover with the same journal and generation.",

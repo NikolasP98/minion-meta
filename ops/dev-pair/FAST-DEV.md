@@ -76,8 +76,15 @@ python3 "$fast/fast-private.py" recover \
   --seed "$seed" --generation "$generation" --evidence "$recovery_evidence"
 ```
 
-Recovery restores the prior image and re-observes it against the same
-synthetic state. Unknown slot identity, pending launch or route leaves the
-lease and journal pending for scoped investigation or expiry. The private
-fixture owner may use the engine's independent hard expiry. Canonical
+A pre-acquire nonce persists before the first SSH command. The same
+scope, journal and nonce can obtain the same lease after a lost reply.
+If a reply was lost before admission or after settlement, run
+`recover` with the journal's current generation to close just that intent.
+Recovery of an actual pending transition restores and re-observes the
+prior image against the same synthetic state. Unknown slot identity, pending launch or route leaves the
+lease and journal pending for scoped investigation or expiry. The
+Gateway timer is armed after exact container creation and before start.
+At its deadline it can stop only that container ID in the recorded
+engine and slot, even if a lost transition still owns the routine lease.
+The private fixture owner may use the engine's independent hard expiry. Canonical
 admission requires the separate Spec 170 ownership and runtime gates.

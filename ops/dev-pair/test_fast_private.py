@@ -55,12 +55,11 @@ class PrivateApplyTest(unittest.TestCase):
             {"slot": slot, "port": port, **{key: str(uuid4()) for key in ("org", "actor", "gateway")}}
             for slot, port in (("a", 18891), ("b", 18892))
         ]})
-        self.approval = dict.fromkeys(FAST.BUILD_KEYS, "unused")
-        self.approval.update(sourceTree=self.tree, revision=self.revision, baseRevision=self.base,
+        self.approval = {}
+        self.approval.update(baseImageId=self.image, sourceTree=self.tree, revision=self.revision, baseRevision=self.base,
                              platform="linux/arm64", imageId=self.other_image)
         self.approve_path = self.root / "approval.json"
         FAST.write(self.approve_path, self.approval)
-        FAST.write(self.root / "provenance.json", {key: self.approval[key] for key in FAST.BUILD_KEYS})
         self.args = Namespace(
             action="apply", generation=1, state_dir=self.root, evidence=self.root / "evidence",
             pair_tools=MODULE.parent, bridge=self.root, seed=self.seed, artifact=self.root,
@@ -84,6 +83,7 @@ class PrivateApplyTest(unittest.TestCase):
         self.peer = {"a": self.runtime, "b": None}
         self.fail_image = None
         self.fail_smoke = False
+        self.lose_reply = None
 
     def remote(self, tool, verb, *args, **_kwargs):
         if tool == "docker":
@@ -100,8 +100,11 @@ class PrivateApplyTest(unittest.TestCase):
             return json.dumps({"container": peer["gateway"]["container_id"] if peer else None,
                                "settled": peer is None})
         if verb == "fast-lease":
+            if self.lose_reply == args[0]:
+                self.lose_reply = None
+                raise subprocess.TimeoutExpired("lease reply", 1)
             if args[0] == "begin":
-                return json.dumps({"scope": args[1], "journal": args[2], "token": "owned"})
+                return json.dumps({"scope": args[1], "journal": args[2], "nonce": args[3]})
             return ""
         return {"engine-scope": "scope", "target-peers": "minion-hub-item136-s1"}[verb]
 
@@ -195,23 +198,69 @@ class PrivateApplyTest(unittest.TestCase):
         self.assertEqual((self.state["generation"], self.state["current"]), (1, self.current_id))
 
 
+    def test_lost_end_reply_after_admission_does_not_restart_either_slot(self):
+        self.lose_reply = "end"
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.invoke()
+        self.assertEqual((self.state["generation"], self.state["current"]), (2, self.next_id))
+        prior = list(self.ops)
+        self.args.action = "recover"
+        self.args.generation = 2
+        self.invoke()
+        self.assertEqual(self.ops, prior)
+        self.assertFalse((self.root / "fast-transition.json").exists())
+
+    def test_lost_acquire_or_end_reply_can_be_reconciled_without_a_slot_effect(self):
+        for step in ("begin", "end"):
+            with self.subTest(step=step):
+                self.lose_reply = step
+                self.args.action = "apply"
+                self.args.generation = self.state["generation"]
+                if step == "end":
+                    self.fail_image = self.other_image
+                    self.args.action = "rollback"
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    self.invoke()
+                self.assertTrue((self.root / "fast-transition.json").exists())
+                self.args.action = "recover"
+                self.invoke()
+                self.assertFalse((self.root / "fast-transition.json").exists())
+                self.assertEqual(self.ops, [])
+
+
 class HostLeaseTest(unittest.TestCase):
-    def test_two_journals_cannot_own_one_engine(self):
+    def test_two_journals_and_lost_acknowledgements(self):
+        with tempfile.TemporaryDirectory() as stage, patch.object(fast_host, "private_work"), \
+                patch.object(fast_host, "verify"), redirect_stdout(io.StringIO()) as out:
+            root = Path(stage)
+            scope = "1" * 32
+            a, b, nonce, other = "a" * 64, "b" * 64, "c" * 64, "d" * 64
+            fast_host.persist(root / "engine-scope.json", {"id": scope})
+            fast_host.handle("begin", (scope, a, nonce), root)
+            # The first reply was lost. The persisted intent gets the same lease.
+            fast_host.handle("begin", (scope, a, nonce), root)
+            self.assertEqual(*out.getvalue().splitlines())
+            with self.assertRaisesRegex(ValueError, "already has a transition"):
+                fast_host.handle("begin", (scope, b, other), root)
+            with self.assertRaisesRegex(ValueError, "another transition"):
+                fast_host.handle("check", ("",), root)
+            fast_host.handle("check", (nonce,), root)
+            fast_host.handle("end", (scope, a, nonce), root)
+            fast_host.handle("begin", (scope, b, other), root)
+            fast_host.handle("end", (scope, a, nonce), root)
+            fast_host.handle("check", (other,), root)
+
+    def test_exact_deadline_fences_slot_independently_of_stranded_lease(self):
         with tempfile.TemporaryDirectory() as stage, patch.object(fast_host, "private_work"), \
                 patch.object(fast_host, "verify"), redirect_stdout(io.StringIO()):
             root = Path(stage)
-            scope = "1" * 32
-            a, b = "a" * 64, "b" * 64
-            FAST.write(root / "engine-scope.json", {"id": scope})
-            (root / "engine-scope.json").chmod(0o600)
-            fast_host.handle("begin", (scope, a), root)
-            lease = FAST.read(root / "fast-lease.json")
-            with self.assertRaisesRegex(ValueError, "already has a transition"):
-                fast_host.handle("begin", (scope, b), root)
-            with self.assertRaisesRegex(ValueError, "another transition"):
-                fast_host.handle("check", ("",), root)
-            with self.assertRaisesRegex(ValueError, "identity changed"):
-                fast_host.handle("end", (lease["token"], b), root)
-            fast_host.handle("check", (lease["token"],), root)
-            fast_host.handle("end", (lease["token"], a), root)
-            fast_host.handle("begin", (scope, b), root)
+            scope, nonce, container = "1" * 32, "2" * 64, "3" * 64
+            fast_host.persist(root / "engine-scope.json", {"id": scope})
+            fast_host.handle("begin", (scope, "4" * 64, nonce), root)
+            fast_host.handle("arm-expiry", ("b", container, "10"), root, clock=lambda: 0)
+            with self.assertRaisesRegex(ValueError, "early"):
+                fast_host.handle("expired", ("b", container, "0"), root, clock=lambda: 1)
+            with self.assertRaisesRegex(ValueError, "another launch"):
+                fast_host.handle("expired", ("b", "5" * 64, "0"), root, clock=lambda: 10**11)
+            fast_host.handle("expired", ("b", container, "0"), root, clock=lambda: 10**11)
+            fast_host.handle("check", (nonce,), root)

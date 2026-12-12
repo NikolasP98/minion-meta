@@ -5,9 +5,10 @@ import json
 import os
 from pathlib import Path
 import re
-import secrets
 import subprocess
 import sys
+import tempfile
+import time
 
 from protopi_engine import WORK, private_work, record, verify
 from fast_artifact import APPROVAL, verified_archive
@@ -18,45 +19,74 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def handle(action, supplied, work=WORK):
+def sync_dir(work):
+    directory = os.open(work, os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def persist(path, value):
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as out:
+        json.dump(value, out, sort_keys=True)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(out.name, path)
+    sync_dir(path.parent)
+
+
+def handle(action, supplied, work=WORK, clock=time.monotonic_ns):
     private_work()
     verify()
     scope = record(work / "engine-scope.json")["id"]
-    lease = work / "fast-lease.json"
-    # Callers of check already hold the mutation mutex. Acquisition shares it
-    # with old manual slot tools, so it cannot race an already-started write.
+    if action in ("arm-expiry", "expired"):
+        slot, container, lifetime = supplied
+        require(slot in ("a", "b") and re.fullmatch(r"[0-9a-f]{64}", container),
+                "invalid slot expiry identity")
+        expiry = work / f"fast-slot-{slot}-expiry.json"
+        if action == "arm-expiry":
+            require(lifetime.isdecimal() and 1 <= int(lifetime) <= 1200, "invalid slot lifetime")
+            persist(expiry, {"scope": scope, "container": container,
+                             "deadline_ns": clock() + int(lifetime) * 10**9})
+        else:
+            receipt = record(expiry)
+            require(receipt["scope"] == scope and receipt["container"] == container
+                    and clock() >= receipt["deadline_ns"], "slot expiry is early or belongs to another launch")
+        return
+
+    lease, ended = work / "fast-lease.json", work / "fast-lease-ended.json"
+    # Manual start/stop and begin serialize through the same mutation mutex.
     mutex_path = "fast-mutation.lock" if action == "begin" else "fast-lease.lock"
     with (work / mutex_path).open("a") as mutex:
         fcntl.flock(mutex, fcntl.LOCK_EX)
         active = record(lease) if lease.exists() else None
-        if action == "begin":
-            expected, journal = supplied
-            require(scope == expected and re.fullmatch(r"[0-9a-f]{64}", journal),
-                    "transition is for a different engine or journal")
-            require(active is None, "private engine already has a transition")
-            active = {"scope": scope, "journal": journal, "token": secrets.token_hex(32)}
-            descriptor = os.open(lease, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(descriptor, "w") as out:
-                json.dump(active, out)
-                out.flush()
-                os.fsync(out.fileno())
-            directory = os.open(work, os.O_DIRECTORY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
-            print(json.dumps(active))
-        elif action == "check":
+        if action == "check":
             (token,) = supplied
             require((active is None and token == "") or
-                    (active and active["token"] == token and active["scope"] == scope),
+                    (active and active["nonce"] == token and active["scope"] == scope),
                     "private engine is owned by another transition")
-        elif action in ("assert", "end"):
-            token, journal = supplied
-            require(active == {"scope": scope, "journal": journal, "token": token},
-                    "private engine transition identity changed")
-            if action == "end":
-                lease.unlink()
+            return
+        expected, journal, nonce = supplied
+        require(scope == expected and all(re.fullmatch(r"[0-9a-f]{64}", item) for item in (journal, nonce)),
+                "transition is for a different engine or journal")
+        intent = {"scope": scope, "journal": journal, "nonce": nonce}
+        finished = record(ended) if ended.exists() else None
+        if action == "begin":
+            require(finished != intent, "private transition already settled")
+            require(active in (None, intent), "private engine already has a transition")
+            if active is None:
+                persist(lease, intent)
+            print(json.dumps(intent))
+        elif action == "assert":
+            require(active == intent, "private engine transition identity changed")
+        elif action == "end":
+            if finished == intent:
+                return
+            require(active in (None, intent), "private engine transition identity changed")
+            if active == intent:
+                os.replace(lease, ended)
+                sync_dir(work)
         else:
             raise ValueError("unknown private engine transition action")
 

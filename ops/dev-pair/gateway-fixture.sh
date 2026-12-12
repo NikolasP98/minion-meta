@@ -34,7 +34,7 @@ if [ "$self" = "$remote/gateway-fixture.sh" ]; then
     provision-worker|provision-post)
       test "$bounded" = yes
       ;;
-    expire-supabase|stop|fast-import)
+    expire-supabase|stop|expire-slot|fast-import)
       if [ "$bounded" = no ]; then
         exec systemd-run --user --quiet --wait --pipe --collect "$slice_option" \
           --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
@@ -252,20 +252,32 @@ case "${1:-}" in
     fi
     exit
     ;;
-  stop|proof)
+  stop|expire-slot|proof)
     case "${2:-}" in a|b) ;; *) exit 2 ;; esac
     slot=$2
     container="item136-s1-gateway-$2"
-    if [ "$1" = stop ]; then guard_mutation; fi
+    if [ "$1" = stop ]; then
+      guard_mutation
+    elif [ "$1" = expire-slot ]; then
+      test "$protopi:$#" = yes:3
+      exec 8>"$work/fast-mutation.lock"
+      flock 8
+      python3 -B "$work/fast_host.py" expired "$slot" "$3" 0
+      # The timer cannot stop a different launch occupying the same slot.
+      if [ "$(docker inspect -f '{{.Id}}' "$container" 2>/dev/null)" != "$3" ]; then
+        docker info --format '{{.ServerVersion}}' >/dev/null
+        exit
+      fi
+    fi
     if [ "$1" = stop ] && ! docker inspect "$container" >/dev/null 2>&1; then
       test "$#" -eq 2 || exit 1
       docker info --format '{{.ServerVersion}}' >/dev/null
       path="$work/$2/gateway.sock"
-      if [ -S "$path" ]; then unlink "$path"; fi
+      if [ -S "$path" ]; then rm -f -- "$path"; fi
       exit
     fi
     scoped_gateway "$container"
-    if [ "$1" = stop ]; then
+    if [ "$1" != proof ]; then
       if [ "$#" -eq 3 ]; then
         printf '%s\n' "$3" | grep -Eq '^[a-f0-9]{64}$'
         test "$(docker inspect -f '{{.Id}}' "$container")" = "$3"
@@ -273,9 +285,14 @@ case "${1:-}" in
       else
         test -z "${MINION_FIXTURE_TRANSITION:-}"
       fi
-      docker stop --timeout 40 "$container"
+      if [ "$1" = expire-slot ] &&
+         [ "$(docker inspect -f '{{.State.Running}}' "$container")" = false ]; then
+        docker rm "$container"
+      else
+        docker stop --timeout 40 "$container"
+      fi
       path="$work/$2/gateway.sock"
-      if [ -S "$path" ]; then unlink "$path"; fi
+      if [ -S "$path" ]; then rm -f -- "$path"; fi
     else
       test "$(docker inspect -f '{{.State.Running}} {{.HostConfig.NetworkMode}}' "$container")" = 'true none'
       test "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/bridge"}}{{.Source}}{{end}}{{end}}' "$container")" = "$work/$2"
@@ -341,16 +358,17 @@ else
 fi
 test ! -e "$state/gateway.sock"
 timer="item136-s1-gateway-$slot-expire"
-systemd-run --user --quiet ${slice_option:+"$slice_option"} --unit "$timer" --on-active=20m \
-  --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
-  "$(realpath "$0")" stop "$slot"
+if [ "$protopi" = no ]; then
+  systemd-run --user --quiet --unit "$timer" --on-active=20m \
+    --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s "$self" stop "$slot"
+fi
 trap 'if ! docker inspect "item136-s1-gateway-$slot" >/dev/null 2>&1; then
-  if [ -S "$state/gateway.sock" ]; then unlink "$state/gateway.sock"; fi
+  if [ -S "$state/gateway.sock" ]; then rm -f -- "$state/gateway.sock"; fi
   systemctl --user stop "$timer.timer" || true
 fi' EXIT
 
 # Only relay sockets and a synthetic token are exposed to the isolated process.
-container=$(docker run --detach --rm --init --pull=never \
+container=$(docker create --rm --init --pull=never \
   --name "item136-s1-gateway-$slot" --label minion.item=136-s1 \
   --network=none --no-healthcheck --cap-drop=ALL --security-opt=no-new-privileges \
   --memory="${limit}m" --memory-swap="${limit}m" --cpus=1 --pids-limit=150 --stop-timeout=40 \
@@ -381,6 +399,17 @@ container=$(docker run --detach --rm --init --pull=never \
     node /fixture-relay.mjs unix:/bridge/gateway.sock tcp:18891 tcp:5199 unix:/bridge/callback.sock &
     exec node /app/minion.mjs gateway run --bind loopback --port 18891
   ' sh "$slot")
+if [ "$protopi" = yes ]; then
+  ttl=${MINION_FIXTURE_SLOT_TTL_SECONDS:-1200}
+  if ! python3 -B "$work/fast_host.py" arm-expiry "$slot" "$container" "$ttl" ||
+     ! systemd-run --user --quiet "$slice_option" --unit "$timer" --on-active="${ttl}s" \
+       --timer-property=AccuracySec=1s --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
+       "$self" expire-slot "$slot" "$container"; then
+    docker rm "$container"
+    exit 1
+  fi
+fi
+docker start "$container" >/dev/null
 if [ "$protopi" = yes ]; then exec 8>&-; fi
 docker logs --follow "$container" &
 logs=$!
