@@ -66,11 +66,13 @@ as at the routes. [Migration runner](https://github.com/NikolasP98/minion_hub/bl
 
 ## Item 127 and the missing-migration result
 
-Before S2 guard implementation, record item 127's authoritative intake URL, owner and
-approved result and evidence contract. The intake link has not been established. GitHub
-issue and Spec Kit numbers use separate namespaces. Do not bind a second guard while
-the canonical contract is unknown. Data target discovery and synthetic fixtures can be
-qualified independently.
+The authoritative [Orca intake](item:127) is owned by Kip. At version 3 it
+awaits the owner's decision on the schema-first rule for DEV Hub and
+Gateway and CI proof that the production build still runs against the
+migrated disposable schema. The intake does not yet approve a typed
+missing-migration result or evidence contract for the fallback. Bind
+those decisions before S2 guard implementation. Data target discovery
+and synthetic fixtures can be qualified independently.
 
 A verified target must positively lack a required version against a known baseline to
 produce `SCHEMA_BEHIND`. Separate that from unverifiable shape or identity, missing

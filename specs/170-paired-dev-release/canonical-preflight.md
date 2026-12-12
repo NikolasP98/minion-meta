@@ -113,11 +113,13 @@ Use a reachable synthetic origin with its own GoTrue issuer and tested
 session flow. Bind SQL and LibSQL identities and migration effects. The
 current aliases' data authority was not accessed in the read-only survey.
 The canonical admission table requires both logical target classes on
-synthetic data plus schema/tenant evidence. Item 127 is a real dependency
-for the approved missing-migration result and fallback wiring. Its
-authoritative result contract has yet to be bound in Spec 170. The
-production-backed DEV reader has separate deployment, facets and privilege
-approval. Shipping that reader or querying live PRD data is outside a
+synthetic data plus schema/tenant evidence. [Item 127](item:127) is owned by Kip and remains at “Needs you” in
+version 3. Its intake covers a schema-first rule for DEV Hub and Gateway
+and a CI smoke of the production build against the migrated disposable
+schema. It has no approved typed missing-migration result or retrieval
+authority yet. Bind those decisions before the S2 guard and fallback.
+The production-backed DEV reader has separate deployment, facets and
+privilege approval. Shipping that reader or querying live PRD data is outside a
 synthetic activation. If rollout is synthetic-only, stage and prove that
 route and the required denials without opening PRD access. An earlier
 activation that omits the second logical class requires an explicit change
