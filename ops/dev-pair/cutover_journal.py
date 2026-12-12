@@ -15,6 +15,7 @@ ALIASES = ("devhub.minion-ai.org", "minionhub-dev.admin-console.dev")
 IMAGE = re.compile(r"sha256:[0-9a-f]{64}")
 SHA = re.compile(r"[0-9a-f]{64}")
 REV = re.compile(r"[0-9a-f]{40}")
+ATTEMPT = re.compile(r"[0-9a-f]{32}")
 GATES = {"artifact", "repository", "freshness", "schema", "tenant", "effects", "host_floor", "rollback"}
 RECEIPT_FIELDS = {"schemaVersion", "channel", "destination", "repository", "sourceSha", "digest",
                   "requestRunId", "requestRunAttempt"}
@@ -94,7 +95,7 @@ class Cutover:
                      "image": pair["image"], "revision": pair["revision"],
                      "expires_at": int(self.clock()) + 300, "mode": "tentative"}
             state["pending"] = {"effect": None, "done": [], "grant": grant, "request": request, "pair": pair,
-                                "prior": state["active"], "attempt": None}
+                                "prior": state["active"], "attempt": None, "container": None}
             self.store(state)
         return operation
 
@@ -117,7 +118,7 @@ class Cutover:
             grant = {**old, "fence": state["fence"], "image": retained_pair["image"],
                      "revision": retained_pair["revision"], "mode": "recovery",
                      "expires_at": int(self.clock()) + 300}
-            pending.update(effect=None, done=[], grant=grant, pair=retained_pair, attempt=None)
+            pending.update(effect=None, done=[], grant=grant, pair=retained_pair, attempt=None, container=None)
             self.store(state)
 
     def effect(self, state, name, check, apply):
@@ -160,7 +161,17 @@ class Cutover:
                             "digest": grant["image"], "revision": grant["revision"]}
                 require(all(proof.get(key) == value for key, value in expected.items())
                         and SHA.fullmatch(proof.get("container_id") or ""), "wrong host operation or runtime")
-                return proof["disposition"] == disposition and proof.get("attempt")
+                return proof if proof["disposition"] == disposition else None
+
+            def prepared_attempt():
+                proof = host_proof("outstanding")
+                if proof and ATTEMPT.fullmatch(proof.get("attempt") or ""):
+                    return proof
+                return None
+
+            def same_serving_container():
+                proof = host_proof("serving")
+                return bool(proof and proof["container_id"] == pending["container"])
 
             def routes_ready():
                 proof = self.ingress.probe(operation, gen, fence, pair)
@@ -193,23 +204,25 @@ class Cutover:
                 if grant["mode"] == "recovery":
                     self.effect(state, "restore", lambda: bool(host_proof("serving")),
                                 lambda: self.host.restore(grant))
-                    pending["attempt"] = host_proof("serving")
+                    pending["container"] = host_proof("serving")["container_id"]
                     self.store(state)
                 else:
                     if "confirm" not in pending["done"] and pending["effect"] != "confirm":
-                        self.effect(state, "release", lambda: bool(host_proof("outstanding")),
+                        self.effect(state, "release", lambda: bool(prepared_attempt()),
                                     lambda: self.host.release(grant))
-                        attempt = host_proof("outstanding")
-                        require(SHA.fullmatch(attempt or ""), "host is outstanding without a prepared attempt")
-                        require(pending["attempt"] in (None, attempt), "tentative attempt changed")
-                        pending["attempt"] = attempt
+                        prepared = prepared_attempt()
+                        require(prepared, "host is outstanding without a prepared attempt")
+                        require(pending["attempt"] in (None, prepared["attempt"])
+                                and pending["container"] in (None, prepared["container_id"]),
+                                "tentative attempt or container changed")
+                        pending.update(attempt=prepared["attempt"], container=prepared["container_id"])
                         self.store(state)
                     attempt = pending["attempt"]
-                    require(SHA.fullmatch(attempt or ""), "missing verified host attempt")
+                    require(ATTEMPT.fullmatch(attempt or ""), "missing verified host attempt")
                     require(routes_ready(), "the fenced routes did not prove one authenticated pair")
-                    self.effect(state, "confirm", lambda: host_proof("serving") == attempt,
+                    self.effect(state, "confirm", same_serving_container,
                                 lambda: self.host.confirm(grant, attempt))
-            require(host_proof("serving") == pending["attempt"] and routes_ready(),
+            require(same_serving_container() and routes_ready(),
                     "host and routes do not name one verified active pair")
             self.effect(state, "open", admitted, lambda: self.ingress.open(operation, gen, fence, pair))
             state.update(generation=gen, previous=state["active"], active=pair, pending=None)

@@ -55,7 +55,8 @@ class DisposableAdapters:
         assert self.current_grant == grant
         self.current_host = {key: grant[key] for key in ("operation", "next_generation", "fence", "revision")}
         self.current_host.update(digest=grant["image"], container_id="6" * 64,
-                                 disposition=disposition, attempt=None if self.outstanding else "7" * 64)
+                                 disposition=disposition,
+                                 attempt="7" * 32 if disposition == "outstanding" and not self.outstanding else None)
 
     def release(self, grant):
         self.write_host(grant, "outstanding")
@@ -152,15 +153,15 @@ class CutoverTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "acknowledgement unresolved"):
                 cutover.advance(operation)
             adapters.outstanding = False
-            adapters.current_host["attempt"] = "7" * 64
+            adapters.current_host["attempt"] = "7" * 32
             adapters.route_mismatch = True
             with self.assertRaisesRegex(ValueError, "fenced routes"):
                 cutover.advance(operation)
             self.assertIsNone(adapters.active)
             self.assertNotIn("confirm", adapters.effects)
-            adapters.current_host["attempt"] = "8" * 64
+            adapters.current_host["attempt"] = "8" * 32
             adapters.route_mismatch = False
-            with self.assertRaisesRegex(ValueError, "tentative attempt changed"):
+            with self.assertRaisesRegex(ValueError, "tentative attempt or container changed"):
                 cutover.advance(operation)
             self.assertIsNone(adapters.active)
 
@@ -222,7 +223,7 @@ class ProtectedGrantAdapterTest(unittest.TestCase):
             self.assertEqual(host.grant_readback(), tentative)
             host.release(tentative)
             self.assertEqual(host.status(tentative["operation"])["disposition"], "outstanding")
-            host.confirm(tentative, "e" * 64)
+            host.confirm(tentative, "e" * 32)
             with self.assertRaisesRegex(ValueError, "equal-fence"):
                 host.grant({**tentative, "image": a["image"]})
             with self.assertRaisesRegex(ValueError, "outside the active"):
@@ -236,6 +237,6 @@ class ProtectedGrantAdapterTest(unittest.TestCase):
             self.assertEqual(calls, [
                 ("coordinator", ("release", b["image"], b["revision"], tentative["operation"])),
                 ("coordinator", ("status", tentative["operation"])),
-                ("coordinator", ("confirm", b["image"], b["revision"], tentative["operation"], "e" * 64)),
+                ("coordinator", ("confirm", b["image"], b["revision"], tentative["operation"], "e" * 32)),
                 ("operator", ("restore", a["image"], a["revision"], "--operation", recovery["operation"])),
             ])
