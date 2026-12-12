@@ -3,7 +3,48 @@
 set -eu
 umask 077
 
+self=$(realpath "$0")
 work="$HOME/.local/state/minion-item136-s1"
+remote="$HOME/.local/state/minion-item136-s1-protopi"
+protopi=no
+slice_option=
+fixture_user="$(id -u):$(id -g)"
+self_slice=/item136fixture.slice
+if [ "$self" = "$remote/gateway-fixture.sh" ]; then
+  work=$remote
+  protopi=yes
+  engine="$work/protopi_engine.py"
+  case "${1:-}" in
+    engine-preflight|engine-start|engine-scope|engine-stop|engine-recover|engine-quarantine|inventory-v2|register-tunnel)
+      exec python3 -B "$engine" "$1"
+      ;;
+    callback-proof)
+      exec python3 -B "$work/fixture_routes.py" "$@"
+      ;;
+  esac
+  self_slice=$(python3 -B "$engine" verify)
+  slice_option=--slice=item136protopi.slice
+  worker_cgroup=$(cat "/proc/$$/cgroup")
+  case "$worker_cgroup" in "0::$self_slice/"*) bounded=yes ;; *) bounded=no ;; esac
+  case "${1:-}" in
+    provision-worker|provision-post)
+      test "$bounded" = yes
+      ;;
+    expire-supabase|stop)
+      if [ "$bounded" = no ]; then
+        exec systemd-run --user --quiet --wait --collect "$slice_option" \
+          --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s "$self" "$@"
+      fi
+      ;;
+  esac
+  unset DOCKER_CONTEXT DOCKER_TLS DOCKER_TLS_VERIFY DOCKER_CERT_PATH
+  export DOCKER_HOST="unix://$work/engine.sock" DOCKER_CONFIG="$work/docker-config"
+  # Root inside this rootless engine maps to the unprivileged host operator.
+  fixture_user=0:0
+elif [ "$(hostname -s)" = protopi ]; then
+  printf '%s\n' 'Protopi requires the dedicated rootless fixture helper path' >&2
+  exit 1
+fi
 test "$(stat -c '%u:%a' "$work")" = "$(id -u):700"
 scoped_gateway() {
   test "$(docker inspect --format '{{index .Config.Labels "minion.item"}}' "$1")" = 136-s1
@@ -11,13 +52,10 @@ scoped_gateway() {
 
 project=minion-hub-item136-s1
 project_timer=item136-s1-supabase-expire
-self_slice=/item136fixture.slice
-self=$(realpath "$0")
 
 require_default_container_limit() {
   # The daemon must already place new containers under this hard parent limit.
   # Do not install daemon configuration or adjust shared host cgroups here.
-  # TODO(handoff): Protopi needs an owner-qualified parent and full host replay. See Spec 170 S1.
   root="/sys/fs/cgroup$self_slice"
   test "$(cat "$root/memory.max")" = 1677721600
   test "$(cat "$root/memory.swap.max")" = 0
@@ -57,19 +95,37 @@ require_provision_capacity() {
   available=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)
   printf 'fixture provisioning preflight: available=%s MiB, required=2112 MiB\n' "$available"
   test "$available" -ge 2112
-  test -z "$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')"
-  test -z "$(docker volume ls --filter "label=com.supabase.cli.project=$project" --format '{{.Name}}')"
+  containers=$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')
+  volumes=$(docker volume ls --filter "label=com.supabase.cli.project=$project" --format '{{.Name}}')
+  test -z "$containers" && test -z "$volumes" || return 1
+  if [ "$protopi" = yes ]; then
+    test ! -e "$work/engine-draining.json"
+    python3 -B "$engine" ports-free
+    volumes=$(docker volume ls --format '{{.Name}}')
+    test -z "$volumes"
+  fi
 }
 
 case "${1:-}" in
+  engine-docker)
+    test "$protopi" = yes
+    test "$#" -eq 10 && test "$2:$3:$5:$6:$7" = 'exec:-i:node:--input-type=module:-'
+    case "$4:$8" in item136-s1-gateway-a:a|item136-s1-gateway-b:b) ;; *) exit 2 ;; esac
+    printf '%s\n' "$9" | grep -Eq '^[a-f0-9-]{36}$'
+    printf '%s\n' "${10}" | grep -Eq '^[a-f0-9]{64}$'
+    scoped_gateway "$4"
+    shift
+    exec docker "$@"
+    ;;
   provision-supabase)
     test "$#" -eq 2
     project_cli "$2"
     require_provision_capacity
     case "$self$cli" in *[!a-zA-Z0-9._/-]*) exit 2 ;; esac
-    systemd-run --user --quiet --unit "$project_timer" --on-active=90m \
+    systemd-run --user --quiet ${slice_option:+"$slice_option"} --unit "$project_timer" --on-active=90m \
+      --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
       "$self" expire-supabase "$cli"
-    systemd-run --user --wait --collect --unit item136-s1-supabase-provision \
+    systemd-run --user --wait --collect ${slice_option:+"$slice_option"} --unit item136-s1-supabase-provision \
       --property=Type=exec --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
       --property="ExecStopPost=$self provision-post $cli" "$self" provision-worker "$cli"
     exit
@@ -97,6 +153,10 @@ case "${1:-}" in
     trap cleanup_failed_provision EXIT
     trap 'exit 130' HUP INT TERM
     require_default_container_limit
+    if [ "$protopi" = yes ]; then
+      docker network create --label minion.item=136-s1-network \
+        --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 item136-s1-qa >/dev/null
+    fi
     "$cli" start --workdir "$work" --network-id item136-s1-qa \
       -x studio,inbucket,storage,imgproxy,meta,realtime,edge-runtime,functions,analytics,vector \
       >"$work/provision.log" 2>&1
@@ -115,6 +175,7 @@ case "${1:-}" in
       format="{{range index .NetworkSettings.Ports \"$2/tcp\"}}{{.HostIp}}:{{.HostPort}}{{end}}"
       test "$(docker inspect -f "$format" "$name")" = "127.0.0.1:$3"
     done
+    if [ "$protopi" = yes ]; then python3 -B "$engine" project-ports >/dev/null; fi
     printf '%s\n' "$project"
     exit
     ;;
@@ -146,7 +207,8 @@ case "${1:-}" in
       test "$#" -eq 2
       project_cli "$2"
       "$cli" stop --workdir "$work" --network-id item136-s1-qa
-      test -z "$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')"
+      containers=$(docker ps -a --filter "label=com.supabase.cli.project=$project" --format '{{.Names}}')
+      test -z "$containers"
     fi
     exit
     ;;
@@ -198,7 +260,8 @@ test "$(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{index
 # Hold a cross-slot lease and also check daemon state if an earlier caller disconnected.
 exec 9>"$work/gateway.lock"
 flock -n 9
-test -z "$(docker ps -a --filter label=minion.item=136-s1 --format '{{.Names}}')"
+containers=$(docker ps -a --filter label=minion.item=136-s1 --format '{{.Names}}')
+test -z "$containers"
 limit=768
 sum=$((limit * 1048576))
 cpu_total=1000000000
@@ -217,12 +280,19 @@ done
 test "$sum" -le $((1600 * 1048576))
 test "$cpu_total" -le 2000000000
 systemctl --user is-active --quiet item136-s1-supabase-expire.timer
-available=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)
-test "$available" -ge $((limit + 512))
-printf 'fixture host budget: aggregate cap=%s bytes, available=%s MiB\n' "$sum" "$available"
+if [ "$protopi" = yes ]; then
+  test ! -e "$work/engine-draining.json"
+  test -f "$work/registered-tunnel.json"
+  python3 -B "$engine" slot-reserve
+else
+  available=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)
+  test "$available" -ge $((limit + 512))
+  printf 'fixture host budget: aggregate cap=%s bytes, available=%s MiB\n' "$sum" "$available"
+fi
 test ! -e "$state/gateway.sock"
 timer="item136-s1-gateway-$slot-expire"
-systemd-run --user --quiet --unit "$timer" --on-active=20m \
+systemd-run --user --quiet ${slice_option:+"$slice_option"} --unit "$timer" --on-active=20m \
+  --property=RuntimeMaxSec=150s --property=TimeoutStopSec=40s \
   "$(realpath "$0")" stop "$slot"
 trap 'if ! docker inspect "item136-s1-gateway-$slot" >/dev/null 2>&1; then
   if [ -S "$state/gateway.sock" ]; then unlink "$state/gateway.sock"; fi
@@ -234,7 +304,7 @@ docker run --rm --init --pull=never \
   --name "item136-s1-gateway-$slot" --label minion.item=136-s1 \
   --network=none --no-healthcheck --cap-drop=ALL --security-opt=no-new-privileges \
   --memory="${limit}m" --memory-swap="${limit}m" --cpus=1 --pids-limit=150 --stop-timeout=40 \
-  --read-only --tmpfs /tmp:rw,mode=1777,size=256m --user="$(id -u):$(id -g)" \
+  --read-only --tmpfs /tmp:rw,mode=1777,size=256m --user="$fixture_user" \
   --env HOME=/tmp --env NODE_OPTIONS=--max-old-space-size=640 --env MINION_SKIP_CHANNELS=1 --env CI=true \
   --mount "type=bind,src=$work/relay.mjs,dst=/fixture-relay.mjs,readonly" \
   --mount "type=bind,src=$state,dst=/bridge" \
