@@ -6,7 +6,7 @@ This follow-up starts from independently reviewed draft #1281 at
 for that head. Spec 170 T006 requires the revised private two-slot replay
 on Protopi.
 
-## Read-only Protopi gate
+## Initial read-only Protopi gate
 
 On 2026-12-12 at 09:38:02 UTC, the exact engine preflight ran over a strictly
 host-key-checked SSH connection. It returned exit 1 with:
@@ -33,6 +33,41 @@ ID inventory had SHA-256
 names matched at 09:42:02 UTC. That read measured 2,096 MiB and confirmed the
 new scope was still absent. No live engine, tunnel, candidate or Supabase
 process was started on Protopi.
+
+## Approved UID/GID helper installation
+
+The owner authorized the helper package and required dependencies. Protopi
+identified itself as Debian GNU/Linux 13.3 (`trixie`), `arm64`, with Docker
+29.3.0 and `systemd/2`. APT selected `1:4.17.4-2+deb13u1` from
+`trixie-security`. Debian identifies this as the fixed release for the
+UID/GID mapping utility advisory. [Debian DSA-6661-1](https://security-tracker.debian.org/tracker/DSA-6661-1)
+
+APT's simulation and signed downloads confined the transaction to four packages.
+The installation used `--no-install-recommends --no-remove --no-download` and
+preserved local conffiles. The transaction completed at 16:30:56.563 UTC on
+2026-12-12. `dpkg-query` and package verification confirmed both helpers belong
+to `uidmap` and resolve to `/usr/bin` with owner `root:root` and mode `4755`.
+
+| Package | Installed version | Transaction |
+| --- | --- | --- |
+| `uidmap:arm64` | `1:4.17.4-2+deb13u1` | Installed both helpers. |
+| `libsubid5:arm64` | `1:4.17.4-2+deb13u1` | Required dependency installed. |
+| `passwd:arm64` | `1:4.17.4-2+deb13u1` | Required dependency upgraded from `1:4.17.4-2`. |
+| `login.defs` | `1:4.17.4-2+deb13u1` | Required dependency upgraded from `1:4.17.4-2`. |
+
+The hashes of `/etc/login.defs`, `/etc/subuid` and `/etc/subgid` matched before
+and after. Docker PID `908`, activation timestamp, and zero restart count
+matched. The healthy incumbent retained the same ID, image and start time
+recorded above. All 20 running container IDs, images and start times matched.
+The sorted inventory SHA-256 was
+`507b9a03f02d8bd148cf5938583ed99b8bf7e2381db1a30c9fd8166b127636b4`.
+Both retained fixture volume names remained, and the new scope was absent.
+APT's installed notification hook activated PackageKit over D-Bus.
+The first post-install service list gained only that unit.
+
+Between 16:31:12.796 and 16:31:16.834 UTC, exact engine preflight returned five
+memory samples of 2,031, 2,016, 2,017, 2,019 and 2,026 MiB. Its only blocker
+was memory below the 2,112 MiB floor. The live fixture stayed stopped.
 
 ## Independent dispositions
 
@@ -74,15 +109,28 @@ synthetic volume retained and the separate control container's ID, image and
 start timestamp unchanged. Kernel readback included `pids.max=1024`.
 [Native run 48959192342, job 150584184280](https://github.com/NikolasP98/minion-ai/actions/runs/48959192342/job/150584184280)
 
+### Supplemental disposable Supabase run
+
+Run `48959057403` imported Gateway image
+`sha256:10c300461caa86085aa698f7ce5c29639e0def2caf9ccd59a473badf039b8d34`
+and provisioned the four services in the private capped slice in 55.860 s.
+Auth health and cleanup readback passed. The overall job failed its final
+control-container assertion. The unrelated control used `--rm` with
+`sleep 300` and started at 09:43:44.706 UTC. Its lifetime ended before the
+09:48:58.555 UTC check, after an archive import that took about four minutes.
+The revised harness uses a 20-minute control lifetime for its 15-minute job
+and compares the exact ID, image, start timestamp and running state.
+[Failed run](https://github.com/NikolasP98/minion-ai/actions/runs/48959057403/job/150583751577), [Corrected harness](https://github.com/NikolasP98/minion-ai/blob/9400675caecd8ab0d2cc8bc54cea0affda53eb52/run-boundary.sh)
+
 Local checks passed with `python3 -m unittest discover -s ops/dev-pair -v`
 (33 tests), `python3 specs/170-paired-dev-release/prototype/test_pair.py`
 (nine tests), `pnpm run ci`, shell syntax and the index and instruction checks.
 
 ## Gates
 
-As a condition of a live Protopi replay, make the two rootless ID-mapping
-helpers available under an owner-approved host change, remeasure host
-reserve, inventory the incumbent and unrelated workloads, and prove the
-private engine/volume and both host-side reverse sockets before staging.
+Before a live Protopi replay, require the measured 2,112 MiB host reserve,
+inventory the incumbent and unrelated workloads, and prove the private
+engine/volume and both host-side reverse sockets before staging. The UID/GID
+helper installation is complete.
 This follow-up does not qualify hosted HTTPS/WSS, the exact-pair repository
 gates, item 127, S3 or any shared DEV activation.

@@ -68,8 +68,8 @@ proof. Report cold/full compile, changed/repeat and exact reuse as separate clai
   connection and establish sufficient host reserve and a verified daemon
   parent cgroup before Protopi replay. The co-located runner can exercise
   the S1 mechanics separately.
-- Run the Protopi-specific replay only after the owner provisions the missing
-  rootless ID-mapping helpers and the host passes measured reserve and
-  isolation checks. See the [Protopi qualification receipt](../specs/170-paired-dev-release/protopi-qualification.md).
+- The rootless ID-mapping helpers are installed on Protopi. The private
+  replay still requires the measured reserve and host isolation checks.
+  See the [Protopi qualification receipt](../specs/170-paired-dev-release/protopi-qualification.md).
 - The [review disposition](../specs/170-paired-dev-release/review-disposition.md) tracks the
   fixes and outstanding independent re-review. PRD operations and customer data are outside scope.
