@@ -73,3 +73,8 @@ proof. Report cold/full compile, changed/repeat and exact reuse as separate clai
   See the [Protopi qualification receipt](../specs/170-paired-dev-release/protopi-qualification.md).
 - The [review disposition](../specs/170-paired-dev-release/review-disposition.md) tracks the
   fixes and outstanding independent re-review. PRD operations and customer data are outside scope.
+- The [canonical activation handoff](../specs/170-paired-dev-release/canonical-preflight.md)
+  records current writers and the disposable #419 grant/receipt rehearsal.
+  Wire and separately review the DEV-only provider and host adapters,
+  generation enforcement on real runtime surfaces, and the immutable
+  published artifact adapter before a live cutover.
